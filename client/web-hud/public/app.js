@@ -2721,10 +2721,206 @@ const ROLE_CAT_BASE = {
   farm: { atk: 1, hp: 20, spd: 3, skill: 1, charm: 1 },
 };
 
+const CAT_MAX_RANK = 15;
+const CAT_RANK_AUTO_BONUS = 10;
+const CAT_RANK_FREE_POINTS = 10;
+const CAT_STAT_KEYS = ["atk", "hp", "def", "spd"];
+const CAT_STAT_LABELS_RU = {
+  atk: "Сила",
+  hp: "Здоровье",
+  def: "Защита",
+  spd: "Скорость",
+};
+
+function catProgStorageKey() {
+  const uid = state.session?.userId || state.profile?.userId;
+  return uid ? `mythfel_cat_prog_${uid}` : "mythfel_cat_prog";
+}
+
+function loadCatProgression() {
+  if (state.catProgression && state.breedingState) return;
+  try {
+    const raw = localStorage.getItem(catProgStorageKey());
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.catProgression = parsed.cats && typeof parsed.cats === "object" ? parsed.cats : {};
+      state.breedingState = parsed.breeding && typeof parsed.breeding === "object" ? parsed.breeding : null;
+      if (Array.isArray(parsed.bredCats) && state.profile && Array.isArray(state.profile.cats)) {
+        const have = new Set(state.profile.cats.map((c) => c.catId));
+        for (const bc of parsed.bredCats) {
+          if (bc && bc.catId && !have.has(bc.catId)) {
+            state.profile.cats.push(bc);
+            have.add(bc.catId);
+          }
+        }
+      }
+    }
+  } catch (_) {}
+  if (!state.catProgression) state.catProgression = {};
+  if (!state.breedingState) {
+    state.breedingState = {
+      slots: [
+        { id: "1", status: "empty", egg: null },
+        { id: "2", status: "empty", egg: null },
+        { id: "3", status: "empty", egg: null },
+        { id: "4", status: "locked", unlockGold: 500, egg: null },
+      ],
+      bredCats: [],
+    };
+  }
+}
+
+function persistCatProgression() {
+  try {
+    loadCatProgression();
+    const bredCats = (state.profile?.cats || []).filter((c) => c.isBred);
+    state.breedingState.bredCats = bredCats;
+    localStorage.setItem(
+      catProgStorageKey(),
+      JSON.stringify({
+        cats: state.catProgression,
+        breeding: state.breedingState,
+        bredCats,
+      }),
+    );
+  } catch (_) {}
+}
+
+function getCatProg(catOrId) {
+  loadCatProgression();
+  const catId = typeof catOrId === "string" ? catOrId : catOrId?.catId;
+  if (!catId) {
+    return { rank: 1, unspentPoints: 0, allocated: { atk: 0, hp: 0, def: 0, spd: 0 }, generation: 1, mythic: false };
+  }
+  if (!state.catProgression[catId]) {
+    const cat = typeof catOrId === "object" ? catOrId : (state.profile?.cats || []).find((c) => c.catId === catId);
+    state.catProgression[catId] = {
+      rank: Math.max(1, Number(cat?.rank) || 1),
+      unspentPoints: 0,
+      allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
+      generation: Math.max(1, Number(cat?.generation) || 1),
+      mythic: Boolean(cat?.mythic),
+    };
+  }
+  return state.catProgression[catId];
+}
+
+function catGeneInfo(catOrId) {
+  const prog = getCatProg(catOrId);
+  const a = prog.allocated || { atk: 0, hp: 0, def: 0, spd: 0 };
+  const vals = CAT_STAT_KEYS.map((k) => ({ key: k, val: Math.max(0, Number(a[k]) || 0) }));
+  const total = vals.reduce((s, x) => s + x.val, 0);
+  if (total <= 0) {
+    return {
+      quality: 100,
+      status: "Чистые гены",
+      tone: "text-secondary",
+      barColor: "#34d399",
+      dominantKey: null,
+      maxShare: 0.25,
+      totalAllocated: 0,
+    };
+  }
+  vals.sort((x, y) => y.val - x.val);
+  const top = vals[0];
+  const maxShare = top.val / total;
+  let penalty = 0;
+  if (maxShare > 0.35) {
+    const ramp = Math.min(1, total / 20);
+    penalty = Math.round(((maxShare - 0.35) / 0.65) * 65 * ramp);
+  }
+  const quality = Math.max(25, Math.min(100, 100 - penalty));
+  let status = "Чистые гены";
+  let tone = "text-secondary";
+  let barColor = "#34d399";
+  if (quality < 60) {
+    status = "Деградация генов";
+    tone = "text-error";
+    barColor = "#f87171";
+  } else if (quality < 85) {
+    status = "Перекос генов";
+    tone = "text-primary";
+    barColor = "#fbbf24";
+  }
+  return {
+    quality,
+    status,
+    tone,
+    barColor,
+    dominantKey: top.key,
+    maxShare,
+    totalAllocated: total,
+  };
+}
+
+function catRankUpCost(rank) {
+  return Math.max(50, Math.round(rank * 50));
+}
+
+function rankUpCat(catId) {
+  const prog = getCatProg(catId);
+  if (prog.rank >= CAT_MAX_RANK) {
+    toast(`Максимальный ранг (${CAT_MAX_RANK}) достигнут`);
+    return false;
+  }
+  const cost = catRankUpCost(prog.rank);
+  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+  if (gold < cost) {
+    toast(`Нужно ${cost} рыбок для повышения ранга (сейчас ${gold})`);
+    return false;
+  }
+  if (state.profile) state.profile.fish = gold - cost;
+  if (state.wallet) state.wallet.gold = gold - cost;
+  prog.rank += 1;
+  prog.unspentPoints += CAT_RANK_FREE_POINTS;
+  persistCatProgression();
+  toast(
+    `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
+  );
+  renderTopbar();
+  renderHome();
+  renderBreeding();
+  return true;
+}
+
+function allocateCatStat(catId, statKey, amount = 1) {
+  if (!CAT_STAT_KEYS.includes(statKey)) return false;
+  const prog = getCatProg(catId);
+  const n = Math.min(Math.max(1, Number(amount) || 1), prog.unspentPoints);
+  if (n <= 0) {
+    toast("Нет свободных очков характеристик");
+    return false;
+  }
+  prog.unspentPoints -= n;
+  prog.allocated[statKey] = (prog.allocated[statKey] || 0) + n;
+  persistCatProgression();
+  const gene = catGeneInfo(catId);
+  if (gene.quality < 85 && gene.dominantKey === statKey) {
+    toast(
+      `${CAT_STAT_LABELS_RU[statKey]} +${n} · Внимание: ${gene.status.toLowerCase()} (${gene.quality}%)`,
+    );
+  }
+  renderHome();
+  renderBreeding();
+  return true;
+}
+
 function baseStatsForCat(cat) {
   const tid = cat?.templateId;
   const raw = (tid && CONTENT_CAT_BASE[tid]) || ROLE_CAT_BASE[cat?.role] || ROLE_CAT_BASE.fighter;
-  return { atk: raw.atk, hp: raw.hp, def: 0, spd: raw.spd, skill: raw.skill, charm: raw.charm };
+  const prog = cat?.catId ? getCatProg(cat) : null;
+  const rankBonus = prog ? Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS : 0;
+  const alloc = prog?.allocated || { atk: 0, hp: 0, def: 0, spd: 0 };
+  const mythicMul = prog?.mythic || cat?.mythic ? 1.15 : 1;
+  const inheritBonus = cat?.inheritBonus || 0;
+  return {
+    atk: Math.round((raw.atk + rankBonus + (alloc.atk || 0) + inheritBonus) * mythicMul),
+    hp: Math.round((raw.hp + rankBonus + (alloc.hp || 0) + inheritBonus) * mythicMul),
+    def: Math.round((0 + rankBonus + (alloc.def || 0) + inheritBonus) * mythicMul),
+    spd: Math.round((raw.spd + rankBonus + (alloc.spd || 0) + inheritBonus) * mythicMul),
+    skill: raw.skill,
+    charm: raw.charm,
+  };
 }
 
 function gearEnhanceFlat(item) {
@@ -11854,6 +12050,77 @@ function syncHomeSheetStats(cat) {
       ? `Выбрано: <b class="text-primary font-headline">${item.name}${item.enhance ? ` +${item.enhance}` : ""}</b> (${formatGearBonuses(item) || "без бонусов"})`
       : `Выбрано: <b class="text-primary font-headline">—</b> · сила ${formatSheetNum(power)}`;
   }
+  renderHomeRankGenetics(root, cat);
+}
+
+function renderHomeRankGenetics(root, cat) {
+  if (!root || !cat) return;
+  const prog = getCatProg(cat);
+  const gene = catGeneInfo(cat);
+  const cost = catRankUpCost(prog.rank);
+  const maxRank = prog.rank >= CAT_MAX_RANK;
+  let panel = $("homeRankGeneticsPanel");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "homeRankGeneticsPanel";
+    panel.className =
+      "mt-2 p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 flex flex-col gap-2 text-xs";
+    const anchor =
+      root.querySelector("#homeHeroMeta")?.closest(".rounded-xl, .rounded-2xl, section, div") ||
+      root.querySelector("main") ||
+      root;
+    anchor.appendChild(panel);
+  }
+  const warnText =
+    gene.quality < 85 && gene.dominantKey
+      ? `Перекос в «${CAT_STAT_LABELS_RU[gene.dominantKey]}» (${Math.round(gene.maxShare * 100)}%) — гены ухудшаются, шанс скрещивания падает!`
+      : prog.rank < 8
+        ? `Скрещивание одной стихии откроется на 8 ранге, разных стихий — на 9 ранге.`
+        : prog.rank === 8
+          ? `Доступно скрещивание одной стихии. На 9 ранге откроются разные стихии.`
+          : `Доступно скрещивание любых стихий (9+ ранг)!`;
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-primary/20 text-primary font-headline font-bold">Ранг ${prog.rank}${prog.mythic ? " · МИФИК" : ""}</span>
+        <span class="text-on-surface-variant">Gen ${prog.generation || 1}</span>
+        <span class="font-bold ${gene.tone}">Гены: ${gene.quality}% (${gene.status})</span>
+      </div>
+      <button type="button" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""} class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-primary text-on-primary hover:brightness-110 disabled:opacity-40 transition-all">
+        ${maxRank ? "МАКС. РАНГ" : `Повысить ранг (+10 ко всем +10 очк.) · ${cost} 🐟`}
+      </button>
+    </div>
+    <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+      <div style="width:${gene.quality}%;background:${gene.barColor};height:100%;transition:width .25s ease"></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-on-surface-variant">Свободные очки: <b class="text-primary">${prog.unspentPoints}</b></span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${CAT_STAT_KEYS.map((k) => {
+          const v = prog.allocated?.[k] || 0;
+          const dis = prog.unspentPoints <= 0 ? "disabled" : "";
+          return `<div class="flex items-center gap-1 bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant/20">
+            <span class="text-on-surface">${CAT_STAT_LABELS_RU[k]} <b>+${v}</b></span>
+            <button type="button" data-cat-alloc="${k}" data-cat-alloc-amt="1" ${dis} class="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold hover:bg-primary/30 disabled:opacity-35">+1</button>
+            <button type="button" data-cat-alloc="${k}" data-cat-alloc-amt="5" ${prog.unspentPoints < 5 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold hover:bg-primary/30 disabled:opacity-35">+5</button>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <div class="text-[11px] ${gene.quality < 85 ? "text-error" : "text-on-surface-variant"}">${warnText}</div>
+  `;
+
+  panel.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
+    rankUpCat(cat.catId);
+  });
+  panel.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-cat-alloc");
+      const amt = Number(btn.getAttribute("data-cat-alloc-amt")) || 1;
+      allocateCatStat(cat.catId, k, amt);
+    });
+  });
 }
 
 
@@ -13557,7 +13824,254 @@ function breedGeneRow(icon, label, value, tone = "text-primary") {
   </div>`;
 }
 
-/** Stitch under-cat block: БМ+Gen overlay, «Доминантные гены», Чистота — SL-honest values. */
+function catElementOf(cat) {
+  if (!cat) return "";
+  const m = starterMeta(cat.templateId);
+  return cat.element || m.element || "";
+}
+
+function evaluateBreedingPair(father, mother) {
+  if (!father || !mother) {
+    return {
+      canBreed: false,
+      reason: "Выбери обоих родителей",
+      modeLabel: "Нет пары",
+      successChance: 0,
+      mythicChance: 0,
+      avgGene: 0,
+      costGold: 200,
+    };
+  }
+  if (father.catId === mother.catId) {
+    return {
+      canBreed: false,
+      reason: "Нужны два разных котика",
+      modeLabel: "Ошибка пары",
+      successChance: 0,
+      mythicChance: 0,
+      avgGene: 0,
+      costGold: 200,
+    };
+  }
+  const fProg = getCatProg(father);
+  const mProg = getCatProg(mother);
+  const fGene = catGeneInfo(father);
+  const mGene = catGeneInfo(mother);
+  const fEl = catElementOf(father);
+  const mEl = catElementOf(mother);
+  const sameElement = Boolean(fEl && mEl && fEl === mEl);
+  const minRank = Math.min(fProg.rank, mProg.rank);
+  const avgGene = Math.round((fGene.quality + mGene.quality) / 2);
+  const geneFactor = avgGene / 100;
+  const rankBonus = Math.min(5, Math.max(0, minRank - 8) * 1);
+  const baseSuccess = sameElement ? 15 : 10;
+  const baseMythic = sameElement ? 5 : 10;
+  const successChance = Math.max(2, Math.min(20, Math.round((baseSuccess + rankBonus) * geneFactor)));
+  const mythicChance = Math.max(1, Math.min(15, Math.round(baseMythic * geneFactor)));
+  const costGold = sameElement ? 200 : 350;
+
+  if (minRank < 8) {
+    return {
+      canBreed: false,
+      reason: `Нужен минимум 8 ранг у обоих (сейчас ${fProg.rank} и ${mProg.rank})`,
+      modeLabel: "Ранг < 8",
+      sameElement,
+      successChance,
+      mythicChance,
+      avgGene,
+      costGold,
+    };
+  }
+  if (!sameElement && minRank < 9) {
+    return {
+      canBreed: false,
+      reason: `Разные стихии доступны с 9 ранга у обоих (сейчас ${fProg.rank} и ${mProg.rank})`,
+      modeLabel: "Нужен 9 ранг",
+      sameElement,
+      successChance,
+      mythicChance,
+      avgGene,
+      costGold,
+    };
+  }
+  return {
+    canBreed: true,
+    reason: sameElement
+      ? `Одна стихия (8+ ранг) · гены ${avgGene}%`
+      : `Кросс-стихия (9+ ранг) · гены ${avgGene}%`,
+    modeLabel: sameElement ? "Одна стихия · 8+" : "Разные стихии · 9+",
+    sameElement,
+    successChance,
+    mythicChance,
+    avgGene,
+    costGold,
+  };
+}
+
+function breedSyncTimers() {
+  loadCatProgression();
+  const now = Date.now();
+  let changed = false;
+  for (const s of state.breedingState.slots) {
+    if (s.status === "incubating" && s.egg && now >= s.egg.endsAt) {
+      s.status = "ready";
+      changed = true;
+    }
+  }
+  if (changed) persistCatProgression();
+}
+
+function breedStartRitual() {
+  loadCatProgression();
+  breedSyncTimers();
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  const ev = evaluateBreedingPair(father, mother);
+  if (!ev.canBreed) {
+    toast(ev.reason);
+    return;
+  }
+  const freeSlot = state.breedingState.slots.find((s) => s.status === "empty");
+  if (!freeSlot) {
+    toast("Нет свободных гнёзд в инкубаторе");
+    return;
+  }
+  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+  if (gold < ev.costGold) {
+    toast(`Нужно ${ev.costGold} рыбок для ритуала (сейчас ${gold})`);
+    return;
+  }
+  if (state.profile) state.profile.fish = gold - ev.costGold;
+  if (state.wallet) state.wallet.gold = gold - ev.costGold;
+  const fProg = getCatProg(father);
+  const mProg = getCatProg(mother);
+  const durMs = 30_000;
+  freeSlot.status = "incubating";
+  freeSlot.egg = {
+    fatherId: father.catId,
+    motherId: mother.catId,
+    fatherName: catSheetName(father),
+    motherName: catSheetName(mother),
+    fatherEl: catElementOf(father),
+    motherEl: catElementOf(mother),
+    fatherRole: father.role || starterMeta(father.templateId)?.role || "fighter",
+    motherRole: mother.role || starterMeta(mother.templateId)?.role || "fighter",
+    fatherTemplate: father.templateId,
+    motherTemplate: mother.templateId,
+    gen: Math.max(fProg.generation || 1, mProg.generation || 1) + 1,
+    successChance: ev.successChance,
+    mythicChance: ev.mythicChance,
+    avgGene: ev.avgGene,
+    sameElement: ev.sameElement,
+    startedAt: Date.now(),
+    endsAt: Date.now() + durMs,
+  };
+  persistCatProgression();
+  toast(`Ритуал начат! Шанс успеха: ${ev.successChance}% · созревание 30с`);
+  renderTopbar();
+  renderBreeding();
+}
+
+function breedBoostSlot(slotId) {
+  loadCatProgression();
+  const slot = state.breedingState.slots.find((s) => String(s.id) === String(slotId));
+  if (!slot || slot.status !== "incubating") return;
+  const cost = 10;
+  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+  if (gold < cost) {
+    toast(`Нужно ${cost} рыбок для ускорения`);
+    return;
+  }
+  if (state.profile) state.profile.fish = gold - cost;
+  if (state.wallet) state.wallet.gold = gold - cost;
+  slot.status = "ready";
+  if (slot.egg) slot.egg.endsAt = Date.now();
+  persistCatProgression();
+  toast("Инкубация завершена! Можно забрать котёнка.");
+  renderTopbar();
+  renderBreeding();
+}
+
+function breedClaimSlot(slotId) {
+  loadCatProgression();
+  breedSyncTimers();
+  const slot = state.breedingState.slots.find((s) => String(s.id) === String(slotId));
+  if (!slot || slot.status !== "ready" || !slot.egg) return;
+  const egg = slot.egg;
+  slot.status = "empty";
+  slot.egg = null;
+
+  const roll = Math.random() * 100;
+  if (roll > egg.successChance) {
+    persistCatProgression();
+    toast(
+      `Скрещивание не удалось (шанс был ${egg.successChance}%, гены ${egg.avgGene}%). Выравнивайте статы родителей!`,
+    );
+    renderBreeding();
+    return;
+  }
+
+  const isMythic = Math.random() * 100 < egg.mythicChance;
+  const pickFather = Math.random() < 0.5;
+  const childEl = pickFather ? egg.fatherEl : egg.motherEl;
+  const childRole = pickFather ? egg.fatherRole : egg.motherRole;
+  const childTemplate = pickFather ? egg.fatherTemplate : egg.motherTemplate;
+  const elLabel = CAT_ELEMENT_RU[childEl] || childEl || "Стихия";
+  const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
+  const inheritBonus = Math.max(2, Math.round(egg.avgGene / 15));
+  const newCat = {
+    catId,
+    templateId: childTemplate || "starter_fighter_fire",
+    name: `${isMythic ? "Мифик " : ""}Котёнок Gen ${egg.gen} (${elLabel})`,
+    role: childRole,
+    element: childEl,
+    level: 1,
+    rank: 1,
+    generation: egg.gen,
+    mythic: isMythic,
+    inheritBonus,
+    isBred: true,
+  };
+  if (state.profile && Array.isArray(state.profile.cats)) {
+    state.profile.cats.push(newCat);
+  }
+  state.catProgression[catId] = {
+    rank: 1,
+    unspentPoints: 0,
+    allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
+    generation: egg.gen,
+    mythic: isMythic,
+  };
+  persistCatProgression();
+  toast(
+    isMythic
+      ? `МИФИК! Родился ${newCat.name} (+${inheritBonus} к статам, ×1.15 мифик)!`
+      : `Успех! Родился ${newCat.name} (+${inheritBonus} к базовым статам)!`,
+  );
+  renderHome();
+  renderBreeding();
+}
+
+function breedUnlockSlot(slotId) {
+  loadCatProgression();
+  const slot = state.breedingState.slots.find((s) => String(s.id) === String(slotId));
+  if (!slot || slot.status !== "locked") return;
+  const cost = slot.unlockGold || 500;
+  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+  if (gold < cost) {
+    toast(`Нужно ${cost} рыбок для открытия гнезда`);
+    return;
+  }
+  if (state.profile) state.profile.fish = gold - cost;
+  if (state.wallet) state.wallet.gold = gold - cost;
+  slot.status = "empty";
+  persistCatProgression();
+  toast("Новое гнездо инкубатора открыто!");
+  renderTopbar();
+  renderBreeding();
+}
+
+/** Stitch under-cat block: БМ+Gen overlay, «Доминантные гены», Чистота — live genetics. */
 function breedFillParentCard(root, slot, cat) {
   const card = root.querySelector(`#parent-${slot}`);
   if (!card) return;
@@ -13566,10 +14080,11 @@ function breedFillParentCard(root, slot, cat) {
   const role = cat ? CAT_ROLE_RU[cat.role || m.role] || cat.role || "—" : "—";
   const el = cat ? CAT_ELEMENT_RU[cat.element || m.element] || cat.element || "—" : "—";
   const art = cat ? catHeroArt(cat.templateId) : "";
-  const lvl = cat?.level != null ? cat.level : null;
+  const prog = cat ? getCatProg(cat) : null;
+  const gene = cat ? catGeneInfo(cat) : null;
   const power = cat ? sheetPower(statsForCat(cat)) : null;
   card.dataset.parentId = cat?.catId || "";
-  card.dataset.purity = "";
+  card.dataset.purity = gene ? String(gene.quality) : "";
   const set = (field, text) => {
     const eln = card.querySelector(`[data-field="${field}"]`);
     if (eln) eln.textContent = text;
@@ -13578,13 +14093,12 @@ function breedFillParentCard(root, slot, cat) {
   set(
     "meta",
     cat
-      ? `Обычный · ${role}${lvl != null ? ` · Ур. ${lvl}` : ""}`
+      ? `${prog?.mythic ? "Мифик" : "Обычный"} · ${role} · Ранг ${prog?.rank || 1}`
       : "Выбери кота из ростера",
   );
-  // Stitch: «БМ 18,420» / «Генетика Gen 1» — на SL без фейка
-  set("bm", power != null ? `БМ ${formatSheetNum(power)}` : "БМ · tip");
-  set("gen", "Генетика · Soon");
-  set("purity", "Soon");
+  set("bm", power != null ? `БМ ${formatSheetNum(power)}` : "БМ —");
+  set("gen", prog ? `Gen ${prog.generation || 1} · Ранг ${prog.rank}` : "Генетика");
+  set("purity", gene ? `${gene.quality}% · ${gene.status}` : "—");
   const elField = card.querySelector('[data-field="element"]');
   if (elField) {
     const textSpan = [...elField.querySelectorAll("span")].find(
@@ -13612,15 +14126,17 @@ function breedFillParentCard(root, slot, cat) {
     if (lab && !/Сменить/.test(lab.textContent || "")) lab.textContent = "Сменить";
   }
   const bar = card.querySelector('[data-field="purity-bar"]');
-  if (bar) bar.style.width = "0%";
+  if (bar && gene) {
+    bar.style.width = `${gene.quality}%`;
+    bar.style.background = gene.barColor;
+  }
   const genes = card.querySelector(`#${slot === "father" ? "father" : "mother"}-genes`);
   if (genes) {
-    // Stitch: 3 «Доминантные гены» rows. Live passives = Phase 6; SL shows known traits.
-    genes.innerHTML = cat
+    genes.innerHTML = cat && prog && gene
       ? [
           breedGeneRow("pets", "Стихия", el, slot === "mother" ? "text-secondary" : "text-primary"),
-          breedGeneRow("swords", "Роль / класс", role, slot === "mother" ? "text-secondary" : "text-primary"),
-          breedGeneRow("style", "Колода (наследие)", "N=6 · Phase 6", "text-on-surface-variant"),
+          breedGeneRow("military_tech", "Ранг кота", `Ранг ${prog.rank}`, prog.rank >= 8 ? "text-secondary" : "text-error"),
+          breedGeneRow("biotech", "Чистота генов", `${gene.quality}%`, gene.tone),
         ].join("")
       : breedGeneRow("info", "Нет родителя", "выбери кота", "text-on-surface-variant");
   }
@@ -13646,7 +14162,7 @@ function breedOpenPicker(slot) {
         <strong>${slot === "father" ? "Отец" : "Мать"}</strong>
         <button type="button" data-breed-pick-close aria-label="Закрыть">close</button>
       </header>
-      <p>Выбор из ростера · без списания · live breed = Phase 6</p>
+      <p>8+ ранг: одна стихия · 9+ ранг: разные стихии · чистые гены повышают шанс</p>
       <ul>
         ${cats
           .map((c) => {
@@ -13655,7 +14171,10 @@ function breedOpenPicker(slot) {
               (slot === "mother" && c.catId === state.breedMotherId);
             const other = slot === "father" ? state.breedMotherId : state.breedFatherId;
             const disabled = c.catId === other;
-            return `<li><button type="button" data-breed-pick="${c.catId}" ${disabled ? "disabled" : ""} class="${on ? "is-on" : ""}">${catSheetName(c)}</button></li>`;
+            const prog = getCatProg(c);
+            const gene = catGeneInfo(c);
+            const el = CAT_ELEMENT_RU[catElementOf(c)] || "—";
+            return `<li><button type="button" data-breed-pick="${c.catId}" ${disabled ? "disabled" : ""} class="${on ? "is-on" : ""}">${catSheetName(c)} · Ранг ${prog.rank} · ${el} · Гены ${gene.quality}%</button></li>`;
           })
           .join("")}
       </ul>
@@ -13684,9 +14203,8 @@ function bindNursery() {
       renderBreeding();
       return;
     }
-    const act =
-      ev.target.closest("[data-action]")?.getAttribute("data-action") ||
-      ev.target.closest("[data-nursery]")?.getAttribute("data-nursery");
+    const actEl = ev.target.closest("[data-action]") || ev.target.closest("[data-nursery]");
+    const act = actEl?.getAttribute("data-action") || actEl?.getAttribute("data-nursery");
     if (!act) return;
     ev.preventDefault();
     if (act === "swap-father" || act === "pick-father") {
@@ -13695,6 +14213,27 @@ function bindNursery() {
     }
     if (act === "swap-mother" || act === "pick-mother") {
       breedOpenPicker("mother");
+      return;
+    }
+    if (act === "start-breed") {
+      breedStartRitual();
+      return;
+    }
+    const cribId = ev.target.closest("[data-crib-id]")?.getAttribute("data-crib-id");
+    if (act === "boost" && cribId) {
+      breedBoostSlot(cribId);
+      return;
+    }
+    if (act === "claim" && cribId) {
+      breedClaimSlot(cribId);
+      return;
+    }
+    if (act === "unlock" && cribId) {
+      breedUnlockSlot(cribId);
+      return;
+    }
+    if (act === "assign") {
+      breedStartRitual();
       return;
     }
     breedingGateTip();
@@ -13741,48 +14280,55 @@ function renderBreeding() {
     return;
   }
 
+  loadCatProgression();
+  breedSyncTimers();
   const stub = state.breedingStub || {};
   breedEnsureParents();
-  breedFillParentCard(host, "father", breedCatById(state.breedFatherId));
-  breedFillParentCard(host, "mother", breedCatById(state.breedMotherId));
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  breedFillParentCard(host, "father", father);
+  breedFillParentCard(host, "mother", mother);
+  const ev = evaluateBreedingPair(father, mother);
+  const slots = state.breedingState?.slots || [];
+  const usedSlots = slots.filter((s) => s.status === "incubating" || s.status === "ready").length;
+  const unlockedSlots = slots.filter((s) => s.status !== "locked").length;
 
   const altarBadge = host.querySelector("#altar-level-badge");
-  if (altarBadge) altarBadge.textContent = stub.altarLabel || "Алтарь · Soon";
+  if (altarBadge) altarBadge.textContent = ev.canBreed ? `Шанс ${ev.successChance}%` : ev.modeLabel;
   const metricsLead = host.querySelector("#altar-metrics p.font-body-sm");
   if (metricsLead) {
-    metricsLead.textContent = t(
-      "breeding.lead",
-      "Обычные → мифические · малый шанс · N=6 карт · SL stub",
-    );
+    metricsLead.textContent = "8+ ранг: одна стихия · 9+ ранг: разные стихии · перекос статов снижает шанс";
   }
   const hearth = host.querySelector("#metrics-hearth");
   if (hearth) {
-    hearth.dataset.value = "0";
-    hearth.innerHTML = `${stub.hearth?.label || "Soon"} <span class="text-on-surface-variant text-body-sm font-body-sm">· Phase 6</span>`;
+    hearth.dataset.value = String(ev.successChance);
+    hearth.innerHTML = `${ev.successChance}% <span class="text-on-surface-variant text-body-sm font-body-sm">успех · гены ${ev.avgGene}%</span>`;
   }
   const incubMetric = host.querySelector("#metrics-incubator");
   if (incubMetric) {
-    const used = stub.incubator?.used ?? 0;
-    const max = stub.incubator?.max ?? 4;
-    incubMetric.dataset.used = String(used);
-    incubMetric.dataset.max = String(max);
-    incubMetric.innerHTML = `${used} <span class="text-on-surface-variant text-body-sm font-body-sm">/ ${max} · stub</span>`;
+    incubMetric.dataset.used = String(usedSlots);
+    incubMetric.dataset.max = String(unlockedSlots);
+    incubMetric.innerHTML = `${usedSlots} <span class="text-on-surface-variant text-body-sm font-body-sm">/ ${unlockedSlots} гнёзд</span>`;
   }
   const mythic = host.querySelector("#metrics-mythic");
   if (mythic) {
-    mythic.dataset.chance = "";
-    mythic.textContent = stub.mythicChanceLabel || "малый";
+    mythic.dataset.chance = String(ev.mythicChance);
+    mythic.textContent = `${ev.mythicChance}%`;
   }
 
   const resonance = host.querySelector("#resonance-label");
-  if (resonance) resonance.textContent = "Резонанс · Soon (сервер Phase 6)";
+  if (resonance) resonance.textContent = ev.reason;
   const compat = host.querySelector("#compat-badge");
-  if (compat) compat.textContent = "Совместимость · tip";
+  if (compat) {
+    compat.textContent = ev.canBreed
+      ? `Успех ${ev.successChance}% · Мифик ${ev.mythicChance}%`
+      : ev.modeLabel;
+  }
   const inheritBox = host.querySelector("#altar .my-space-xs .font-body-sm.text-on-surface");
   if (inheritBox) {
-    inheritBox.innerHTML =
-      stub.inheritHint ||
-      'Мифик (Phase 6): пул ≤12 карт родителей → <span class="text-primary font-bold">N=6</span> сильнейших. На SL награда не выдаётся.';
+    inheritBox.innerHTML = ev.canBreed
+      ? `Шанс удачного скрещивания: <span class="text-primary font-bold">${ev.successChance}%</span> (средняя чистота генов ${ev.avgGene}%). Шанс мифика: <span class="text-secondary font-bold">${ev.mythicChance}%</span>.`
+      : `<span class="text-error font-bold">${ev.reason}</span>. Повышай ранг в карточке котика (+10 ко всем статам и +10 свободных очков каждый ранг).`;
   }
 
   const altarArt = host.querySelector("#breeding-altar-art");
@@ -13833,15 +14379,22 @@ function renderBreeding() {
     reagentsStatus.classList.add("text-on-surface-variant");
   }
 
-  const costs = stub.costs || {};
+  const costs = {
+    gold: String(ev.costGold),
+    fish: String(ev.costGold),
+    energy: "0",
+    bonus: `${ev.mythicChance}%`,
+  };
   host.querySelectorAll("[data-cost]").forEach((el) => {
     const key = el.getAttribute("data-cost");
     if (key && costs[key] != null) el.textContent = String(costs[key]);
   });
 
-  const ctaLabel = stub.ctaLabel || "СКОРО · ПОДНИМИ РАНГ";
+  const ctaLabel = ev.canBreed
+    ? `СКРЕСТИТЬ · ${ev.successChance}% · ${ev.costGold} 🐟`
+    : ev.modeLabel.toUpperCase();
   host.querySelectorAll("#btn-start-breed, #btn-start-breed-desktop").forEach((btn) => {
-    btn.dataset.canStart = "false";
+    btn.dataset.canStart = ev.canBreed ? "true" : "false";
     btn.classList.remove("hidden");
     btn.style.display = "flex";
     const lab = btn.querySelector('[data-field="label"]');
@@ -13859,8 +14412,36 @@ function renderBreeding() {
   }
 
   const slotsHost = host.querySelector("#incubator-slots");
-  const cribSlots = stub.incubator?.slots;
-  if (slotsHost && Array.isArray(cribSlots) && cribSlots.length) {
+  const nowMs = Date.now();
+  const cribSlots = slots.map((s) => {
+    if (s.status === "incubating" && s.egg) {
+      const rem = Math.max(0, Math.ceil((s.egg.endsAt - nowMs) / 1000));
+      return {
+        id: s.id,
+        status: rem <= 0 ? "ready" : "incubating",
+        name: `Gen ${s.egg.gen} · шанс ${s.egg.successChance}%`,
+        timer: rem <= 0 ? "Готово к вылуплению!" : `Осталось ${rem}с · гены ${s.egg.avgGene}%`,
+      };
+    }
+    if (s.status === "ready" && s.egg) {
+      return {
+        id: s.id,
+        status: "ready",
+        name: `Gen ${s.egg.gen} · шанс ${s.egg.successChance}%`,
+        timer: "Готово! Нажми «Забрать котёнка»",
+      };
+    }
+    if (s.status === "locked") {
+      return {
+        id: s.id,
+        status: "locked",
+        name: "Закрытое гнездо",
+        timer: `Открыть за ${s.unlockGold || 500} 🐟`,
+      };
+    }
+    return { id: s.id, status: "empty", name: "Пустое гнездо", timer: "Готово к ритуалу" };
+  });
+  if (slotsHost && cribSlots.length) {
     slotsHost.innerHTML = cribSlots
       .map((s) => {
         const status = s.status || "empty";
@@ -13868,11 +14449,11 @@ function renderBreeding() {
         const bg = breedCribBg(status);
         const action = locked ? "unlock" : status === "ready" ? "claim" : status === "incubating" ? "boost" : "assign";
         const actionLabel = locked
-          ? "Скоро"
+          ? "Открыть · 500 🐟"
           : status === "ready"
             ? "Забрать котёнка"
             : status === "incubating"
-              ? "Ускорить"
+              ? "Ускорить · 10 🐟"
               : "Назначить";
         const actionIcon = locked
           ? "lock"
@@ -13881,7 +14462,7 @@ function renderBreeding() {
             : status === "incubating"
               ? "set_meal"
               : "add";
-        const badge = locked ? "Phase 6" : status === "ready" ? "ГОТОВО!" : status === "incubating" ? "Созревание" : "Свободно";
+        const badge = locked ? "Закрыто" : status === "ready" ? "ГОТОВО!" : status === "incubating" ? "Созревание" : "Свободно";
         return `<article class="breed-crib min-w-[280px] w-[280px] snap-center shrink-0 lg:min-w-0 lg:w-auto rounded-lg p-space-sm flex flex-col justify-between shadow-sm relative overflow-hidden ${locked ? "opacity-90" : ""}" data-crib-id="${s.id}" data-status="${status}">
           <img class="breed-crib__bg" alt="" aria-hidden="true" decoding="async" src="${bg}">
           <div class="breed-crib__veil" aria-hidden="true"></div>
