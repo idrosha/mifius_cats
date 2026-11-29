@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Mythfel — Hero Rig & VFX Preview</title>
+  <link rel="stylesheet" href="/styles.css"/>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #2a1f36 0%, #14101b 70%);
+      color: #f4efe6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 32px;
+      gap: 16px;
+    }
+    header {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 214, 130, 0.22);
+      border-radius: 14px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #ffd57e;
+    }
+    .meta {
+      font-size: 13px;
+      color: #c9bfd4;
+    }
+    .arena {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .slot-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(46, 34, 62, 0.85) 0%, rgba(22, 16, 30, 0.95) 100%);
+      border: 1px solid rgba(255, 214, 130, 0.2);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+    .slot-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b9adc8;
+      margin-bottom: 6px;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ground-shadow {
+      position: absolute;
+      bottom: 22px;
+      width: 160px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0) 72%);
+      pointer-events: none;
+    }
+    .rig-host {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      z-index: 2;
+    }
+    .vfx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: visible;
+    }
+
+    /* Status visual overlays: stun = gray, freeze = icy white body + blue frost rim */
+    .status-stun .rig-host { filter: grayscale(0.68) brightness(0.84) contrast(0.96); animation: stunSway 0.95s ease-in-out infinite; }
+    .status-freeze .rig-host { filter: sepia(0.45) hue-rotate(174deg) saturate(1.85) brightness(1.18) drop-shadow(0 0 4px rgba(56, 189, 248, 0.85)); }
+    .status-freeze .mf-rig-bone { animation: none !important; transition: none !important; }
+    .status-poison .rig-host { filter: drop-shadow(0 0 3px rgba(74, 222, 128, 0.85)) drop-shadow(0 0 8px rgba(34, 197, 94, 0.5)); }
+    .status-bleed .rig-host { filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.85)) drop-shadow(0 0 8px rgba(185, 28, 28, 0.5)); }
+    .status-burn .rig-host { filter: drop-shadow(0 0 3px rgba(251, 146, 60, 0.9)) drop-shadow(0 0 9px rgba(234, 88, 12, 0.58)); }
+    .status-shield .rig-host { filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 9px rgba(245, 158, 11, 0.58)); }
+    .vfx-back-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    @keyframes stunSway {
+      0%, 100% { transform: rotate(-0.35deg); }
+      50% { transform: rotate(0.35deg); }
+    }
+    .vfx-status-loop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Centered status sign right on top of the head between ears (stun & freeze) */
+    .vfx-head-sign {
+      position: absolute;
+      left: 50.5%;
+      top: 1.5%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #slotRight .vfx-head-sign {
+      left: 49.5%;
+    }
+    /* Centered torso zone for bleed & poison drops (mirrored cleanly per side) */
+    .vfx-torso-zone {
+      position: absolute;
+      left: 54%;
+      top: 30%;
+      width: 56px;
+      height: 58px;
+      transform: translateX(-50%);
+    }
+    #slotRight .vfx-torso-zone {
+      left: 46%;
+    }
+    .vfx-freeze-sign {
+      font-size: 20px;
+      color: #bae6fd;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
+      animation: crystalGlint 1.3s ease-in-out infinite alternate;
+    }
+    .vfx-body-flake {
+      position: absolute;
+      color: #e0f2fe;
+      text-shadow: 0 0 5px rgba(56, 189, 248, 0.95);
+      animation: flakeTwinkle 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes flakeTwinkle {
+      0% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+      100% { opacity: 0.95; transform: scale(1.1) rotate(25deg); }
+    }
+
+    /* FREEZE: translucent ice-cube prism with light-blue edge around body */
+    .vfx-ice-cube {
+      position: absolute;
+      left: 50%;
+      top: 16%;
+      width: 146px;
+      height: 208px;
+      transform: translateX(-50%);
+      border-radius: 10px;
+      border: 2px solid rgba(125, 211, 252, 0.72);
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.22) 0%, rgba(56, 189, 248, 0.1) 48%, rgba(186, 230, 253, 0.24) 100%);
+      box-shadow: inset 0 0 14px rgba(186, 230, 253, 0.35), 0 0 10px rgba(56, 189, 248, 0.28);
+    }
+
+    /* BURN: small torso sparks/flames that ignite, burn ~2s, fade out in a loop */
+    .vfx-torso-flame {
+      position: absolute;
+      width: 14px;
+      height: 20px;
+      animation: torsoFlameCycle 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 4px rgba(255, 120, 20, 0.8));
+    }
+    @keyframes torsoFlameCycle {
+      0% { transform: scale(0.4) translateY(3px); opacity: 0; }
+      14% { transform: scale(1.02) translateY(0); opacity: 0.94; }
+      35% { transform: scale(0.92, 1.08) translateY(-2px); opacity: 0.9; }
+      55% { transform: scale(1.04, 0.96) translateY(-1px); opacity: 0.86; }
+      70% { transform: scale(0.5) translateY(-5px); opacity: 0; }
+      100% { transform: scale(0.4) translateY(-5px); opacity: 0; }
+    }
+    .vfx-back-fire {
+      position: absolute;
+      left: 50%;
+      bottom: 14%;
+      width: 156px;
+      height: 175px;
+      transform: translateX(-50%);
+      animation: flameFlicker 0.75s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 10px rgba(234, 88, 12, 0.55));
+    }
+    @keyframes flameFlicker {
+      0% { transform: translateX(-50%) translateY(0) scale(0.92, 0.92); opacity: 0.82; }
+      100% { transform: translateX(-50%) translateY(-3px) scale(1.06, 1.08); opacity: 0.98; }
+    }
+    .vfx-ember {
+      position: absolute;
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #ffd166;
+      box-shadow: 0 0 4px #ff6b00;
+      animation: particleRise 1.15s ease-out infinite;
+    }
+
+    /* BLEED: realistic cut wound centered on torso + 2 blood drops */
+    .vfx-wound-svg {
+      position: absolute;
+      left: 50%;
+      top: 39%;
+      width: 58px;
+      height: 34px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+    }
+    .vfx-blood-drop {
+      position: absolute;
+      width: 7px;
+      height: 13px;
+      border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 48%, #450a0a 100%);
+      box-shadow: 0 0 4px rgba(220, 38, 38, 0.65);
+      animation: poisonDrip 3.6s ease-in-out infinite;
+    }
+    @keyframes bloodFall {
+      0% { transform: translateY(0) scale(0.85); opacity: 0.95; }
+      100% { transform: translateY(36px) scale(0.55); opacity: 0; }
+    }
+
+    @keyframes crystalGlint {
+      0% { opacity: 0.65; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* STUN: compact horizontal orbiting halo centered right on top of the head */
+    .vfx-stun-ring {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(255, 224, 110, 0.9);
+      box-shadow: 0 0 6px rgba(255, 200, 60, 0.55);
+      animation: stunSpin 1.4s linear infinite;
+    }
+    .vfx-stun-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fff3b0;
+      box-shadow: 0 0 6px #ffb703, 0 0 10px #ffd166;
+    }
+    @keyframes stunSpin {
+      0% { transform: scaleY(0.34) rotate(0deg); }
+      100% { transform: scaleY(0.34) rotate(360deg); }
+    }
+
+    /* POISON: larger slow black-green venom drops across the body */
+    .vfx-poison-drop {
+      position: absolute;
+      width: 7px;
+      height: 13px;
+      border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+      background: linear-gradient(180deg, #4ade80 0%, #14532d 42%, #09140b 100%);
+      box-shadow: 0 0 4px rgba(34, 197, 94, 0.55);
+      animation: poisonDrip 3.6s ease-in-out infinite;
+    }
+    @keyframes poisonDrip {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.92; }
+      52% { opacity: 0.72; }
+      68% { transform: translateY(20px) scale(0.6); opacity: 0; }
+      100% { transform: translateY(20px) scale(0.6); opacity: 0; }
+    }
+
+    /* SHIELD: centered golden energy barrier */
+    .vfx-shield-dome {
+      position: absolute;
+      left: 50%;
+      top: 14%;
+      width: 156px;
+      height: 212px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 46% 46%;
+      border: 2px solid rgba(255, 218, 100, 0.68);
+      background: radial-gradient(ellipse at 50% 35%, rgba(255, 235, 150, 0.14) 0%, rgba(255, 190, 50, 0.04) 65%, rgba(255, 210, 80, 0.16) 100%);
+      animation: shieldPulse 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes shieldPulse {
+      0% { transform: translateX(-50%) scale(0.98); opacity: 0.7; }
+      100% { transform: translateX(-50%) scale(1.03); opacity: 0.96; }
+    }
+
+    /* BUFF / LIFESTEAL / DEBUFF: arrows across the whole body */
+    .vfx-arrow-up {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-left: 2.2px solid #ffd166;
+      border-top: 2.2px solid #ffd166;
+      transform: rotate(45deg);
+      animation: particleRise 1.15s ease-out infinite;
+    }
+    .vfx-arrow-red {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-left: 2.2px solid #f43f5e;
+      border-top: 2.2px solid #f43f5e;
+      filter: drop-shadow(0 0 4px rgba(244, 63, 94, 0.75));
+      transform: rotate(45deg);
+      animation: particleRise 1.15s ease-out infinite;
+    }
+    .vfx-arrow-down {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-right: 2.2px solid #c084fc;
+      border-bottom: 2.2px solid #c084fc;
+      transform: rotate(45deg);
+      animation: bloodFall 1.15s ease-in infinite;
+    }
+
+    @keyframes particleRise {
+      0% { transform: translateY(8px) scale(0.75); opacity: 0; }
+      25% { opacity: 0.92; }
+      100% { transform: translateY(-42px) scale(1.08); opacity: 0; }
+    }
+    .vfx-stun-stars {
+      position: absolute;
+      top: 12%;
+      font-size: 22px;
+      letter-spacing: 6px;
+      animation: floatUp 1.2s ease-in-out infinite alternate;
+      text-shadow: 0 0 10px rgba(255, 230, 120, 0.9);
+    }
+
+    .vfx-badge {
+      position: absolute;
+      font-size: 22px;
+      font-weight: 700;
+      animation: floatUp 1.1s ease-out forwards;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+    .vfx-ring {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 80px;
+      height: 80px;
+      margin-left: -40px;
+      margin-top: -40px;
+      border-radius: 50%;
+      border: 4px solid #ffd54f;
+      box-shadow: 0 0 24px #ff7043;
+      animation: ringExpand 0.55s ease-out forwards;
+    }
+    .vfx-shield-flash {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 120px;
+      height: 150px;
+      margin-left: -60px;
+      margin-top: -75px;
+      border-radius: 26px 26px 60px 60px;
+      background: radial-gradient(circle, rgba(255,245,157,0.75) 0%, rgba(255,152,0,0.35) 60%, transparent 100%);
+      border: 3px solid #ffe082;
+      animation: shieldFlash 0.48s ease-out forwards;
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    @keyframes shieldFlash {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-42px) scale(1.1); opacity: 0; }
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 214, 130, 0.18);
+      border-radius: 14px;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #ffd57e;
+      min-width: 110px;
+    }
+    button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4efe6;
+      border: 1px solid rgba(255, 214, 130, 0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: rgba(255, 214, 130, 0.18);
+      border-color: #ffd57e;
+    }
+    button.active {
+      background: #e67e22;
+      border-color: #ffe082;
+      color: #1a0f08;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="heroTitle">Mythfel Rig Preview — tank-fire</h1>
+    <div class="meta" id="rigStatus">Загрузка рига...</div>
+  </header>
+
+  <section class="arena">
+    <div class="slot-card" id="slotLeft">
+      <div class="slot-label">Левая сторона арены (facing: right / scaleX(-1))</div>
+      <div class="stage-wrap">
+        <div class="ground-shadow"></div>
+        <div class="vfx-back-layer" id="vfxBackLeft"></div>
+        <div class="rig-host" id="rigLeft"></div>
+        <div class="vfx-layer" id="vfxLeft"></div>
+      </div>
+    </div>
+
+    <div class="slot-card" id="slotRight">
+      <div class="slot-label">Правая сторона арены (facing: left / native)</div>
+      <div class="stage-wrap">
+        <div class="ground-shadow"></div>
+        <div class="vfx-back-layer" id="vfxBackRight"></div>
+        <div class="rig-host" id="rigRight"></div>
+        <div class="vfx-layer" id="vfxRight"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="ctrl-row" id="animButtons">
+      <span class="ctrl-title">Анимации:</span>
+      <button data-clip="idle" class="active">idle</button>
+      <button data-clip="walk">walk</button>
+      <button data-clip="run">run</button>
+      <button data-clip="tank_block">tank_block (блок щитом)</button>
+      <button data-clip="tank_taunt">tank_taunt (провокация)</button>
+      <button data-clip="tank_melee_windup">tank_melee_windup</button>
+      <button data-clip="tank_melee_strike">tank_melee_strike</button>
+      <button data-clip="fighter_melee_windup">fighter_melee_windup</button>
+      <button data-clip="fighter_melee_strike">fighter_melee_strike</button>
+      <button data-clip="fighter_leap_attack">fighter_leap_attack</button>
+      <button data-clip="hit">hit</button>
+      <button data-clip="death">death</button>
+      <button data-clip="victory">victory</button>
+      <button data-clip="defeat">defeat</button>
+    </div>
+
+    <div class="ctrl-row" id="statusButtons">
+      <span class="ctrl-title">Статусы VFX:</span>
+      <button data-status="none" class="active">Нет</button>
+      <button data-status="burn">🔥 burn</button>
+      <button data-status="bleed">🩸 bleed (порез)</button>
+      <button data-status="freeze">❄️ freeze (пауза idle)</button>
+      <button data-status="stun">⚡ stun (серый)</button>
+      <button data-status="poison">☠️ poison</button>
+      <button data-status="lifesteal">🩸 lifesteal</button>
+      <button data-status="shield">🛡️ shield</button>
+      <button data-status="buff">⬆️ buff</button>
+      <button data-status="debuff">⬇️ debuff</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import { loadHeroRigManifest, buildHeroRig } from "/hero-rig.js";
+    import { configureAnimEngine, playClip, startIdle, resetRigToRest } from "/hero-anim-engine.js";
+    import { HERO_CLIPS } from "/hero-anim-clips.js";
+
+    const params = new URLSearchParams(location.search);
+    const heroSlug = params.get("hero") || "tank-fire";
+
+    configureAnimEngine({
+      fxMs: (ms) => ms,
+      getFxToken: () => 0,
+      clips: HERO_CLIPS,
+    });
+
+    const titleEl = document.getElementById("heroTitle");
+    const statusEl = document.getElementById("rigStatus");
+    const slotLeft = document.getElementById("slotLeft");
+    const slotRight = document.getElementById("slotRight");
+    const vfxLeft = document.getElementById("vfxLeft");
+    const vfxRight = document.getElementById("vfxRight");
+    const vfxBackLeft = document.getElementById("vfxBackLeft");
+    const vfxBackRight = document.getElementById("vfxBackRight");
+
+    let rigLeft = null;
+    let rigRight = null;
+
+    function spawnVfx(type) {
+      for (const layer of [vfxLeft, vfxRight]) {
+        if (type === "tank_block") {
+          const el = document.createElement("div");
+          el.className = "vfx-shield-flash";
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 520);
+        } else if (type === "tank_taunt") {
+          const el = document.createElement("div");
+          el.className = "vfx-ring";
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 600);
+        } else if (type === "tank_melee_strike") {
+          const el = document.createElement("div");
+          el.className = "vfx-badge";
+          el.style.left = "45%";
+          el.style.top = "38%";
+          el.textContent = "🔥💥";
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 900);
+        }
+      }
+    }
+
+    async function init() {
+      titleEl.textContent = `Mythfel Rig Preview — ${heroSlug}`;
+      const manifest = await loadHeroRigManifest(`/stitch-assets/cat-heroes/rigs/${heroSlug}/rig.json?t=${Date.now()}`);
+      if (!manifest) {
+        statusEl.textContent = `Ошибка: не найден rig.json для ${heroSlug}`;
+        return;
+      }
+      const boneCount = Object.keys(manifest.bones || {}).length;
+      statusEl.textContent = `Загружен: ${manifest.name?.ru || heroSlug} · костей: ${boneCount} · роль: ${manifest.role}`;
+
+      rigLeft = buildHeroRig(document.getElementById("rigLeft"), manifest, "", {
+        facing: "right",
+        role: manifest.role,
+      });
+      rigRight = buildHeroRig(document.getElementById("rigRight"), manifest, "", {
+        facing: "left",
+        role: manifest.role,
+      });
+
+      startIdle(rigLeft);
+      startIdle(rigRight);
+    }
+
+    document.getElementById("animButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-clip]");
+      if (!btn || !rigLeft || !rigRight) return;
+      if (slotLeft.classList.contains("status-freeze")) return;
+      const clipName = btn.dataset.clip;
+      document.querySelectorAll("#animButtons button").forEach((b) => b.classList.toggle("active", b === btn));
+
+      if (clipName === "idle") {
+        startIdle(rigLeft);
+        startIdle(rigRight);
+      } else {
+        const loop = clipName === "walk" || clipName === "run";
+        playClip(rigLeft, clipName, { loop, returnToIdle: !loop && clipName !== "death" });
+        playClip(rigRight, clipName, { loop, returnToIdle: !loop && clipName !== "death" });
+        spawnVfx(clipName);
+      }
+    });
+
+    document.getElementById("statusButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-status]");
+      if (!btn || !rigLeft || !rigRight) return;
+      const st = btn.dataset.status;
+      document.querySelectorAll("#statusButtons button").forEach((b) => b.classList.toggle("active", b === btn));
+
+      for (const slot of [slotLeft, slotRight]) {
+        slot.className = "slot-card" + (st !== "none" ? ` status-${st}` : "");
+      }
+      for (const bl of [vfxBackLeft, vfxBackRight]) {
+        bl.querySelectorAll(".vfx-status-loop").forEach((el) => el.remove());
+      }
+      for (const layer of [vfxLeft, vfxRight]) {
+        layer.querySelectorAll(".vfx-status-loop").forEach((el) => el.remove());
+        if (st !== "none") {
+          const wrap = document.createElement("div");
+          wrap.className = "vfx-status-loop";
+          if (st === "burn") {
+            const tf = (left, top, delay) =>
+              `<svg class="vfx-torso-flame" style="left:${left};top:${top};animation-delay:${delay}" viewBox="0 0 24 34" fill="none">` +
+              `<path d="M12 2 C17 11, 22 16, 20 25 C19 30, 16 32, 12 32 C8 32, 5 30, 4 25 C2 16, 7 11, 12 2 Z" fill="rgba(249,115,22,0.92)"/>` +
+              `<path d="M12 11 C15 17, 17 20, 16 26 C15.5 29, 14 30, 12 30 C10 30, 8.5 29, 8 26 C7 20, 9 17, 12 11 Z" fill="rgba(253,224,71,0.95)"/>` +
+              `</svg>`;
+            wrap.innerHTML =
+              '<div class="vfx-torso-zone">' +
+              tf("20%", "14%", "0s") +
+              tf("62%", "24%", "1.2s") +
+              tf("40%", "44%", "2.4s") +
+              "</div>";
+          } else if (st === "stun") {
+            wrap.innerHTML =
+              '<div class="vfx-head-sign"><div class="vfx-stun-ring">' +
+              '<span class="vfx-stun-spark" style="left:11.5px;top:-2.5px"></span>' +
+              '<span class="vfx-stun-spark" style="left:-1px;bottom:3.5px"></span>' +
+              '<span class="vfx-stun-spark" style="right:-1px;bottom:3.5px"></span>' +
+              "</div></div>";
+          } else if (st === "bleed") {
+            wrap.innerHTML =
+              '<div class="vfx-torso-zone">' +
+              '<span class="vfx-blood-drop" style="left:24%;top:18%;animation-delay:0s"></span>' +
+              '<span class="vfx-blood-drop" style="left:66%;top:28%;animation-delay:1.2s"></span>' +
+              '<span class="vfx-blood-drop" style="left:44%;top:48%;animation-delay:2.4s"></span>' +
+              "</div>";
+          } else if (st === "freeze") {
+            wrap.innerHTML =
+              '<div class="vfx-head-sign"><div class="vfx-freeze-sign">❄</div></div>' +
+              '<span class="vfx-body-flake" style="left:43%;top:32%;font-size:11px;animation-delay:0s">❄</span>' +
+              '<span class="vfx-body-flake" style="left:55%;top:36%;font-size:9px;animation-delay:0.4s">❄</span>' +
+              '<span class="vfx-body-flake" style="left:49%;top:46%;font-size:12px;animation-delay:0.8s">❄</span>' +
+              '<span class="vfx-body-flake" style="left:42%;top:56%;font-size:9px;animation-delay:1.1s">❄</span>' +
+              '<span class="vfx-body-flake" style="left:56%;top:60%;font-size:10px;animation-delay:0.25s">❄</span>' +
+              '<span class="vfx-body-flake" style="left:47%;top:70%;font-size:10px;animation-delay:1.4s">❄</span>';
+          } else if (st === "poison") {
+            wrap.innerHTML =
+              '<div class="vfx-torso-zone">' +
+              '<span class="vfx-poison-drop" style="left:24%;top:18%;animation-delay:0s"></span>' +
+              '<span class="vfx-poison-drop" style="left:66%;top:28%;animation-delay:1.2s"></span>' +
+              '<span class="vfx-poison-drop" style="left:44%;top:48%;animation-delay:2.4s"></span>' +
+              "</div>";
+          } else if (st === "lifesteal") {
+            wrap.innerHTML =
+              '<span class="vfx-arrow-red" style="left:45%;top:34%;animation-delay:0s"></span>' +
+              '<span class="vfx-arrow-red" style="left:54%;top:42%;animation-delay:0.25s"></span>' +
+              '<span class="vfx-arrow-red" style="left:47%;top:54%;animation-delay:0.5s"></span>' +
+              '<span class="vfx-arrow-red" style="left:53%;top:66%;animation-delay:0.75s"></span>' +
+              '<span class="vfx-arrow-red" style="left:44%;top:74%;animation-delay:0.95s"></span>';
+          } else if (st === "shield") {
+            wrap.innerHTML =
+              '<div class="vfx-torso-zone" style="display:flex;align-items:center;justify-content:center">' +
+              '<svg width="32" height="36" viewBox="0 0 32 36" fill="none" style="animation:crystalGlint 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px rgba(250,204,21,0.8))">' +
+              '<path d="M16 2 L29 7 V17 C29 25 23 31 16 34 C9 31 3 25 3 17 V7 Z" fill="rgba(253,224,71,0.22)" stroke="rgba(254,240,138,0.9)" stroke-width="2"/>' +
+              "</svg>" +
+              "</div>";
+          } else if (st === "buff") {
+            wrap.innerHTML =
+              '<span class="vfx-arrow-up" style="left:45%;top:34%;animation-delay:0s"></span>' +
+              '<span class="vfx-arrow-up" style="left:54%;top:42%;animation-delay:0.22s"></span>' +
+              '<span class="vfx-arrow-up" style="left:47%;top:54%;animation-delay:0.44s"></span>' +
+              '<span class="vfx-arrow-up" style="left:53%;top:66%;animation-delay:0.66s"></span>' +
+              '<span class="vfx-arrow-up" style="left:44%;top:74%;animation-delay:0.88s"></span>';
+          } else if (st === "debuff") {
+            wrap.innerHTML =
+              '<span class="vfx-arrow-down" style="left:45%;top:28%;animation-delay:0s"></span>' +
+              '<span class="vfx-arrow-down" style="left:54%;top:36%;animation-delay:0.22s"></span>' +
+              '<span class="vfx-arrow-down" style="left:47%;top:48%;animation-delay:0.44s"></span>' +
+              '<span class="vfx-arrow-down" style="left:53%;top:58%;animation-delay:0.66s"></span>' +
+              '<span class="vfx-arrow-down" style="left:44%;top:66%;animation-delay:0.88s"></span>';
+          }
+          layer.appendChild(wrap);
+        }
+      }
+
+      if (st === "freeze" || st === "stun") {
+        resetRigToRest(rigLeft);
+        resetRigToRest(rigRight);
+        if (st === "freeze") {
+          for (const r of [rigLeft, rigRight]) {
+            r.root.getAnimations?.({ subtree: true }).forEach((a) => a.cancel());
+          }
+        }
+      } else {
+        startIdle(rigLeft);
+        startIdle(rigRight);
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

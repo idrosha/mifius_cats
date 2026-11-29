@@ -8,6 +8,8 @@
  * - Zero external dependencies.
  */
 
+import { resolveProceduralPart } from "./hero-part-renderer.js";
+
 export const RIG_CANVAS_DEFAULT = [512, 512];
 export const RIG_ORIGIN_DEFAULT = [256, 300];
 export const RIG_ROOT_BASE_PATH = "/stitch-assets/cat-heroes/rigs";
@@ -53,6 +55,9 @@ function normalizeBaseUrl(url) {
 
 function resolvePartUrl(baseUrl, src) {
   if (!src) return "";
+  if (typeof src === "string" && src.startsWith("procedural:")) {
+    return resolveProceduralPart(src) || "";
+  }
   if (/^(https?:)?\/\/|^\/|^data:/.test(src)) return src;
   return `${normalizeBaseUrl(baseUrl)}${src}`;
 }
@@ -256,6 +261,12 @@ export function buildHeroRig(container, manifest, fallbackCutoutSrc, opts = {}) 
       img.src = resolvePartUrl(baseUrl, def.src);
       img.style.zIndex = String(z);
 
+      // Optional CSS clip-path for slicing anatomical parts directly from a shared high-detail sprite.
+      if (typeof def.clipPath === "string" && def.clipPath) {
+        img.style.clipPath = def.clipPath;
+        img.style.objectFit = "contain";
+      }
+
       // Optional cropped sub-rect [x, y, w, h] in 512×512 logical canvas coords.
       if (Array.isArray(def.rect) && def.rect.length === 4) {
         const [rx, ry, rw, rh] = def.rect.map(Number);
@@ -334,6 +345,39 @@ export function buildHeroRig(container, manifest, fallbackCutoutSrc, opts = {}) 
     role,
     setFacing(desiredFace) {
       applyFacing(desiredFace, undefined);
+    },
+    /**
+     * Dynamically equip or unequip visual gear layers (armor, helmet, cape, weapons) on the rig.
+     * @param {Record<string, string|null|undefined>} gearMap - Map of bone/slot name (e.g. `weapon_main`, `weapon_off`, `cape`, `armor_torso`, `helmet`) to sprite URL (or null/"" to hide/restore default).
+     */
+    applyEquipment(gearMap = {}) {
+      if (!gearMap || typeof gearMap !== "object") return;
+      for (const [slotName, spriteSrc] of Object.entries(gearMap)) {
+        const boneEl = bones[slotName];
+        if (!boneEl) continue;
+        let img = boneEl.querySelector(":scope > img.mf-rig-part");
+        if (!spriteSrc) {
+          const fallbackSrc = manifest.bones?.[slotName]?.src;
+          if (fallbackSrc && img) {
+            img.src = resolvePartUrl(baseUrl, fallbackSrc);
+            img.style.display = "";
+          } else if (img) {
+            img.style.display = "none";
+          }
+          continue;
+        }
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "mf-rig-part";
+          img.alt = "";
+          img.draggable = false;
+          img.decoding = "async";
+          img.style.zIndex = String(boneMeta[slotName]?.z ?? 0);
+          boneEl.appendChild(img);
+        }
+        img.style.display = "";
+        img.src = resolvePartUrl(baseUrl, spriteSrc);
+      }
     },
     destroy() {
       root.remove();

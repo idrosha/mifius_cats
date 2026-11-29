@@ -12,6 +12,24 @@
 const RIG_STATES = new WeakMap();
 const ACTIVE_RIGS = new Set();
 
+/**
+ * Item bones = equipment / held objects. Animation of these is disabled for MVP:
+ * they keep their static rest pose (armor, gloves, boots, weapons, shields, cape, quiver).
+ */
+const STATIC_ITEM_BONE_NAMES = new Set([
+  "weapon_main",
+  "weapon_off",
+  "back_prop",
+  "cape",
+  "helmet",
+]);
+const STATIC_ITEM_BONE_PREFIXES = ["armor_", "glove_", "boot_"];
+
+export function isStaticItemBone(name) {
+  if (STATIC_ITEM_BONE_NAMES.has(name)) return true;
+  return STATIC_ITEM_BONE_PREFIXES.some((p) => name.startsWith(p));
+}
+
 let _fxMs = (ms) => Math.max(40, Math.round(ms));
 let _getFxToken = () => 0;
 let _clipRegistry = Object.create(null);
@@ -80,14 +98,14 @@ function restPoseForBone(rig, boneName) {
   };
 }
 
-function normalizeKeyframe(kf, fallbackOpacity = 1) {
+function normalizeKeyframe(kf, fallbackOpacity = 1, mirrorX = 1) {
   const sx = kf.scaleX ?? kf.scale ?? 1;
   const sy = kf.scaleY ?? kf.scale ?? 1;
   return {
     t: Math.max(0, Math.min(1, Number(kf.t) || 0)),
-    x: Number(kf.x) || 0,
+    x: (Number(kf.x) || 0) * mirrorX,
     y: Number(kf.y) || 0,
-    rot: Number(kf.rot) || 0,
+    rot: (Number(kf.rot) || 0) * mirrorX,
     scaleX: Number(sx),
     scaleY: Number(sy),
     opacity: typeof kf.opacity === "number" ? kf.opacity : fallbackOpacity,
@@ -296,16 +314,25 @@ export function playClip(rig, clipOrName, opts = {}) {
 
   const builtTracks = new Map();
   const animatedBones = new Set();
+  // Clips are authored in canonical left-facing coordinates by default (`x < 0` forward, `+rot` arm forward).
+  // Clips may declare `authoredFacing: "right"`. Mirror `x`/`rot` only when the rig's native art direction
+  // differs from the direction the clip was authored for.
+  const rigNativeFacing = rig.manifest?.facing === "right" ? "right" : "left";
+  const clipAuthoredFacing = clip.authoredFacing === "right" ? "right" : "left";
+  const mirrorX = rigNativeFacing === clipAuthoredFacing ? 1 : -1;
 
   // Build WAAPI keyframes for every bone present in both clip and rig.
+  // Item bones (weapons, shields, capes, armor, gloves, boots) are STATIC for now:
+  // they stay in their rest pose and only follow the body bones they are parented to.
   for (const [boneName, rawKeys] of Object.entries(clip.bones)) {
+    if (isStaticItemBone(boneName)) continue;
     const boneEl = rig.bones[boneName];
     if (!boneEl || !Array.isArray(rawKeys) || !rawKeys.length) continue;
 
     const rest = restPoseForBone(rig, boneName);
     const startPose = prevPoses.get(boneName) || rest;
     const sorted = rawKeys
-      .map((kf) => normalizeKeyframe(kf, rest.opacity))
+      .map((kf) => normalizeKeyframe(kf, rest.opacity, mirrorX))
       .sort((a, b) => a.t - b.t);
 
     const track = [];

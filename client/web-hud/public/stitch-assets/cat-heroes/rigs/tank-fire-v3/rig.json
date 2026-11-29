@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "role": "tank",
+  "element": "fire",
+  "breed": "somali_ginger_cartoon",
+  "heroId": "tank-fire-v3",
+  "name": {
+    "ru": "Мультяшный рыжий кот-танк v3 (студийный спрайт-лист)",
+    "en": "Cartoon Ginger Cat Tank v3 (Modular Sprite Sheet)"
+  },
+  "canvas": [512, 512],
+  "facing": "right",
+  "origin": [262, 304],
+  "bones": {
+    "root": { "parent": null, "pivot": [262, 486], "z": 0 },
+    "cape": { "parent": "root", "pivot": [262, 174], "z": 2 },
+    "pelvis": {
+      "parent": "root",
+      "pivot": [268, 294],
+      "z": 12,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/pelvis.png"
+    },
+    "armor_pelvis": { "parent": "pelvis", "pivot": [268, 294], "z": 13 },
+    "tail": {
+      "parent": "pelvis",
+      "pivot": [218, 310],
+      "z": 4,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/tail.png"
+    },
+    "leg_back_up": {
+      "parent": "pelvis",
+      "pivot": [294, 324],
+      "z": 8,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/leg_back_up.png"
+    },
+    "boot_thigh_back": { "parent": "leg_back_up", "pivot": [294, 358], "z": 9 },
+    "leg_back_low": {
+      "parent": "leg_back_up",
+      "pivot": [322, 396],
+      "z": 9,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/leg_back_low.png"
+    },
+    "boot_back": { "parent": "leg_back_low", "pivot": [322, 436], "z": 10 },
+    "leg_front_up": {
+      "parent": "pelvis",
+      "pivot": [244, 326],
+      "z": 10,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/leg_front_up.png"
+    },
+    "boot_thigh_front": { "parent": "leg_front_up", "pivot": [244, 360], "z": 11 },
+    "leg_front_low": {
+      "parent": "leg_front_up",
+      "pivot": [248, 396],
+      "z": 11,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/leg_front_low.png"
+    },
+    "boot_front": { "parent": "leg_front_low", "pivot": [248, 436], "z": 12 },
+    "torso": {
+      "parent": "pelvis",
+      "pivot": [262, 282],
+      "z": 14,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/torso.png"
+    },
+    "armor_torso": { "parent": "torso", "pivot": [262, 224], "z": 16 },
+    "arm_back_up": {
+      "parent": "torso",
+      "pivot": [316, 188],
+      "z": 7,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/arm_back_up.png"
+    },
+    "armor_arm_back_up": { "parent": "arm_back_up", "pivot": [316, 194], "z": 8 },
+    "arm_back_low": {
+      "parent": "arm_back_up",
+      "pivot": [326, 252],
+      "z": 8,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/arm_back_low.png"
+    },
+    "armor_arm_back_low": { "parent": "arm_back_low", "pivot": [326, 276], "z": 9 },
+    "paw_back": {
+      "parent": "arm_back_low",
+      "pivot": [322, 306],
+      "z": 9,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/paw_back.png"
+    },
+    "glove_back": { "parent": "paw_back", "pivot": [322, 316], "z": 10 },
+    "weapon_off": { "parent": "paw_back", "pivot": [332, 312], "z": 11 },
+    "arm_front_up": {
+      "parent": "torso",
+      "pivot": [210, 186],
+      "z": 17,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/arm_front_up.png"
+    },
+    "armor_arm_front_up": { "parent": "arm_front_up", "pivot": [210, 194], "z": 18 },
+    "arm_front_low": {
+      "parent": "arm_front_up",
+      "pivot": [200, 250],
+      "z": 18,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/arm_front_low.png"
+    },
+    "armor_arm_front_low": { "parent": "arm_front_low", "pivot": [200, 274], "z": 19 },
+    "weapon_main": { "parent": "arm_front_low", "pivot": [206, 314], "z": 19 },
+    "paw_front": {
+      "parent": "arm_front_low",
+      "pivot": [206, 306],
+      "z": 20,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/paw_front.png"
+    },
+    "glove_front": { "parent": "paw_front", "pivot": [206, 316], "z": 21 },
+    "head": {
+      "parent": "torso",
+      "pivot": [266, 182],
+      "z": 22,
+      "src": "/stitch-assets/cat-heroes/rigs/tank-fire-v3/parts/head.png"
+    },
+    "helmet": { "parent": "head", "pivot": [266, 128], "z": 23 }
+  }
+}
