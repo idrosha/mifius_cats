@@ -5,17 +5,147 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Мифиус</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #110d0b; color: #eae1db; font-family: system-ui, sans-serif; }
-    main { min-height: 100%; display: grid; place-items: center; padding: 1.5rem; text-align: center; }
-    p { opacity: 0.75; max-width: 28rem; }
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0; height: 100%;
+      background: #110d0b;
+      color: #eae1db;
+      font-family: "Nunito Sans", system-ui, sans-serif;
+    }
+    main {
+      min-height: 100%;
+      box-sizing: border-box;
+      padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.35rem; margin: 0; letter-spacing: 0.04em; color: #fdba45; }
+    p { margin: 0; line-height: 1.45; opacity: 0.9; }
+    code, .url {
+      display: block;
+      margin-top: 0.35rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.5rem;
+      background: rgba(255,255,255,0.06);
+      word-break: break-all;
+      font-size: 0.78rem;
+    }
+    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 0.55rem;
+      padding: 0.85rem 1.1rem;
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .primary { background: #fdba45; color: #1a1208; }
+    .ghost { background: rgba(255,255,255,0.08); color: #eae1db; }
+    .spin {
+      width: 1.5rem; height: 1.5rem; border-radius: 50%;
+      border: 2.5px solid rgba(234,225,219,.28);
+      border-top-color: #fdba45;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .muted { opacity: 0.65; font-size: 0.85rem; }
+    #err { display: none; }
+    #err.show { display: block; }
+    #boot.hide { display: none; }
   </style>
+  <script src="./config.js"></script>
 </head>
 <body>
   <main>
-    <div>
-      <h1>Мифиус</h1>
-      <p>WebView shell. Live HUD loads from <code>WEB_APP_URL</code> (Capacitor <code>server.url</code>).</p>
+    <div id="boot">
+      <div class="spin" aria-hidden="true"></div>
+      <h1 style="margin-top:1rem">Мифиус</h1>
+      <p class="muted">Открываем игру…</p>
+      <p class="url" id="bootUrl"></p>
+    </div>
+    <div id="err">
+      <h1>Не удалось открыть сервер</h1>
+      <p>Приложение установлено, но WebView не загрузил живой HUD. Обычно это мёртвый/недоступный <code>WEB_APP_URL</code> (tunnel) или сеть блокирует хост.</p>
+      <p class="url" id="errUrl"></p>
+      <p class="muted" id="errDetail"></p>
+      <div class="row">
+        <button class="primary" type="button" id="btnRetry">Повторить</button>
+        <button class="ghost" type="button" id="btnCopy">Копировать URL</button>
+      </div>
+      <p class="muted">Пересборка: <code>WEB_APP_URL=https://…amvera.io/ npm run build:apk</code></p>
     </div>
   </main>
+  <script>
+    (function () {
+      var cfg = window.MYTHFEL_SHELL || {};
+      var url = String(cfg.webAppUrl || "").trim();
+      var boot = document.getElementById("boot");
+      var err = document.getElementById("err");
+      var bootUrl = document.getElementById("bootUrl");
+      var errUrl = document.getElementById("errUrl");
+      var errDetail = document.getElementById("errDetail");
+
+      function showError(detail) {
+        boot.classList.add("hide");
+        err.classList.add("show");
+        errUrl.textContent = url || "(WEB_APP_URL не задан)";
+        errDetail.textContent = detail || "";
+      }
+
+      function go() {
+        if (!/^https:\/\//i.test(url)) {
+          showError("Нужен https:// URL живого HUD (Amvera).");
+          return;
+        }
+        bootUrl.textContent = url;
+        // Probe then navigate — avoids silent black WebView on dead hosts.
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+        fetch(url, {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store",
+          signal: ctrl && ctrl.signal,
+        }).then(function (res) {
+          clearTimeout(t);
+          if (!res.ok) {
+            showError("HTTP " + res.status + " от сервера.");
+            return;
+          }
+          window.location.replace(url);
+        }).catch(function (e) {
+          clearTimeout(t);
+          // CORS may block fetch even when navigation would work — try navigate anyway after note.
+          var msg = (e && e.name === "AbortError") ? "Таймаут 12с." : String((e && e.message) || e || "network error");
+          // Soft fallback: still attempt navigation (some CDNs block CORS preflight for WebView fetch).
+          try {
+            window.location.replace(url);
+            setTimeout(function () {
+              // If still here, navigation failed / stayed on shell.
+              showError(msg + " Навигация не завершилась.");
+            }, 4000);
+          } catch (navErr) {
+            showError(msg);
+          }
+        });
+      }
+
+      document.getElementById("btnRetry").onclick = function () {
+        err.classList.remove("show");
+        boot.classList.remove("hide");
+        go();
+      };
+      document.getElementById("btnCopy").onclick = function () {
+        if (navigator.clipboard && url) navigator.clipboard.writeText(url);
+      };
+      go();
+    })();
+  </script>
 </body>
 </html>

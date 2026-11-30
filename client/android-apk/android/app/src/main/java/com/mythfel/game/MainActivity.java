@@ -3,6 +3,8 @@ package com.mythfel.game;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.WebView;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -10,13 +12,17 @@ import com.getcapacitor.BridgeActivity;
 
 /**
  * Immersive game shell: edge-to-edge WebView, portrait + landscape via manifest.
- * Live HUD comes from Capacitor server.url (HTTPS WEB_APP_URL).
+ * Live HUD is opened by local www/ shell (config.js → WEB_APP_URL) so a dead
+ * remote host shows an error page instead of a silent black screen.
  */
 public class MainActivity extends BridgeActivity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
+    SplashScreen.installSplashScreen(this);
     super.onCreate(savedInstanceState);
     applyImmersive();
+    // Keep WebView debugging available for `chrome://inspect` on debug builds.
+    WebView.setWebContentsDebuggingEnabled(true);
   }
 
   @Override

@@ -16,7 +16,14 @@ SSOT: `docs/FULL-SPEC.md` §0 · §1.1 · §6 · `docs/mvp-beta-release.md` §3 
 adb install -r ../../artifacts/android-apk/mythfel-mvp-debug.apk
 ```
 
-Or copy `artifacts/android-apk/mythfel-mvp-debug.apk` to the phone and open it (allow unknown sources).
+Or download from the PR branch:
+
+https://raw.githubusercontent.com/idrosha/mifius_cats/cursor/mvp-android-apk-a3be/artifacts/android-apk/mythfel-mvp-debug.apk
+
+Copy to the phone and open it (allow unknown sources).
+
+### Black screen / «Не удалось открыть сервер»
+APK first boots a **local** shell (not silent black), then opens `WEB_APP_URL`. If you still see a black game or the error page, the phone cannot reach the baked HTTPS HUD (dead tunnel / blocked host). Rebuild with the live **Amvera** URL and reinstall.
 
 ## Rebuild
 
