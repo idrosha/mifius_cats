@@ -39,6 +39,15 @@ apps/mobile-capacitor/ios/
 local.properties
 .capacitor/
 
+# Capacitor Android packaging (client/android-apk)
+client/android-apk/node_modules/
+client/android-apk/android/local.properties
+client/android-apk/android/.gradle/
+client/android-apk/android/**/build/
+client/android-apk/android/app/build/
+client/android-apk/capacitor.config.json
+client/android-apk/.web-app-url
+
 # Local toolchain (portable node, asset opt staging)
 client/web-hud/.tools/
 

@@ -67,7 +67,7 @@ Welcome to the first beta slice of **Mythfel**, a 3v3 turn-based cat card battle
 |---|---|---|---|
 | **Web** | `client/web-hud` (Docker / Amvera HTTPS) с `MVP_BETA=1` | Device / логин + привязка Email | Web checkout / sandbox (отдельная задача провайдера) |
 | **Telegram Bot + Mini App** | `telegram-bot.mjs` (`BOT_TOKEN` + `WEB_APP_URL`) + `telegram-auth.mjs` (`initData` HMAC-SHA256) | Авто-логин `tg_<id>` + привязка Email; deep-link `/start duel_<code>` → `?duel=<code>` | Telegram Stars (подключается отдельной задачей вне SSOT) |
-| **Android APK (телефоны + планшеты)** | Единый клиент (Unity URP 2D §9 или Capacitor WebView-обёртка поверх `WEB_APP_URL`) с `applicationId = com.mythfel.game`, portrait + landscape адаптив (`D-065`), minSdk 24, targetSdk 35, signed APK/AAB | Device ID + Email link (общий аккаунт с TG/Web) | Google Play Billing (отдельная задача интеграции; server receipt verify) |
+| **Android APK (телефоны + планшеты)** | Capacitor WebView-обёртка поверх `WEB_APP_URL` — `client/android-apk/` (`applicationId = com.mythfel.game`, portrait + landscape `D-065`, minSdk 24, targetSdk 35). Сборка/install: `client/android-apk/README.md`. Артефакт: `artifacts/android-apk/mythfel-mvp-debug.apk`. Unity URP §9 — отдельный трек | Device ID + Email link (общий аккаунт с TG/Web) | Google Play Billing (отдельная задача интеграции; server receipt verify) |
 | **iOS (TestFlight / App Store)** | Тот же проект (`bundleId = com.mythfel.game`), universal iPhone + iPad, ATS HTTPS к общему backend, архив Xcode → TestFlight beta | Sign in / Device + Email link (общий аккаунт) | StoreKit / App Store IAP (отдельная задача; server receipt verify) |
 
 ### Чеклист сборки Android APK / iOS TestFlight (следующий шаг после Web/TG smoke)

@@ -1,0 +1,224 @@
+{
+  "HUD_URL": "http://127.0.0.1:8088/",
+  "failed": 0,
+  "report": [
+    {
+      "viewport": {
+        "name": "p360",
+        "width": 360,
+        "height": 740,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "metrics": {
+        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "docW": 360,
+        "docH": 740,
+        "scrollW": 360,
+        "overflowX": 0,
+        "appH": 642,
+        "appW": 360,
+        "navH": 98,
+        "navVisible": true,
+        "portraitMQ": true,
+        "minTouch": 40,
+        "sampleCount": 10,
+        "bodyReady": true
+      },
+      "checks": [
+        {
+          "name": "viewport-meta-device-width",
+          "pass": true,
+          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+        },
+        {
+          "name": "no-severe-h-overflow",
+          "pass": true,
+          "detail": "overflowX=0"
+        },
+        {
+          "name": "app-fills-width",
+          "pass": true,
+          "detail": "appW=360"
+        },
+        {
+          "name": "portrait-mq",
+          "pass": true,
+          "detail": "portraitMQ=true"
+        },
+        {
+          "name": "touch-or-nav-present",
+          "pass": true,
+          "detail": "nav=true samples=10"
+        },
+        {
+          "name": "min-touch-ge-40",
+          "pass": true,
+          "detail": "minTouch=40"
+        }
+      ],
+      "shot": "/agent/repos/mir_games/artifacts/android-apk/mobile-fit/p360.png"
+    },
+    {
+      "viewport": {
+        "name": "p390",
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "metrics": {
+        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "docW": 390,
+        "docH": 844,
+        "scrollW": 390,
+        "overflowX": 0,
+        "appH": 746,
+        "appW": 390,
+        "navH": 98,
+        "navVisible": true,
+        "portraitMQ": true,
+        "minTouch": 40,
+        "sampleCount": 10,
+        "bodyReady": true
+      },
+      "checks": [
+        {
+          "name": "viewport-meta-device-width",
+          "pass": true,
+          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+        },
+        {
+          "name": "no-severe-h-overflow",
+          "pass": true,
+          "detail": "overflowX=0"
+        },
+        {
+          "name": "app-fills-width",
+          "pass": true,
+          "detail": "appW=390"
+        },
+        {
+          "name": "portrait-mq",
+          "pass": true,
+          "detail": "portraitMQ=true"
+        },
+        {
+          "name": "touch-or-nav-present",
+          "pass": true,
+          "detail": "nav=true samples=10"
+        },
+        {
+          "name": "min-touch-ge-40",
+          "pass": true,
+          "detail": "minTouch=40"
+        }
+      ],
+      "shot": "/agent/repos/mir_games/artifacts/android-apk/mobile-fit/p390.png"
+    },
+    {
+      "viewport": {
+        "name": "p430",
+        "width": 430,
+        "height": 932,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "metrics": {
+        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "docW": 430,
+        "docH": 932,
+        "scrollW": 430,
+        "overflowX": 0,
+        "appH": 834,
+        "appW": 430,
+        "navH": 98,
+        "navVisible": true,
+        "portraitMQ": true,
+        "minTouch": 40,
+        "sampleCount": 10,
+        "bodyReady": true
+      },
+      "checks": [
+        {
+          "name": "viewport-meta-device-width",
+          "pass": true,
+          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+        },
+        {
+          "name": "no-severe-h-overflow",
+          "pass": true,
+          "detail": "overflowX=0"
+        },
+        {
+          "name": "app-fills-width",
+          "pass": true,
+          "detail": "appW=430"
+        },
+        {
+          "name": "portrait-mq",
+          "pass": true,
+          "detail": "portraitMQ=true"
+        },
+        {
+          "name": "touch-or-nav-present",
+          "pass": true,
+          "detail": "nav=true samples=10"
+        },
+        {
+          "name": "min-touch-ge-40",
+          "pass": true,
+          "detail": "minTouch=40"
+        }
+      ],
+      "shot": "/agent/repos/mir_games/artifacts/android-apk/mobile-fit/p430.png"
+    },
+    {
+      "viewport": {
+        "name": "l844",
+        "width": 844,
+        "height": 390,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "metrics": {
+        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "docW": 844,
+        "docH": 390,
+        "scrollW": 844,
+        "overflowX": 0,
+        "appH": 348,
+        "appW": 844,
+        "navH": 42,
+        "navVisible": true,
+        "portraitMQ": false,
+        "minTouch": 28,
+        "sampleCount": 10,
+        "bodyReady": true
+      },
+      "checks": [
+        {
+          "name": "viewport-meta-device-width",
+          "pass": true,
+          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+        },
+        {
+          "name": "no-severe-h-overflow",
+          "pass": true,
+          "detail": "overflowX=0"
+        },
+        {
+          "name": "app-fills-width",
+          "pass": true,
+          "detail": "appW=844"
+        },
+        {
+          "name": "touch-or-nav-present",
+          "pass": true,
+          "detail": "nav=true samples=10"
+        }
+      ],
+      "shot": "/agent/repos/mir_games/artifacts/android-apk/mobile-fit/l844.png"
+    }
+  ]
+}
