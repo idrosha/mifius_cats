@@ -21420,13 +21420,21 @@ function stopPvpSearchTick() {
   state.pvpSearchStartedAt = 0;
 }
 
-/** Android APK local host (?apk_local=1) — stubs only, PvP bots only. */
+/** Android APK local host (?apk_local=1 / loopback apkhost) — stubs only, PvP bots only. */
 function isApkLocal() {
   try {
     const q = new URLSearchParams(location.search);
     if (q.get("apk_local") === "1" || q.get("apk_local") === "true") return true;
+    if (location.hostname === "127.0.0.1" && String(location.port) === "18765") return true;
   } catch (_) {}
   return false;
+}
+
+/** Phone/APK chrome hook for CSS (D-068 · web-hud-mobile). */
+function applyApkLocalChrome() {
+  if (!isApkLocal()) return;
+  document.documentElement.classList.add("apk-local");
+  document.body?.classList?.add("apk-local");
 }
 
 function loadPvpBotMmStub() {
@@ -23698,6 +23706,7 @@ function syncOrientGate() {
 }
 
 async function main() {
+  applyApkLocalChrome();
   window.mythfelNavigate = navigate;
   window.mythfelStartYard = startYard;
   window.mythfelStartPractice = startPractice;

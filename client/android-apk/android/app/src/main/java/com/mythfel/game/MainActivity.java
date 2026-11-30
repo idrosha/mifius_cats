@@ -77,7 +77,7 @@ public class MainActivity extends BridgeActivity {
       File www = new File(data, "www");
       File content = new File(data, "content");
       File fixtures = new File(data, "fixtures");
-      File marker = new File(data, ".assets_v3");
+      File marker = new File(data, ".assets_v5");
       if (!marker.exists() || !www.isDirectory() || !content.isDirectory()) {
         Log.i(TAG, "extracting assets…");
         if (data.exists()) {

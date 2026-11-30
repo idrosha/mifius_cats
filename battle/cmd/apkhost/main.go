@@ -44,13 +44,14 @@ func main() {
 	}
 
 	s := &server{
-		cat:       cat,
-		battles:   map[string]*sim.Battle{},
-		byMatchID: map[string]string{},
-		store:     replay.NewStore(),
-		userID:    "local_smoke",
-		fixtures:  fix,
-		www:       www,
+		cat:         cat,
+		battles:     map[string]*sim.Battle{},
+		byMatchID:   map[string]string{},
+		store:       replay.NewStore(),
+		userID:      "local_smoke",
+		fixtures:    fix,
+		www:         www,
+		contentRoot: root,
 	}
 
 	mux := http.NewServeMux()
@@ -96,15 +97,16 @@ func withCORS(next http.Handler) http.Handler {
 }
 
 type server struct {
-	cat       *content.Catalog
-	mu        sync.Mutex
-	battles   map[string]*sim.Battle
-	byMatchID map[string]string
-	store     *replay.Store
-	userID    string
-	seq       atomic.Uint64
-	fixtures  string
-	www       string
+	cat         *content.Catalog
+	mu          sync.Mutex
+	battles     map[string]*sim.Battle
+	byMatchID   map[string]string
+	store       *replay.Store
+	userID      string
+	seq         atomic.Uint64
+	fixtures    string
+	www         string
+	contentRoot string
 }
 
 type createPvEReq struct {
@@ -159,6 +161,15 @@ func (s *server) static(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		http.ServeFile(w, r, filepath.Join(s.www, "index.html"))
+		return
+	}
+	// HUD boot: web-hud server.mjs maps /loc.json → content/i18n/ru_en.json
+	if path == "/loc.json" {
+		loc := filepath.Join(s.contentRoot, "i18n", "ru_en.json")
+		if _, err := os.Stat(loc); err != nil {
+			loc = filepath.Join(s.www, "loc.json")
+		}
+		http.ServeFile(w, r, loc)
 		return
 	}
 	fs := http.FileServer(http.Dir(s.www))

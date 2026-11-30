@@ -1,5 +1,5 @@
 {
-  "HUD_URL": "http://127.0.0.1:8088/",
+  "HUD_URL": "http://127.0.0.1:18765/?apk_local=1&mvp_beta=1/",
   "failed": 0,
   "report": [
     {
@@ -11,25 +11,25 @@
         "hasTouch": true
       },
       "metrics": {
-        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "vpMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
         "docW": 360,
         "docH": 740,
         "scrollW": 360,
         "overflowX": 0,
-        "appH": 642,
+        "appH": 685,
         "appW": 360,
-        "navH": 98,
+        "navH": 55,
         "navVisible": true,
         "portraitMQ": true,
         "minTouch": 40,
-        "sampleCount": 10,
+        "sampleCount": 9,
         "bodyReady": true
       },
       "checks": [
         {
           "name": "viewport-meta-device-width",
           "pass": true,
-          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+          "detail": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         },
         {
           "name": "no-severe-h-overflow",
@@ -49,7 +49,7 @@
         {
           "name": "touch-or-nav-present",
           "pass": true,
-          "detail": "nav=true samples=10"
+          "detail": "nav=true samples=9"
         },
         {
           "name": "min-touch-ge-40",
@@ -68,25 +68,25 @@
         "hasTouch": true
       },
       "metrics": {
-        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "vpMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
         "docW": 390,
         "docH": 844,
         "scrollW": 390,
         "overflowX": 0,
-        "appH": 746,
+        "appH": 789,
         "appW": 390,
-        "navH": 98,
+        "navH": 55,
         "navVisible": true,
         "portraitMQ": true,
         "minTouch": 40,
-        "sampleCount": 10,
+        "sampleCount": 9,
         "bodyReady": true
       },
       "checks": [
         {
           "name": "viewport-meta-device-width",
           "pass": true,
-          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+          "detail": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         },
         {
           "name": "no-severe-h-overflow",
@@ -106,7 +106,7 @@
         {
           "name": "touch-or-nav-present",
           "pass": true,
-          "detail": "nav=true samples=10"
+          "detail": "nav=true samples=9"
         },
         {
           "name": "min-touch-ge-40",
@@ -125,25 +125,25 @@
         "hasTouch": true
       },
       "metrics": {
-        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "vpMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
         "docW": 430,
         "docH": 932,
         "scrollW": 430,
         "overflowX": 0,
-        "appH": 834,
+        "appH": 877,
         "appW": 430,
-        "navH": 98,
+        "navH": 55,
         "navVisible": true,
         "portraitMQ": true,
         "minTouch": 40,
-        "sampleCount": 10,
+        "sampleCount": 9,
         "bodyReady": true
       },
       "checks": [
         {
           "name": "viewport-meta-device-width",
           "pass": true,
-          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+          "detail": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         },
         {
           "name": "no-severe-h-overflow",
@@ -163,7 +163,7 @@
         {
           "name": "touch-or-nav-present",
           "pass": true,
-          "detail": "nav=true samples=10"
+          "detail": "nav=true samples=9"
         },
         {
           "name": "min-touch-ge-40",
@@ -182,25 +182,25 @@
         "hasTouch": true
       },
       "metrics": {
-        "vpMeta": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+        "vpMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
         "docW": 844,
         "docH": 390,
         "scrollW": 844,
         "overflowX": 0,
-        "appH": 348,
+        "appH": 349,
         "appW": 844,
-        "navH": 42,
+        "navH": 41,
         "navVisible": true,
         "portraitMQ": false,
-        "minTouch": 28,
-        "sampleCount": 10,
+        "minTouch": 30,
+        "sampleCount": 9,
         "bodyReady": true
       },
       "checks": [
         {
           "name": "viewport-meta-device-width",
           "pass": true,
-          "detail": "width=device-width, initial-scale=1.0, viewport-fit=cover"
+          "detail": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         },
         {
           "name": "no-severe-h-overflow",
@@ -215,7 +215,7 @@
         {
           "name": "touch-or-nav-present",
           "pass": true,
-          "detail": "nav=true samples=10"
+          "detail": "nav=true samples=9"
         }
       ],
       "shot": "/agent/repos/mir_games/artifacts/android-apk/mobile-fit/l844.png"

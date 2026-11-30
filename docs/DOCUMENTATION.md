@@ -15,6 +15,7 @@
 | Роли агентов / анти-waste | `docs/AGENTS.md` | orchestrator |
 | Как запускать | `ЗАПУСК.md` | — |
 | UI IA / nav | `docs/nav-ia.md`, stitch docs | `web-hud` / `stitch` |
+| Phone / APK HUD density | `docs/skills/web-hud-mobile.md` (`D-068`) | `web-hud` |
 
 Конфликт: **FULL-SPEC > wiki > код-комменты**. Код не SSOT.
 

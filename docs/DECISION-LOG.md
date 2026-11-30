@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-068 · 2026-11-30 · Phone/APK mobile density + no brand strip
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation / process; IA unchanged — D-025 / D-065)
+- **Owner:** Andrew · web-hud
+- **Patches:** docs/skills/web-hud-mobile.md; PHONE/APK CSS in `client/web-hud/public/styles.css`; Android `AppTheme` dark NoActionBar
+
+### Context
+MVP Android APK (Capacitor) показывал белую системную полосу с «Мифиус» (Light ActionBar) и desktop-scale HUD на телефоне. Нужна плотность как у mobile auto-battler эталона (Axie Infinity — **только UX density**, без бренда/арта/крипты) при сохранении Mythfel дизайна и nav IA.
+
+### Decision
+1. Android shell: dark `Theme.AppCompat.NoActionBar` + splash/bg `#110D0B` — без ActionBar-title «Мифиус».
+2. Phone ≤767px portrait + `html.apk-local` / `body.apk-local`: скрыть `.mythfel-brand`, компактные tabs+settings, rem-scale 14px, stack сеток/aside — **без** смены `NAV` / `#appNav` IA.
+3. Агентный процесс: skill `docs/skills/web-hud-mobile.md` (роль `web-hud`).
+
+### Consequences
+Дальнейшие экранные правки мобилки — только PHONE/APK CSS (+ skill DoD), не второй nav и не Unity.
+
 ## D-067 · 2026-11-27 · MVP Beta Nav IA slice + экран News (поверх D-033)
 
 - **Status:** Accepted

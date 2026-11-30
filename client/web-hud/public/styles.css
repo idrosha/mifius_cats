@@ -11801,29 +11801,110 @@ html, body {
 }
 
 /* ============================================================================
- * PHONE PORTRAIT (<= 767px wide, portrait) — D-036 superseded.
- * Same forms and IA as landscape; only scale/layout changes:
- * - #app fills the height under a compact header (no 16:9 stage, no rotate gate);
- * - header: brand + chrome on row 1, scrollable tabs on row 2;
- * - smaller type, gaps and paddings; multi-column grids collapse to 2 columns;
- * - each screen scrolls inside its own panel (no clipped content).
- * Loaded last on purpose: overrides the tablet portrait block (<= 768px).
+ * PHONE + APK mobile shell (D-065 / D-068 · docs/skills/web-hud-mobile.md)
+ * Density etalon: Axie Infinity *mobile UX only* (thumb targets, full-bleed phone
+ * chrome). Brand/art/crypto of Axie — never. NAV IA unchanged (D-025).
+ * Loaded last on purpose.
  * ============================================================================ */
-@media (max-width: 767px) and (orientation: portrait) {
+
+/* Narrow phone (any orientation) + APK WebView: scale rem root so Stitch/desktop
+   paddings read as phone UI, not a shrunk laptop page. */
+@media (max-width: 767px) {
+  html {
+    font-size: 14px;
+  }
   :root {
-    --mythfel-chrome-stack: 7rem;
     --mf-gap: 0.3rem;
     --mf-pad: 0.4rem;
+    --mf-touch-min: 44px;
+  }
+  .stitch-view .max-w-7xl,
+  .stitch-view .max-w-6xl,
+  .stitch-view .max-w-5xl,
+  .stitch-view .max-w-4xl,
+  .stitch-view [class*="max-w-7xl"],
+  .stitch-view [class*="max-w-6xl"],
+  .stitch-view [class*="max-w-5xl"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .stitch-view .w-96,
+  .stitch-view .w-80,
+  .stitch-view .w-72,
+  .stitch-view .min-w-\[20rem\],
+  .stitch-view .min-w-\[24rem\] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* APK local stub: force phone chrome even if WebView MQ is quirky (D-068). */
+html.apk-local {
+  font-size: 14px;
+}
+html.apk-local body:not(.mythfel-login),
+body.apk-local:not(.mythfel-login) {
+  --mythfel-chrome-stack: 4.75rem;
+  --mf-touch-min: 44px;
+}
+html.apk-local .mythfel-brand,
+body.apk-local .mythfel-brand {
+  display: none !important;
+}
+html.apk-local .mythfel-social,
+html.apk-local .mythfel-nav-rank,
+html.apk-local #liveopsPill,
+html.apk-local #battlePill,
+body.apk-local .mythfel-social,
+body.apk-local .mythfel-nav-rank,
+body.apk-local #liveopsPill,
+body.apk-local #battlePill {
+  display: none !important;
+}
+html.apk-local .mythfel-nav-top,
+body.apk-local .mythfel-nav-top {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "tabs chrome" !important;
+  gap: 0.18rem 0.35rem !important;
+  padding: 0.2rem max(0.4rem, var(--safe-right)) 0.15rem max(0.4rem, var(--safe-left)) !important;
+}
+html.apk-local .mythfel-primary,
+body.apk-local .mythfel-primary {
+  grid-area: tabs;
+  width: 100%;
+  justify-self: stretch;
+  justify-content: flex-start;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+html.apk-local #app,
+body.apk-local #app {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  :root {
+    --mythfel-chrome-stack: 4.6rem;
+    --mf-gap: 0.28rem;
+    --mf-pad: 0.35rem;
     --mf-fs-xs: 9.5px;
     --mf-fs-sm: 10.5px;
     --mf-fs-md: 11.5px;
     --mf-fs-lg: 13px;
     --mf-fs-xl: 16px;
     /* APK / phone WebView: Axie-like thumb density without changing NAV IA (D-025). */
-    --mf-touch-min: 40px;
+    --mf-touch-min: 44px;
   }
   body:not(.mythfel-login) {
-    --mythfel-chrome-stack: 7.4rem;
+    --mythfel-chrome-stack: 5rem;
+  }
+  html.apk-local body:not(.mythfel-login),
+  body.apk-local:not(.mythfel-login) {
+    --mythfel-chrome-stack: 4.75rem;
   }
 
   /* Shell & stage */
@@ -11850,23 +11931,16 @@ html, body {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Compact header: row 1 brand + chrome, row 2 scrollable primary tabs */
+  /* Tabs + settings only — no brand «Мифиус» strip (D-068). */
   .mythfel-nav-top {
     grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-template-areas:
-      "brand chrome"
-      "tabs tabs" !important;
-    gap: 0.22rem 0.4rem !important;
-    padding: 0.25rem max(0.45rem, var(--safe-right)) 0.2rem max(0.45rem, var(--safe-left)) !important;
+    grid-template-areas: "tabs chrome" !important;
+    gap: 0.18rem 0.35rem !important;
+    padding: 0.2rem max(0.4rem, var(--safe-right)) 0.15rem max(0.4rem, var(--safe-left)) !important;
   }
   .mythfel-brand {
-    padding: 0.15rem 0.2rem;
-    gap: 0.35rem;
-    min-height: var(--mf-touch-min);
+    display: none !important;
   }
-  .mythfel-brand-mark { width: 1.7rem; height: 1.7rem; font-size: 0.9rem; }
-  .mythfel-brand-text strong { font-size: 0.85rem; }
-  .mythfel-brand-text span,
   .mythfel-social,
   .mythfel-nav-rank,
   #liveopsPill,
@@ -11881,7 +11955,7 @@ html, body {
     overflow-x: auto;
     flex-wrap: nowrap;
     gap: 0.2rem;
-    padding: 0.15rem 0;
+    padding: 0.1rem 0;
     -webkit-overflow-scrolling: touch;
   }
   .mythfel-primary button {
@@ -12059,6 +12133,44 @@ html, body {
   }
   .mf-news-grid {
     grid-template-columns: 1fr !important;
+  }
+
+  /* Pass / shop / collection / combat lobby: stack desktop side-by-side shells */
+  #viewPass > main,
+  #viewShop > main,
+  #viewCollection > main,
+  #viewHome > main,
+  #viewPve > main,
+  #viewPvp > main,
+  #viewPractice > main,
+  #viewNews > main {
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+  #viewPass .lg\:flex-row,
+  #viewShop .lg\:flex-row,
+  #viewCollection .lg\:flex-row,
+  #viewPve .lg\:flex-row,
+  #viewPvp .lg\:flex-row {
+    flex-direction: column !important;
+  }
+  #viewPass aside,
+  #viewShop aside,
+  #viewCollection aside {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  /* Attack hand / fight tray: keep cards thumb-reachable */
+  #viewPracticeFight .mf-attack-hand,
+  #viewPvpFight .mf-attack-hand,
+  #viewPracticeFight .mf-atk-card,
+  #viewPvpFight .mf-atk-card {
+    max-width: 100%;
+  }
+  #viewPracticeFight .mf-atk-card--compose,
+  #viewPvpFight .mf-atk-card--compose {
+    width: min(7.2rem, 28vw) !important;
   }
 }
 

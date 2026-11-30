@@ -30,6 +30,8 @@ console.log("copy web-hud public → assets/mythfel/www");
 cpSync(join(repo, "client", "web-hud", "public"), join(assetsMythfel, "www"), { recursive: true });
 console.log("copy content → assets/mythfel/content");
 cpSync(join(repo, "content"), join(assetsMythfel, "content"), { recursive: true });
+// HUD boot fetches /loc.json (server.mjs alias of content/i18n/ru_en.json).
+cpSync(join(repo, "content", "i18n", "ru_en.json"), join(assetsMythfel, "www", "loc.json"));
 console.log("copy fixtures");
 cpSync(join(root, "native-host", "fixtures"), join(assetsMythfel, "fixtures"), { recursive: true });
 
