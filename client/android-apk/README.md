@@ -1,6 +1,8 @@
 # Mythfel / Мифиус — Android APK (Capacitor WebView)
 
-Thin HTTPS WebView shell over the live web-hud (`WEB_APP_URL`).  
+Default build = **local stub APK**: in-process Go `apkhost` on `127.0.0.1:18765` serves the HUD + battle sim + fixtures.  
+PvE = real battle/devapi. **PvP = bots only** (`apk_local=1`, human MM disabled).
+
 SSOT: `docs/FULL-SPEC.md` §0 · §1.1 · §6 · `docs/mvp-beta-release.md` §3 · `D-012` · `D-065` · `D-066`.
 
 | | |
@@ -8,7 +10,7 @@ SSOT: `docs/FULL-SPEC.md` §0 · §1.1 · §6 · `docs/mvp-beta-release.md` §3 
 | **applicationId** | `com.mythfel.game` |
 | **minSdk / targetSdk** | 24 / 35 |
 | **Orientation** | portrait + landscape |
-| **Content** | remote HTTPS HUD only (no bundled game UI) |
+| **Default content** | local stub host (no Amvera required) |
 
 ## Install (device / emulator)
 
@@ -29,23 +31,29 @@ APK first boots a **local** shell (not silent black), then opens `WEB_APP_URL`. 
 
 Needs Node 20+, JDK 17+, Android SDK (`ANDROID_HOME`) with `platforms;android-35` + `build-tools;35.0.0`.
 
-`WEB_APP_URL` must be the **live Amvera / prod HTTPS HUD** (same as Telegram Mini App). Debug APKs built against ephemeral tunnels die when the tunnel dies — always rebuild with the real URL before distributing.
+### Local stub (default — works offline on phone)
 
 ```bash
 cd client/android-apk
 npm ci
 export ANDROID_HOME=/path/to/android-sdk
-export WEB_APP_URL='https://YOUR-LIVE-HUD.amvera.io/'   # HTTPS only, trailing slash ok
 npm run build:apk
-# → artifacts/android-apk/mythfel-mvp-debug.apk
+# → artifacts/android-apk/mythfel-mvp-debug.apk  (versionName 0.1.2-local-stub)
 ```
 
-Mobile-fit smoke (local HUD, no APK install required):
+Needs Go 1.22+ on the build machine (`prepare-local-stub` cross-compiles `battle/cmd/apkhost` for arm64 / arm / x86_64).
+
+### Remote Amvera HUD (optional)
+
+```bash
+LOCAL_STUB=0 WEB_APP_URL='https://YOUR-LIVE-HUD.amvera.io/' npm run build:apk
+```
+
+Mobile-fit smoke (desktop Chrome, no APK):
 
 ```bash
 # with ./qa/run-web-hud.sh already on :8088
 HUD_URL=http://127.0.0.1:8088/ node scripts/mobile-fit-smoke.mjs
-# → artifacts/android-apk/mobile-fit/{p360,p390,p430,l844}.png + report.json
 ```
 
 First-time Android platform (already committed after `cap add`):

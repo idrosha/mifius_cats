@@ -21420,7 +21420,21 @@ function stopPvpSearchTick() {
   state.pvpSearchStartedAt = 0;
 }
 
+/** Android APK local host (?apk_local=1) — stubs only, PvP bots only. */
+function isApkLocal() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("apk_local") === "1" || q.get("apk_local") === "true") return true;
+  } catch (_) {}
+  return false;
+}
+
 function loadPvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    return;
+  }
   try {
     const raw = localStorage.getItem("mythfel_sl_pvp_bot_mm");
     if (raw === "0" || raw === "false") state.pvpBotMmStub = false;
@@ -21560,6 +21574,13 @@ async function cancelPvpSearch() {
 }
 
 function togglePvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    syncPvpBotMmToggleUi();
+    toast("APK local: PvP только с ботами");
+    return;
+  }
   state.pvpBotMmStub = !state.pvpBotMmStub;
   persistPvpBotMmStub();
   syncPvpBotMmToggleUi();

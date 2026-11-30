@@ -1,0 +1,455 @@
+{
+  "version": "1",
+  "class_mods": {
+    "element_advantage": 0.15,
+    "element_disadvantage": 0.15,
+    "kinship": 0.1,
+    "roles": [
+      "tank",
+      "fighter",
+      "assassin",
+      "mage",
+      "ranger",
+      "support"
+    ],
+    "elements": [
+      "fire",
+      "water",
+      "grass",
+      "bolt",
+      "stone",
+      "ice"
+    ],
+    "strong_vs": {
+      "fire": [
+        "grass",
+        "ice"
+      ],
+      "water": [
+        "fire",
+        "stone"
+      ],
+      "grass": [
+        "water",
+        "stone"
+      ],
+      "bolt": [
+        "water",
+        "ice"
+      ],
+      "stone": [
+        "bolt",
+        "fire"
+      ],
+      "ice": [
+        "grass",
+        "stone"
+      ]
+    },
+    "weak_vs": {
+      "fire": [
+        "water",
+        "stone"
+      ],
+      "water": [
+        "grass",
+        "bolt"
+      ],
+      "grass": [
+        "fire",
+        "ice"
+      ],
+      "bolt": [
+        "stone",
+        "grass"
+      ],
+      "stone": [
+        "water",
+        "grass"
+      ],
+      "ice": [
+        "fire",
+        "bolt"
+      ]
+    }
+  },
+  "energy_table": {
+    "rows": [
+      {
+        "turn_min": 1,
+        "turn_max": 1,
+        "first": {
+          "energy": 1,
+          "draw": 3
+        },
+        "second": {
+          "energy": 2,
+          "draw": 4
+        }
+      },
+      {
+        "turn_min": 2,
+        "turn_max": 3,
+        "first": {
+          "energy": 2,
+          "draw": 4
+        },
+        "second": {
+          "energy": 3,
+          "draw": 4
+        }
+      },
+      {
+        "turn_min": 4,
+        "turn_max": null,
+        "first": {
+          "energy": 3,
+          "draw": 5
+        },
+        "second": {
+          "energy": 3,
+          "draw": 5
+        }
+      }
+    ]
+  },
+  "milk_thresholds": {
+    "drops_per_burst": 3,
+    "draw_bonus_every_nth_burst": 2,
+    "burst_bonus_energy": 1
+  },
+  "mouse_hour": {
+    "start_turn": 10,
+    "max_hp_decay": 1
+  },
+  "limits": {
+    "pve_per_day_free": 3,
+    "pvp_per_day_free": 5,
+    "pass_multiplier": 2,
+    "pve_unlock_n": 3,
+    "pve_fatigue_sec": 420,
+    "pve_fatigue_stub": true,
+    "raid_attempts_weekly": 3,
+    "raid_weekly_lock": true,
+    "raid_soft_wipe_cap": 5,
+    "battle_turn_sec": 60,
+    "pve_per_day_pass_mvp": 4,
+    "pvp_per_day_pass_mvp": 10,
+    "pass_cat_xp_multiplier": 2,
+    "ads_enabled": false,
+    "shop_gacha_enabled": false,
+    "replays_max": 10
+  },
+  "pity": {
+    "soft": 50,
+    "hard": 80
+  },
+  "shop": {
+    "offer_kinds": [
+      "yarn",
+      "gacha_jar",
+      "pass",
+      "battle_potion",
+      "slot_expand",
+      "common_cat"
+    ],
+    "offers": [
+      {
+        "offer_id": "yarn_small",
+        "kind": "yarn"
+      },
+      {
+        "offer_id": "yarn_donate_pack",
+        "kind": "yarn"
+      },
+      {
+        "offer_id": "jar_common",
+        "kind": "gacha_jar"
+      },
+      {
+        "offer_id": "pass_season",
+        "kind": "pass"
+      },
+      {
+        "offer_id": "slot_expand_1",
+        "kind": "slot_expand"
+      },
+      {
+        "offer_id": "shop_cat_tank_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_tank_stone_a",
+        "price_fish": 800,
+        "role": "tank",
+        "variant": "a",
+        "deck": [
+          "card_shop_tank_stone_a_muzzle",
+          "card_shop_tank_stone_a_headwear",
+          "card_shop_tank_stone_a_back",
+          "card_shop_tank_stone_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_tank_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_tank_stone_b",
+        "price_fish": 850,
+        "role": "tank",
+        "variant": "b",
+        "deck": [
+          "card_shop_tank_stone_b_muzzle",
+          "card_shop_tank_stone_b_headwear",
+          "card_shop_tank_stone_b_back",
+          "card_shop_tank_stone_b_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_fighter_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_fighter_fire_a",
+        "price_fish": 800,
+        "role": "fighter",
+        "variant": "a",
+        "deck": [
+          "card_shop_fighter_fire_a_muzzle",
+          "card_shop_fighter_fire_a_headwear",
+          "card_shop_fighter_fire_a_back",
+          "card_shop_fighter_fire_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_fighter_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_fighter_fire_b",
+        "price_fish": 850,
+        "role": "fighter",
+        "variant": "b",
+        "deck": [
+          "card_shop_fighter_fire_b_muzzle",
+          "card_shop_fighter_fire_b_headwear",
+          "card_shop_fighter_fire_b_back",
+          "card_shop_fighter_fire_b_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_assassin_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_assassin_bolt_a",
+        "price_fish": 900,
+        "role": "assassin",
+        "variant": "a",
+        "deck": [
+          "card_shop_assassin_bolt_a_muzzle",
+          "card_shop_assassin_bolt_a_headwear",
+          "card_shop_assassin_bolt_a_back",
+          "card_shop_assassin_bolt_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_assassin_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_assassin_bolt_b",
+        "price_fish": 950,
+        "role": "assassin",
+        "variant": "b",
+        "deck": [
+          "card_shop_assassin_bolt_b_muzzle",
+          "card_shop_assassin_bolt_b_headwear",
+          "card_shop_assassin_bolt_b_back",
+          "card_shop_assassin_bolt_b_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_ranger_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_ranger_grass_a",
+        "price_fish": 900,
+        "role": "ranger",
+        "variant": "a",
+        "deck": [
+          "card_shop_ranger_grass_a_muzzle",
+          "card_shop_ranger_grass_a_headwear",
+          "card_shop_ranger_grass_a_back",
+          "card_shop_ranger_grass_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_ranger_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_ranger_grass_b",
+        "price_fish": 950,
+        "role": "ranger",
+        "variant": "b",
+        "deck": [
+          "card_shop_ranger_grass_b_muzzle",
+          "card_shop_ranger_grass_b_headwear",
+          "card_shop_ranger_grass_b_back",
+          "card_shop_ranger_grass_b_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_mage_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_mage_fire_a",
+        "price_fish": 900,
+        "role": "mage",
+        "variant": "a",
+        "deck": [
+          "card_shop_mage_fire_a_muzzle",
+          "card_shop_mage_fire_a_headwear",
+          "card_shop_mage_fire_a_back",
+          "card_shop_mage_fire_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_mage_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_mage_ice_b",
+        "price_fish": 950,
+        "role": "mage",
+        "variant": "b",
+        "deck": [
+          "card_shop_mage_ice_b_muzzle",
+          "card_shop_mage_ice_b_headwear",
+          "card_shop_mage_ice_b_back",
+          "card_shop_mage_ice_b_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_support_common_a",
+        "kind": "common_cat",
+        "template_id": "shop_support_water_a",
+        "price_fish": 800,
+        "role": "support",
+        "variant": "a",
+        "deck": [
+          "card_shop_support_water_a_muzzle",
+          "card_shop_support_water_a_headwear",
+          "card_shop_support_water_a_back",
+          "card_shop_support_water_a_tail"
+        ]
+      },
+      {
+        "offer_id": "shop_cat_support_common_b",
+        "kind": "common_cat",
+        "template_id": "shop_support_water_b",
+        "price_fish": 850,
+        "role": "support",
+        "variant": "b",
+        "deck": [
+          "card_shop_support_water_b_muzzle",
+          "card_shop_support_water_b_headwear",
+          "card_shop_support_water_b_back",
+          "card_shop_support_water_b_tail"
+        ]
+      }
+    ]
+  },
+  "season": {
+    "id": "mvp_beta_s1",
+    "name_ru": "Сезон I · MVP Beta",
+    "name_en": "Season I · MVP Beta",
+    "duration_days": 28,
+    "soft_cap_pendant_bow_rarity": false,
+    "soft_decay_factor": 0.25,
+    "mmr_baseline": 1200,
+    "prizes": [
+      {
+        "tier": "top_1",
+        "rank_min": 1,
+        "rank_max": 1,
+        "title_ru": "Топ 1",
+        "title_en": "Top 1",
+        "reward_ru": "Титул чемпиона + золотая рамка + эксклюзивный кот/скин + 2 500 MIFOUS + 500 Пряжи",
+        "reward_en": "Champion title + gold frame + exclusive cat/skin + 2,500 MIFOUS + 500 Yarn",
+        "fish": 2500,
+        "yarn": 500,
+        "medals": 200
+      },
+      {
+        "tier": "top_2_10",
+        "rank_min": 2,
+        "rank_max": 10,
+        "title_ru": "Топ 2–10",
+        "title_en": "Top 2–10",
+        "reward_ru": "Рамка сезона + редкий кот/скин + 1 200 MIFOUS + 200 Пряжи",
+        "reward_en": "Season frame + rarer cat/skin + 1,200 MIFOUS + 200 Yarn",
+        "fish": 1200,
+        "yarn": 200,
+        "medals": 120
+      },
+      {
+        "tier": "top_11_100",
+        "rank_min": 11,
+        "rank_max": 100,
+        "title_ru": "Топ 11–100",
+        "title_en": "Top 11–100",
+        "reward_ru": "Рамка аватара + 600 MIFOUS + 60 медалей",
+        "reward_en": "Avatar border + 600 MIFOUS + 60 medals",
+        "fish": 600,
+        "yarn": 0,
+        "medals": 60
+      },
+      {
+        "tier": "top_101_1000",
+        "rank_min": 101,
+        "rank_max": 1000,
+        "title_ru": "Топ 101–1000",
+        "title_en": "Top 101–1000",
+        "reward_ru": "300 MIFOUS + 30 медалей",
+        "reward_en": "300 MIFOUS + 30 medals",
+        "fish": 300,
+        "yarn": 0,
+        "medals": 30
+      },
+      {
+        "tier": "participation",
+        "rank_min": 0,
+        "rank_max": 0,
+        "min_ranked_wins": 5,
+        "title_ru": "Участие (5+ побед)",
+        "title_en": "Participation (5+ wins)",
+        "reward_ru": "150 MIFOUS + значок сезона",
+        "reward_en": "150 MIFOUS + season badge",
+        "fish": 150,
+        "yarn": 0,
+        "medals": 10
+      }
+    ]
+  },
+  "daily_quests": [
+    {
+      "quest_id": "dq_pve_1",
+      "kind": "pve_battle",
+      "target": 1,
+      "reward_fish": 50,
+      "reward_pass_xp": 200,
+      "title_ru": "Пройти 1 бой в Мифмире (PvE)",
+      "title_en": "Complete 1 Mythmir PvE battle"
+    },
+    {
+      "quest_id": "dq_pvp_1",
+      "kind": "pvp_battle",
+      "target": 1,
+      "reward_fish": 60,
+      "reward_pass_xp": 250,
+      "title_ru": "Сыграть 1 бой на Арене (PvP)",
+      "title_en": "Play 1 Arena PvP battle"
+    },
+    {
+      "quest_id": "dq_practice_1",
+      "kind": "any_battle",
+      "target": 2,
+      "reward_fish": 40,
+      "reward_pass_xp": 150,
+      "title_ru": "Сыграть 2 любых боя 3v3",
+      "title_en": "Play any 2 3v3 battles"
+    }
+  ],
+  "feature_flags": {
+    "mvp_beta": true,
+    "clan_boss_gameplay": false,
+    "farm_gameplay": false,
+    "nursery_gameplay": false,
+    "arena_soft_cap_rarity": false
+  }
+}
