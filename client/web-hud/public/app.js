@@ -4296,7 +4296,7 @@ function renderDungeonTeamPicker() {
         if (!c) return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -4410,7 +4410,7 @@ function renderDungeonSquadStrip() {
     const role = c && typeof homeCatRole === "function" ? homeCatRole(c) : "";
     const art = c
       ? (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-        `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`
+        `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
     const lvl = c?.level != null ? c.level : "—";
@@ -5507,6 +5507,7 @@ function renderPveYardChapter() {
 }
 
 function renderYard() {
+  ensureOriginMobileChrome();
   const eyebrow = $("yardEyebrow");
   const title = $("yardTitle");
   const lead = $("yardLead");
@@ -5518,6 +5519,7 @@ function renderYard() {
   renderUnlockProgress();
   renderPveYardChapter();
   renderPveYardSquad();
+  syncOriginDockActive();
   const banner = $("tutorialBanner");
   if (!banner) return;
   if (state.tutorial) {
@@ -5595,7 +5597,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c" : "";
+    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -5675,7 +5677,7 @@ function renderPveYardTeamPicker() {
         }
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -6436,7 +6438,7 @@ function formationDisplayForTemplate(tid, fallbackName) {
   const art =
     (typeof catHeroArt === "function" && catHeroArt(tid)) ||
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel1`;
   return {
     name: hero?.short || fallbackName || tid,
     role,
@@ -7304,7 +7306,7 @@ function raidBattleRoleBadge(s) {
 function raidBattleCatArt(tid) {
   if (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[tid]) return CAT_HERO_BATTLE_ART[tid];
   if (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) return CAT_HERO_ART[tid];
-  return "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c";
+  return "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1";
 }
 
 /** Stitch legion-12 battle board: columns L→R = тыл → даль → штурм → авангард. */
@@ -7750,7 +7752,7 @@ function renderRaidFormationEditor() {
   const v = validateRaidComposition();
   const artFor = (tid) =>
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel1`;
   lanes.innerHTML = "";
   const tip = document.createElement("p");
   tip.className = "meta formation-tip";
@@ -8650,6 +8652,7 @@ function bindShopCatalogOnce() {
 }
 
 function renderShop() {
+  ensureOriginMobileChrome();
   const eyebrow = $("shopEyebrow");
   if (eyebrow) eyebrow.textContent = t("hub.tab.shop");
   const lead = $("shopLead");
@@ -8668,6 +8671,7 @@ function renderShop() {
   const curCat = $("viewShop")?.dataset.shopCat || defaultShopCat;
   const blockedMvpCats = new Set(["breed", "armor", "chests", "weapons"]);
   setShopCategory(isMvpBeta() && blockedMvpCats.has(curCat) ? "heroes" : curCat);
+  syncOriginDockActive();
   const passCard = $("viewShop")?.querySelector('[data-sku="pass_buy"]');
   if (passCard && state.passOwned) {
     for (const btn of passCard.querySelectorAll(".shop-cart-add, .shop-buy-btn")) {
@@ -10105,10 +10109,10 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
   shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=gear18c",
   shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=gear18c",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
   shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=gear18c",
   shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=gear18c",
   shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=gear18c",
@@ -10121,19 +10125,19 @@ const CAT_HERO_ART = {
   shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=gear18c",
   shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=gear18c",
   shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=gear18c",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=gear18c",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
   shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=rgba3",
   shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=rgba3",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
   shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=rgba3",
   shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=rgba3",
   shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=rgba3",
@@ -10146,29 +10150,29 @@ const CAT_HERO_BATTLE_ART = {
   shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=rgba3",
   shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=rgba3",
   shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=rgba3",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=rgba3",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
-  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
-  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
-  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
+  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
+  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
 };
 
 /** Lobby JPG + battle WebP fallbacks when primary cutout 404s. */
 const PRACTICE_DUMMY_ART_FALLBACKS = {
   bot_practice_tank_a: [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
     "/stitch-assets/dojo/dummy-oak-knight.webp",
   ],
   bot_practice_fighter_a: [
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
     "/stitch-assets/dojo/dummy-straw-berserk.webp",
   ],
   bot_practice_support_a: [
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
     "/stitch-assets/dojo/dummy-stone-totem.webp",
   ],
 };
@@ -10270,48 +10274,48 @@ const MONSTER_BATTLE_BY_ROLE = {
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
     // *-faceleft = flopped toward cats (board-right faces left). Native-left originals unchanged.
-    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=cel1"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=faceleft3"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=cel1"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=faceleft2"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=cel1"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=faceleft2"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=cel1"],
   },
   wolves: {
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel1"],
     // Andrew: no separate «Волк-клык»; ice archer cutout is Волк-лучник (ranger only).
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=faceleft2"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel1"],
     // Original already faces left; faceleft rebake faced right.
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=faceleft2"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=cel1"],
   },
   red_dogs: {
     // Ch3: all four use left-facing authored files (no faceleft for tank/fighter — rebakes faced wrong).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=faceleft3"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=faceleft3"],
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=cel1"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=cel1"],
     // Andrew: drop Алый убийца; Пёс-искромёт art = assassin role.
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=faceleft2"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=cel1"],
   },
   zombies: {
     // Ch4: butcher fighter + poison assassin; pitboss original (faceleft rebake faced wrong).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1"],
     fighter: [
-      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=faceleft2",
-      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2",
+      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=cel1",
+      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1",
     ],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=faceleft3"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=cel1"],
   },
   ghosts: {
     // Ch5: shield+flail / scimitar cape / shaman staff; banner-sword pitboss.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=faceleft2"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel1"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel1"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel1"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -13671,8 +13675,10 @@ function centerPassTrackOnCurrent() {
 }
 
 function renderPass() {
+  ensureOriginMobileChrome();
   ensurePassClaimState();
   bindPassInteractions();
+  syncOriginDockActive();
 
   // Painted Stitch form has no wireframe hosts — skip when absent.
   const eyebrow = $("passEyebrow");
@@ -15353,7 +15359,7 @@ function victoryCatCards() {
       };
     const meta = VICTORY_SLOT_META[visualPos];
     const isMvp = !!meta?.mvp;
-    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
     const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
     const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
     const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
@@ -15462,7 +15468,7 @@ function victoryEnemyShowcaseCards() {
       catHeroArt(tid) ||
       (PRACTICE_DUMMY_ART_FALLBACKS[tid] || [])[0] ||
       battleUnitArt(u) ||
-      "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+      "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
     const roleRu = CAT_ROLE_RU[u.role] || u.role || "ГЕРОЙ";
     return {
       id: tid || u.id,
@@ -15790,7 +15796,7 @@ function renderPvpVictory() {
         const role = hero?.role || starterMeta(tid).role;
         const el = practiceElementOf(hero || { templateId: tid }) || starterMeta(tid).element;
         const name = hero?.name || catSheetName({ templateId: tid });
-        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
         const mvp = idx === 1 ? ` class="is-mvp"` : "";
         const badge = idx === 1 ? `<span class="col-badge">MVP матча</span>` : "";
         return `<li${mvp} data-vic-tid="${tid}">
@@ -19601,7 +19607,7 @@ function pvpRosterEntry(templateId) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
+    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
     bm: hero?.bm || 4500,
   };
 }
@@ -20465,6 +20471,33 @@ function renderCollectionRosterCards(cats) {
     list.innerHTML = `<div class="col-span-3 p-3 rounded-lg border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет котиков — grant / login</div>`;
     return shown;
   }
+  // Origin phone Team grid (D-069): round thumbs — same data/bindings as desk cards.
+  if (document.documentElement.classList.contains("mf-origin-mobile")) {
+    list.innerHTML = shown
+      .map((c) => {
+        const hero = arenaHeroForCat(c) || {};
+        const name = hero.short || catSheetName(c);
+        const roleRu = hero.roleRu || CAT_ROLE_RU[homeCatRole(c)] || homeCatRole(c) || "—";
+        const art = catHeroThumb(c.templateId) || "";
+        const on = activeIds.has(c.catId);
+        const slotIdx = on ? activeSlots.indexOf(c.catId) : -1;
+        const marks = squadMarks[c.catId];
+        const tip = on ? `Слот ${slotIdx + 1}` : marks ? marks.join(" · ") : "+ В отряд";
+        return `<button type="button" draggable="true" data-col-cat="${c.catId}" class="mf-origin-cat-thumb${on ? " is-on" : ""}" title="${name} · ${tip}" aria-pressed="${on ? "true" : "false"}">
+          <span class="mf-origin-cat-thumb__art">${art ? `<img alt="" src="${art}" class="mf-hero-portrait" draggable="false" decoding="async"/>` : `<span class="material-symbols-outlined">pets</span>`}</span>
+          <em>${name}</em>
+          <span>${roleRu}</span>
+        </button>`;
+      })
+      .join("");
+    list.querySelectorAll(".mf-origin-cat-thumb img.mf-hero-portrait").forEach((img) => {
+      applySpriteFacing(img, {
+        artSrc: img.getAttribute("src") || "",
+        desiredFace: "right",
+      });
+    });
+    return shown;
+  }
   // Portrait 3-col grid — same skin as practice dojo roster.
   list.innerHTML = shown
     .map((c) => {
@@ -20728,6 +20761,7 @@ function renderCollectionTeams(cats) {
 function renderCollection() {
   const root = $("viewCollection");
   if (!root || root.classList.contains("hidden")) return;
+  ensureOriginMobileChrome();
   ensureCollectionDom(root);
   collectionEnsurePresets();
   const cats = collectionRosterCats();
@@ -20735,6 +20769,7 @@ function renderCollection() {
   renderCollectionSummary(root, cats, shown.length ? shown : cats);
   renderCollectionTeams(cats);
   bindCollectionRoster();
+  syncOriginDockActive();
 }
 
 function bindCollectionRoster() {
@@ -21552,9 +21587,11 @@ function renderDojoRoster(root) {
 function renderPracticeSquad() {
   const root = $("viewPractice");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensurePracticeSquadState();
   renderDojoRoster(root);
   applyDojoRosterFilter(root);
+  syncOriginDockActive();
   const squad = state.practiceSquad;
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const n = heroes.length;
@@ -21993,6 +22030,7 @@ function renderPvpArenaSquadList() {
 function renderPvpArena() {
   const root = $("viewPvp");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensurePvpSquad();
   renderPvpArenaSquadList();
   const mode = state.pvpArenaMode || "ranked";
@@ -22012,6 +22050,7 @@ function renderPvpArena() {
   syncPvpBotMmToggleUi();
   syncPvpSearchStatusUi();
   renderMvpPvpReplays();
+  syncOriginDockActive();
 }
 
 async function renderMvpPvpReplays() {
