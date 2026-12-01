@@ -1857,7 +1857,7 @@ async function api(path, opts = {}) {
     return _apiInflight.get(path);
   }
   const run = (async () => {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       ...opts,
       headers: {
         Accept: "application/json",
@@ -21420,14 +21420,30 @@ function stopPvpSearchTick() {
   state.pvpSearchStartedAt = 0;
 }
 
-/** Android APK local host (?apk_local=1 / loopback apkhost) — stubs only, PvP bots only. */
+/** Android APK local stub — Capacitor www + loopback apkhost for /api (PvP bots only). */
 function isApkLocal() {
   try {
+    if (window.MYTHFEL_SHELL?.mode === "local_stub") return true;
     const q = new URLSearchParams(location.search);
     if (q.get("apk_local") === "1" || q.get("apk_local") === "true") return true;
     if (location.hostname === "127.0.0.1" && String(location.port) === "18765") return true;
   } catch (_) {}
   return false;
+}
+
+/** Loopback origin for battle/liveops/dev when HUD is served by Capacitor (not apkhost). */
+function apkApiOrigin() {
+  try {
+    const fromShell = window.MYTHFEL_SHELL?.apiOrigin;
+    if (fromShell) return String(fromShell).replace(/\/$/, "");
+  } catch (_) {}
+  return "http://127.0.0.1:18765";
+}
+
+function apiUrl(path) {
+  if (!isApkLocal() || typeof path !== "string") return path;
+  if (path.startsWith("/api/")) return apkApiOrigin() + path;
+  return path;
 }
 
 /** Phone/APK chrome hook for CSS (D-068 · web-hud-mobile). */

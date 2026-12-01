@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Pack HUD + content + fixtures + Go apkhost binaries into the Android project
- * for offline local-stub APK (PvE live sim, PvP bots only).
+ * Pack HUD into Capacitor www (no server.url) + content/fixtures + Go apkhost for /api only.
+ * WebView opens local assets → no «Не удалось открыть веб-страницу» if host is slow.
+ * PvE live sim, PvP bots only.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, existsSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +15,7 @@ const androidApp = join(root, "android", "app", "src", "main");
 const assetsMythfel = join(androidApp, "assets", "mythfel");
 const jni = join(androidApp, "jniLibs");
 const battle = join(repo, "battle");
+const capWww = join(root, "www");
 
 function run(cmd, args, opts = {}) {
   console.log("+", cmd, args.join(" "));
@@ -21,23 +23,48 @@ function run(cmd, args, opts = {}) {
   if (r.status !== 0) process.exit(r.status || 1);
 }
 
+// --- Capacitor www = full HUD (served by Cap, not by loopback) ---
+rmSync(capWww, { recursive: true, force: true });
+mkdirSync(capWww, { recursive: true });
+console.log("copy web-hud public → client/android-apk/www");
+cpSync(join(repo, "client", "web-hud", "public"), capWww, { recursive: true });
+cpSync(join(repo, "content", "i18n", "ru_en.json"), join(capWww, "loc.json"));
+writeFileSync(
+  join(capWww, "config.js"),
+  `window.MYTHFEL_SHELL = ${JSON.stringify(
+    { mode: "local_stub", apiOrigin: "http://127.0.0.1:18765", mvpBeta: true },
+    null,
+    2
+  )};\n`
+);
+{
+  const indexPath = join(capWww, "index.html");
+  let html = readFileSync(indexPath, "utf8");
+  if (!html.includes("config.js")) {
+    html = html.replace(
+      /<head>/i,
+      `<head>\n  <script src="./config.js"></script>`
+    );
+    writeFileSync(indexPath, html);
+  }
+}
+
+// --- Native host assets: content + fixtures only (no 69MB www extract on device) ---
 rmSync(assetsMythfel, { recursive: true, force: true });
 mkdirSync(join(assetsMythfel, "www"), { recursive: true });
 mkdirSync(join(assetsMythfel, "content"), { recursive: true });
 mkdirSync(join(assetsMythfel, "fixtures"), { recursive: true });
-
-console.log("copy web-hud public → assets/mythfel/www");
-cpSync(join(repo, "client", "web-hud", "public"), join(assetsMythfel, "www"), { recursive: true });
+writeFileSync(
+  join(assetsMythfel, "www", "index.html"),
+  `<!DOCTYPE html><title>mythfel-apkhost</title><p>api-only</p>\n`
+);
+cpSync(join(repo, "content", "i18n", "ru_en.json"), join(assetsMythfel, "www", "loc.json"));
 console.log("copy content → assets/mythfel/content");
 cpSync(join(repo, "content"), join(assetsMythfel, "content"), { recursive: true });
-// HUD boot fetches /loc.json (server.mjs alias of content/i18n/ru_en.json).
-cpSync(join(repo, "content", "i18n", "ru_en.json"), join(assetsMythfel, "www", "loc.json"));
 console.log("copy fixtures");
 cpSync(join(root, "native-host", "fixtures"), join(assetsMythfel, "fixtures"), { recursive: true });
 
-// CGO_ENABLED=0 works for android/arm64; 32-bit arm + android/amd64 need cgo.
 const abis = [{ goarch: "arm64", abi: "arm64-v8a" }];
-
 for (const a of abis) {
   const outDir = join(jni, a.abi);
   mkdirSync(outDir, { recursive: true });
@@ -52,15 +79,14 @@ for (const a of abis) {
   console.log("built", out);
 }
 
-// Capacitor local stub config (cleartext loopback host).
+// No server.url — WebView loads Cap www; /api/* → loopback apkhost (app.js).
 const config = {
   appId: "com.mythfel.game",
   appName: "Мифиус",
   webDir: "www",
   server: {
-    url: "http://127.0.0.1:18765/",
     cleartext: true,
-    androidScheme: "http",
+    androidScheme: "https",
     allowNavigation: ["127.0.0.1", "localhost"],
   },
   android: {
@@ -76,16 +102,5 @@ const config = {
   },
 };
 writeFileSync(join(root, "capacitor.config.json"), JSON.stringify(config, null, 2) + "\n");
-writeFileSync(
-  join(root, "www", "config.js"),
-  `window.MYTHFEL_SHELL = ${JSON.stringify({ mode: "local_stub", webAppUrl: "http://127.0.0.1:18765/" }, null, 2)};\n`
-);
-writeFileSync(
-  join(root, "www", "index.html"),
-  `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><title>Мифиус</title>
-<style>html,body{margin:0;height:100%;background:#110d0b;color:#eae1db;font-family:system-ui,sans-serif;display:grid;place-items:center} .spin{width:1.5rem;height:1.5rem;border-radius:50%;border:2.5px solid rgba(234,225,219,.28);border-top-color:#fdba45;animation:s .7s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style></head>
-<body><div style="text-align:center"><div class="spin"></div><p style="margin-top:1rem;color:#fdba45">Мифиус · local stub</p><p style="opacity:.7;font-size:.85rem">Поднимаем PvE / PvP-боты…</p></div>
-<script>/* Capacitor server.url loads apkhost; this page is only a fallback. */</script></body></html>\n`
-);
 
-console.log("prepare-local-stub done");
+console.log("prepare-local-stub done (Capacitor www + api-only apkhost)");

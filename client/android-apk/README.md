@@ -1,7 +1,7 @@
 # Mythfel / Мифиус — Android APK (Capacitor WebView)
 
-Default build = **local stub APK**: in-process Go `apkhost` on `127.0.0.1:18765` serves the HUD + battle sim + fixtures.  
-PvE = real battle/devapi. **PvP = bots only** (`apk_local=1`, human MM disabled).
+Default build = **local stub APK**: Capacitor serves the HUD from packaged `www`; Go `apkhost` on `127.0.0.1:18765` is **API-only** (battle / liveops / stubs).  
+PvE = real battle/devapi. **PvP = bots only** (`MYTHFEL_SHELL.mode=local_stub`, human MM disabled).
 
 SSOT: `docs/FULL-SPEC.md` §0 · §1.1 · §6 · `docs/mvp-beta-release.md` §3 · `D-012` · `D-065` · `D-066`.
 
@@ -24,8 +24,9 @@ https://raw.githubusercontent.com/idrosha/mifius_cats/cursor/mvp-android-apk-a3b
 
 Copy to the phone and open it (allow unknown sources).
 
-### Black screen / «Не удалось открыть сервер»
-APK first boots a **local** shell (not silent black), then opens `WEB_APP_URL`. If you still see a black game or the error page, the phone cannot reach the baked HTTPS HUD (dead tunnel / blocked host). Rebuild with the live **Amvera** URL and reinstall.
+### «Не удалось открыть веб-страницу»
+Fixed in **0.1.4+**: HUD loads from Capacitor assets (no remote/`127.0.0.1` page). Reinstall `0.1.4-local-www` or newer.  
+Optional remote HUD: `LOCAL_STUB=0 WEB_APP_URL=https://… npm run build:apk`.
 
 ## Rebuild
 
@@ -38,7 +39,7 @@ cd client/android-apk
 npm ci
 export ANDROID_HOME=/path/to/android-sdk
 npm run build:apk
-# → artifacts/android-apk/mythfel-mvp-debug.apk  (versionName 0.1.2-local-stub)
+# → artifacts/android-apk/mythfel-mvp-debug.apk  (versionName 0.1.4-local-www)
 ```
 
 Needs Go 1.22+ on the build machine (`prepare-local-stub` cross-compiles `battle/cmd/apkhost` for arm64 / arm / x86_64).

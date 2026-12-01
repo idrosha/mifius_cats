@@ -18,16 +18,19 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Starts in-APK mythfel-apkhost (loopback) before the WebView loads.
- * Local stub: PvE via battle sim, PvP bots only — no Amvera / human MM.
+ * Local stub: Capacitor serves HUD from assets (www). Go apkhost on loopback
+ * only for /api (battle/liveops/dev). Avoids WebView «Не удалось открыть
+ * веб-страницу» when the host is slow or down — first paint does not need it.
  */
 public class MainActivity extends BridgeActivity {
   private static final String TAG = "MythfelHost";
   private static final int PORT = 18765;
   private final AtomicReference<Process> hostProc = new AtomicReference<>();
+  private final AtomicBoolean hostOk = new AtomicBoolean(false);
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +39,29 @@ public class MainActivity extends BridgeActivity {
     super.onCreate(savedInstanceState);
     applyImmersive();
     WebView.setWebContentsDebuggingEnabled(true);
+    // Host may still be warming; retry once after bridge is up (API only).
+    if (!hostOk.get()) {
+      new Thread(
+              () -> {
+                for (int i = 0; i < 15 && !hostOk.get(); i++) {
+                  try {
+                    Thread.sleep(400);
+                  } catch (InterruptedException ignored) {
+                    return;
+                  }
+                  if (pingHealth()) {
+                    hostOk.set(true);
+                    Log.i(TAG, "apkhost ready (deferred)");
+                    return;
+                  }
+                  if (hostProc.get() == null || !hostProc.get().isAlive()) {
+                    ensureHostRunning();
+                  }
+                }
+              },
+              "mythfel-host-retry")
+          .start();
+    }
   }
 
   @Override
@@ -67,31 +93,35 @@ public class MainActivity extends BridgeActivity {
     }
   }
 
-  private void ensureHostRunning() {
+  private synchronized void ensureHostRunning() {
     try {
       if (pingHealth()) {
+        hostOk.set(true);
         Log.i(TAG, "apkhost already up");
         return;
       }
+      // content + fixtures only (~2MB). HUD is Capacitor www — no 69MB extract.
       File data = new File(getFilesDir(), "mythfel");
       File www = new File(data, "www");
       File content = new File(data, "content");
       File fixtures = new File(data, "fixtures");
-      File marker = new File(data, ".assets_v5");
-      if (!marker.exists() || !www.isDirectory() || !content.isDirectory()) {
-        Log.i(TAG, "extracting assets…");
+      File marker = new File(data, ".assets_v6");
+      if (!marker.exists() || !content.isDirectory() || !fixtures.isDirectory()) {
+        Log.i(TAG, "extracting content/fixtures…");
         if (data.exists()) {
           deleteRecursive(data);
         }
         data.mkdirs();
         copyAssetDir("mythfel", data);
-        marker.createNewFile();
+        if (!marker.createNewFile()) {
+          Log.w(TAG, "marker create failed");
+        }
+      }
+      if (!www.isDirectory()) {
+        www.mkdirs();
       }
 
-      File bin = new File(getApplicationInfo().nativeLibraryDir, "libmythfelhost.so");
-      if (!bin.exists()) {
-        throw new IllegalStateException("missing libmythfelhost.so in " + bin.getParent());
-      }
+      File bin = resolveHostBinary();
       ProcessBuilder pb =
           new ProcessBuilder(
               bin.getAbsolutePath(),
@@ -107,7 +137,6 @@ public class MainActivity extends BridgeActivity {
       pb.directory(data);
       Process proc = pb.start();
       hostProc.set(proc);
-      // Drain logs so the process does not block on a full pipe.
       Thread t =
           new Thread(
               () -> {
@@ -124,20 +153,57 @@ public class MainActivity extends BridgeActivity {
       t.setDaemon(true);
       t.start();
 
-      long deadline = System.currentTimeMillis() + 20000;
+      long deadline = System.currentTimeMillis() + 12000;
       while (System.currentTimeMillis() < deadline) {
         if (!proc.isAlive()) {
           throw new IllegalStateException("apkhost exited early");
         }
         if (pingHealth()) {
+          hostOk.set(true);
           Log.i(TAG, "apkhost ready");
           return;
         }
-        Thread.sleep(200);
+        Thread.sleep(150);
       }
       throw new IllegalStateException("apkhost healthz timeout");
     } catch (Exception e) {
+      hostOk.set(false);
       Log.e(TAG, "ensureHostRunning failed", e);
+    }
+  }
+
+  /** Prefer nativeLibraryDir; some OEMs need a chmod'd copy under codeCacheDir. */
+  private File resolveHostBinary() throws Exception {
+    File packaged = new File(getApplicationInfo().nativeLibraryDir, "libmythfelhost.so");
+    if (!packaged.exists()) {
+      throw new IllegalStateException("missing libmythfelhost.so in " + packaged.getParent());
+    }
+    File cached = new File(getCodeCacheDir(), "mythfelhost");
+    if (!cached.exists() || cached.length() != packaged.length()) {
+      copyFile(packaged, cached);
+      if (!cached.setExecutable(true, false)) {
+        Log.w(TAG, "setExecutable failed on " + cached);
+      }
+    }
+    // Try packaged path first (Android allows exec from lib dir).
+    if (packaged.canExecute()) {
+      return packaged;
+    }
+    return cached;
+  }
+
+  private static void copyFile(File from, File to) throws Exception {
+    File parent = to.getParentFile();
+    if (parent != null && !parent.exists() && !parent.mkdirs()) {
+      throw new IllegalStateException("mkdir " + parent);
+    }
+    try (InputStream in = new java.io.FileInputStream(from);
+        FileOutputStream out = new FileOutputStream(to)) {
+      byte[] buf = new byte[64 * 1024];
+      int n;
+      while ((n = in.read(buf)) >= 0) {
+        out.write(buf, 0, n);
+      }
     }
   }
 
@@ -162,7 +228,6 @@ public class MainActivity extends BridgeActivity {
     AssetManager am = getAssets();
     String[] kids = am.list(assetPath);
     if (kids == null || kids.length == 0) {
-      // file
       copyAssetFile(assetPath, destDir);
       return;
     }
