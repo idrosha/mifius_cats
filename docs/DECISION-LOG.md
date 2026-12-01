@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-069 · 2026-12-01 · Mobile = Axie architecture + Mythfel cel arts (not Stitch desk)
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; IA nav ids unchanged — D-025; MVP scope D-066)
+- **Owner:** Andrew · web-hud / art
+- **Patches:** `docs/skills/web-hud-mobile.md`; `docs/skills/art-cel-mvp.md`; `#mfAxHome` shell
+
+### Context
+Текущие Stitch/desktop формы Mythfel на телефоне кривые (на Home видны в основном карты атак). Нужен рабочий mobile resolution для теста practice · Mythmir PvE · PvP. Etalon арта — cel `tank-fire-v3`. Andrew: **не** чинить наш layout — брать архитектуру Axie Infinity mobile и подставлять наши арты; меню отличим позже.
+
+### Decision
+1. Phone/APK HUD architecture = Axie Infinity **mobile layout patterns** (hero spotlight, thumb zones, 2×3 deck, single-column). **Не** reuse кривых 12-col Stitch desks как phone UI.
+2. Content/art = Mythfel only; style bible = cel `tank-fire-v3` (`docs/skills/art-cel-mvp.md`). No Axie IP/brand/crypto/NFT.
+3. Home phone shell = `#mfAxHome`; legacy `#viewHome .grid.grid-cols-12` hidden on phone/APK.
+4. Art MVP pass: 3 starters + their attack cards + practice/Mythmir monsters used in MVP — not full catalog.
+
+### Consequences
+Agents follow `web-hud-mobile` + `art-cel-mvp`. Desktop Stitch may remain for wide screens until replaced. Nav IA rename/differentiate from Axie = later task. D-068 density rules remain; this supersedes “preserve Mythfel screen composition on phone”.
+
 ## D-068 · 2026-11-30 · Phone/APK mobile density + no brand strip
 
 - **Status:** Accepted

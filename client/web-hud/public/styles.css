@@ -11801,9 +11801,215 @@ html, body {
 }
 
 /* ============================================================================
- * PHONE + APK mobile shell (D-065 / D-068 · docs/skills/web-hud-mobile.md)
- * Density etalon: Axie Infinity *mobile UX only* (thumb targets, full-bleed phone
- * chrome). Brand/art/crypto of Axie — never. NAV IA unchanged (D-025).
+ * Axie-architecture Home shell (D-069) — desktop hidden; phone/APK shows it.
+ * ============================================================================ */
+#mfAxHome,
+.mf-ax-home {
+  display: none;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.35rem 0.15rem 0.75rem;
+  color: #f3eadc;
+}
+.mf-ax-home__spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: end;
+  background:
+    radial-gradient(ellipse at 40% 70%, rgba(253, 186, 69, 0.12), transparent 55%),
+    linear-gradient(180deg, #152038 0%, #0b1220 100%);
+  border: 1px solid rgba(255, 214, 130, 0.22);
+  border-radius: 1rem;
+  padding: 0.55rem 0.65rem 0.35rem;
+  min-height: 13.5rem;
+}
+.mf-ax-home__stage {
+  position: relative;
+  min-height: 12rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mf-ax-home__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0.35rem;
+  width: 58%;
+  height: 1.1rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+  pointer-events: none;
+}
+.mf-ax-home__art {
+  position: relative;
+  z-index: 1;
+  max-height: 12.5rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.mf-ax-home__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-bottom: 0.4rem;
+}
+.mf-ax-home__name {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  color: #ffd57e;
+  font-weight: 800;
+}
+.mf-ax-home__meta {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #b9c0d4;
+}
+.mf-ax-home__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+.mf-ax-home__stats span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 0.45rem;
+  background: rgba(11, 18, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+}
+.mf-ax-home__stats em {
+  font-style: normal;
+  color: #9aa3b8;
+}
+.mf-ax-home__stats b {
+  color: #ffe7a8;
+}
+.mf-ax-home__filters {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.1rem;
+}
+.mf-ax-chip {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 130, 0.28);
+  background: #161b2a;
+  color: #d7dceb;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.mf-ax-chip.is-on {
+  background: #e67e22;
+  border-color: #ffe082;
+  color: #1a0f08;
+}
+.mf-ax-home__roster {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}
+.mf-ax-home__roster .mf-ax-roster-card {
+  min-width: 11.5rem;
+  max-width: 14rem;
+}
+.mf-ax-home__deck-panel,
+.mf-ax-home__equip-panel {
+  background: rgba(17, 22, 34, 0.92);
+  border: 1px solid rgba(255, 214, 130, 0.18);
+  border-radius: 0.85rem;
+  padding: 0.45rem 0.5rem 0.55rem;
+}
+.mf-ax-home__deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: #c9bfd4;
+  margin-bottom: 0.35rem;
+}
+.mf-ax-home__deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.mf-ax-card {
+  aspect-ratio: 2 / 3;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  background: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mf-ax-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.mf-ax-card.is-empty,
+.mf-ax-card--text {
+  color: #8b93a8;
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 0.35rem;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.mf-ax-home__equip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.mf-ax-equip {
+  min-height: 3rem;
+  border-radius: 0.55rem;
+  border: 1px dashed rgba(255, 214, 130, 0.28);
+  background: #0f1524;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem;
+  color: #8b93a8;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+}
+.mf-ax-equip:not(.is-empty) {
+  border-style: solid;
+}
+.mf-ax-equip img {
+  width: 100%;
+  height: 2.4rem;
+  object-fit: contain;
+}
+.mf-ax-home__rank {
+  background: rgba(20, 40, 28, 0.55);
+  border: 1px solid rgba(120, 200, 140, 0.28);
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.55rem;
+  font-size: 0.72rem;
+}
+
+/* ============================================================================
+ * PHONE + APK mobile shell (D-065 / D-068 / D-069 · docs/skills/web-hud-mobile.md)
+ * Architecture: Axie Infinity mobile layout patterns + Mythfel arts.
+ * Brand/art/crypto of Axie — never. NAV IA unchanged (D-025) until later task.
  * Loaded last on purpose.
  * ============================================================================ */
 
@@ -11884,6 +12090,24 @@ body.apk-local #app {
   width: 100% !important;
   max-width: 100% !important;
   aspect-ratio: auto !important;
+}
+/* APK: same Axie Home shell as phone portrait (D-069). */
+html.apk-local #viewHome > main > .grid.grid-cols-12,
+html.apk-local #viewHome .home-attack-deck-panel,
+html.apk-local #viewHome #homeRankGeneticsPanel,
+body.apk-local #viewHome > main > .grid.grid-cols-12,
+body.apk-local #viewHome .home-attack-deck-panel,
+body.apk-local #viewHome #homeRankGeneticsPanel {
+  display: none !important;
+}
+html.apk-local #viewHome #mfAxHome,
+body.apk-local #viewHome #mfAxHome {
+  display: flex !important;
+}
+html.apk-local #viewHome > main,
+body.apk-local #viewHome > main {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
@@ -12074,19 +12298,22 @@ body.apk-local #app {
     gap: 0.4rem !important;
   }
 
-  /* Home (Дом Хранителя): panels take natural height, the screen scrolls
-     (flex-1 panels were squeezed to 12–50px on a 844px-tall phone). */
+  /* Home (D-069): Axie-architecture shell — hide crooked Stitch 12-col desk. */
   #viewHome > main {
     overflow-y: auto !important;
     overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.45rem !important;
   }
-  #viewHome > main .flex-1 {
-    flex: 0 0 auto !important;
+  #viewHome > main > .grid.grid-cols-12,
+  #viewHome .home-attack-deck-panel,
+  #viewHome > main > .w-full.shrink-0:not(#mfAxHome),
+  #viewHome #homeRankGeneticsPanel {
+    display: none !important;
   }
-  #viewHome .home-hero-stage-inner {
-    height: auto !important;
-    min-height: 15rem;
-    overflow: visible !important;
+  #viewHome #mfAxHome {
+    display: flex !important;
   }
 
   /* Practice fight arena: stack sides (enemies row on top, allies row below),

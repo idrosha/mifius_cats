@@ -43,8 +43,8 @@
 ### 2b. `web-hud` — тонкий browser HUD (soft-launch тест)
 - **Читает:** `client/web-hud/`, `docs/nav-ia.md`, prefs UI/Stitch; §6 только как IA  
 - **Пишет:** `client/web-hud/**`; smoke-заметки в Project `internal/`  
-- **Скилл:** `docs/skills/web-hud.md` · мобилка/APK density → `docs/skills/web-hud-mobile.md` (`D-068`) · загрузка новых дизайнов экранов → `docs/skills/hud-design-load.md`  
-- **Не трогает:** Unity; меню/subtabs IA (`D-025`); не поднимает HUD без явной команды Andrew; не делает полный Stitch-реимпорт (роль `stitch`)
+- **Скилл:** `docs/skills/web-hud.md` · мобилка/APK → `docs/skills/web-hud-mobile.md` (`D-068`/`D-069`: **Axie architecture + Mythfel arts**, не кривой Stitch-desk) · cel MVP art → `docs/skills/art-cel-mvp.md` · design-load → `docs/skills/hud-design-load.md`  
+- **Не трогает:** Unity; меню/subtabs IA (`D-025`) без задачи; не поднимает HUD без явной команды Andrew; не делает полный Stitch-реимпорт (роль `stitch`)
 
 ### 3. `backend` — Nakama + economy RPC
 - **Читает:** §5, §7.5, §8.1, §8.3, §4, §11; §0 кросс-плей  
@@ -92,7 +92,7 @@
 |---|---|---|
 | `clan` | фаза 5 | §4.4, §0 North Star |
 | `farm` | фаза 6 | §4.4 ферма/питомник |
-| `art` | нужны ассеты | §2 роли/стихии читаемость, §6 |
+| `art` | нужны ассеты / cel MVP | §2 роли/стихии; skill `docs/skills/art-cel-mvp.md` (`D-069`) |
 | `marketing` | лендинг/сторы | только бриф, не FULL-SPEC бой |
 
 ---
