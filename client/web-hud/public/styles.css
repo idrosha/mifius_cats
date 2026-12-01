@@ -12490,10 +12490,9 @@ html.mf-origin-mobile #viewCollection [data-col-act="autopick-all"] {
 /* —— Practice lobby —— */
 html.mf-origin-mobile #viewPractice .dojo-hall,
 html.mf-origin-mobile #viewPractice .dojo-gold {
-  background: transparent !important;
   color: #2b241c !important;
   gap: 0.45rem !important;
-  padding: 0 !important;
+  padding: 0.15rem 0 0.35rem !important;
 }
 html.mf-origin-mobile #viewPractice .dojo-gold-grid {
   display: flex !important;
@@ -12509,6 +12508,17 @@ html.mf-origin-mobile #viewPractice .dojo-gold-grid > * {
   border: 3px solid #c9954a !important;
   border-radius: 1rem !important;
   color: #2b241c !important;
+}
+/* Nested Mythfel charcoal desks → cream */
+html.mf-origin-mobile #viewPractice [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewPractice [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewPractice .bg-surface-container-lowest,
+html.mf-origin-mobile #viewPractice .bg-surface-container-low,
+html.mf-origin-mobile #viewPractice .bg-surface-container,
+html.mf-origin-mobile #viewPractice .bg-surface-container-high {
+  background: #fff8ea !important;
+  color: #2b241c !important;
+  border-color: #d7a35a !important;
 }
 html.mf-origin-mobile #viewPractice .dojo-tactical-codex,
 html.mf-origin-mobile #viewPractice [data-dojo="codex-toggle"] {
@@ -12533,12 +12543,17 @@ html.mf-origin-mobile #viewPractice #btnDojoStart {
 html.mf-origin-mobile #viewYard .pve-yard,
 html.mf-origin-mobile #viewYard .pve-yard-hub,
 html.mf-origin-mobile #viewYard .pve-yard-inner {
-  background: transparent !important;
   color: #2b241c !important;
   overflow: visible !important;
   gap: 0.5rem !important;
-  padding: 0 !important;
+  padding: 0.15rem 0 0.35rem !important;
   max-width: none !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-hub,
+html.mf-origin-mobile #viewYard .pve-yard-inner > *:not(.pve-yard-map) {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
 }
 html.mf-origin-mobile #viewYard .pve-yard-map {
   min-height: 11rem !important;
@@ -12558,6 +12573,17 @@ html.mf-origin-mobile #viewYard .pve-yard-map .relative.z-20 {
 html.mf-origin-mobile #viewYard .pve-yard-map h1,
 html.mf-origin-mobile #viewYard .pve-yard-map .text-on-surface {
   color: #2b241c !important;
+}
+html.mf-origin-mobile #viewYard [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewYard [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewYard .bg-surface-container-lowest,
+html.mf-origin-mobile #viewYard .bg-surface-container-low,
+html.mf-origin-mobile #viewYard .bg-surface-container,
+html.mf-origin-mobile #viewYard .bg-surface-container-high,
+html.mf-origin-mobile #viewYard .bg-surface-container-highest {
+  background: #fff8ea !important;
+  color: #2b241c !important;
+  border-color: #d7a35a !important;
 }
 html.mf-origin-mobile #viewYard #pveYardSquadSlots {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -12579,10 +12605,9 @@ html.mf-origin-mobile #viewYard #btnYardStartBattle {
 
 /* —— PvP lobby —— */
 html.mf-origin-mobile #viewPvp .arena-hall {
-  background: transparent !important;
   color: #2b241c !important;
   gap: 0.45rem !important;
-  padding: 0 !important;
+  padding: 0.15rem 0 0.35rem !important;
 }
 html.mf-origin-mobile #viewPvp .arena-grid {
   display: flex !important;
@@ -12593,6 +12618,10 @@ html.mf-origin-mobile #viewPvp .arena-grid {
 html.mf-origin-mobile #viewPvp .arena-grid > * {
   width: 100% !important;
   min-height: 0 !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
 }
 html.mf-origin-mobile #viewPvp .arena-mode {
   color: #6b4a22 !important;
@@ -12608,10 +12637,19 @@ html.mf-origin-mobile #viewPvp #btnArenaSearch {
   min-height: 3.25rem !important;
   margin-top: 0.35rem;
 }
-html.mf-origin-mobile #viewPvp #arenaSquadList > *,
-html.mf-origin-mobile #viewPvp [class*="bg-\[#161310\]"] {
-  background: rgba(255, 248, 234, 0.96) !important;
-  border-color: #c9954a !important;
+html.mf-origin-mobile #viewPvp [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewPvp [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewPvp .bg-surface-container-lowest,
+html.mf-origin-mobile #viewPvp .bg-surface-container-low,
+html.mf-origin-mobile #viewPvp .bg-surface-container,
+html.mf-origin-mobile #viewPvp .bg-surface-container-high,
+html.mf-origin-mobile #viewPvp #arenaSquadList > * {
+  background: #fff8ea !important;
+  border-color: #d7a35a !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPvp .text-white,
+html.mf-origin-mobile #viewPvp .text-on-surface {
   color: #2b241c !important;
 }
 
