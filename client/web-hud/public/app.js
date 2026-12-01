@@ -1898,7 +1898,7 @@ async function loadLoc() {
 
 async function bootLiveOps() {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const { data, headers } = await api(`/api/liveops/v1/liveops.json`, {
       headers: { "X-Client-Region": CLIENT_REGION },
@@ -1911,6 +1911,14 @@ async function bootLiveOps() {
       sig: headers.get("X-LiveOps-Signature") || "",
       alg: headers.get("X-LiveOps-Signature-Alg") || "",
     };
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    // Packaged fixture — HUD boots even if apkhost is still down.
+    const data = await fetchApkStubJson("liveops.json");
+    state.liveOps = data;
+    syncMvpBetaBodyClass();
+    state.liveOpsMeta = { version: data?.version || "apk-stub", sig: "stub", alg: "" };
+    console.warn("bootLiveOps fallback apk-stub", err?.message || err);
   } finally {
     clearTimeout(timer);
   }
@@ -21446,6 +21454,32 @@ function apiUrl(path) {
   return path;
 }
 
+/** Wait until loopback apkhost answers (MainActivity starts it in parallel). */
+async function waitForApkApi(ms = 20000) {
+  if (!isApkLocal()) return true;
+  const origin = apkApiOrigin();
+  const deadline = Date.now() + ms;
+  let lastErr = "";
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch(origin + "/healthz", { cache: "no-store" });
+      if (r.ok) return true;
+      lastErr = "HTTP " + r.status;
+    } catch (e) {
+      lastErr = e?.message || String(e);
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  console.warn("waitForApkApi timeout", origin, lastErr);
+  return false;
+}
+
+async function fetchApkStubJson(name) {
+  const res = await fetch("./apk-stub/" + name, { cache: "no-store" });
+  if (!res.ok) throw new Error("apk-stub " + name + " " + res.status);
+  return res.json();
+}
+
 /** Phone/APK chrome hook for CSS (D-068 · web-hud-mobile). */
 function applyApkLocalChrome() {
   if (!isApkLocal()) return;
@@ -23619,10 +23653,17 @@ function wireButtons() {
 }
 
 async function bootStarterGrant() {
-  const { data } = await api("/api/dev/starter", {
-    method: "POST",
-    body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
-  });
+  let data;
+  try {
+    ({ data } = await api("/api/dev/starter", {
+      method: "POST",
+      body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
+    }));
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    data = await fetchApkStubJson("starter.json");
+    console.warn("bootStarterGrant fallback apk-stub", err?.message || err);
+  }
   applyStarterGrant(data);
   log(
     `GrantStarterKit ok cats=${(data.cats || []).length} potions=${(data.potions || []).length} fish=${data.fish} testRoster=${!!data.softLaunchTestRoster}`,
@@ -23809,12 +23850,17 @@ async function main() {
   } catch {
     /* old or missing Telegram SDK */
   }
-  $("bootMsg").textContent = "Boot → LiveOps fetch…";
+  $("bootMsg").textContent = isApkLocal() ? "Boot → local stub…" : "Boot → LiveOps fetch…";
   try {
     loadProgress();
     loadGearStub();
     loadPassStub();
     loadPvpBotMmStub();
+    if (isApkLocal()) {
+      $("bootMsg").textContent = "Boot → apkhost…";
+      const ok = await waitForApkApi(18000);
+      $("bootMsg").textContent = ok ? "Boot → LiveOps…" : "Boot → stub fixtures…";
+    }
     // Critical boot path in parallel — paint first screen ASAP without waiting on secondary catalogs.
     await Promise.all([loadLoc(), bootLiveOps(), bootStarterGrant()]);
     const warmSecondary = () => {
@@ -23867,7 +23913,10 @@ async function main() {
       });
     }
   } catch (err) {
-    $("bootMsg").textContent = `Boot fail: ${err.message}. Подними CDN :8090 и battle :8081 (см. README).`;
+    const hint = isApkLocal()
+      ? "Переустанови APK 0.1.5+ (arm64). apkhost/API не ответил."
+      : "Подними CDN :8090 и battle :8081 (см. README).";
+    $("bootMsg").textContent = `Boot fail: ${err.message}. ${hint}`;
     const loFail = $("liveopsPill");
     if (loFail) {
       loFail.textContent = "LiveOps FAIL";

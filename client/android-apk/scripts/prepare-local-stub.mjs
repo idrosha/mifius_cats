@@ -29,6 +29,10 @@ mkdirSync(capWww, { recursive: true });
 console.log("copy web-hud public → client/android-apk/www");
 cpSync(join(repo, "client", "web-hud", "public"), capWww, { recursive: true });
 cpSync(join(repo, "content", "i18n", "ru_en.json"), join(capWww, "loc.json"));
+mkdirSync(join(capWww, "apk-stub"), { recursive: true });
+cpSync(join(root, "native-host", "fixtures", "liveops.json"), join(capWww, "apk-stub", "liveops.json"));
+cpSync(join(root, "native-host", "fixtures", "starter.json"), join(capWww, "apk-stub", "starter.json"));
+cpSync(join(root, "native-host", "fixtures", "mvp-state.json"), join(capWww, "apk-stub", "mvp-state.json"));
 writeFileSync(
   join(capWww, "config.js"),
   `window.MYTHFEL_SHELL = ${JSON.stringify(
@@ -80,20 +84,24 @@ for (const a of abis) {
 }
 
 // No server.url — WebView loads Cap www; /api/* → loopback apkhost (app.js).
+// CapacitorHttp patches fetch so https://localhost → http://127.0.0.1 works.
 const config = {
   appId: "com.mythfel.game",
   appName: "Мифиус",
   webDir: "www",
   server: {
     cleartext: true,
-    androidScheme: "https",
-    allowNavigation: ["127.0.0.1", "localhost"],
+    androidScheme: "http",
+    allowNavigation: ["127.0.0.1", "localhost", "http://127.0.0.1", "http://localhost"],
   },
   android: {
     allowMixedContent: true,
     backgroundColor: "#110d0b",
   },
   plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
     StatusBar: {
       style: "DARK",
       backgroundColor: "#110d0b",

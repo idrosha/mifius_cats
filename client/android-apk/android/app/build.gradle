@@ -7,8 +7,8 @@ android {
         applicationId "com.mythfel.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "0.1.4-local-www"
+        versionCode 6
+        versionName "0.1.5-hostfix"
         ndk {
             // apkhost pure-Go android/arm64 only (no cgo toolchain in CI image).
             abiFilters "arm64-v8a"
@@ -24,6 +24,12 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    // apkhost is executed as a process — must be a real file on disk (not zip-aligned only).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
 }

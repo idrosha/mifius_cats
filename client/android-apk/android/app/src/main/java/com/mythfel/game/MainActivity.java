@@ -3,8 +3,10 @@ package com.mythfel.game;
 import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.util.Log;
+import android.os.Build;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.WindowCompat;
@@ -39,28 +41,47 @@ public class MainActivity extends BridgeActivity {
     super.onCreate(savedInstanceState);
     applyImmersive();
     WebView.setWebContentsDebuggingEnabled(true);
-    // Host may still be warming; retry once after bridge is up (API only).
-    if (!hostOk.get()) {
-      new Thread(
-              () -> {
-                for (int i = 0; i < 15 && !hostOk.get(); i++) {
-                  try {
-                    Thread.sleep(400);
-                  } catch (InterruptedException ignored) {
-                    return;
-                  }
-                  if (pingHealth()) {
-                    hostOk.set(true);
-                    Log.i(TAG, "apkhost ready (deferred)");
-                    return;
-                  }
-                  if (hostProc.get() == null || !hostProc.get().isAlive()) {
-                    ensureHostRunning();
-                  }
+    applyWebViewCleartext();
+    // Host may still be warming; retry after bridge is up (API only).
+    new Thread(
+            () -> {
+              for (int i = 0; i < 40 && !hostOk.get(); i++) {
+                try {
+                  Thread.sleep(250);
+                } catch (InterruptedException ignored) {
+                  return;
                 }
-              },
-              "mythfel-host-retry")
-          .start();
+                if (pingHealth()) {
+                  hostOk.set(true);
+                  Log.i(TAG, "apkhost ready (deferred)");
+                  return;
+                }
+                Process p = hostProc.get();
+                if (p == null || !p.isAlive()) {
+                  ensureHostRunning();
+                }
+              }
+              if (!hostOk.get()) {
+                Log.e(TAG, "apkhost never became healthy");
+              }
+            },
+            "mythfel-host-retry")
+        .start();
+  }
+
+  private void applyWebViewCleartext() {
+    try {
+      WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+      if (wv == null) return;
+      WebSettings s = wv.getSettings();
+      s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+      s.setDomStorageEnabled(true);
+      s.setJavaScriptEnabled(true);
+      if (Build.VERSION.SDK_INT >= 21) {
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+      }
+    } catch (Exception e) {
+      Log.w(TAG, "applyWebViewCleartext", e);
     }
   }
 
@@ -172,24 +193,19 @@ public class MainActivity extends BridgeActivity {
     }
   }
 
-  /** Prefer nativeLibraryDir; some OEMs need a chmod'd copy under codeCacheDir. */
+  /** nativeLibraryDir (extracted .so). Fallback: copy next to it is not writable — use codeCache. */
   private File resolveHostBinary() throws Exception {
     File packaged = new File(getApplicationInfo().nativeLibraryDir, "libmythfelhost.so");
+    Log.i(TAG, "host binary path=" + packaged.getAbsolutePath()
+        + " exists=" + packaged.exists()
+        + " canExec=" + packaged.canExecute()
+        + " len=" + (packaged.exists() ? packaged.length() : -1));
     if (!packaged.exists()) {
       throw new IllegalStateException("missing libmythfelhost.so in " + packaged.getParent());
     }
-    File cached = new File(getCodeCacheDir(), "mythfelhost");
-    if (!cached.exists() || cached.length() != packaged.length()) {
-      copyFile(packaged, cached);
-      if (!cached.setExecutable(true, false)) {
-        Log.w(TAG, "setExecutable failed on " + cached);
-      }
-    }
-    // Try packaged path first (Android allows exec from lib dir).
-    if (packaged.canExecute()) {
-      return packaged;
-    }
-    return cached;
+    // Always prefer extracted jni lib (only reliably executable location on API 29+).
+    packaged.setExecutable(true, false);
+    return packaged;
   }
 
   private static void copyFile(File from, File to) throws Exception {
