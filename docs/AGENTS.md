@@ -43,7 +43,7 @@
 ### 2b. `web-hud` — тонкий browser HUD (soft-launch тест)
 - **Читает:** `client/web-hud/`, `docs/nav-ia.md`, prefs UI/Stitch; §6 только как IA  
 - **Пишет:** `client/web-hud/**`; smoke-заметки в Project `internal/`  
-- **Скилл:** `docs/skills/web-hud.md` · мобилка/APK → `docs/skills/web-hud-mobile.md` (`D-068`/`D-069`: **Axie architecture + Mythfel arts**, не кривой Stitch-desk) · cel MVP art → `docs/skills/art-cel-mvp.md` · design-load → `docs/skills/hud-design-load.md`  
+- **Скилл:** `docs/skills/web-hud.md` · мобилка/APK → `docs/skills/web-hud-mobile.md` (`D-068`/`D-069`: **Origin UI с нуля + Mythfel arts**, не Stitch) · cel MVP art → `docs/skills/art-cel-mvp.md` · полный kickoff редизайна → `docs/prompts/mvp-axie-origin-redesign.md` · design-load → `docs/skills/hud-design-load.md`  
 - **Не трогает:** Unity; меню/subtabs IA (`D-025`) без задачи; не поднимает HUD без явной команды Andrew; не делает полный Stitch-реимпорт (роль `stitch`)
 
 ### 3. `backend` — Nakama + economy RPC

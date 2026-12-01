@@ -3609,6 +3609,10 @@ function renderTabs() {
 
   fillNav($("appTabs"), $("appSubTabs"), activeGroup, battleActive, "active");
   $("btnSettings")?.classList.toggle("active", state.tab === "settings");
+  if (typeof ensureOriginMobileChrome === "function") {
+    ensureOriginMobileChrome();
+    syncOriginDockActive();
+  }
 }
 
 function starterMeta(id) {
@@ -11922,7 +11926,147 @@ function wantsAxieHomeShell() {
   }
 }
 
-/** Axie-architecture phone Home shell (D-069). Legacy 12-col Stitch desk is hidden on phone/APK. */
+/** Origin-like phone chrome (D-069): bottom dock + top resource bar — not Mythfel Stitch nav. */
+function ensureOriginMobileChrome() {
+  const on = wantsAxieHomeShell();
+  document.documentElement.classList.toggle("mf-origin-mobile", on);
+  document.body?.classList?.toggle("mf-origin-mobile", on);
+  if (!on) return;
+
+  if (!$("mfOriginTop")) {
+    const top = document.createElement("header");
+    top.id = "mfOriginTop";
+    top.className = "mf-origin-top";
+    top.innerHTML = `
+      <div class="mf-origin-top__profile">
+        <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
+        <div class="mf-origin-top__who">
+          <strong id="mfOriginIgn">Хранитель</strong>
+          <span id="mfOriginLvl">Ур. 1</span>
+        </div>
+      </div>
+      <div class="mf-origin-top__wallet">
+        <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
+        <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
+      </div>
+      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки">⚙</button>
+    `;
+    document.body.insertBefore(top, document.body.firstChild);
+    top.querySelector("#mfOriginSettings")?.addEventListener("click", () => {
+      $("btnSettings")?.click();
+    });
+  }
+
+  if (!$("mfOriginDock")) {
+    const dock = document.createElement("nav");
+    dock.id = "mfOriginDock";
+    dock.className = "mf-origin-dock";
+    dock.setAttribute("aria-label", "Mobile dock");
+    dock.innerHTML = [
+      ["home", "pets", "Коты"],
+      ["collection", "groups", "Отряд"],
+      ["battle", "swords", "Бой"],
+      ["shop", "storefront", "Лавка"],
+      ["pass", "military_tech", "Пасс"],
+    ]
+      .map(
+        ([id, icon, label]) =>
+          `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
+      )
+      .join("");
+    document.body.appendChild(dock);
+    dock.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-origin-nav]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-origin-nav");
+      if (id === "battle") {
+        toggleOriginBattleSheet(true);
+        return;
+      }
+      toggleOriginBattleSheet(false);
+      if (id === "home") navigate("home", { primary: "character" });
+      else if (id === "collection") navigate("collection", { primary: "character" });
+      else if (id === "shop") navigate("shop", { primary: "trade" });
+      else if (id === "pass") navigate("pass", { primary: "pass" });
+      syncOriginDockActive();
+    });
+  }
+
+  if (!$("mfOriginBattleSheet")) {
+    const sheet = document.createElement("div");
+    sheet.id = "mfOriginBattleSheet";
+    sheet.className = "mf-origin-sheet";
+    sheet.hidden = true;
+    sheet.innerHTML = `
+      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="Закрыть"></button>
+      <div class="mf-origin-sheet__card" role="dialog" aria-label="Режимы боя">
+        <h3>Бой</h3>
+        <button type="button" data-origin-mode="practice">Практика</button>
+        <button type="button" data-origin-mode="pve">Mythmir PvE</button>
+        <button type="button" data-origin-mode="pvp">PvP</button>
+        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">Отмена</button>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-origin-sheet-close]")) {
+        toggleOriginBattleSheet(false);
+        return;
+      }
+      const mode = ev.target.closest("[data-origin-mode]")?.getAttribute("data-origin-mode");
+      if (!mode) return;
+      toggleOriginBattleSheet(false);
+      if (mode === "practice") navigate("practice", { primary: "combat" });
+      else if (mode === "pve") navigate("pve", { primary: "combat" });
+      else if (mode === "pvp") navigate("pvp", { primary: "combat" });
+      syncOriginDockActive();
+    });
+  }
+
+  syncOriginTopbar();
+  syncOriginDockActive();
+}
+
+function toggleOriginBattleSheet(open) {
+  const sheet = $("mfOriginBattleSheet");
+  if (!sheet) return;
+  sheet.hidden = !open;
+  document.body.classList.toggle("mf-origin-sheet-open", !!open);
+}
+
+function syncOriginTopbar() {
+  const ign = $("mfOriginIgn");
+  const lvl = $("mfOriginLvl");
+  const energy = $("mfOriginEnergy");
+  const gold = $("mfOriginGold");
+  const count = (state.profile?.cats || []).length;
+  if (ign) ign.textContent = "Хранитель";
+  if (lvl) lvl.textContent = `Ур. ${state.profile?.level || 1} · ${count} кот`;
+  const w = state.wallet || {};
+  if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+  if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
+}
+
+function syncOriginDockActive() {
+  const tab = String(state.tab || "");
+  const map = {
+    home: "home",
+    collection: "collection",
+    shop: "shop",
+    pass: "pass",
+    practice: "battle",
+    pve: "battle",
+    pvp: "battle",
+    battle_hub: "battle",
+    yard: "battle",
+  };
+  const active = map[tab] || "";
+  document.querySelectorAll("#mfOriginDock [data-origin-nav]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-origin-nav") === active);
+  });
+}
+
+/** Origin inventory-detail Home (D-069). Legacy Stitch desk stays for desktop only. */
 function ensureAxieHomeShell(root) {
   if (!root) return null;
   let shell = $("mfAxHome");
@@ -11933,42 +12077,40 @@ function ensureAxieHomeShell(root) {
   shell.id = "mfAxHome";
   shell.className = "mf-ax-home";
   shell.innerHTML = `
-    <div class="mf-ax-home__spotlight">
+    <div class="mf-ax-home__world">
+      <div class="mf-ax-home__banner">
+        <strong id="mfAxHomeName"></strong>
+        <span id="mfAxHomeMeta"></span>
+      </div>
       <div class="mf-ax-home__stage">
-        <div class="mf-ax-home__shadow" aria-hidden="true"></div>
+        <div class="mf-ax-home__ground" aria-hidden="true"></div>
         <img id="mfAxHomeArt" class="mf-ax-home__art" alt="" draggable="false"/>
+        <div id="mfAxHomeStats" class="mf-ax-home__bubbles"></div>
       </div>
-      <div class="mf-ax-home__identity">
-        <h2 id="mfAxHomeName" class="mf-ax-home__name"></h2>
-        <p id="mfAxHomeMeta" class="mf-ax-home__meta"></p>
-        <div id="mfAxHomeStats" class="mf-ax-home__stats"></div>
-      </div>
+      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs"></div>
+      <section class="mf-ax-home__parts">
+        <div class="mf-ax-home__parts-head">
+          <span>Карты частей</span>
+          <span id="mfAxHomeDeckCost"></span>
+        </div>
+        <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
+      </section>
+      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">В бой</button>
     </div>
-    <div id="mfAxHomeFilters" class="mf-ax-home__filters"></div>
-    <div id="mfAxHomeRoster" class="mf-ax-home__roster"></div>
-    <section class="mf-ax-home__deck-panel">
-      <div class="mf-ax-home__deck-head">
-        <span>Колода · <b id="mfAxHomeDeckName"></b></span>
-        <span id="mfAxHomeDeckCost" class="mf-ax-home__deck-cost"></span>
-      </div>
-      <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
-    </section>
-    <section class="mf-ax-home__equip-panel">
-      <div class="mf-ax-home__deck-head"><span>Экип</span><span id="mfAxHomeEquipCount">0 / 8</span></div>
-      <div id="mfAxHomeEquip" class="mf-ax-home__equip"></div>
-    </section>
-    <div id="mfAxHomeRank" class="mf-ax-home__rank"></div>
   `;
   main.insertBefore(shell, main.firstChild);
   root.classList.add("mf-has-ax-home");
+  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => toggleOriginBattleSheet(true));
   return shell;
 }
 
 function syncAxieHomeShell(cat) {
+  ensureOriginMobileChrome();
   const shell = ensureAxieHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
-  const art = catHeroArt(cat.templateId);
+  // Lobby spotlight: full portrait (battle cutouts crop oddly in Origin stage).
+  const art = catHeroArt(cat.templateId) || catHeroBattleArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
   const el = CAT_ELEMENT_RU[cat.element || m.element] || cat.element || m.element || "—";
@@ -11986,28 +12128,18 @@ function syncAxieHomeShell(cat) {
   const statsEl = $("mfAxHomeStats");
   if (statsEl) {
     statsEl.innerHTML = [
-      ["АТК", s.atk],
-      ["HP", s.hp],
-      ["ЗАЩ", s.def],
-      ["СКР", s.spd],
+      ["АТК", s.atk, "atk"],
+      ["HP", s.hp, "hp"],
+      ["ЗАЩ", s.def, "def"],
+      ["СКР", s.spd, "spd"],
     ]
-      .map(([k, v]) => `<span><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
+      .map(([k, v, cls]) => `<span class="mf-ax-bubble mf-ax-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
       .join("");
   }
-  const filters = $("mfAxHomeFilters");
-  if (filters) {
-    const active = state.homeRoleFilter || "all";
-    filters.innerHTML = HOME_ROLE_FILTERS.map((it) => {
-      const on = it.id === active;
-      return `<button type="button" data-home-role-filter="${it.id}" class="mf-ax-chip${on ? " is-on" : ""}">${it.label}</button>`;
-    }).join("");
-  }
-  const deckName = $("mfAxHomeDeckName");
-  if (deckName) deckName.textContent = name;
   const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat.templateId) : [];
   const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
   const costEl = $("mfAxHomeDeckCost");
-  if (costEl) costEl.textContent = cycle ? `${cycle} AP / ход` : "—";
+  if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
   const deck = $("mfAxHomeDeck");
   if (deck) {
     if (!cards.length) {
@@ -12018,37 +12150,16 @@ function syncAxieHomeShell(cat) {
       deck.innerHTML = cards
         .map((c) => {
           const title = t(c.name_key, c.stem);
+          const tip = escapeCardHtml(title);
           if (c.art) {
-            return `<div class="mf-ax-card" title="${escapeCardHtml(title)}"><img alt="${escapeCardHtml(title)}" src="${c.art}"/></div>`;
+            return `<div class="mf-ax-card" title="${tip}"><img alt="${tip}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><span class="mf-ax-card__name">${tip}</span></div>`;
           }
-          return `<div class="mf-ax-card mf-ax-card--text"><b>${escapeCardHtml(title)}</b><span>${c.cost} AP</span></div>`;
+          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${tip}</b><span>${c.cost} AP</span></div>`;
         })
         .join("");
     }
   }
-  const eq = state.equippedByCat[cat.catId] || emptyEquipSlots();
-  let worn = 0;
-  const equip = $("mfAxHomeEquip");
-  if (equip) {
-    equip.innerHTML = HOME_SLOT_VISUAL.map((slot) => {
-      const itemId = eq[slot] || null;
-      if (itemId) worn += 1;
-      const item = itemId ? state.gearCatalog.find((g) => g.id === itemId) : null;
-      const label = HOME_SLOT_RU[slot] || slot;
-      if (!item) {
-        return `<button type="button" class="mf-ax-equip is-empty home-equip-slot" data-home-slot="${slot}" title="${label}"><span>${label.slice(0, 3)}</span></button>`;
-      }
-      const src = item.iconSrc || "/barn-icons/dagger.png";
-      return `<button type="button" class="mf-ax-equip home-equip-slot" data-home-slot="${slot}" data-item-id="${itemId}" title="${item.name || label}"><img alt="" src="${src}"/></button>`;
-    }).join("");
-  }
-  const eqCount = $("mfAxHomeEquipCount");
-  if (eqCount) eqCount.textContent = `${worn} / 8`;
-  const rankHost = $("mfAxHomeRank");
-  const rankSrc = $("homeRankGeneticsPanel");
-  if (rankHost && rankSrc) {
-    rankHost.innerHTML = rankSrc.innerHTML;
-  }
+  syncOriginTopbar();
 }
 
 function renderHomeRoster(cat) {
@@ -12056,8 +12167,8 @@ function renderHomeRoster(cat) {
   const axList = $("mfAxHomeRoster");
   const cats = homeRosterCats();
   const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
-  const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев — войдите / grant starter</div>`;
-  const rowHtml = (c) => {
+  const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев</div>`;
+  const deskHtml = (c) => {
     const on = c.catId === cat?.catId;
     const name = catSheetName(c);
     const m = starterMeta(c.templateId);
@@ -12066,7 +12177,7 @@ function renderHomeRoster(cat) {
     const art = catHeroThumb(c.templateId);
     const s = statsForCat(c);
     const power = sheetPower(s);
-    return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row mf-ax-roster-card p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow is-on" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
+    return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
         ${art ? `<img alt="" src="${art}" class="home-roster-avatar w-12 h-12 object-contain object-top rounded bg-surface-container-lowest shrink-0"/>` : `<span class="material-symbols-outlined text-primary">pets</span>`}
         <span class="home-roster-meta flex flex-col min-w-0 flex-1 gap-0.5">
           <span class="font-label-sm text-label-sm text-on-surface truncate font-bold">${name}</span>
@@ -12079,18 +12190,26 @@ function renderHomeRoster(cat) {
         </span>
       </button>`;
   };
-  const html = !cats.length ? emptyHtml : shown.map(rowHtml).join("");
+  const thumbHtml = (c) => {
+    const on = c.catId === cat?.catId;
+    const name = catSheetName(c);
+    const art = catHeroThumb(c.templateId);
+    return `<button type="button" data-home-cat="${c.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+      ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+    </button>`;
+  };
   if (list) {
-    list.innerHTML = html;
+    list.innerHTML = !cats.length ? emptyHtml : shown.map(deskHtml).join("");
     const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
     if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
   }
-  if (axList) axList.innerHTML = html;
+  if (axList) axList.innerHTML = !cats.length ? emptyHtml : shown.map(thumbHtml).join("");
 }
 
 function renderHome() {
   const root = $("viewHome");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensureHomeDom(root);
   ensureAxieHomeShell(root);
   const wallet = $("homeWallet");
@@ -21627,6 +21746,7 @@ function applyApkLocalChrome() {
   if (!isApkLocal()) return;
   document.documentElement.classList.add("apk-local");
   document.body?.classList?.add("apk-local");
+  ensureOriginMobileChrome();
 }
 
 function loadPvpBotMmStub() {
@@ -23906,6 +24026,9 @@ function syncOrientGate() {
 
 async function main() {
   applyApkLocalChrome();
+  ensureOriginMobileChrome();
+  window.addEventListener("resize", () => ensureOriginMobileChrome());
+  window.addEventListener("orientationchange", () => ensureOriginMobileChrome());
   window.mythfelNavigate = navigate;
   window.mythfelStartYard = startYard;
   window.mythfelStartPractice = startPractice;

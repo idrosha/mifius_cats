@@ -11801,161 +11801,381 @@ html, body {
 }
 
 /* ============================================================================
- * Axie-architecture Home shell (D-069) — desktop hidden; phone/APK shows it.
+ * Origin-like mobile frame (D-069): pastoral chrome + bottom dock.
+ * Mythfel Stitch nav/desk is NOT the phone UI — only Mythfel arts inside.
  * ============================================================================ */
+#mfOriginTop,
+#mfOriginDock,
+#mfOriginBattleSheet {
+  display: none;
+}
 #mfAxHome,
 .mf-ax-home {
   display: none;
-  flex-direction: column;
-  gap: 0.55rem;
   width: 100%;
-  padding: 0.35rem 0.15rem 0.75rem;
-  color: #f3eadc;
+  color: #2b241c;
 }
-.mf-ax-home__spotlight {
+
+/* Active only with .mf-origin-mobile (phone portrait / APK). */
+html.mf-origin-mobile #appNav {
+  display: none !important;
+}
+html.mf-origin-mobile body {
+  --mf-origin-top: 3.4rem;
+  --mf-origin-dock: 4.35rem;
+  background: #7ec8e3 !important;
+}
+html.mf-origin-mobile #app {
+  padding-top: var(--mf-origin-top) !important;
+  padding-bottom: calc(var(--mf-origin-dock) + env(safe-area-inset-bottom, 0px)) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock)) !important;
+  background: transparent !important;
+}
+html.mf-origin-mobile #mfOriginTop {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: var(--mf-origin-top);
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  background: linear-gradient(180deg, #fff7e8 0%, #f0d7a8 100%);
+  border-bottom: 3px solid #c9954a;
+  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
+}
+html.mf-origin-mobile #mfOriginDock {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 0.55rem;
-  align-items: end;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  height: calc(var(--mf-origin-dock) + env(safe-area-inset-bottom, 0px));
+  padding: 0.25rem 0.2rem calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #fff4dc 0%, #efd09a 100%);
+  border-top: 3px solid #c9954a;
+}
+.mf-origin-top__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1;
+}
+.mf-origin-top__avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: #6ec1ff;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  box-shadow: 0 2px 0 #3b78b8;
+}
+.mf-origin-top__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.mf-origin-top__who strong {
+  font-size: 0.82rem;
+  color: #3a2712;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-origin-top__who span {
+  font-size: 0.65rem;
+  color: #7a5a2e;
+}
+.mf-origin-top__wallet {
+  display: flex;
+  gap: 0.3rem;
+}
+.mf-origin-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #d7a35a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #3a2712;
+}
+.mf-origin-ico {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  border: 2px solid #d7a35a;
+  background: #fff;
+  font-size: 1rem;
+}
+.mf-origin-dock__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  border: 0;
+  background: transparent;
+  color: #6b4a22;
+  min-height: 3.4rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.mf-origin-dock__btn .material-symbols-outlined {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.mf-origin-dock__btn em {
+  font-style: normal;
+}
+.mf-origin-dock__btn.is-on {
+  color: #1d6fd8;
+  transform: translateY(-2px);
+}
+.mf-origin-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+.mf-origin-sheet[hidden] {
+  display: none !important;
+}
+.mf-origin-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(20, 40, 60, 0.45);
+}
+.mf-origin-sheet__card {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(var(--mf-origin-dock) + 0.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #fffaf0, #f3e0b8);
+  border: 3px solid #c9954a;
+  box-shadow: 0 10px 0 rgba(80, 48, 16, 0.18);
+}
+.mf-origin-sheet__card h3 {
+  margin: 0 0 0.2rem;
+  text-align: center;
+  color: #2f6fd6;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.mf-origin-sheet__card > button[data-origin-mode] {
+  min-height: 3rem;
+  border-radius: 999px;
+  border: 3px solid #2f6fd6;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #1d4f9a;
+}
+.mf-origin-sheet__cancel {
+  min-height: 2.6rem;
+  border: 0;
+  background: transparent;
+  color: #7a5a2e;
+  font-weight: 700;
+}
+
+html.mf-origin-mobile #viewHome {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewHome > main {
+  background: transparent !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewHome > main > .grid.grid-cols-12,
+html.mf-origin-mobile #viewHome .home-attack-deck-panel,
+html.mf-origin-mobile #viewHome #homeRankGeneticsPanel,
+html.mf-origin-mobile #viewHome > header {
+  display: none !important;
+}
+html.mf-origin-mobile #viewHome #mfAxHome {
+  display: block !important;
+}
+
+.mf-ax-home__world {
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock) - 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem 0.8rem;
   background:
-    radial-gradient(ellipse at 40% 70%, rgba(253, 186, 69, 0.12), transparent 55%),
-    linear-gradient(180deg, #152038 0%, #0b1220 100%);
-  border: 1px solid rgba(255, 214, 130, 0.22);
-  border-radius: 1rem;
-  padding: 0.55rem 0.65rem 0.35rem;
-  min-height: 13.5rem;
+    radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.55), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 48%, #d8c07a 100%);
+  border-radius: 0;
+}
+.mf-ax-home__banner {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 70%;
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5aa8ff, #2f6fd6);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 #1d4f9a;
+  color: #fff;
+  text-align: center;
+}
+.mf-ax-home__banner strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.mf-ax-home__banner span {
+  font-size: 0.68rem;
+  opacity: 0.95;
 }
 .mf-ax-home__stage {
   position: relative;
-  min-height: 12rem;
+  flex: 0 0 auto;
+  height: min(46vh, 22rem);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: 0.2rem 0.35rem 0.55rem;
 }
-.mf-ax-home__shadow {
+.mf-ax-home__ground {
   position: absolute;
   left: 50%;
   bottom: 0.35rem;
-  width: 58%;
-  height: 1.1rem;
+  width: 72%;
+  height: 1.35rem;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
-  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(70, 50, 20, 0.35), transparent 72%);
 }
 .mf-ax-home__art {
   position: relative;
   z-index: 1;
-  max-height: 12.5rem;
+  height: 100%;
   width: auto;
-  max-width: 100%;
+  max-width: 92%;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center center;
+  filter: drop-shadow(0 8px 0 rgba(40, 30, 10, 0.12));
 }
-.mf-ax-home__identity {
+.mf-ax-home__bubbles {
+  position: absolute;
+  right: 0.15rem;
+  top: 0.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding-bottom: 0.4rem;
+  gap: 0.28rem;
+  z-index: 2;
 }
-.mf-ax-home__name {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.15;
-  color: #ffd57e;
+.mf-ax-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  background: #fff8ea;
+  border: 3px solid #c9954a;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.15);
+  line-height: 1.05;
+}
+.mf-ax-bubble em {
+  font-style: normal;
+  font-size: 0.55rem;
+  color: #7a5a2e;
   font-weight: 800;
 }
-.mf-ax-home__meta {
-  margin: 0;
-  font-size: 0.72rem;
-  color: #b9c0d4;
+.mf-ax-bubble b {
+  font-size: 0.85rem;
+  color: #2b241c;
 }
-.mf-ax-home__stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.28rem;
+.mf-ax-bubble--hp {
+  border-color: #5ec28a;
 }
-.mf-ax-home__stats span {
+.mf-ax-bubble--atk {
+  border-color: #e67e22;
+}
+.mf-ax-home__thumbs {
   display: flex;
-  justify-content: space-between;
-  gap: 0.35rem;
-  padding: 0.28rem 0.4rem;
-  border-radius: 0.45rem;
-  background: rgba(11, 18, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.7rem;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0;
 }
-.mf-ax-home__stats em {
-  font-style: normal;
-  color: #9aa3b8;
-}
-.mf-ax-home__stats b {
-  color: #ffe7a8;
-}
-.mf-ax-home__filters {
-  display: flex;
-  gap: 0.3rem;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.1rem;
-}
-.mf-ax-chip {
-  flex: 0 0 auto;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.7rem;
+.mf-ax-thumb {
+  width: 3.4rem;
+  height: 3.4rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 130, 0.28);
-  background: #161b2a;
-  color: #d7dceb;
-  font-size: 0.72rem;
-  font-weight: 700;
+  border: 3px solid #fff;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.16);
+  overflow: hidden;
+  padding: 0;
 }
-.mf-ax-chip.is-on {
-  background: #e67e22;
-  border-color: #ffe082;
-  color: #1a0f08;
+.mf-ax-thumb.is-on {
+  border-color: #2f6fd6;
+  box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.35), 0 3px 0 rgba(80, 48, 16, 0.16);
 }
-.mf-ax-home__roster {
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.15rem;
+.mf-ax-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
-.mf-ax-home__roster .mf-ax-roster-card {
-  min-width: 11.5rem;
-  max-width: 14rem;
-}
-.mf-ax-home__deck-panel,
-.mf-ax-home__equip-panel {
-  background: rgba(17, 22, 34, 0.92);
-  border: 1px solid rgba(255, 214, 130, 0.18);
-  border-radius: 0.85rem;
+.mf-ax-home__parts {
+  background: rgba(255, 248, 234, 0.92);
+  border: 3px solid #c9954a;
+  border-radius: 1rem;
   padding: 0.45rem 0.5rem 0.55rem;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12);
 }
-.mf-ax-home__deck-head {
+.mf-ax-home__parts-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.72rem;
-  color: #c9bfd4;
   margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6b4a22;
 }
 .mf-ax-home__deck {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 .mf-ax-card {
+  position: relative;
   aspect-ratio: 2 / 3;
-  border-radius: 0.55rem;
+  border-radius: 0.65rem;
   overflow: hidden;
-  background: #0b1220;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #fff;
+  border: 3px solid #2f6fd6;
+  box-shadow: 0 3px 0 rgba(29, 79, 154, 0.25);
 }
 .mf-ax-card img {
   width: 100%;
@@ -11963,47 +12183,58 @@ html, body {
   object-fit: cover;
   object-position: center top;
 }
+.mf-ax-card__cost {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #ffd45a;
+  border: 2px solid #fff;
+  color: #3a2712;
+  font-size: 0.65rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+.mf-ax-card__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.2rem 0.15rem;
+  background: rgba(255, 248, 234, 0.92);
+  color: #3a2712;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
 .mf-ax-card.is-empty,
 .mf-ax-card--text {
-  color: #8b93a8;
-  font-size: 0.7rem;
-  text-align: center;
-  padding: 0.35rem;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-.mf-ax-home__equip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-.mf-ax-equip {
-  min-height: 3rem;
-  border-radius: 0.55rem;
-  border: 1px dashed rgba(255, 214, 130, 0.28);
-  background: #0f1524;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.2rem;
-  color: #8b93a8;
-  font-size: 0.62rem;
-  text-transform: uppercase;
+  gap: 0.2rem;
+  color: #7a5a2e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.3rem;
 }
-.mf-ax-equip:not(.is-empty) {
-  border-style: solid;
-}
-.mf-ax-equip img {
-  width: 100%;
-  height: 2.4rem;
-  object-fit: contain;
-}
-.mf-ax-home__rank {
-  background: rgba(20, 40, 28, 0.55);
-  border: 1px solid rgba(120, 200, 140, 0.28);
-  border-radius: 0.75rem;
-  padding: 0.45rem 0.55rem;
-  font-size: 0.72rem;
+.mf-ax-home__play {
+  align-self: center;
+  min-width: 10rem;
+  min-height: 3rem;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #ffd45a, #e67e22);
+  color: #3a2712;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #b85f12;
 }
 
 /* ============================================================================
@@ -12091,7 +12322,7 @@ body.apk-local #app {
   max-width: 100% !important;
   aspect-ratio: auto !important;
 }
-/* APK: same Axie Home shell as phone portrait (D-069). */
+/* APK inherits Origin chrome via html.mf-origin-mobile (ensureOriginMobileChrome). */
 html.apk-local #viewHome > main > .grid.grid-cols-12,
 html.apk-local #viewHome .home-attack-deck-panel,
 html.apk-local #viewHome #homeRankGeneticsPanel,
@@ -12102,12 +12333,7 @@ body.apk-local #viewHome #homeRankGeneticsPanel {
 }
 html.apk-local #viewHome #mfAxHome,
 body.apk-local #viewHome #mfAxHome {
-  display: flex !important;
-}
-html.apk-local #viewHome > main,
-body.apk-local #viewHome > main {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  display: block !important;
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
@@ -12298,22 +12524,18 @@ body.apk-local #viewHome > main {
     gap: 0.4rem !important;
   }
 
-  /* Home (D-069): Axie-architecture shell — hide crooked Stitch 12-col desk. */
+  /* Home (D-069): Origin frame owns chrome; Stitch desk stays hidden. */
   #viewHome > main {
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0.45rem !important;
   }
   #viewHome > main > .grid.grid-cols-12,
   #viewHome .home-attack-deck-panel,
-  #viewHome > main > .w-full.shrink-0:not(#mfAxHome),
   #viewHome #homeRankGeneticsPanel {
     display: none !important;
   }
   #viewHome #mfAxHome {
-    display: flex !important;
+    display: block !important;
   }
 
   /* Practice fight arena: stack sides (enemies row on top, allies row below),

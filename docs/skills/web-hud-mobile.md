@@ -6,15 +6,15 @@
 
 ## Architecture (locked · D-069)
 
-**Не использовать** текущие Mythfel Stitch/desktop композиции экранов как основу мобилки — layout кривой.  
-**Брать архитектуру Axie Infinity mobile** (полноэкранный phone HUD, hero spotlight, thumb zones, 2×3 hand/deck, bottom actions, single-column scroll).  
-**Подставлять наши арты/копирайт Mythfel.**  
-Меню `#appNav` позже отличим от Axie; **сейчас** приоритет — рабочее телефонное разрешение для теста practice / Mythmir PvE / PvP.
+**Не брать** Mythfel Stitch/desktop UI (тёмное золото, top-tabs, 12-col desk) — даже «ужатый».  
+**Брать UI-каркас Axie Infinity Origin mobile целиком:** pastoral фон, верхний resource bar, **нижний dock**, inventory-detail (баннер имени → крупный герой → круглые thumbs → 2×3 part cards → CTA).  
+**Внутрь** — только арты/имена/карты Mythfel.
+
+Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome`.  
+`#appNav` / `#appSubTabs` на phone/APK **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
 **Запрещено копировать:** имена Axie, арты, крипту/NFT, классы, копирайт, blob вместо котов.  
-**Бренд:** Мифиус / Mythfel.
-
-Home phone shell: `#mfAxHome` (класс `.mf-ax-home`). Legacy `#viewHome .grid.grid-cols-12` на phone/APK **скрыт**, не «ужимается».
+**Бренд текстов:** Мифиус / Mythfel (не «Axie» в UI).
 
 ## Эталон плотности
 

@@ -24,9 +24,9 @@ Append-only. Новые записи — **сверху** (после шабло
 Текущие Stitch/desktop формы Mythfel на телефоне кривые (на Home видны в основном карты атак). Нужен рабочий mobile resolution для теста practice · Mythmir PvE · PvP. Etalon арта — cel `tank-fire-v3`. Andrew: **не** чинить наш layout — брать архитектуру Axie Infinity mobile и подставлять наши арты; меню отличим позже.
 
 ### Decision
-1. Phone/APK HUD architecture = Axie Infinity **mobile layout patterns** (hero spotlight, thumb zones, 2×3 deck, single-column). **Не** reuse кривых 12-col Stitch desks как phone UI.
-2. Content/art = Mythfel only; style bible = cel `tank-fire-v3` (`docs/skills/art-cel-mvp.md`). No Axie IP/brand/crypto/NFT.
-3. Home phone shell = `#mfAxHome`; legacy `#viewHome .grid.grid-cols-12` hidden on phone/APK.
+1. Phone/APK = **Axie Infinity Origin mobile UI frame** (pastoral chrome, top resource bar, **bottom dock**, inventory-detail stage) — **not** a reskin of Mythfel Stitch top-tabs/12-col desk.
+2. Content/art = Mythfel only; style bible = cel `tank-fire-v3` (`docs/skills/art-cel-mvp.md`). No Axie IP/brand/crypto/NFT names in UI.
+3. Chrome: `html.mf-origin-mobile` + `#mfOriginTop` / `#mfOriginDock` / `#mfAxHome`. `#appNav` hidden on phone/APK; `NAV` ids still drive `navigate()`.
 4. Art MVP pass: 3 starters + their attack cards + practice/Mythmir monsters used in MVP — not full catalog.
 
 ### Consequences
