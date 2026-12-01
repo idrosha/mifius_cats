@@ -7,8 +7,8 @@ android {
         applicationId "com.mythfel.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "0.1.7-origin"
+        versionCode 9
+        versionName "0.1.8-phase1"
         ndk {
             // apkhost pure-Go android/arm64 only (no cgo toolchain in CI image).
             abiFilters "arm64-v8a"
