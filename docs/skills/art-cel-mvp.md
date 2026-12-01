@@ -50,21 +50,63 @@ Preview: `/hero-preview.html?hero=tank-fire-v3` (`D-069`).
 
 После файлов: обновить `CAT_HERO_ART` / `CAT_HERO_BATTLE_ART` / `monsterBattleArt` в `app.js` (роль `web-hud`).
 
+## Inventory (locked paths · painterly → replace in place)
+
+Paths relative to `client/web-hud/public/`. Live attack URL =  
+`/stitch-assets/attack-cards/{folder}/attack_{stem}.webp?v=elven_v4`  
+(+ optional `art-raw/{folder}/{part}.webp`). Decks alias starters → `shop_*` via `STARTER_DECK_TEMPLATE`.
+
+### Starters
+
+| templateId | RU | Portrait | Battle |
+|---|---|---|---|
+| `starter_tank_stone` | Рыжик Огненный | `cat-heroes/tank-fire.webp` | `cat-heroes/battle/tank-fire.webp` |
+| `starter_fighter_fire` | Барсик Громовержец | `cat-heroes/fighter-fire.webp` | `cat-heroes/battle/fighter-fire.webp` |
+| `starter_support_water` | Мурка Водная | `cat-heroes/support-water.webp` | `cat-heroes/battle/support-water.webp` |
+
+**18 cards** (folder ← role-el; stem ← `shop_{role}_{el}_{part}`):
+
+| Hero folder | parts → RU |
+|---|---|
+| `attack-cards/tank-fire/` | eyes Жаркий взор · ears Слух горна · muzzle Оскал жара · headwear Шлем углей · back Удар щита-жара · tail Хлыст пламени |
+| `attack-cards/fighter-fire/` | eyes Искрящий взгляд · ears Боевой слух · muzzle Парный укус · headwear Корона искр · back Двойной удар · tail Хлыст жара |
+| `attack-cards/support-water/` | eyes Целительный взгляд · ears Уши очищения · muzzle Капля жизни · headwear Чистый родник · back Волна опеки · tail Очищающий удар |
+
+cardId pattern: `card_shop_{role}_{el}_{part}`.
+
+### Practice dummies (`dojo/battle/`)
+
+| file | templateId | RU |
+|---|---|---|
+| `dummy-oak-knight.webp` | `bot_practice_tank_a` | Дубовый |
+| `dummy-straw-berserk.webp` | `bot_practice_fighter_a` | Берсерк |
+| `dummy-stone-totem.webp` | `bot_practice_support_a` | Тотем |
+
+### Mythmir PvE cutouts loaded (`monsters/battle/` · ch1–5)
+
+| Ch | Faction | files |
+|---|---|---|
+| 1 dogs | `tank-b-faceleft.webp`, `fighter-h-faceleft.webp`, `ranger-a-faceleft.webp`, `tank-d-faceleft.webp` |
+| 2 wolves | `wolf-fighter-cutout-faceleft.webp`, `wolf-support-cutout.webp`, `wolf-pitboss-cutout.webp` |
+| 3 red_dogs | `redd-tank-cutout.webp`, `redd-fighter-cutout.webp`, `redd-support-cutout.webp`, `redd-pitboss-cutout.webp` |
+| 4 zombies | `zombie-fighter-cutout-faceleft.webp`, `zombie-tank-cutout-faceleft.webp`, `zombie-support-cutout-faceleft.webp`, `zombie-pitboss-cutout.webp` |
+| 5 ghosts | `ghost-tank-cutout-faceleft.webp`, `ghost-fighter-cutout-faceleft.webp`, `ghost-support-cutout-faceleft.webp`, `ghost-pitboss-cutout-faceleft.webp` |
+
+**Cel etalon only today:** `cat-heroes/rigs/tank-fire-v3/parts/*.png`. Everything in this inventory is painterly until replaced.
+
 ## Kickoff prompt (копипаст агенту)
 
 ```
 Роль: art (+ web-hud только пути арта)
-SSOT: docs/FULL-SPEC.md §1.1 / §2 (читаемость ролей)
-Скилл: docs/skills/art-cel-mvp.md
+SSOT: docs/FULL-SPEC.md §1.1 / §2
+Скилл: docs/skills/art-cel-mvp.md  (inventory уже внутри — не искать заново)
 Также: docs/skills/web-hud-mobile.md · D-069
 Сделать:
-1) Inventory фактических путей 3 стартеров + 18 карт + practice/Mythmir cutouts.
-2) Перерисовать в style bible (tank-fire-v3). Без painterly/фото.
-3) Подставить файлы в CAT_HERO_* / battleUnitArt. Не трогать NAV IA.
-Не делать: копировать Axie IP; чинить «кривой» desktop Stitch как mobile;
-ферма/питомник/клан; выдумывать механику.
-DoD: hero-preview или APK phone 390×844 показывает cel-котов; practice/PvE/PvP
-грузятся без 404 арта.
+1) Перерисовать inventory-пути в style bible tank-fire-v3 (cel). Replace in place.
+2) 3 портрета + 3 battle cutouts + 18 attack plates (+ art-raw) + 3 dummies + 19 Mythmir cutouts.
+3) Cache-bust query (?v=) в app.js при смене файлов. Не трогать NAV IA.
+Не делать: Axie IP; чинить Stitch-desk; ферма/питомник; shop-18 вне стартеров.
+DoD: hero-preview / APK 390×844 — cel; practice·PvE·PvP без 404 арта.
 ```
 
 ## DoD
