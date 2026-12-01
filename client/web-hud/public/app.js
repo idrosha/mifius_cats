@@ -8653,6 +8653,10 @@ function bindShopCatalogOnce() {
 
 function renderShop() {
   ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginShopShell();
+    return;
+  }
   const eyebrow = $("shopEyebrow");
   if (eyebrow) eyebrow.textContent = t("hub.tab.shop");
   const lead = $("shopLead");
@@ -10109,7 +10113,7 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel3",
   shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=gear18c",
   shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=gear18c",
   shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
@@ -10127,14 +10131,14 @@ const CAT_HERO_ART = {
   shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=gear18c",
   shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=gear18c",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel3",
   starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
   starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel3",
   shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=rgba3",
   shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=rgba3",
   shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
@@ -10152,7 +10156,7 @@ const CAT_HERO_BATTLE_ART = {
   shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=rgba3",
   shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=rgba3",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel3",
   starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
   starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
@@ -12113,7 +12117,7 @@ function syncAxieHomeShell(cat) {
   const shell = ensureAxieHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
-  // Lobby spotlight: full portrait (battle cutouts crop oddly in Origin stage).
+  // Lobby spotlight: full portrait (battle plates are black-backed; mix-blend washed out).
   const art = catHeroArt(cat.templateId) || catHeroBattleArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
@@ -12163,6 +12167,486 @@ function syncAxieHomeShell(cat) {
         .join("");
     }
   }
+  syncOriginTopbar();
+}
+
+/** Origin Phase-1: replace Stitch guts with pastoral shells (D-069). Paint-over was not enough. */
+function mountOriginShell(viewId, shellId, html) {
+  const root = $(viewId);
+  if (!root) return null;
+  let shell = $(shellId);
+  if (shell) return shell;
+  const main = root.querySelector(":scope > main") || root;
+  shell = document.createElement("div");
+  shell.id = shellId;
+  shell.className = "mf-origin-shell";
+  shell.innerHTML = html;
+  main.insertBefore(shell, main.firstChild);
+  root.classList.add("mf-has-origin-shell");
+  return shell;
+}
+
+function originShellReady() {
+  return document.documentElement.classList.contains("mf-origin-mobile");
+}
+
+const ORIGIN_PRACTICE_KEYS = ["barsik", "ryzhik", "murka"];
+const ORIGIN_PRACTICE_DUMMIES = [
+  { tid: "bot_practice_tank_a", name: "Дубовый", role: "Танк", hp: "100k" },
+  { tid: "bot_practice_fighter_a", name: "Берсерк", role: "Боец", hp: "50k" },
+  { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
+];
+
+function ensureOriginTeamShell() {
+  if (!originShellReady()) return null;
+  const shell = mountOriginShell(
+    "viewCollection",
+    "mfOriginTeam",
+    `
+    <div class="mf-ox-world">
+      <header class="mf-ox-banner"><strong>Отряд</strong><span id="mfOxTeamMeta">3 / 24</span></header>
+      <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+      <section class="mf-ox-panel">
+        <div class="mf-ox-panel__head"><span>Состав</span><span id="mfOxTeamFill">0 / 3</span></div>
+        <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
+        <div class="mf-ox-row">
+          <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">Авто</button>
+          <button type="button" class="mf-ox-btn" data-ox-team="apply">Сохранить</button>
+        </div>
+      </section>
+      <section class="mf-ox-panel">
+        <div class="mf-ox-panel__head"><span>Котики</span></div>
+        <div id="mfOxTeamRoster" class="mf-ox-roster"></div>
+      </section>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const act = ev.target.closest("[data-ox-team]")?.getAttribute("data-ox-team");
+      if (act === "autopick") {
+        const roster = collectionRosterCats();
+        collectionEnsurePresets();
+        const idx = state.colPresetIndex || 0;
+        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set());
+        persistCollectionStub();
+        syncOriginTeamShell();
+        toast(`Авто · ${COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
+        return;
+      }
+      if (act === "apply") {
+        persistCollectionStub();
+        toast("Отряды сохранены");
+        return;
+      }
+      const preset = ev.target.closest("[data-ox-preset]");
+      if (preset) {
+        const pi = Number(preset.getAttribute("data-ox-preset"));
+        if (pi >= 0 && pi < COL_SQUADS) state.colPresetIndex = pi;
+        syncOriginTeamShell();
+        return;
+      }
+      const slot = ev.target.closest("[data-ox-slot]");
+      if (slot) {
+        const i = Number(slot.getAttribute("data-ox-slot"));
+        const pi = state.colPresetIndex || 0;
+        const occupied = slot.getAttribute("data-ox-slot-cat");
+        if (occupied) {
+          collectionClearSlot(pi, i);
+          syncOriginTeamShell();
+          toast("Слот очищен");
+        }
+        return;
+      }
+      const catBtn = ev.target.closest("[data-ox-cat]");
+      if (catBtn) {
+        const catId = catBtn.getAttribute("data-ox-cat");
+        const cat = collectionCatById(catId);
+        const name = catSheetName(cat || {});
+        const { pi } = collectionActiveSquadSlots();
+        const result = collectionToggleCatInActive(catId);
+        if (result === "full") toast("Отряд полон");
+        else if (result === "removed") {
+          syncOriginTeamShell();
+          toast(`${name} убран`);
+        } else if (result === "added") {
+          syncOriginTeamShell();
+          toast(`${name} → ${COL_SQUAD_NAMES[pi] || "отряд"}`);
+        }
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginTeamShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginTeamShell();
+  if (!shell) return;
+  collectionEnsurePresets();
+  const cats = collectionRosterCats();
+  const cap = state.collectionStub?.slotCap || 24;
+  const meta = $("mfOxTeamMeta");
+  if (meta) meta.textContent = `${cats.length} / ${cap}`;
+  const presets = $("mfOxTeamPresets");
+  if (presets) {
+    presets.innerHTML = Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = (state.colPresetIndex || 0) === pi;
+      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${pi}">${p.name || COL_SQUAD_NAMES[pi]} · ${n}/3</button>`;
+    }).join("");
+  }
+  const { pi, slots } = collectionActiveSquadSlots();
+  const fill = $("mfOxTeamFill");
+  if (fill) fill.textContent = `${slots.filter(Boolean).length} / 3`;
+  const slotHost = $("mfOxTeamSlots");
+  if (slotHost) {
+    slotHost.innerHTML = [0, 1, 2]
+      .map((i) => {
+        const id = slots[i];
+        const cat = collectionCatById(id);
+        if (!cat) {
+          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
+        }
+        const art = catHeroThumb(cat.templateId) || catHeroArt(cat.templateId) || "";
+        const name = catSheetName(cat);
+        const m = starterMeta(cat.templateId);
+        const role = CAT_ROLE_RU[cat.role || m.role] || "—";
+        return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="Убрать">
+          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          <em>${name}</em><small>${role}</small>
+        </button>`;
+      })
+      .join("");
+  }
+  const roster = $("mfOxTeamRoster");
+  if (roster) {
+    const active = new Set(slots.filter(Boolean));
+    roster.innerHTML = cats.length
+      ? cats
+          .map((c) => {
+            const on = active.has(c.catId);
+            const art = catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
+            const name = catSheetName(c);
+            const m = starterMeta(c.templateId);
+            const role = CAT_ROLE_RU[c.role || m.role] || "—";
+            return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-cat="${c.catId}">
+              ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+              <em>${name}</em><small>${role}</small>
+            </button>`;
+          })
+          .join("")
+      : `<div class="mf-ox-empty">Нет котиков</div>`;
+  }
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+function ensureOriginPracticeShell() {
+  if (!originShellReady()) return null;
+  const shell = mountOriginShell(
+    "viewPractice",
+    "mfOriginPractice",
+    `
+    <div class="mf-ox-world">
+      <header class="mf-ox-banner"><strong>Практика</strong><span>3 манекена · T1</span></header>
+      <section class="mf-ox-panel mf-ox-vs">
+        <div id="mfOxPracAllies" class="mf-ox-vs__side"></div>
+        <div class="mf-ox-vs__mid"><b>VS</b><em>3v3</em></div>
+        <div id="mfOxPracFoes" class="mf-ox-vs__side"></div>
+      </section>
+      <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPracStart">Начать бой</button>
+      <section class="mf-ox-panel">
+        <div class="mf-ox-panel__head"><span>Отряд</span><span id="mfOxPracFill">0 / 3</span></div>
+        <div id="mfOxPracSlots" class="mf-ox-slots"></div>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" data-ox-prac="autopick">Авто-подбор стартеров</button>
+      </section>
+      <section class="mf-ox-panel">
+        <div class="mf-ox-panel__head"><span>Герои</span></div>
+        <div id="mfOxPracRoster" class="mf-ox-roster"></div>
+      </section>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxPracStart")) {
+        ensurePracticeSquadState();
+        if (!Array.isArray(state.practiceSquad) || state.practiceSquad.length !== 3) {
+          toast("Выберите 3 котиков");
+          return;
+        }
+        // Origin shell: skip Stitch dojo-load overlay (hidden sibling) → straight CreatePvE.
+        startPractice(false);
+        return;
+      }
+      if (ev.target.closest('[data-ox-prac="autopick"]')) {
+        state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+        syncOriginPracticeShell();
+        toast("Авто · Барсик · Рыжик · Мурка");
+        return;
+      }
+      const slot = ev.target.closest("[data-ox-prac-slot]");
+      if (slot) {
+        const tid = slot.getAttribute("data-ox-prac-slot");
+        if (tid) removePracticeHero(tid);
+        else syncOriginPracticeShell();
+        return;
+      }
+      const hero = ev.target.closest("[data-ox-prac-hero]");
+      if (hero) {
+        const key = hero.getAttribute("data-ox-prac-hero");
+        const h = practiceHeroByKey(key);
+        if (h && state.practiceSquad.includes(h.templateId)) removePracticeHero(h.templateId);
+        else addPracticeHero(key);
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginPracticeShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPracticeShell();
+  if (!shell) return;
+  ensurePracticeSquadState();
+  const squad = state.practiceSquad || [];
+  const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
+  const fill = $("mfOxPracFill");
+  if (fill) fill.textContent = `${heroes.length} / 3`;
+  const start = $("mfOxPracStart");
+  if (start) {
+    const ready = heroes.length === 3;
+    start.disabled = !ready;
+    start.classList.toggle("is-disabled", !ready);
+  }
+  const allies = $("mfOxPracAllies");
+  if (allies) {
+    allies.innerHTML = PRACTICE_VISUAL_LANES.map((laneIdx) => {
+      const h = heroes[laneIdx];
+      if (!h) return `<div class="mf-ox-mini is-empty"><span>+</span><em>Пусто</em></div>`;
+      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      return `<div class="mf-ox-mini">${art ? `<img alt="" src="${art}"/>` : ""}<em>${h.short}</em></div>`;
+    }).join("");
+  }
+  const foes = $("mfOxPracFoes");
+  if (foes) {
+    foes.innerHTML = ORIGIN_PRACTICE_DUMMIES.map((d) => {
+      const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
+      return `<div class="mf-ox-mini">${art ? `<img alt="" src="${art}"/>` : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
+    }).join("");
+  }
+  const slots = $("mfOxPracSlots");
+  if (slots) {
+    slots.innerHTML = PRACTICE_VISUAL_LANES.map((laneIdx, visualPos) => {
+      const h = heroes[laneIdx];
+      if (!h) {
+        return `<button type="button" class="mf-ox-slot is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Слот"}</em></button>`;
+      }
+      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      return `<button type="button" class="mf-ox-slot" data-ox-prac-slot="${h.templateId}" title="Убрать">
+        ${art ? `<img alt="" src="${art}"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+      </button>`;
+    }).join("");
+  }
+  const roster = $("mfOxPracRoster");
+  if (roster) {
+    roster.innerHTML = ORIGIN_PRACTICE_KEYS.map((key) => {
+      const h = practiceHeroByKey(key);
+      if (!h) return "";
+      const on = squad.includes(h.templateId);
+      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
+        ${art ? `<img alt="" src="${art}"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+      </button>`;
+    }).join("");
+  }
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+function ensureOriginShopShell() {
+  if (!originShellReady()) return null;
+  const shell = mountOriginShell(
+    "viewShop",
+    "mfOriginShop",
+    `
+    <div class="mf-ox-world">
+      <header class="mf-ox-banner"><strong>Лавка</strong><span id="mfOxShopYarn">Пряжа —</span></header>
+      <p class="mf-ox-lead">MVP · герои и боевой пасс · без гачи</p>
+      <div id="mfOxShopList" class="mf-ox-shop-list"></div>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const buy = ev.target.closest("[data-ox-shop-buy]");
+      if (!buy) return;
+      const id = buy.getAttribute("data-ox-shop-buy");
+      const price = Number(buy.getAttribute("data-ox-price") || 0);
+      if (id === "pass_buy") {
+        buyBattlePass().then(() => {
+          syncOriginShopShell();
+          syncOriginPassShell();
+        });
+        return;
+      }
+      purchaseShopSku(id, price);
+      syncOriginShopShell();
+      syncOriginTopbar();
+    });
+  }
+  return shell;
+}
+
+function syncOriginShopShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginShopShell();
+  if (!shell) return;
+  const yarnEl = $("mfOxShopYarn");
+  if (yarnEl) yarnEl.textContent = `Пряжа ${yarnBalance()}`;
+  const list = $("mfOxShopList");
+  if (!list) return;
+  const rows = [];
+  const passOwned = !!state.passOwned || passActive();
+  rows.push(`
+    <article class="mf-ox-offer">
+      <div class="mf-ox-offer__ico">🏅</div>
+      <div class="mf-ox-offer__body">
+        <strong>Боевой пасс</strong>
+        <span>4 PvE / 10 PvP · ×2 XP · финал: кот</span>
+      </div>
+      ${
+        passOwned
+          ? `<span class="mf-ox-owned">Активен</span>`
+          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">Купить</button>`
+      }
+    </article>`);
+  const mvpHeroes = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+  for (const tid of mvpHeroes) {
+    const meta = starterMeta(tid) || {};
+    const role = meta.role || "";
+    const name = CAT_SHEET_NAMES[tid] || tid;
+    const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+    const price = SHOP_HERO_PRICE[role] || 90;
+    const owned = (state.profile?.cats || []).some((c) => c.templateId === tid);
+    rows.push(`
+      <article class="mf-ox-offer">
+        <div class="mf-ox-offer__ico">${art ? `<img alt="" src="${art}"/>` : "🐾"}</div>
+        <div class="mf-ox-offer__body">
+          <strong>${name}</strong>
+          <span>${CAT_ELEMENT_RU[meta.element] || "—"} · ${CAT_ROLE_RU[role] || role} · ${price} пряжи</span>
+        </div>
+        ${
+          owned
+            ? `<span class="mf-ox-owned">Куплено</span>`
+            : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="${tid}" data-ox-price="${price}">Купить</button>`
+        }
+      </article>`);
+  }
+  list.innerHTML = rows.join("");
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+function ensureOriginPassShell() {
+  if (!originShellReady()) return null;
+  const shell = mountOriginShell(
+    "viewPass",
+    "mfOriginPass",
+    `
+    <div class="mf-ox-world">
+      <header class="mf-ox-banner"><strong>Боевой пасс</strong><span id="mfOxPassSeason">Сезон</span></header>
+      <section class="mf-ox-panel">
+        <div class="mf-ox-panel__head"><span>Уровень</span><span id="mfOxPassLvl">1</span></div>
+        <div class="mf-ox-xp"><i id="mfOxPassXpBar"></i></div>
+        <div class="mf-ox-panel__head"><span id="mfOxPassXpLabel">0 XP</span><span id="mfOxPassElite">Элита выкл</span></div>
+        <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPassBuy">Активировать пасс</button>
+      </section>
+      <section class="mf-ox-panel mf-ox-panel--grow">
+        <div class="mf-ox-panel__head"><span>Награды</span><span class="mf-ox-hint">скролл</span></div>
+        <div id="mfOxPassTrack" class="mf-ox-pass-track"></div>
+      </section>
+      <section class="mf-ox-panel mf-ox-panel--compact" id="mfOxPassMvp">
+        <div class="mf-ox-panel__head"><span>MVP Beta</span><span>4/10 · ×2 XP</span></div>
+      </section>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxPassBuy")) {
+        buyBattlePass().then(() => syncOriginPassShell());
+        return;
+      }
+      const claim = ev.target.closest("[data-ox-pass-claim]");
+      if (claim) {
+        const track = claim.getAttribute("data-ox-pass-claim");
+        const day = Number(claim.getAttribute("data-ox-pass-day"));
+        if (track && day) {
+          passClaimReward(track, day);
+          syncOriginPassShell();
+        }
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginPassShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPassShell();
+  if (!shell) return;
+  ensurePassClaimState();
+  const lvl = state.passLevel || 1;
+  const xp = state.passXp || 0;
+  const active = passActive();
+  const season = $("mfOxPassSeason");
+  if (season) season.textContent = `День ${lvl} / ${PASS_SEASON_DAYS}`;
+  const lvlEl = $("mfOxPassLvl");
+  if (lvlEl) lvlEl.textContent = `Ур. ${lvl}`;
+  const bar = $("mfOxPassXpBar");
+  if (bar) bar.style.width = `${Math.min(100, Math.round((xp / PASS_XP_PER_LEVEL) * 100))}%`;
+  const xpLabel = $("mfOxPassXpLabel");
+  if (xpLabel) xpLabel.textContent = `${xp.toLocaleString("ru-RU")} / ${PASS_XP_PER_LEVEL.toLocaleString("ru-RU")} XP`;
+  const elite = $("mfOxPassElite");
+  if (elite) elite.textContent = active ? "Элита активна" : "Элита выкл";
+  const buy = $("mfOxPassBuy");
+  if (buy) {
+    buy.textContent = active || state.passOwned ? "Пасс активен" : "Активировать пасс";
+    buy.disabled = !!(active || state.passOwned);
+  }
+  const track = $("mfOxPassTrack");
+  if (track) {
+    const slice = PASS_SEASON_TRACK.slice(0, 12);
+    track.innerHTML = slice
+      .map((row) => {
+        const current = row.day === lvl;
+        const locked = row.day > lvl;
+        const claimed = passRewardClaimed("free", row.day);
+        const canClaim = !locked && !claimed;
+        const free = row.free || {};
+        return `<div class="mf-ox-pass-day${current ? " is-on" : ""}${locked ? " is-locked" : ""}" data-ox-pass-day="${row.day}">
+          <b>${row.day}</b>
+          ${free.img ? `<img alt="" src="${free.img}"/>` : `<span>🎁</span>`}
+          <em>${free.name || "Награда"}</em>
+          ${
+            claimed
+              ? `<span class="mf-ox-owned">✓</span>`
+              : canClaim
+                ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="free" data-ox-pass-day="${row.day}">Забрать</button>`
+                : `<span class="mf-ox-lock">🔒</span>`
+          }
+        </div>`;
+      })
+      .join("");
+  }
+  syncOriginDockActive();
   syncOriginTopbar();
 }
 
@@ -13677,6 +14161,10 @@ function centerPassTrackOnCurrent() {
 function renderPass() {
   ensureOriginMobileChrome();
   ensurePassClaimState();
+  if (originShellReady()) {
+    syncOriginPassShell();
+    return;
+  }
   bindPassInteractions();
   syncOriginDockActive();
 
@@ -16736,7 +17224,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel1";
+const STITCH_ASSET_V = "cel2";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -20762,6 +21250,10 @@ function renderCollection() {
   const root = $("viewCollection");
   if (!root || root.classList.contains("hidden")) return;
   ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginTeamShell();
+    return;
+  }
   ensureCollectionDom(root);
   collectionEnsurePresets();
   const cats = collectionRosterCats();
@@ -21588,6 +22080,10 @@ function renderPracticeSquad() {
   const root = $("viewPractice");
   if (!root) return;
   ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginPracticeShell();
+    return;
+  }
   ensurePracticeSquadState();
   renderDojoRoster(root);
   applyDojoRosterFilter(root);

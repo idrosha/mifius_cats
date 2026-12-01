@@ -10,8 +10,11 @@
 **Брать UI-каркас Axie Infinity Origin mobile целиком:** pastoral фон, верхний resource bar, **нижний dock**, inventory-detail (баннер имени → крупный герой → круглые thumbs → 2×3 part cards → CTA).  
 **Внутрь** — только арты/имена/карты Mythfel.
 
-Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome`.  
+Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*`.  
 `#appNav` / `#appSubTabs` на phone/APK **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
+
+**Viewport (locked):** одна телефонная колонка `max-width: 430px`, `100dvh`, **без скролла страницы**.  
+Скролл только внутри списков (лавка / пасс / длинный roster). Home · team · practice lobbies = всё в один экран как Axie Origin.
 
 **Запрещено копировать:** имена Axie, арты, крипту/NFT, классы, копирайт, blob вместо котов.  
 **Бренд текстов:** Мифиус / Mythfel (не «Axie» в UI).
