@@ -1857,7 +1857,7 @@ async function api(path, opts = {}) {
     return _apiInflight.get(path);
   }
   const run = (async () => {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       ...opts,
       headers: {
         Accept: "application/json",
@@ -1898,7 +1898,7 @@ async function loadLoc() {
 
 async function bootLiveOps() {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const { data, headers } = await api(`/api/liveops/v1/liveops.json`, {
       headers: { "X-Client-Region": CLIENT_REGION },
@@ -1911,6 +1911,14 @@ async function bootLiveOps() {
       sig: headers.get("X-LiveOps-Signature") || "",
       alg: headers.get("X-LiveOps-Signature-Alg") || "",
     };
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    // Packaged fixture — HUD boots even if apkhost is still down.
+    const data = await fetchApkStubJson("liveops.json");
+    state.liveOps = data;
+    syncMvpBetaBodyClass();
+    state.liveOpsMeta = { version: data?.version || "apk-stub", sig: "stub", alg: "" };
+    console.warn("bootLiveOps fallback apk-stub", err?.message || err);
   } finally {
     clearTimeout(timer);
   }
@@ -3601,6 +3609,10 @@ function renderTabs() {
 
   fillNav($("appTabs"), $("appSubTabs"), activeGroup, battleActive, "active");
   $("btnSettings")?.classList.toggle("active", state.tab === "settings");
+  if (typeof ensureOriginMobileChrome === "function") {
+    ensureOriginMobileChrome();
+    syncOriginDockActive();
+  }
 }
 
 function starterMeta(id) {
@@ -4284,7 +4296,7 @@ function renderDungeonTeamPicker() {
         if (!c) return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -4398,7 +4410,7 @@ function renderDungeonSquadStrip() {
     const role = c && typeof homeCatRole === "function" ? homeCatRole(c) : "";
     const art = c
       ? (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-        `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`
+        `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
     const lvl = c?.level != null ? c.level : "—";
@@ -5495,6 +5507,7 @@ function renderPveYardChapter() {
 }
 
 function renderYard() {
+  ensureOriginMobileChrome();
   const eyebrow = $("yardEyebrow");
   const title = $("yardTitle");
   const lead = $("yardLead");
@@ -5506,6 +5519,7 @@ function renderYard() {
   renderUnlockProgress();
   renderPveYardChapter();
   renderPveYardSquad();
+  syncOriginDockActive();
   const banner = $("tutorialBanner");
   if (!banner) return;
   if (state.tutorial) {
@@ -5583,7 +5597,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c" : "";
+    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -5663,7 +5677,7 @@ function renderPveYardTeamPicker() {
         }
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -6424,7 +6438,7 @@ function formationDisplayForTemplate(tid, fallbackName) {
   const art =
     (typeof catHeroArt === "function" && catHeroArt(tid)) ||
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel1`;
   return {
     name: hero?.short || fallbackName || tid,
     role,
@@ -7292,7 +7306,7 @@ function raidBattleRoleBadge(s) {
 function raidBattleCatArt(tid) {
   if (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[tid]) return CAT_HERO_BATTLE_ART[tid];
   if (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) return CAT_HERO_ART[tid];
-  return "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c";
+  return "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1";
 }
 
 /** Stitch legion-12 battle board: columns L→R = тыл → даль → штурм → авангард. */
@@ -7738,7 +7752,7 @@ function renderRaidFormationEditor() {
   const v = validateRaidComposition();
   const artFor = (tid) =>
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel1`;
   lanes.innerHTML = "";
   const tip = document.createElement("p");
   tip.className = "meta formation-tip";
@@ -8638,6 +8652,7 @@ function bindShopCatalogOnce() {
 }
 
 function renderShop() {
+  ensureOriginMobileChrome();
   const eyebrow = $("shopEyebrow");
   if (eyebrow) eyebrow.textContent = t("hub.tab.shop");
   const lead = $("shopLead");
@@ -8656,6 +8671,7 @@ function renderShop() {
   const curCat = $("viewShop")?.dataset.shopCat || defaultShopCat;
   const blockedMvpCats = new Set(["breed", "armor", "chests", "weapons"]);
   setShopCategory(isMvpBeta() && blockedMvpCats.has(curCat) ? "heroes" : curCat);
+  syncOriginDockActive();
   const passCard = $("viewShop")?.querySelector('[data-sku="pass_buy"]');
   if (passCard && state.passOwned) {
     for (const btn of passCard.querySelectorAll(".shop-cart-add, .shop-buy-btn")) {
@@ -10093,10 +10109,10 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
   shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=gear18c",
   shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=gear18c",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
   shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=gear18c",
   shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=gear18c",
   shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=gear18c",
@@ -10109,19 +10125,19 @@ const CAT_HERO_ART = {
   shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=gear18c",
   shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=gear18c",
   shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=gear18c",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=gear18c",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel1",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel1",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
   shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=rgba3",
   shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=rgba3",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
   shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=rgba3",
   shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=rgba3",
   shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=rgba3",
@@ -10134,29 +10150,29 @@ const CAT_HERO_BATTLE_ART = {
   shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=rgba3",
   shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=rgba3",
   shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=rgba3",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=rgba3",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel1",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel1",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
-  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
-  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
-  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
+  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
+  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
 };
 
 /** Lobby JPG + battle WebP fallbacks when primary cutout 404s. */
 const PRACTICE_DUMMY_ART_FALLBACKS = {
   bot_practice_tank_a: [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
     "/stitch-assets/dojo/dummy-oak-knight.webp",
   ],
   bot_practice_fighter_a: [
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
     "/stitch-assets/dojo/dummy-straw-berserk.webp",
   ],
   bot_practice_support_a: [
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
     "/stitch-assets/dojo/dummy-stone-totem.webp",
   ],
 };
@@ -10258,48 +10274,48 @@ const MONSTER_BATTLE_BY_ROLE = {
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
     // *-faceleft = flopped toward cats (board-right faces left). Native-left originals unchanged.
-    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=cel1"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=faceleft3"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=cel1"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=faceleft2"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=cel1"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=faceleft2"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=cel1"],
   },
   wolves: {
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel1"],
     // Andrew: no separate «Волк-клык»; ice archer cutout is Волк-лучник (ranger only).
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=faceleft2"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel1"],
     // Original already faces left; faceleft rebake faced right.
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=faceleft2"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=cel1"],
   },
   red_dogs: {
     // Ch3: all four use left-facing authored files (no faceleft for tank/fighter — rebakes faced wrong).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=faceleft3"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=faceleft3"],
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=cel1"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=cel1"],
     // Andrew: drop Алый убийца; Пёс-искромёт art = assassin role.
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=faceleft2"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=cel1"],
   },
   zombies: {
     // Ch4: butcher fighter + poison assassin; pitboss original (faceleft rebake faced wrong).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1"],
     fighter: [
-      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=faceleft2",
-      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2",
+      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=cel1",
+      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1",
     ],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=faceleft3"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=cel1"],
   },
   ghosts: {
     // Ch5: shield+flail / scimitar cape / shaman staff; banner-sword pitboss.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=faceleft2"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=faceleft2"],
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel1"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel1"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel1"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -11761,6 +11777,7 @@ function bindHomeEquipClicks() {
       state.homeRoleFilter = roleFilter.getAttribute("data-home-role-filter") || "all";
       root.querySelectorAll("[data-home-role-filter]").forEach((btn) => {
         const on = btn.getAttribute("data-home-role-filter") === state.homeRoleFilter;
+        btn.classList.toggle("is-on", on);
         btn.classList.toggle("bg-primary", on);
         btn.classList.toggle("text-on-primary", on);
         btn.classList.toggle("font-black", on);
@@ -11903,26 +11920,268 @@ function renderHomeBag(cat) {
   }
 }
 
+function wantsAxieHomeShell() {
+  if (document.documentElement.classList.contains("apk-local")) return true;
+  if (document.body.classList.contains("apk-local")) return true;
+  try {
+    return matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
+  } catch {
+    return false;
+  }
+}
+
+/** Origin-like phone chrome (D-069): bottom dock + top resource bar — not Mythfel Stitch nav. */
+function ensureOriginMobileChrome() {
+  const on = wantsAxieHomeShell();
+  document.documentElement.classList.toggle("mf-origin-mobile", on);
+  document.body?.classList?.toggle("mf-origin-mobile", on);
+  if (!on) return;
+
+  if (!$("mfOriginTop")) {
+    const top = document.createElement("header");
+    top.id = "mfOriginTop";
+    top.className = "mf-origin-top";
+    top.innerHTML = `
+      <div class="mf-origin-top__profile">
+        <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
+        <div class="mf-origin-top__who">
+          <strong id="mfOriginIgn">Хранитель</strong>
+          <span id="mfOriginLvl">Ур. 1</span>
+        </div>
+      </div>
+      <div class="mf-origin-top__wallet">
+        <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
+        <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
+      </div>
+      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки">⚙</button>
+    `;
+    document.body.insertBefore(top, document.body.firstChild);
+    top.querySelector("#mfOriginSettings")?.addEventListener("click", () => {
+      $("btnSettings")?.click();
+    });
+  }
+
+  if (!$("mfOriginDock")) {
+    const dock = document.createElement("nav");
+    dock.id = "mfOriginDock";
+    dock.className = "mf-origin-dock";
+    dock.setAttribute("aria-label", "Mobile dock");
+    dock.innerHTML = [
+      ["home", "pets", "Коты"],
+      ["collection", "groups", "Отряд"],
+      ["battle", "swords", "Бой"],
+      ["shop", "storefront", "Лавка"],
+      ["pass", "military_tech", "Пасс"],
+    ]
+      .map(
+        ([id, icon, label]) =>
+          `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
+      )
+      .join("");
+    document.body.appendChild(dock);
+    dock.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-origin-nav]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-origin-nav");
+      if (id === "battle") {
+        toggleOriginBattleSheet(true);
+        return;
+      }
+      toggleOriginBattleSheet(false);
+      if (id === "home") navigate("home", { primary: "character" });
+      else if (id === "collection") navigate("collection", { primary: "character" });
+      else if (id === "shop") navigate("shop", { primary: "trade" });
+      else if (id === "pass") navigate("pass", { primary: "pass" });
+      syncOriginDockActive();
+    });
+  }
+
+  if (!$("mfOriginBattleSheet")) {
+    const sheet = document.createElement("div");
+    sheet.id = "mfOriginBattleSheet";
+    sheet.className = "mf-origin-sheet";
+    sheet.hidden = true;
+    sheet.innerHTML = `
+      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="Закрыть"></button>
+      <div class="mf-origin-sheet__card" role="dialog" aria-label="Режимы боя">
+        <h3>Бой</h3>
+        <button type="button" data-origin-mode="practice">Практика</button>
+        <button type="button" data-origin-mode="pve">Mythmir PvE</button>
+        <button type="button" data-origin-mode="pvp">PvP</button>
+        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">Отмена</button>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-origin-sheet-close]")) {
+        toggleOriginBattleSheet(false);
+        return;
+      }
+      const mode = ev.target.closest("[data-origin-mode]")?.getAttribute("data-origin-mode");
+      if (!mode) return;
+      toggleOriginBattleSheet(false);
+      if (mode === "practice") navigate("practice", { primary: "combat" });
+      else if (mode === "pve") navigate("pve", { primary: "combat" });
+      else if (mode === "pvp") navigate("pvp", { primary: "combat" });
+      syncOriginDockActive();
+    });
+  }
+
+  syncOriginTopbar();
+  syncOriginDockActive();
+}
+
+function toggleOriginBattleSheet(open) {
+  const sheet = $("mfOriginBattleSheet");
+  if (!sheet) return;
+  sheet.hidden = !open;
+  document.body.classList.toggle("mf-origin-sheet-open", !!open);
+}
+
+function syncOriginTopbar() {
+  const ign = $("mfOriginIgn");
+  const lvl = $("mfOriginLvl");
+  const energy = $("mfOriginEnergy");
+  const gold = $("mfOriginGold");
+  const count = (state.profile?.cats || []).length;
+  if (ign) ign.textContent = "Хранитель";
+  if (lvl) lvl.textContent = `Ур. ${state.profile?.level || 1} · ${count} кот`;
+  const w = state.wallet || {};
+  if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+  if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
+}
+
+function syncOriginDockActive() {
+  const tab = String(state.tab || "");
+  const map = {
+    home: "home",
+    collection: "collection",
+    shop: "shop",
+    pass: "pass",
+    practice: "battle",
+    pve: "battle",
+    pvp: "battle",
+    battle_hub: "battle",
+    yard: "battle",
+  };
+  const active = map[tab] || "";
+  document.querySelectorAll("#mfOriginDock [data-origin-nav]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-origin-nav") === active);
+  });
+}
+
+/** Origin inventory-detail Home (D-069). Legacy Stitch desk stays for desktop only. */
+function ensureAxieHomeShell(root) {
+  if (!root) return null;
+  let shell = $("mfAxHome");
+  if (shell) return shell;
+  const main = root.querySelector(":scope > main");
+  if (!main) return null;
+  shell = document.createElement("div");
+  shell.id = "mfAxHome";
+  shell.className = "mf-ax-home";
+  shell.innerHTML = `
+    <div class="mf-ax-home__world">
+      <div class="mf-ax-home__banner">
+        <strong id="mfAxHomeName"></strong>
+        <span id="mfAxHomeMeta"></span>
+      </div>
+      <div class="mf-ax-home__stage">
+        <div class="mf-ax-home__ground" aria-hidden="true"></div>
+        <img id="mfAxHomeArt" class="mf-ax-home__art" alt="" draggable="false"/>
+        <div id="mfAxHomeStats" class="mf-ax-home__bubbles"></div>
+      </div>
+      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs"></div>
+      <section class="mf-ax-home__parts">
+        <div class="mf-ax-home__parts-head">
+          <span>Карты частей</span>
+          <span id="mfAxHomeDeckCost"></span>
+        </div>
+        <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
+      </section>
+      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">В бой</button>
+    </div>
+  `;
+  main.insertBefore(shell, main.firstChild);
+  root.classList.add("mf-has-ax-home");
+  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => toggleOriginBattleSheet(true));
+  return shell;
+}
+
+function syncAxieHomeShell(cat) {
+  ensureOriginMobileChrome();
+  const shell = ensureAxieHomeShell($("viewHome"));
+  if (!shell || !cat) return;
+  const name = catSheetName(cat);
+  // Lobby spotlight: full portrait (battle cutouts crop oddly in Origin stage).
+  const art = catHeroArt(cat.templateId) || catHeroBattleArt(cat.templateId);
+  const m = starterMeta(cat.templateId);
+  const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
+  const el = CAT_ELEMENT_RU[cat.element || m.element] || cat.element || m.element || "—";
+  const nameEl = $("mfAxHomeName");
+  const metaEl = $("mfAxHomeMeta");
+  const artEl = $("mfAxHomeArt");
+  if (nameEl) nameEl.textContent = name;
+  if (metaEl) metaEl.textContent = `${el} · ${role}`;
+  if (artEl && art) {
+    artEl.src = art;
+    artEl.alt = name;
+    applySpriteFacing(artEl, { artSrc: art, desiredFace: "right" });
+  }
+  const s = statsForCat(cat);
+  const statsEl = $("mfAxHomeStats");
+  if (statsEl) {
+    statsEl.innerHTML = [
+      ["АТК", s.atk, "atk"],
+      ["HP", s.hp, "hp"],
+      ["ЗАЩ", s.def, "def"],
+      ["СКР", s.spd, "spd"],
+    ]
+      .map(([k, v, cls]) => `<span class="mf-ax-bubble mf-ax-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
+      .join("");
+  }
+  const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat.templateId) : [];
+  const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
+  const costEl = $("mfAxHomeDeckCost");
+  if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
+  const deck = $("mfAxHomeDeck");
+  if (deck) {
+    if (!cards.length) {
+      deck.innerHTML = Array.from({ length: 6 })
+        .map(() => `<div class="mf-ax-card is-empty">+</div>`)
+        .join("");
+    } else {
+      deck.innerHTML = cards
+        .map((c) => {
+          const title = t(c.name_key, c.stem);
+          const tip = escapeCardHtml(title);
+          if (c.art) {
+            return `<div class="mf-ax-card" title="${tip}"><img alt="${tip}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><span class="mf-ax-card__name">${tip}</span></div>`;
+          }
+          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${tip}</b><span>${c.cost} AP</span></div>`;
+        })
+        .join("");
+    }
+  }
+  syncOriginTopbar();
+}
+
 function renderHomeRoster(cat) {
   const list = $("homeRoster");
-  if (!list) return;
+  const axList = $("mfAxHomeRoster");
   const cats = homeRosterCats();
   const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
-  if (!cats.length) {
-    list.innerHTML = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев — войдите / grant starter</div>`;
-    return;
-  }
-  list.innerHTML = shown
-    .map((c) => {
-      const on = c.catId === cat?.catId;
-      const name = catSheetName(c);
-      const m = starterMeta(c.templateId);
-      const role = CAT_ROLE_RU[c.role || m.role] || c.role || "—";
-      const el = CAT_ELEMENT_RU[c.element || m.element] || c.element || m.element || "—";
-      const art = catHeroThumb(c.templateId);
-      const s = statsForCat(c);
-      const power = sheetPower(s);
-      return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
+  const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев</div>`;
+  const deskHtml = (c) => {
+    const on = c.catId === cat?.catId;
+    const name = catSheetName(c);
+    const m = starterMeta(c.templateId);
+    const role = CAT_ROLE_RU[c.role || m.role] || c.role || "—";
+    const el = CAT_ELEMENT_RU[c.element || m.element] || c.element || m.element || "—";
+    const art = catHeroThumb(c.templateId);
+    const s = statsForCat(c);
+    const power = sheetPower(s);
+    return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
         ${art ? `<img alt="" src="${art}" class="home-roster-avatar w-12 h-12 object-contain object-top rounded bg-surface-container-lowest shrink-0"/>` : `<span class="material-symbols-outlined text-primary">pets</span>`}
         <span class="home-roster-meta flex flex-col min-w-0 flex-1 gap-0.5">
           <span class="font-label-sm text-label-sm text-on-surface truncate font-bold">${name}</span>
@@ -11934,16 +12193,29 @@ function renderHomeRoster(cat) {
           </span>
         </span>
       </button>`;
-    })
-    .join("");
-  const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
-  if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
+  };
+  const thumbHtml = (c) => {
+    const on = c.catId === cat?.catId;
+    const name = catSheetName(c);
+    const art = catHeroThumb(c.templateId);
+    return `<button type="button" data-home-cat="${c.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+      ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+    </button>`;
+  };
+  if (list) {
+    list.innerHTML = !cats.length ? emptyHtml : shown.map(deskHtml).join("");
+    const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
+    if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
+  }
+  if (axList) axList.innerHTML = !cats.length ? emptyHtml : shown.map(thumbHtml).join("");
 }
 
 function renderHome() {
   const root = $("viewHome");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensureHomeDom(root);
+  ensureAxieHomeShell(root);
   const wallet = $("homeWallet");
   if (wallet) {
     const w = state.wallet || {};
@@ -12016,6 +12288,7 @@ function renderHome() {
   renderHomeDeck(cat);
   syncHomeEquipDom(cat.catId);
   syncHomeSheetStats(cat);
+  if (wantsAxieHomeShell()) syncAxieHomeShell(cat);
 }
 
 /** Push combat-scale ATK/HP/DEF/SPD (+ gear) into the Stitch home sheet. */
@@ -13402,8 +13675,10 @@ function centerPassTrackOnCurrent() {
 }
 
 function renderPass() {
+  ensureOriginMobileChrome();
   ensurePassClaimState();
   bindPassInteractions();
+  syncOriginDockActive();
 
   // Painted Stitch form has no wireframe hosts — skip when absent.
   const eyebrow = $("passEyebrow");
@@ -15084,7 +15359,7 @@ function victoryCatCards() {
       };
     const meta = VICTORY_SLOT_META[visualPos];
     const isMvp = !!meta?.mvp;
-    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
     const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
     const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
     const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
@@ -15193,7 +15468,7 @@ function victoryEnemyShowcaseCards() {
       catHeroArt(tid) ||
       (PRACTICE_DUMMY_ART_FALLBACKS[tid] || [])[0] ||
       battleUnitArt(u) ||
-      "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+      "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
     const roleRu = CAT_ROLE_RU[u.role] || u.role || "ГЕРОЙ";
     return {
       id: tid || u.id,
@@ -15521,7 +15796,7 @@ function renderPvpVictory() {
         const role = hero?.role || starterMeta(tid).role;
         const el = practiceElementOf(hero || { templateId: tid }) || starterMeta(tid).element;
         const name = hero?.name || catSheetName({ templateId: tid });
-        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
         const mvp = idx === 1 ? ` class="is-mvp"` : "";
         const badge = idx === 1 ? `<span class="col-badge">MVP матча</span>` : "";
         return `<li${mvp} data-vic-tid="${tid}">
@@ -16461,7 +16736,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "elven_v4";
+const STITCH_ASSET_V = "cel1";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -19332,7 +19607,7 @@ function pvpRosterEntry(templateId) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
+    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1",
     bm: hero?.bm || 4500,
   };
 }
@@ -20196,6 +20471,33 @@ function renderCollectionRosterCards(cats) {
     list.innerHTML = `<div class="col-span-3 p-3 rounded-lg border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет котиков — grant / login</div>`;
     return shown;
   }
+  // Origin phone Team grid (D-069): round thumbs — same data/bindings as desk cards.
+  if (document.documentElement.classList.contains("mf-origin-mobile")) {
+    list.innerHTML = shown
+      .map((c) => {
+        const hero = arenaHeroForCat(c) || {};
+        const name = hero.short || catSheetName(c);
+        const roleRu = hero.roleRu || CAT_ROLE_RU[homeCatRole(c)] || homeCatRole(c) || "—";
+        const art = catHeroThumb(c.templateId) || "";
+        const on = activeIds.has(c.catId);
+        const slotIdx = on ? activeSlots.indexOf(c.catId) : -1;
+        const marks = squadMarks[c.catId];
+        const tip = on ? `Слот ${slotIdx + 1}` : marks ? marks.join(" · ") : "+ В отряд";
+        return `<button type="button" draggable="true" data-col-cat="${c.catId}" class="mf-origin-cat-thumb${on ? " is-on" : ""}" title="${name} · ${tip}" aria-pressed="${on ? "true" : "false"}">
+          <span class="mf-origin-cat-thumb__art">${art ? `<img alt="" src="${art}" class="mf-hero-portrait" draggable="false" decoding="async"/>` : `<span class="material-symbols-outlined">pets</span>`}</span>
+          <em>${name}</em>
+          <span>${roleRu}</span>
+        </button>`;
+      })
+      .join("");
+    list.querySelectorAll(".mf-origin-cat-thumb img.mf-hero-portrait").forEach((img) => {
+      applySpriteFacing(img, {
+        artSrc: img.getAttribute("src") || "",
+        desiredFace: "right",
+      });
+    });
+    return shown;
+  }
   // Portrait 3-col grid — same skin as practice dojo roster.
   list.innerHTML = shown
     .map((c) => {
@@ -20459,6 +20761,7 @@ function renderCollectionTeams(cats) {
 function renderCollection() {
   const root = $("viewCollection");
   if (!root || root.classList.contains("hidden")) return;
+  ensureOriginMobileChrome();
   ensureCollectionDom(root);
   collectionEnsurePresets();
   const cats = collectionRosterCats();
@@ -20466,6 +20769,7 @@ function renderCollection() {
   renderCollectionSummary(root, cats, shown.length ? shown : cats);
   renderCollectionTeams(cats);
   bindCollectionRoster();
+  syncOriginDockActive();
 }
 
 function bindCollectionRoster() {
@@ -21283,9 +21587,11 @@ function renderDojoRoster(root) {
 function renderPracticeSquad() {
   const root = $("viewPractice");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensurePracticeSquadState();
   renderDojoRoster(root);
   applyDojoRosterFilter(root);
+  syncOriginDockActive();
   const squad = state.practiceSquad;
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const n = heroes.length;
@@ -21420,7 +21726,72 @@ function stopPvpSearchTick() {
   state.pvpSearchStartedAt = 0;
 }
 
+/** Android APK local stub — Capacitor www + loopback apkhost for /api (PvP bots only). */
+function isApkLocal() {
+  try {
+    if (window.MYTHFEL_SHELL?.mode === "local_stub") return true;
+    const q = new URLSearchParams(location.search);
+    if (q.get("apk_local") === "1" || q.get("apk_local") === "true") return true;
+    if (location.hostname === "127.0.0.1" && String(location.port) === "18765") return true;
+  } catch (_) {}
+  return false;
+}
+
+/** Loopback origin for battle/liveops/dev when HUD is served by Capacitor (not apkhost). */
+function apkApiOrigin() {
+  try {
+    const fromShell = window.MYTHFEL_SHELL?.apiOrigin;
+    if (fromShell) return String(fromShell).replace(/\/$/, "");
+  } catch (_) {}
+  return "http://127.0.0.1:18765";
+}
+
+function apiUrl(path) {
+  if (!isApkLocal() || typeof path !== "string") return path;
+  if (path.startsWith("/api/")) return apkApiOrigin() + path;
+  return path;
+}
+
+/** Wait until loopback apkhost answers (MainActivity starts it in parallel). */
+async function waitForApkApi(ms = 20000) {
+  if (!isApkLocal()) return true;
+  const origin = apkApiOrigin();
+  const deadline = Date.now() + ms;
+  let lastErr = "";
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch(origin + "/healthz", { cache: "no-store" });
+      if (r.ok) return true;
+      lastErr = "HTTP " + r.status;
+    } catch (e) {
+      lastErr = e?.message || String(e);
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  console.warn("waitForApkApi timeout", origin, lastErr);
+  return false;
+}
+
+async function fetchApkStubJson(name) {
+  const res = await fetch("./apk-stub/" + name, { cache: "no-store" });
+  if (!res.ok) throw new Error("apk-stub " + name + " " + res.status);
+  return res.json();
+}
+
+/** Phone/APK chrome hook for CSS (D-068 · web-hud-mobile). */
+function applyApkLocalChrome() {
+  if (!isApkLocal()) return;
+  document.documentElement.classList.add("apk-local");
+  document.body?.classList?.add("apk-local");
+  ensureOriginMobileChrome();
+}
+
 function loadPvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    return;
+  }
   try {
     const raw = localStorage.getItem("mythfel_sl_pvp_bot_mm");
     if (raw === "0" || raw === "false") state.pvpBotMmStub = false;
@@ -21560,6 +21931,13 @@ async function cancelPvpSearch() {
 }
 
 function togglePvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    syncPvpBotMmToggleUi();
+    toast("APK local: PvP только с ботами");
+    return;
+  }
   state.pvpBotMmStub = !state.pvpBotMmStub;
   persistPvpBotMmStub();
   syncPvpBotMmToggleUi();
@@ -21652,6 +22030,7 @@ function renderPvpArenaSquadList() {
 function renderPvpArena() {
   const root = $("viewPvp");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensurePvpSquad();
   renderPvpArenaSquadList();
   const mode = state.pvpArenaMode || "ranked";
@@ -21671,6 +22050,7 @@ function renderPvpArena() {
   syncPvpBotMmToggleUi();
   syncPvpSearchStatusUi();
   renderMvpPvpReplays();
+  syncOriginDockActive();
 }
 
 async function renderMvpPvpReplays() {
@@ -23574,10 +23954,17 @@ function wireButtons() {
 }
 
 async function bootStarterGrant() {
-  const { data } = await api("/api/dev/starter", {
-    method: "POST",
-    body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
-  });
+  let data;
+  try {
+    ({ data } = await api("/api/dev/starter", {
+      method: "POST",
+      body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
+    }));
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    data = await fetchApkStubJson("starter.json");
+    console.warn("bootStarterGrant fallback apk-stub", err?.message || err);
+  }
   applyStarterGrant(data);
   log(
     `GrantStarterKit ok cats=${(data.cats || []).length} potions=${(data.potions || []).length} fish=${data.fish} testRoster=${!!data.softLaunchTestRoster}`,
@@ -23677,6 +24064,10 @@ function syncOrientGate() {
 }
 
 async function main() {
+  applyApkLocalChrome();
+  ensureOriginMobileChrome();
+  window.addEventListener("resize", () => ensureOriginMobileChrome());
+  window.addEventListener("orientationchange", () => ensureOriginMobileChrome());
   window.mythfelNavigate = navigate;
   window.mythfelStartYard = startYard;
   window.mythfelStartPractice = startPractice;
@@ -23763,12 +24154,17 @@ async function main() {
   } catch {
     /* old or missing Telegram SDK */
   }
-  $("bootMsg").textContent = "Boot → LiveOps fetch…";
+  $("bootMsg").textContent = isApkLocal() ? "Boot → local stub…" : "Boot → LiveOps fetch…";
   try {
     loadProgress();
     loadGearStub();
     loadPassStub();
     loadPvpBotMmStub();
+    if (isApkLocal()) {
+      $("bootMsg").textContent = "Boot → apkhost…";
+      const ok = await waitForApkApi(18000);
+      $("bootMsg").textContent = ok ? "Boot → LiveOps…" : "Boot → stub fixtures…";
+    }
     // Critical boot path in parallel — paint first screen ASAP without waiting on secondary catalogs.
     await Promise.all([loadLoc(), bootLiveOps(), bootStarterGrant()]);
     const warmSecondary = () => {
@@ -23821,7 +24217,10 @@ async function main() {
       });
     }
   } catch (err) {
-    $("bootMsg").textContent = `Boot fail: ${err.message}. Подними CDN :8090 и battle :8081 (см. README).`;
+    const hint = isApkLocal()
+      ? "Переустанови APK 0.1.5+ (arm64). apkhost/API не ответил."
+      : "Подними CDN :8090 и battle :8081 (см. README).";
+    $("bootMsg").textContent = `Boot fail: ${err.message}. ${hint}`;
     const loFail = $("liveopsPill");
     if (loFail) {
       loFail.textContent = "LiveOps FAIL";

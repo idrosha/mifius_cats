@@ -41,6 +41,74 @@
       font-size: 13px;
       color: #c9bfd4;
     }
+    .hero-pick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .hero-pick select {
+      background: #1a1424;
+      color: #f4efe6;
+      border: 1px solid rgba(255, 214, 130, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .style-board {
+      width: 100%;
+      max-width: 1080px;
+      background: #0b1220; /* solid dark navy — style bible */
+      border: 1px solid rgba(255, 214, 130, 0.22);
+      border-radius: 16px;
+      padding: 14px 16px 18px;
+    }
+    .style-board h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #ffd57e;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .style-board p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #c9bfd4;
+      max-width: 72ch;
+    }
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .part-card {
+      background: #0b1220;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+    }
+    .part-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: contain;
+      image-rendering: auto;
+      background:
+        linear-gradient(45deg, #152038 25%, transparent 25%) 0 0 / 12px 12px,
+        linear-gradient(-45deg, #152038 25%, transparent 25%) 0 0 / 12px 12px,
+        #0b1220;
+    }
+    .part-card span {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #a8b0c4;
+    }
+    .stage-wrap {
+      background: #0b1220;
+      border-radius: 12px;
+    }
     .arena {
       width: 100%;
       max-width: 1080px;
@@ -446,9 +514,28 @@
 </head>
 <body>
   <header>
-    <h1 id="heroTitle">Mythfel Rig Preview — tank-fire</h1>
-    <div class="meta" id="rigStatus">Загрузка рига...</div>
+    <h1 id="heroTitle">Mythfel Rig Preview — tank-fire-v3</h1>
+    <div class="hero-pick">
+      <label class="meta" for="heroSelect">Риг:</label>
+      <select id="heroSelect">
+        <option value="tank-fire-v3" selected>tank-fire-v3 (cartoon · единственный с артом)</option>
+      </select>
+      <div class="meta" id="rigStatus">Загрузка рига...</div>
+    </div>
   </header>
+
+  <section class="style-board" id="styleBoard">
+    <h2>Style bible · cel mobile</h2>
+    <p>
+      Clean mobile-game cel-shaded anthropomorphic cat. Thick even dark-brown outlines,
+      flat color blocks, two or three hard-edged shadow shapes, no painterly brush, no fur strands,
+      no photorealism, no chibi, no thin anime lineart, no 3D render. Large head, adult body,
+      big eyes with white sclera, colored iris and one catchlight. Rounded cat paws with toe beans,
+      no human fingers. Readable costume shapes. Solid dark navy background, small ground shadow.
+      Facing right.
+    </p>
+    <div class="parts-grid" id="partsGrid"></div>
+  </section>
 
   <section class="arena">
     <div class="slot-card" id="slotLeft">
@@ -512,7 +599,8 @@
     import { HERO_CLIPS } from "/hero-anim-clips.js";
 
     const params = new URLSearchParams(location.search);
-    const heroSlug = params.get("hero") || "tank-fire";
+    // Only tank-fire-v3 has authored cartoon parts today; tank-fire 404'd and looked "empty".
+    const heroSlug = params.get("hero") || "tank-fire-v3";
 
     configureAnimEngine({
       fxMs: (ms) => ms,
@@ -522,6 +610,8 @@
 
     const titleEl = document.getElementById("heroTitle");
     const statusEl = document.getElementById("rigStatus");
+    const heroSelect = document.getElementById("heroSelect");
+    const partsGrid = document.getElementById("partsGrid");
     const slotLeft = document.getElementById("slotLeft");
     const slotRight = document.getElementById("slotRight");
     const vfxLeft = document.getElementById("vfxLeft");
@@ -529,8 +619,43 @@
     const vfxBackLeft = document.getElementById("vfxBackLeft");
     const vfxBackRight = document.getElementById("vfxBackRight");
 
+    if (heroSelect) heroSelect.value = heroSlug;
+    heroSelect?.addEventListener("change", () => {
+      const next = heroSelect.value;
+      const url = new URL(location.href);
+      url.searchParams.set("hero", next);
+      location.href = url.toString();
+    });
+
     let rigLeft = null;
     let rigRight = null;
+
+    function fillPartsBoard(manifest) {
+      if (!partsGrid) return;
+      partsGrid.replaceChildren();
+      const bones = manifest?.bones || {};
+      const seen = new Set();
+      for (const [name, def] of Object.entries(bones)) {
+        const src = def?.src;
+        if (!src || typeof src !== "string" || seen.has(src)) continue;
+        seen.add(src);
+        const card = document.createElement("div");
+        card.className = "part-card";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = name;
+        img.loading = "lazy";
+        const label = document.createElement("span");
+        label.textContent = name;
+        card.append(img, label);
+        partsGrid.appendChild(card);
+      }
+      if (!seen.size) {
+        const empty = document.createElement("p");
+        empty.textContent = "В rig.json нет src у костей — арт-части не привязаны.";
+        partsGrid.appendChild(empty);
+      }
+    }
 
     function spawnVfx(type) {
       for (const layer of [vfxLeft, vfxRight]) {
@@ -558,21 +683,28 @@
 
     async function init() {
       titleEl.textContent = `Mythfel Rig Preview — ${heroSlug}`;
-      const manifest = await loadHeroRigManifest(`/stitch-assets/cat-heroes/rigs/${heroSlug}/rig.json?t=${Date.now()}`);
+      const manifestUrl = `/stitch-assets/cat-heroes/rigs/${heroSlug}/rig.json?t=${Date.now()}`;
+      const manifest = await loadHeroRigManifest(manifestUrl);
       if (!manifest) {
-        statusEl.textContent = `Ошибка: не найден rig.json для ${heroSlug}`;
+        statusEl.textContent = `Ошибка: нет rig.json → ${manifestUrl} (попробуй ?hero=tank-fire-v3)`;
+        fillPartsBoard(null);
         return;
       }
       const boneCount = Object.keys(manifest.bones || {}).length;
-      statusEl.textContent = `Загружен: ${manifest.name?.ru || heroSlug} · костей: ${boneCount} · роль: ${manifest.role}`;
+      const withSrc = Object.values(manifest.bones || {}).filter((b) => b?.src).length;
+      statusEl.textContent = `Загружен: ${manifest.name?.ru || heroSlug} · костей: ${boneCount} · со спрайтами: ${withSrc} · ${manifest.breed || ""}`;
+      fillPartsBoard(manifest);
 
+      const baseUrl = `/stitch-assets/cat-heroes/rigs/${heroSlug}/`;
       rigLeft = buildHeroRig(document.getElementById("rigLeft"), manifest, "", {
         facing: "right",
         role: manifest.role,
+        baseUrl,
       });
       rigRight = buildHeroRig(document.getElementById("rigRight"), manifest, "", {
         facing: "left",
         role: manifest.role,
+        baseUrl,
       });
 
       startIdle(rigLeft);

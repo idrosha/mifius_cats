@@ -1,0 +1,21 @@
+{
+  "appId": "com.mythfel.game",
+  "appName": "Мифиус",
+  "webDir": "www",
+  "server": {
+    "url": "https://YOUR-LIVE-HUD.example/",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#110d0b"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#110d0b",
+      "overlaysWebView": true
+    }
+  }
+}

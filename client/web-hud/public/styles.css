@@ -11801,28 +11801,1133 @@ html, body {
 }
 
 /* ============================================================================
- * PHONE PORTRAIT (<= 767px wide, portrait) — D-036 superseded.
- * Same forms and IA as landscape; only scale/layout changes:
- * - #app fills the height under a compact header (no 16:9 stage, no rotate gate);
- * - header: brand + chrome on row 1, scrollable tabs on row 2;
- * - smaller type, gaps and paddings; multi-column grids collapse to 2 columns;
- * - each screen scrolls inside its own panel (no clipped content).
- * Loaded last on purpose: overrides the tablet portrait block (<= 768px).
+ * Origin-like mobile frame (D-069): pastoral chrome + bottom dock.
+ * Mythfel Stitch nav/desk is NOT the phone UI — only Mythfel arts inside.
  * ============================================================================ */
-@media (max-width: 767px) and (orientation: portrait) {
+#mfOriginTop,
+#mfOriginDock,
+#mfOriginBattleSheet {
+  display: none;
+}
+#mfAxHome,
+.mf-ax-home {
+  display: none;
+  width: 100%;
+  color: #2b241c;
+}
+
+/* Active only with .mf-origin-mobile (phone portrait / APK). */
+html.mf-origin-mobile #appNav {
+  display: none !important;
+}
+html.mf-origin-mobile body {
+  --mf-origin-top: 3.4rem;
+  --mf-origin-dock: 4.35rem;
+  background: #7ec8e3 !important;
+}
+html.mf-origin-mobile #app {
+  padding-top: var(--mf-origin-top) !important;
+  padding-bottom: calc(var(--mf-origin-dock) + env(safe-area-inset-bottom, 0px)) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock)) !important;
+  background: transparent !important;
+}
+html.mf-origin-mobile #mfOriginTop {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: var(--mf-origin-top);
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  background: linear-gradient(180deg, #fff7e8 0%, #f0d7a8 100%);
+  border-bottom: 3px solid #c9954a;
+  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
+}
+html.mf-origin-mobile #mfOriginDock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  height: calc(var(--mf-origin-dock) + env(safe-area-inset-bottom, 0px));
+  padding: 0.25rem 0.2rem calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #fff4dc 0%, #efd09a 100%);
+  border-top: 3px solid #c9954a;
+}
+.mf-origin-top__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1;
+}
+.mf-origin-top__avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: #6ec1ff;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  box-shadow: 0 2px 0 #3b78b8;
+}
+.mf-origin-top__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.mf-origin-top__who strong {
+  font-size: 0.82rem;
+  color: #3a2712;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-origin-top__who span {
+  font-size: 0.65rem;
+  color: #7a5a2e;
+}
+.mf-origin-top__wallet {
+  display: flex;
+  gap: 0.3rem;
+}
+.mf-origin-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #d7a35a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #3a2712;
+}
+.mf-origin-ico {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  border: 2px solid #d7a35a;
+  background: #fff;
+  font-size: 1rem;
+}
+.mf-origin-dock__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  border: 0;
+  background: transparent;
+  color: #6b4a22;
+  min-height: 3.4rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.mf-origin-dock__btn .material-symbols-outlined {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.mf-origin-dock__btn em {
+  font-style: normal;
+}
+.mf-origin-dock__btn.is-on {
+  color: #1d6fd8;
+  transform: translateY(-2px);
+}
+.mf-origin-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+.mf-origin-sheet[hidden] {
+  display: none !important;
+}
+.mf-origin-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(20, 40, 60, 0.45);
+}
+.mf-origin-sheet__card {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(var(--mf-origin-dock) + 0.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #fffaf0, #f3e0b8);
+  border: 3px solid #c9954a;
+  box-shadow: 0 10px 0 rgba(80, 48, 16, 0.18);
+}
+.mf-origin-sheet__card h3 {
+  margin: 0 0 0.2rem;
+  text-align: center;
+  color: #2f6fd6;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.mf-origin-sheet__card > button[data-origin-mode] {
+  min-height: 3rem;
+  border-radius: 999px;
+  border: 3px solid #2f6fd6;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #1d4f9a;
+}
+.mf-origin-sheet__cancel {
+  min-height: 2.6rem;
+  border: 0;
+  background: transparent;
+  color: #7a5a2e;
+  font-weight: 700;
+}
+
+html.mf-origin-mobile #viewHome {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewHome > main {
+  background: transparent !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewHome > main > .grid.grid-cols-12,
+html.mf-origin-mobile #viewHome .home-attack-deck-panel,
+html.mf-origin-mobile #viewHome #homeRankGeneticsPanel,
+html.mf-origin-mobile #viewHome > header {
+  display: none !important;
+}
+html.mf-origin-mobile #viewHome #mfAxHome {
+  display: block !important;
+}
+
+.mf-ax-home__world {
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock) - 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem 0.8rem;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.55), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 48%, #d8c07a 100%);
+  border-radius: 0;
+}
+.mf-ax-home__banner {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 70%;
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5aa8ff, #2f6fd6);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 #1d4f9a;
+  color: #fff;
+  text-align: center;
+}
+.mf-ax-home__banner strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.mf-ax-home__banner span {
+  font-size: 0.68rem;
+  opacity: 0.95;
+}
+.mf-ax-home__stage {
+  position: relative;
+  flex: 0 0 auto;
+  height: min(46vh, 22rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.35rem 0.55rem;
+}
+.mf-ax-home__ground {
+  position: absolute;
+  left: 50%;
+  bottom: 0.35rem;
+  width: 72%;
+  height: 1.35rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(70, 50, 20, 0.35), transparent 72%);
+}
+.mf-ax-home__art {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+  object-position: center center;
+  filter: drop-shadow(0 8px 0 rgba(40, 30, 10, 0.12));
+}
+.mf-ax-home__bubbles {
+  position: absolute;
+  right: 0.15rem;
+  top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  z-index: 2;
+}
+.mf-ax-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  background: #fff8ea;
+  border: 3px solid #c9954a;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.15);
+  line-height: 1.05;
+}
+.mf-ax-bubble em {
+  font-style: normal;
+  font-size: 0.55rem;
+  color: #7a5a2e;
+  font-weight: 800;
+}
+.mf-ax-bubble b {
+  font-size: 0.85rem;
+  color: #2b241c;
+}
+.mf-ax-bubble--hp {
+  border-color: #5ec28a;
+}
+.mf-ax-bubble--atk {
+  border-color: #e67e22;
+}
+.mf-ax-home__thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0;
+}
+.mf-ax-thumb {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.16);
+  overflow: hidden;
+  padding: 0;
+}
+.mf-ax-thumb.is-on {
+  border-color: #2f6fd6;
+  box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.35), 0 3px 0 rgba(80, 48, 16, 0.16);
+}
+.mf-ax-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.mf-ax-home__parts {
+  background: rgba(255, 248, 234, 0.92);
+  border: 3px solid #c9954a;
+  border-radius: 1rem;
+  padding: 0.45rem 0.5rem 0.55rem;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12);
+}
+.mf-ax-home__parts-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6b4a22;
+}
+.mf-ax-home__deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.mf-ax-card {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: #fff;
+  border: 3px solid #2f6fd6;
+  box-shadow: 0 3px 0 rgba(29, 79, 154, 0.25);
+}
+.mf-ax-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.mf-ax-card__cost {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #ffd45a;
+  border: 2px solid #fff;
+  color: #3a2712;
+  font-size: 0.65rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+.mf-ax-card__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.2rem 0.15rem;
+  background: rgba(255, 248, 234, 0.92);
+  color: #3a2712;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
+.mf-ax-card.is-empty,
+.mf-ax-card--text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: #7a5a2e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.3rem;
+}
+.mf-ax-home__play {
+  align-self: center;
+  min-width: 10rem;
+  min-height: 3rem;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #ffd45a, #e67e22);
+  color: #3a2712;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #b85f12;
+}
+
+/* ============================================================================
+ * Origin Phase-1 screens (D-069): collection · practice · yard/PvE · pvp · shop · pass
+ * + cheap fight-footer tint. Stitch desk/nav stays desktop-only.
+ * ============================================================================ */
+html.mf-origin-mobile #appSubTabs {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection > header,
+html.mf-origin-mobile #viewShop > header,
+html.mf-origin-mobile #viewPass > header,
+html.mf-origin-mobile #viewPractice > main > header.dojo-top,
+html.mf-origin-mobile #viewPvp > main > header.dojo-top {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection .mf-tavern-page-bg,
+html.mf-origin-mobile #viewShop .mf-tavern-page-bg {
+  display: none !important;
+}
+
+html.mf-origin-mobile #viewCollection,
+html.mf-origin-mobile #viewPractice,
+html.mf-origin-mobile #viewYard,
+html.mf-origin-mobile #viewPve,
+html.mf-origin-mobile #viewPvp,
+html.mf-origin-mobile #viewShop,
+html.mf-origin-mobile #viewPass {
+  background: transparent !important;
+  color: #2b241c !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewCollection > main,
+html.mf-origin-mobile #viewPractice > main,
+html.mf-origin-mobile #viewYard > main,
+html.mf-origin-mobile #viewPve > main,
+html.mf-origin-mobile #viewPvp > main,
+html.mf-origin-mobile #viewShop > main,
+html.mf-origin-mobile #viewPass > main {
+  padding-top: 0.35rem !important;
+  padding-left: 0.45rem !important;
+  padding-right: 0.45rem !important;
+  padding-bottom: 0.55rem !important;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock)) !important;
+  color: #2b241c !important;
+}
+
+/* Shared cream panel / blue CTA tokens for Origin lobbies */
+html.mf-origin-mobile .mf-origin-panel,
+html.mf-origin-mobile #viewCollection .collection-studio > section,
+html.mf-origin-mobile #viewCollection .collection-stage > section,
+html.mf-origin-mobile #viewShop .shop-cats,
+html.mf-origin-mobile #viewShop .shop-catalog,
+html.mf-origin-mobile #viewShop .shop-cart,
+html.mf-origin-mobile #viewPass > main > div > div.w-full.flex,
+html.mf-origin-mobile #viewPass .pass-dual-rail,
+html.mf-origin-mobile #viewPractice .dojo-gold-grid > *,
+html.mf-origin-mobile #viewPvp .arena-grid > *,
+html.mf-origin-mobile #viewYard .pve-yard-hub > *,
+html.mf-origin-mobile #viewYard .pve-yard-inner > * {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #btnDojoStart,
+html.mf-origin-mobile #btnYardStartBattle,
+html.mf-origin-mobile #btnArenaSearch,
+html.mf-origin-mobile #viewCollection [data-col-act="apply"] {
+  min-height: 3.15rem !important;
+  border-radius: 999px !important;
+  border: 3px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-weight: 900 !important;
+  font-size: 1rem !important;
+  box-shadow: 0 4px 0 #1d4f9a !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* —— Collection / Team —— */
+html.mf-origin-mobile #viewCollection > main {
+  padding-top: 0.25rem !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio {
+  gap: 0.45rem !important;
+  padding: 0.15rem 0 0.4rem !important;
+  max-width: none !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child {
+  padding: 0.55rem 0.65rem !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child h1 {
+  color: #2f6fd6 !important;
+  font-size: 1rem !important;
+}
+html.mf-origin-mobile #viewCollection #colMetaRow,
+html.mf-origin-mobile #viewCollection #colElCounters,
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child .relative,
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child .flex.items-center.gap-space-sm.flex-wrap > .relative {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > .w-full.flex.items-center.justify-between {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 0.35rem;
+  padding-bottom: 0.15rem;
+}
+html.mf-origin-mobile #viewCollection [data-col-role] {
+  background: #fff8ea !important;
+  color: #6b4a22 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+html.mf-origin-mobile #viewCollection [data-col-role].bg-primary,
+html.mf-origin-mobile #viewCollection [data-col-role].text-on-primary {
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewCollection .collection-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewCollection .collection-stage > section {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0.55rem !important;
+}
+/* Squad presets first on phone, then cat grid */
+html.mf-origin-mobile #viewCollection .collection-stage > section:first-child {
+  order: 2;
+}
+html.mf-origin-mobile #viewCollection .collection-stage > section:last-child {
+  order: 1;
+}
+html.mf-origin-mobile #viewCollection #colRoster {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.45rem !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #3a2712;
+  min-height: 0;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb__art {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.16);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb.is-on .mf-origin-cat-thumb__art {
+  border-color: #2f6fd6;
+  box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.35), 0 3px 0 rgba(80, 48, 16, 0.16);
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb span {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #7a5a2e;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card {
+  background: #fff8ea !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 0.85rem !important;
+  height: auto !important;
+  min-height: 6.5rem !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card .bg-black\/75,
+html.mf-origin-mobile #viewCollection .col-roster-card .bg-black\/60,
+html.mf-origin-mobile #viewCollection .col-roster-card .from-black\/90,
+html.mf-origin-mobile #viewCollection .col-roster-card .from-black\/80 {
+  background: rgba(255, 248, 234, 0.92) !important;
+  color: #3a2712 !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card .text-white {
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewCollection .col-team {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewCollection .col-team.is-active,
+html.mf-origin-mobile #viewCollection .col-team.border-primary\/50 {
+  border-color: #2f6fd6 !important;
+  box-shadow: 0 0 0 2px rgba(47, 111, 214, 0.25) !important;
+}
+html.mf-origin-mobile #viewCollection .col-team-name,
+html.mf-origin-mobile #viewCollection .col-slot {
+  background: #fff8ea !important;
+  color: #3a2712 !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewCollection [data-col-act="codex"],
+html.mf-origin-mobile #viewCollection button[data-col-act="codex"],
+html.mf-origin-mobile #viewCollection .collection-stage > section:first-child > div.flex.flex-col.gap-1\.5 button[data-col-act="codex"] {
+  display: none !important; /* Phase 2 */
+}
+html.mf-origin-mobile #viewCollection [data-col-act="autopick"],
+html.mf-origin-mobile #viewCollection [data-col-act="autopick-all"] {
+  min-height: 2.6rem !important;
+  border-radius: 999px !important;
+  border: 2px solid #d7a35a !important;
+  background: #ffd45a !important;
+  color: #3a2712 !important;
+  font-weight: 800 !important;
+}
+
+/* —— Practice lobby —— */
+html.mf-origin-mobile #viewPractice .dojo-hall,
+html.mf-origin-mobile #viewPractice .dojo-gold {
+  color: #2b241c !important;
+  gap: 0.45rem !important;
+  padding: 0.15rem 0 0.35rem !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-gold-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  overflow: visible !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-gold-grid > * {
+  width: 100% !important;
+  min-height: 0 !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
+}
+/* Nested Mythfel charcoal desks → cream */
+html.mf-origin-mobile #viewPractice [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewPractice [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewPractice .bg-surface-container-lowest,
+html.mf-origin-mobile #viewPractice .bg-surface-container-low,
+html.mf-origin-mobile #viewPractice .bg-surface-container,
+html.mf-origin-mobile #viewPractice .bg-surface-container-high {
+  background: #fff8ea !important;
+  color: #2b241c !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-tactical-codex,
+html.mf-origin-mobile #viewPractice [data-dojo="codex-toggle"] {
+  display: none !important; /* Phase 2 knowledge */
+}
+html.mf-origin-mobile #viewPractice [data-dojo-roster],
+html.mf-origin-mobile #viewPractice .grid.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html.mf-origin-mobile #viewPractice [data-hero] {
+  background: #fff8ea !important;
+  border: 2px solid #d7a35a !important;
+  color: #2b241c !important;
+  height: 7.2rem !important;
+}
+html.mf-origin-mobile #viewPractice #btnDojoStart {
+  margin-top: 0.35rem;
+  width: 100%;
+}
+
+/* —— PvE / Yard lobby (#viewYard · alias #viewPve) —— */
+html.mf-origin-mobile #viewYard .pve-yard,
+html.mf-origin-mobile #viewYard .pve-yard-hub,
+html.mf-origin-mobile #viewYard .pve-yard-inner {
+  color: #2b241c !important;
+  overflow: visible !important;
+  gap: 0.5rem !important;
+  padding: 0.15rem 0 0.35rem !important;
+  max-width: none !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-hub,
+html.mf-origin-mobile #viewYard .pve-yard-inner > *:not(.pve-yard-map) {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map {
+  min-height: 11rem !important;
+  max-height: 42vh !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map .absolute.inset-0.bg-cover {
+  opacity: 0.55;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map .relative.z-20 {
+  background: rgba(255, 248, 234, 0.92) !important;
+  color: #2b241c !important;
+  border-color: #c9954a !important;
+  flex-wrap: wrap;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map h1,
+html.mf-origin-mobile #viewYard .pve-yard-map .text-on-surface {
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewYard [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewYard [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewYard .bg-surface-container-lowest,
+html.mf-origin-mobile #viewYard .bg-surface-container-low,
+html.mf-origin-mobile #viewYard .bg-surface-container,
+html.mf-origin-mobile #viewYard .bg-surface-container-high,
+html.mf-origin-mobile #viewYard .bg-surface-container-highest {
+  background: #fff8ea !important;
+  color: #2b241c !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.4rem !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots > * {
+  background: #fffaf0 !important;
+  border-color: #d7a35a !important;
+  min-height: 0 !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots .pve-yard-hero-art {
+  height: 5.5rem !important;
+}
+html.mf-origin-mobile #viewYard #btnYardStartBattle {
+  width: 100% !important;
+  margin-top: 0.25rem;
+}
+
+/* —— PvP lobby —— */
+html.mf-origin-mobile #viewPvp .arena-hall {
+  color: #2b241c !important;
+  gap: 0.45rem !important;
+  padding: 0.15rem 0 0.35rem !important;
+}
+html.mf-origin-mobile #viewPvp .arena-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  overflow: visible !important;
+}
+html.mf-origin-mobile #viewPvp .arena-grid > * {
+  width: 100% !important;
+  min-height: 0 !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPvp .arena-mode {
+  color: #6b4a22 !important;
+  background: #fff8ea !important;
+  border: 2px solid #d7a35a !important;
+}
+html.mf-origin-mobile #viewPvp .arena-mode.is-on {
+  color: #fff !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewPvp #btnArenaSearch {
+  min-height: 3.25rem !important;
+  margin-top: 0.35rem;
+}
+html.mf-origin-mobile #viewPvp [class*="bg-[#161310]"],
+html.mf-origin-mobile #viewPvp [class*="bg-[#1a1613]"],
+html.mf-origin-mobile #viewPvp .bg-surface-container-lowest,
+html.mf-origin-mobile #viewPvp .bg-surface-container-low,
+html.mf-origin-mobile #viewPvp .bg-surface-container,
+html.mf-origin-mobile #viewPvp .bg-surface-container-high,
+html.mf-origin-mobile #viewPvp #arenaSquadList > * {
+  background: #fff8ea !important;
+  border-color: #d7a35a !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPvp .text-white,
+html.mf-origin-mobile #viewPvp .text-on-surface {
+  color: #2b241c !important;
+}
+
+/* —— Shop + Pass —— */
+html.mf-origin-mobile #viewShop .shop-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewShop .shop-cats {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile #viewShop #shop-category-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 0.35rem !important;
+  -webkit-overflow-scrolling: touch;
+}
+html.mf-origin-mobile #viewShop .shop-cat-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 2.6rem !important;
+  white-space: nowrap;
+  background: #fff8ea !important;
+  color: #6b4a22 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewShop .shop-cat-btn.bg-primary-container,
+html.mf-origin-mobile #viewShop .shop-cat-btn.text-on-primary-container {
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewShop .shop-catalog,
+html.mf-origin-mobile #viewShop .shop-cart {
+  width: 100% !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile #viewShop .shop-toolbar,
+html.mf-origin-mobile #viewShop .shop-filter-bar,
+html.mf-origin-mobile #viewShop #shop-catalog-grid {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewShop .shop-offer,
+html.mf-origin-mobile #viewShop .market-cell {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewShop .shop-offers-grid {
+  grid-template-columns: 1fr !important;
+}
+html.mf-origin-mobile #viewShop .shop-cart-add,
+html.mf-origin-mobile #viewShop .shop-buy-btn,
+html.mf-origin-mobile #viewShop button[data-action] {
+  min-height: 2.75rem !important;
+  border-radius: 999px !important;
+  border: 2px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+html.mf-origin-mobile #viewPass > main > .relative.w-full {
+  gap: 0.55rem !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html.mf-origin-mobile #viewPass > main .absolute.inset-0 {
+  display: none !important; /* charcoal tavern bg → pastoral main */
+}
+html.mf-origin-mobile #viewPass .pass-dual-rail {
+  display: none !important; /* rail labels only useful on wide track */
+}
+html.mf-origin-mobile #viewPass .pass-track-wrap {
+  width: 100% !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  padding: 0.45rem !important;
+}
+html.mf-origin-mobile #viewPass #mvpPassPanel,
+html.mf-origin-mobile #viewPass [id^="mvp"],
+html.mf-origin-mobile #viewPass > main > .relative.w-full > div {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.1) !important;
+}
+html.mf-origin-mobile #viewPass .bg-surface-container-low\/95,
+html.mf-origin-mobile #viewPass .bg-surface-container-lowest\/90,
+html.mf-origin-mobile #viewPass .bg-surface-container-lowest\/85,
+html.mf-origin-mobile #viewPass .bg-surface-container-highest,
+html.mf-origin-mobile #viewPass .bg-surface-container-high,
+html.mf-origin-mobile #viewPass .bg-surface-container-low,
+html.mf-origin-mobile #viewPass .bg-surface-container,
+html.mf-origin-mobile #viewPass .bg-surface,
+html.mf-origin-mobile #viewPass .mvp-quest-row,
+html.mf-origin-mobile #viewPass .mvp-prize-row {
+  background: #fff8ea !important;
+  color: #2b241c !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewPass .text-on-surface,
+html.mf-origin-mobile #viewPass .text-on-surface-variant {
+  color: #3a2712 !important;
+}
+html.mf-origin-mobile #viewPass #btnPassActiveStub,
+html.mf-origin-mobile #viewPass #buyLevelsBtn,
+html.mf-origin-mobile #viewPass button[data-action],
+html.mf-origin-mobile #viewPass #mvpPassPanel button {
+  min-height: 2.75rem !important;
+  border-radius: 999px !important;
+  border: 2px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+
+/* —— Fight HUD Origin tint (layout stays D-052 / D-053) —— */
+html.mf-origin-mobile #viewPracticeFight .pv-foot,
+html.mf-origin-mobile #viewPvpFight .pv-foot,
+html.mf-origin-mobile #viewPracticeFight .pf-console,
+html.mf-origin-mobile #viewPracticeFight .pf-console-row {
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72), rgba(240, 215, 168, 0.94)) !important;
+  border-top: 3px solid #c9954a !important;
+  box-shadow: 0 -6px 0 rgba(80, 48, 16, 0.1) !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act {
+  background: rgba(255, 248, 234, 0.55);
+  border-radius: 0.75rem;
+}
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end {
+  border-color: #2f6fd6 !important;
+  background: linear-gradient(180deg, rgba(110, 193, 255, 0.35), rgba(47, 111, 214, 0.55)) !important;
+  color: #1a2740 !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pv-ap-num b,
+html.mf-origin-mobile #viewPvpFight .pv-ap-num b {
+  color: #1d4f9a !important;
+}
+
+/* ============================================================================
+ * PHONE + APK mobile shell (D-065 / D-068 / D-069 · docs/skills/web-hud-mobile.md)
+ * Architecture: Axie Infinity mobile layout patterns + Mythfel arts.
+ * Brand/art/crypto of Axie — never. NAV IA unchanged (D-025) until later task.
+ * Loaded last on purpose.
+ * ============================================================================ */
+
+/* Narrow phone (any orientation) + APK WebView: scale rem root so Stitch/desktop
+   paddings read as phone UI, not a shrunk laptop page. */
+@media (max-width: 767px) {
+  html {
+    font-size: 14px;
+  }
   :root {
-    --mythfel-chrome-stack: 7rem;
     --mf-gap: 0.3rem;
     --mf-pad: 0.4rem;
+    --mf-touch-min: 44px;
+  }
+  .stitch-view .max-w-7xl,
+  .stitch-view .max-w-6xl,
+  .stitch-view .max-w-5xl,
+  .stitch-view .max-w-4xl,
+  .stitch-view [class*="max-w-7xl"],
+  .stitch-view [class*="max-w-6xl"],
+  .stitch-view [class*="max-w-5xl"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .stitch-view .w-96,
+  .stitch-view .w-80,
+  .stitch-view .w-72,
+  .stitch-view .min-w-\[20rem\],
+  .stitch-view .min-w-\[24rem\] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* APK local stub: force phone chrome even if WebView MQ is quirky (D-068). */
+html.apk-local {
+  font-size: 14px;
+}
+html.apk-local body:not(.mythfel-login),
+body.apk-local:not(.mythfel-login) {
+  --mythfel-chrome-stack: 4.75rem;
+  --mf-touch-min: 44px;
+}
+html.apk-local .mythfel-brand,
+body.apk-local .mythfel-brand {
+  display: none !important;
+}
+html.apk-local .mythfel-social,
+html.apk-local .mythfel-nav-rank,
+html.apk-local #liveopsPill,
+html.apk-local #battlePill,
+body.apk-local .mythfel-social,
+body.apk-local .mythfel-nav-rank,
+body.apk-local #liveopsPill,
+body.apk-local #battlePill {
+  display: none !important;
+}
+html.apk-local .mythfel-nav-top,
+body.apk-local .mythfel-nav-top {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "tabs chrome" !important;
+  gap: 0.18rem 0.35rem !important;
+  padding: 0.2rem max(0.4rem, var(--safe-right)) 0.15rem max(0.4rem, var(--safe-left)) !important;
+}
+html.apk-local .mythfel-primary,
+body.apk-local .mythfel-primary {
+  grid-area: tabs;
+  width: 100%;
+  justify-self: stretch;
+  justify-content: flex-start;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+html.apk-local #app,
+body.apk-local #app {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+}
+/* APK inherits Origin chrome via html.mf-origin-mobile (ensureOriginMobileChrome). */
+html.apk-local #viewHome > main > .grid.grid-cols-12,
+html.apk-local #viewHome .home-attack-deck-panel,
+html.apk-local #viewHome #homeRankGeneticsPanel,
+body.apk-local #viewHome > main > .grid.grid-cols-12,
+body.apk-local #viewHome .home-attack-deck-panel,
+body.apk-local #viewHome #homeRankGeneticsPanel {
+  display: none !important;
+}
+html.apk-local #viewHome #mfAxHome,
+body.apk-local #viewHome #mfAxHome {
+  display: block !important;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  :root {
+    --mythfel-chrome-stack: 4.6rem;
+    --mf-gap: 0.28rem;
+    --mf-pad: 0.35rem;
     --mf-fs-xs: 9.5px;
     --mf-fs-sm: 10.5px;
     --mf-fs-md: 11.5px;
     --mf-fs-lg: 13px;
     --mf-fs-xl: 16px;
-    --mf-touch-min: 36px;
+    /* APK / phone WebView: Axie-like thumb density without changing NAV IA (D-025). */
+    --mf-touch-min: 44px;
   }
   body:not(.mythfel-login) {
-    --mythfel-chrome-stack: 7rem;
+    --mythfel-chrome-stack: 5rem;
+  }
+  html.apk-local body:not(.mythfel-login),
+  body.apk-local:not(.mythfel-login) {
+    --mythfel-chrome-stack: 4.75rem;
   }
 
   /* Shell & stage */
@@ -11849,19 +12954,16 @@ html, body {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Compact header: row 1 brand + chrome, row 2 scrollable primary tabs */
+  /* Tabs + settings only — no brand «Мифиус» strip (D-068). */
   .mythfel-nav-top {
     grid-template-columns: minmax(0, 1fr) auto !important;
-    grid-template-areas:
-      "brand chrome"
-      "tabs tabs" !important;
-    gap: 0.22rem 0.4rem !important;
-    padding: 0.25rem max(0.45rem, var(--safe-right)) 0.2rem max(0.45rem, var(--safe-left)) !important;
+    grid-template-areas: "tabs chrome" !important;
+    gap: 0.18rem 0.35rem !important;
+    padding: 0.2rem max(0.4rem, var(--safe-right)) 0.15rem max(0.4rem, var(--safe-left)) !important;
   }
-  .mythfel-brand { padding: 0.05rem 0.1rem; gap: 0.35rem; }
-  .mythfel-brand-mark { width: 1.6rem; height: 1.6rem; font-size: 0.85rem; }
-  .mythfel-brand-text strong { font-size: 0.8rem; }
-  .mythfel-brand-text span,
+  .mythfel-brand {
+    display: none !important;
+  }
   .mythfel-social,
   .mythfel-nav-rank,
   #liveopsPill,
@@ -11875,36 +12977,49 @@ html, body {
     justify-content: flex-start;
     overflow-x: auto;
     flex-wrap: nowrap;
-    gap: 0.15rem;
+    gap: 0.2rem;
     padding: 0.1rem 0;
     -webkit-overflow-scrolling: touch;
   }
   .mythfel-primary button {
     flex: 0 0 auto;
-    padding: 0.25rem 0.45rem;
-    font-size: 10.5px;
-    min-height: 28px;
+    padding: 0.4rem 0.55rem;
+    font-size: 11px;
+    min-height: var(--mf-touch-min);
     white-space: nowrap;
   }
-  .mythfel-settings-btn { width: 2rem; height: 2rem; min-width: 32px; min-height: 32px; }
+  .mythfel-settings-btn {
+    width: var(--mf-touch-min);
+    height: var(--mf-touch-min);
+    min-width: var(--mf-touch-min);
+    min-height: var(--mf-touch-min);
+  }
   .mythfel-subtabs {
     display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     justify-content: flex-start !important;
-    gap: 0.2rem;
+    gap: 0.25rem;
     margin: 0 !important;
-    padding: 0.1rem max(0.45rem, var(--safe-right)) 0.15rem max(0.45rem, var(--safe-left)) !important;
+    padding: 0.15rem max(0.45rem, var(--safe-right)) 0.2rem max(0.45rem, var(--safe-left)) !important;
     -webkit-overflow-scrolling: touch;
   }
   .mythfel-subtabs:empty { display: none !important; }
   .mythfel-subtabs button {
     flex: 0 0 auto !important;
     min-width: 0 !important;
-    padding: 0.2rem 0.45rem !important;
-    font-size: 10.5px !important;
-    min-height: 26px;
+    padding: 0.35rem 0.55rem !important;
+    font-size: 11px !important;
+    min-height: var(--mf-touch-min);
     white-space: nowrap;
+  }
+  /* Primary CTAs on phone: keep thumb-sized without redesigning screens */
+  .stitch-view button.golden-glow,
+  .stitch-view a.golden-glow,
+  #viewPass button[data-action],
+  #viewShop button[data-action],
+  #viewPractice button[data-action] {
+    min-height: max(2.75rem, var(--mf-touch-min));
   }
 
   /* Type floor: small Stitch labels stay readable on a 360–430px screen */
@@ -11982,19 +13097,18 @@ html, body {
     gap: 0.4rem !important;
   }
 
-  /* Home (Дом Хранителя): panels take natural height, the screen scrolls
-     (flex-1 panels were squeezed to 12–50px on a 844px-tall phone). */
+  /* Home (D-069): Origin frame owns chrome; Stitch desk stays hidden. */
   #viewHome > main {
     overflow-y: auto !important;
     overflow-x: hidden !important;
   }
-  #viewHome > main .flex-1 {
-    flex: 0 0 auto !important;
+  #viewHome > main > .grid.grid-cols-12,
+  #viewHome .home-attack-deck-panel,
+  #viewHome #homeRankGeneticsPanel {
+    display: none !important;
   }
-  #viewHome .home-hero-stage-inner {
-    height: auto !important;
-    min-height: 15rem;
-    overflow: visible !important;
+  #viewHome #mfAxHome {
+    display: block !important;
   }
 
   /* Practice fight arena: stack sides (enemies row on top, allies row below),
@@ -12041,6 +13155,44 @@ html, body {
   }
   .mf-news-grid {
     grid-template-columns: 1fr !important;
+  }
+
+  /* Pass / shop / collection / combat lobby: stack desktop side-by-side shells */
+  #viewPass > main,
+  #viewShop > main,
+  #viewCollection > main,
+  #viewHome > main,
+  #viewPve > main,
+  #viewPvp > main,
+  #viewPractice > main,
+  #viewNews > main {
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+  #viewPass .lg\:flex-row,
+  #viewShop .lg\:flex-row,
+  #viewCollection .lg\:flex-row,
+  #viewPve .lg\:flex-row,
+  #viewPvp .lg\:flex-row {
+    flex-direction: column !important;
+  }
+  #viewPass aside,
+  #viewShop aside,
+  #viewCollection aside {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  /* Attack hand / fight tray: keep cards thumb-reachable */
+  #viewPracticeFight .mf-attack-hand,
+  #viewPvpFight .mf-attack-hand,
+  #viewPracticeFight .mf-atk-card,
+  #viewPvpFight .mf-atk-card {
+    max-width: 100%;
+  }
+  #viewPracticeFight .mf-atk-card--compose,
+  #viewPvpFight .mf-atk-card--compose {
+    width: min(7.2rem, 28vw) !important;
   }
 }
 

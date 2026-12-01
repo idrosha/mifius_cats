@@ -12,6 +12,45 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-069 · 2026-12-01 · Mobile = Axie architecture + Mythfel cel arts (not Stitch desk)
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; IA nav ids unchanged — D-025; MVP scope D-066)
+- **Owner:** Andrew · web-hud / art
+- **Patches:** `docs/skills/web-hud-mobile.md`; `docs/skills/art-cel-mvp.md`; `#mfAxHome` shell
+
+### Context
+Текущие Stitch/desktop формы Mythfel на телефоне кривые (на Home видны в основном карты атак). Нужен рабочий mobile resolution для теста practice · Mythmir PvE · PvP. Etalon арта — cel `tank-fire-v3`. Andrew: **не** чинить наш layout — брать архитектуру Axie Infinity mobile и подставлять наши арты; меню отличим позже.
+
+### Decision
+1. Phone/APK = **Axie Infinity Origin mobile UI frame** (pastoral chrome, top resource bar, **bottom dock**, inventory-detail stage) — **not** a reskin of Mythfel Stitch top-tabs/12-col desk.
+2. Content/art = Mythfel only; style bible = cel `tank-fire-v3` (`docs/skills/art-cel-mvp.md`). No Axie IP/brand/crypto/NFT names in UI.
+3. Chrome: `html.mf-origin-mobile` + `#mfOriginTop` / `#mfOriginDock` / `#mfAxHome`. `#appNav` hidden on phone/APK; `NAV` ids still drive `navigate()`.
+4. Art MVP pass: 3 starters + their attack cards + practice/Mythmir monsters used in MVP — not full catalog.
+
+### Consequences
+Agents follow `web-hud-mobile` + `art-cel-mvp`. Desktop Stitch may remain for wide screens until replaced. Nav IA rename/differentiate from Axie = later task. D-068 density rules remain; this supersedes “preserve Mythfel screen composition on phone”.
+
+## D-068 · 2026-11-30 · Phone/APK mobile density + no brand strip
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation / process; IA unchanged — D-025 / D-065)
+- **Owner:** Andrew · web-hud
+- **Patches:** docs/skills/web-hud-mobile.md; PHONE/APK CSS in `client/web-hud/public/styles.css`; Android `AppTheme` dark NoActionBar
+
+### Context
+MVP Android APK (Capacitor) показывал белую системную полосу с «Мифиус» (Light ActionBar) и desktop-scale HUD на телефоне. Нужна плотность как у mobile auto-battler эталона (Axie Infinity — **только UX density**, без бренда/арта/крипты) при сохранении Mythfel дизайна и nav IA.
+
+### Decision
+1. Android shell: dark `Theme.AppCompat.NoActionBar` + splash/bg `#110D0B` — без ActionBar-title «Мифиус».
+2. Phone ≤767px portrait + `html.apk-local` / `body.apk-local`: скрыть `.mythfel-brand`, компактные tabs+settings, rem-scale 14px, stack сеток/aside — **без** смены `NAV` / `#appNav` IA.
+3. Агентный процесс: skill `docs/skills/web-hud-mobile.md` (роль `web-hud`).
+
+### Consequences
+Дальнейшие экранные правки мобилки — только PHONE/APK CSS (+ skill DoD), не второй nav и не Unity.
+
 ## D-067 · 2026-11-27 · MVP Beta Nav IA slice + экран News (поверх D-033)
 
 - **Status:** Accepted

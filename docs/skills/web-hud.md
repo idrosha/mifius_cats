@@ -5,7 +5,7 @@
 - HUD **не поднимать** без явной команды Andrew (prefs).
 - IA/nav: `docs/nav-ia.md`; yard/trade layout — prefs (full-bleed map, hover plaques, trade plaza hub).
 - **Меню locked:** при замене форм не менять `#appNav` / `#appSubTabs` / `NAV` (`D-025`, `D-033`, `D-029`).
-- **Phone:** портрет и альбом (`D-065`, supersedes `D-036`). Rotate gate снят. Портрет-правила — только в блоке `PHONE PORTRAIT` (≤767px) в конце `client/web-hud/public/styles.css`.
+- **Phone / APK:** портрет и альбом (`D-065`, supersedes `D-036`; density `D-068`). Rotate gate снят. Правила — блок phone/APK в конце `client/web-hud/public/styles.css` + skill `docs/skills/web-hud-mobile.md`. Brand-strip «Мифиус» на телефоне скрыт; NAV IA не менять.
 - **Cat art (`D-037`):** без фона (`/stitch-assets/cat-heroes/battle/` + `catHeroBattleArt`) — **только** live fight HUD. На остальных формах — портреты с фоном (`catHeroArt`).
 - **Facing (`D-047` / MF-170):** live/load board — слева → вправо, справа → влево (к центру). Вне боя: котики вправо. Один путь: `applySpriteFacing` / `.mf-sprite-face.is-flipped`. Новый арт → `*_NATIVE_FACE_LEFT` только если authored left.
 - **Silhouette (`D-048`):** live cutouts — `--mf-role-h`/`--mf-role-w` by `data-role`: assassin/mage < ranger < support < fighter < tank; overall bump; cats / PvE monsters / practice dummies share the same role wells on `#pfAllies` + `#pfEnemies`. Lobby portraits — no role scale.
