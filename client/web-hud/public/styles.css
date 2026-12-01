@@ -12238,6 +12238,500 @@ html.mf-origin-mobile #viewHome #mfAxHome {
 }
 
 /* ============================================================================
+ * Origin Phase-1 screens (D-069): collection · practice · yard/PvE · pvp · shop · pass
+ * + cheap fight-footer tint. Stitch desk/nav stays desktop-only.
+ * ============================================================================ */
+html.mf-origin-mobile #appSubTabs {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection > header,
+html.mf-origin-mobile #viewShop > header,
+html.mf-origin-mobile #viewPass > header,
+html.mf-origin-mobile #viewPractice > main > header.dojo-top,
+html.mf-origin-mobile #viewPvp > main > header.dojo-top {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection .mf-tavern-page-bg,
+html.mf-origin-mobile #viewShop .mf-tavern-page-bg {
+  display: none !important;
+}
+
+html.mf-origin-mobile #viewCollection,
+html.mf-origin-mobile #viewPractice,
+html.mf-origin-mobile #viewYard,
+html.mf-origin-mobile #viewPve,
+html.mf-origin-mobile #viewPvp,
+html.mf-origin-mobile #viewShop,
+html.mf-origin-mobile #viewPass {
+  background: transparent !important;
+  color: #2b241c !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewCollection > main,
+html.mf-origin-mobile #viewPractice > main,
+html.mf-origin-mobile #viewYard > main,
+html.mf-origin-mobile #viewPve > main,
+html.mf-origin-mobile #viewPvp > main,
+html.mf-origin-mobile #viewShop > main,
+html.mf-origin-mobile #viewPass > main {
+  padding-top: 0.35rem !important;
+  padding-left: 0.45rem !important;
+  padding-right: 0.45rem !important;
+  padding-bottom: 0.55rem !important;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  min-height: calc(100dvh - var(--mf-origin-top) - var(--mf-origin-dock)) !important;
+  color: #2b241c !important;
+}
+
+/* Shared cream panel / blue CTA tokens for Origin lobbies */
+html.mf-origin-mobile .mf-origin-panel,
+html.mf-origin-mobile #viewCollection .collection-studio > section,
+html.mf-origin-mobile #viewCollection .collection-stage > section,
+html.mf-origin-mobile #viewShop .shop-cats,
+html.mf-origin-mobile #viewShop .shop-catalog,
+html.mf-origin-mobile #viewShop .shop-cart,
+html.mf-origin-mobile #viewPass > main > div > div.w-full.flex,
+html.mf-origin-mobile #viewPass .pass-dual-rail,
+html.mf-origin-mobile #viewPractice .dojo-gold-grid > *,
+html.mf-origin-mobile #viewPvp .arena-grid > *,
+html.mf-origin-mobile #viewYard .pve-yard-hub > *,
+html.mf-origin-mobile #viewYard .pve-yard-inner > * {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #btnDojoStart,
+html.mf-origin-mobile #btnYardStartBattle,
+html.mf-origin-mobile #btnArenaSearch,
+html.mf-origin-mobile #viewCollection [data-col-act="apply"] {
+  min-height: 3.15rem !important;
+  border-radius: 999px !important;
+  border: 3px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-weight: 900 !important;
+  font-size: 1rem !important;
+  box-shadow: 0 4px 0 #1d4f9a !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* —— Collection / Team —— */
+html.mf-origin-mobile #viewCollection > main {
+  padding-top: 0.25rem !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio {
+  gap: 0.45rem !important;
+  padding: 0.15rem 0 0.4rem !important;
+  max-width: none !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child {
+  padding: 0.55rem 0.65rem !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child h1 {
+  color: #2f6fd6 !important;
+  font-size: 1rem !important;
+}
+html.mf-origin-mobile #viewCollection #colMetaRow,
+html.mf-origin-mobile #viewCollection #colElCounters,
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child .relative,
+html.mf-origin-mobile #viewCollection .collection-studio > section:first-child .flex.items-center.gap-space-sm.flex-wrap > .relative {
+  display: none !important;
+}
+html.mf-origin-mobile #viewCollection .collection-studio > .w-full.flex.items-center.justify-between {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 0.35rem;
+  padding-bottom: 0.15rem;
+}
+html.mf-origin-mobile #viewCollection [data-col-role] {
+  background: #fff8ea !important;
+  color: #6b4a22 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+html.mf-origin-mobile #viewCollection [data-col-role].bg-primary,
+html.mf-origin-mobile #viewCollection [data-col-role].text-on-primary {
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewCollection .collection-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewCollection .collection-stage > section {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0.55rem !important;
+}
+/* Squad presets first on phone, then cat grid */
+html.mf-origin-mobile #viewCollection .collection-stage > section:first-child {
+  order: 2;
+}
+html.mf-origin-mobile #viewCollection .collection-stage > section:last-child {
+  order: 1;
+}
+html.mf-origin-mobile #viewCollection #colRoster {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.45rem !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #3a2712;
+  min-height: 0;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb__art {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.16);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb.is-on .mf-origin-cat-thumb__art {
+  border-color: #2f6fd6;
+  box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.35), 0 3px 0 rgba(80, 48, 16, 0.16);
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.mf-origin-mobile #viewCollection .mf-origin-cat-thumb span {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #7a5a2e;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card {
+  background: #fff8ea !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 0.85rem !important;
+  height: auto !important;
+  min-height: 6.5rem !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card .bg-black\/75,
+html.mf-origin-mobile #viewCollection .col-roster-card .bg-black\/60,
+html.mf-origin-mobile #viewCollection .col-roster-card .from-black\/90,
+html.mf-origin-mobile #viewCollection .col-roster-card .from-black\/80 {
+  background: rgba(255, 248, 234, 0.92) !important;
+  color: #3a2712 !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewCollection .col-roster-card .text-white {
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewCollection .col-team {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewCollection .col-team.is-active,
+html.mf-origin-mobile #viewCollection .col-team.border-primary\/50 {
+  border-color: #2f6fd6 !important;
+  box-shadow: 0 0 0 2px rgba(47, 111, 214, 0.25) !important;
+}
+html.mf-origin-mobile #viewCollection .col-team-name,
+html.mf-origin-mobile #viewCollection .col-slot {
+  background: #fff8ea !important;
+  color: #3a2712 !important;
+  border-color: #d7a35a !important;
+}
+html.mf-origin-mobile #viewCollection [data-col-act="codex"],
+html.mf-origin-mobile #viewCollection button[data-col-act="codex"],
+html.mf-origin-mobile #viewCollection .collection-stage > section:first-child > div.flex.flex-col.gap-1\.5 button[data-col-act="codex"] {
+  display: none !important; /* Phase 2 */
+}
+html.mf-origin-mobile #viewCollection [data-col-act="autopick"],
+html.mf-origin-mobile #viewCollection [data-col-act="autopick-all"] {
+  min-height: 2.6rem !important;
+  border-radius: 999px !important;
+  border: 2px solid #d7a35a !important;
+  background: #ffd45a !important;
+  color: #3a2712 !important;
+  font-weight: 800 !important;
+}
+
+/* —— Practice lobby —— */
+html.mf-origin-mobile #viewPractice .dojo-hall,
+html.mf-origin-mobile #viewPractice .dojo-gold {
+  background: transparent !important;
+  color: #2b241c !important;
+  gap: 0.45rem !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-gold-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  overflow: visible !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-gold-grid > * {
+  width: 100% !important;
+  min-height: 0 !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPractice .dojo-tactical-codex,
+html.mf-origin-mobile #viewPractice [data-dojo="codex-toggle"] {
+  display: none !important; /* Phase 2 knowledge */
+}
+html.mf-origin-mobile #viewPractice [data-dojo-roster],
+html.mf-origin-mobile #viewPractice .grid.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html.mf-origin-mobile #viewPractice [data-hero] {
+  background: #fff8ea !important;
+  border: 2px solid #d7a35a !important;
+  color: #2b241c !important;
+  height: 7.2rem !important;
+}
+html.mf-origin-mobile #viewPractice #btnDojoStart {
+  margin-top: 0.35rem;
+  width: 100%;
+}
+
+/* —— PvE / Yard lobby (#viewYard · alias #viewPve) —— */
+html.mf-origin-mobile #viewYard .pve-yard,
+html.mf-origin-mobile #viewYard .pve-yard-hub,
+html.mf-origin-mobile #viewYard .pve-yard-inner {
+  background: transparent !important;
+  color: #2b241c !important;
+  overflow: visible !important;
+  gap: 0.5rem !important;
+  padding: 0 !important;
+  max-width: none !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map {
+  min-height: 11rem !important;
+  max-height: 42vh !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map .absolute.inset-0.bg-cover {
+  opacity: 0.55;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map .relative.z-20 {
+  background: rgba(255, 248, 234, 0.92) !important;
+  color: #2b241c !important;
+  border-color: #c9954a !important;
+  flex-wrap: wrap;
+}
+html.mf-origin-mobile #viewYard .pve-yard-map h1,
+html.mf-origin-mobile #viewYard .pve-yard-map .text-on-surface {
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.4rem !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots > * {
+  background: #fffaf0 !important;
+  border-color: #d7a35a !important;
+  min-height: 0 !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewYard #pveYardSquadSlots .pve-yard-hero-art {
+  height: 5.5rem !important;
+}
+html.mf-origin-mobile #viewYard #btnYardStartBattle {
+  width: 100% !important;
+  margin-top: 0.25rem;
+}
+
+/* —— PvP lobby —— */
+html.mf-origin-mobile #viewPvp .arena-hall {
+  background: transparent !important;
+  color: #2b241c !important;
+  gap: 0.45rem !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewPvp .arena-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  overflow: visible !important;
+}
+html.mf-origin-mobile #viewPvp .arena-grid > * {
+  width: 100% !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewPvp .arena-mode {
+  color: #6b4a22 !important;
+  background: #fff8ea !important;
+  border: 2px solid #d7a35a !important;
+}
+html.mf-origin-mobile #viewPvp .arena-mode.is-on {
+  color: #fff !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewPvp #btnArenaSearch {
+  min-height: 3.25rem !important;
+  margin-top: 0.35rem;
+}
+html.mf-origin-mobile #viewPvp #arenaSquadList > *,
+html.mf-origin-mobile #viewPvp [class*="bg-\[#161310\]"] {
+  background: rgba(255, 248, 234, 0.96) !important;
+  border-color: #c9954a !important;
+  color: #2b241c !important;
+}
+
+/* —— Shop + Pass —— */
+html.mf-origin-mobile #viewShop .shop-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+html.mf-origin-mobile #viewShop .shop-cats {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile #viewShop #shop-category-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 0.35rem !important;
+  -webkit-overflow-scrolling: touch;
+}
+html.mf-origin-mobile #viewShop .shop-cat-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 2.6rem !important;
+  white-space: nowrap;
+  background: #fff8ea !important;
+  color: #6b4a22 !important;
+  border: 2px solid #d7a35a !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewShop .shop-cat-btn.bg-primary-container,
+html.mf-origin-mobile #viewShop .shop-cat-btn.text-on-primary-container {
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  border-color: #2f6fd6 !important;
+}
+html.mf-origin-mobile #viewShop .shop-catalog,
+html.mf-origin-mobile #viewShop .shop-cart {
+  width: 100% !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile #viewShop .shop-toolbar,
+html.mf-origin-mobile #viewShop .shop-filter-bar,
+html.mf-origin-mobile #viewShop #shop-catalog-grid {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewShop .shop-offer,
+html.mf-origin-mobile #viewShop .market-cell {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewShop .shop-offers-grid {
+  grid-template-columns: 1fr !important;
+}
+html.mf-origin-mobile #viewPass > main > .relative.w-full {
+  gap: 0.55rem !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html.mf-origin-mobile #viewPass > main .absolute.inset-0 {
+  display: none !important; /* charcoal tavern bg → pastoral main */
+}
+html.mf-origin-mobile #viewPass .pass-dual-rail {
+  display: none !important; /* rail labels only useful on wide track */
+}
+html.mf-origin-mobile #viewPass .pass-track-wrap {
+  width: 100% !important;
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  padding: 0.45rem !important;
+}
+html.mf-origin-mobile #viewPass #mvpPassPanel,
+html.mf-origin-mobile #viewPass [id^="mvp"] {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  color: #2b241c !important;
+}
+
+/* —— Fight HUD Origin tint (layout stays D-052 / D-053) —— */
+html.mf-origin-mobile #viewPracticeFight .pv-foot,
+html.mf-origin-mobile #viewPvpFight .pv-foot,
+html.mf-origin-mobile #viewPracticeFight .pf-console,
+html.mf-origin-mobile #viewPracticeFight .pf-console-row {
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72), rgba(240, 215, 168, 0.94)) !important;
+  border-top: 3px solid #c9954a !important;
+  box-shadow: 0 -6px 0 rgba(80, 48, 16, 0.1) !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act {
+  background: rgba(255, 248, 234, 0.55);
+  border-radius: 0.75rem;
+}
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end {
+  border-color: #2f6fd6 !important;
+  background: linear-gradient(180deg, rgba(110, 193, 255, 0.35), rgba(47, 111, 214, 0.55)) !important;
+  color: #1a2740 !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pv-ap-num b,
+html.mf-origin-mobile #viewPvpFight .pv-ap-num b {
+  color: #1d4f9a !important;
+}
+
+/* ============================================================================
  * PHONE + APK mobile shell (D-065 / D-068 / D-069 · docs/skills/web-hud-mobile.md)
  * Architecture: Axie Infinity mobile layout patterns + Mythfel arts.
  * Brand/art/crypto of Axie — never. NAV IA unchanged (D-025) until later task.
