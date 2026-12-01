@@ -1,174 +1,116 @@
-# Kickoff · полный редизайн MVP «с нуля» по Axie Infinity Origin
+# Kickoff · редизайн MVP с нуля по Axie Infinity Origin
 
-**Статус:** рабочий промпт для агента (`D-069`).  
-**Бренд в UI:** Мифиус / Mythfel.  
-**Эталон UX/UI-каркаса:** Axie Infinity **Origin mobile** (layout, chrome, плотность, цвета/материалы UI).  
-**Эталон арта существ:** cel `tank-fire-v3` (ниже bible).
+**Статус:** рабочий промпт (`D-069`).  
+**Бренд в UI:** Мифиус (не «Axie»).  
+**Эталон UI/архитектуры:** Axie Infinity **Origin mobile** — layout, chrome, цвета UI, dock, экраны.  
+**Эталон арта существ:** cel `tank-fire-v3`.
+
+## Два этапа (locked · Andrew)
+
+| Этап | Что делаем | Чего НЕ делаем |
+|---|---|---|
+| **1 — как у Axie** | С нуля собираем mobile игру по архитектуре Origin: home/inventory, team, adventure/arena (наши practice·PvE·PvP), shop, pass-аналог, fight HUD. UI-цвета/chrome = Origin. Внутрь — только наши cel-арты и имена котов. | Не тащим Mythfel Stitch дизайн/цвета/top-tabs. Не пихаем сразу News/Codex/«наши лишние» кнопки. |
+| **2 — наше сверху** | Добавляем пункты нашего MVP-меню (News, Codex, Друзья…) и подгоняем их под уже готовый Origin-каркас. | Не откатываемся к старому Mythfel desk. |
+
+**Сейчас агент делает только Этап 1**, пока Andrew явно не скажет «этап 2».
 
 ---
 
-## Полный промпт (копипаст агенту)
+## Полный промпт (копипаст · Этап 1)
 
 ```
-Роль: web-hud + art (+ stitch только если нужны новые HTML-экраны)
-SSOT механики: docs/FULL-SPEC.md §1.1 (MVP Beta) · бой сервер-авторитетен
-Скиллы:
-  docs/skills/web-hud-mobile.md
-  docs/skills/art-cel-mvp.md
-  docs/prompts/mvp-axie-origin-redesign.md  (этот файл)
-  antifailure шлюз 0–7 · ponytail · D-069
-Решения: D-066 (MVP scope) · D-067 (nav slice) · D-068/D-069 (phone) · D-025 (NAV ids можно мапить, визуальный chrome — новый)
+Роль: web-hud + art
+SSOT механики: docs/FULL-SPEC.md §1.1 · бой сервер-авторитетен
+Скиллы: docs/skills/web-hud-mobile.md · docs/skills/art-cel-mvp.md
+Промпт: docs/prompts/mvp-axie-origin-redesign.md
+Шлюз: antifailure 0–7 · ponytail · D-069
 
-═══════════════════════════════════════════════════════════════
-ГЛАВНОЕ ПРАВИЛО (Andrew · hard)
-═══════════════════════════════════════════════════════════════
+════════════════════════════════════
+ЭТАП 1 ONLY — «как у Axie Origin»
+════════════════════════════════════
 
-1) ЗАБЫТЬ текущий дизайн Mythfel / Stitch полностью:
-   - не «ужимать» desktop desk;
-   - не переносить тёмно-угольную палитру, золотые top-tabs, 12-col panels,
-     metallic card chrome Mythfel, Stitch headers.
-2) СДЕЛАТЬ UI С НУЛЯ по аналогу Axie Infinity Origin MOBILE:
-   - pastoral / soft fantasy chrome Origin (светлый верх, тёплые панели,
-     синие CTA-баннеры, круглые resource pills, нижний dock);
-   - полноэкранный phone portrait HUD;
-   - крупные touch targets (~44px+);
-   - inventory-detail: баннер имени → КРУПНЫЙ герой по центру → круглые thumbs
-     отряда → 2×3 карты частей → CTA «В бой».
-3) ОТ НАС в визуал берём ТОЛЬКО:
-   - имена/лор Мифиус;
-   - механику FULL-SPEC / LiveOps;
-   - НОВЫЕ арты в cel-стиле (ниже) — старые painterly/photoreal НЕ тащить как SoT.
-4) ЗАПРЕЩЕНО копировать: бренд «Axie», арты Axie, NFT/крипту, Ronin/SLP/AXS,
-   9 axie-классов, blob-существ вместо котов, Axie-имена в UI.
+Цель: создать mobile HUD С НУЛЯ по архитектуре Axie Infinity Origin.
+Наш старый дизайн Mythfel/Stitch = НЕ ИСТОЧНИК. Забыть цвета, top-tabs,
+12-col desk, metallic cards.
 
-═══════════════════════════════════════════════════════════════
-ЭТАЛОН АРТА (style bible · locked)
-═══════════════════════════════════════════════════════════════
+Делаем 1:1 по структуре Origin mobile (имена в UI — Мифиус, не Axie):
+  • Top bar: avatar · IGN/level · resource pills · settings
+  • Bottom dock (типичный Origin набор, замапленный на наши routes):
+      Коты (inventory) · Отряд (team) · Бой (Adventure/Arena sheet) ·
+      Лавка (shop) · Пасс (pass)
+  • Home / inventory-detail: name banner → LARGE hero center →
+      round unit thumbs → 2×3 part cards → CTA into battle
+  • Team / collection screen (Origin Team analogue)
+  • Battle modes sheet: Practice | Mythmir PvE | PvP
+    (= Origin Practice / Adventure / Arena — без их бренда)
+  • Live fight: hand bottom, end-turn, cel cutouts; client NOT SoT damage
+  • Shop + Pass screens in Origin pastoral chrome
 
+От нас на Этапе 1 берём ТОЛЬКО:
+  • имена/лор Мифиус (Рыжик / Барсик / Мурка…)
+  • механику FULL-SPEC / stubs (practice · PvE · PvP)
+  • НОВЫЕ cel-арты (bible ниже) — не painterly SoT
+
+НЕ делаем на Этапе 1:
+  • кнопки «нашего» расширенного меню (News, Codex, Друзья, гильдии…)
+  • перенос Mythfel цветов/Stitch layouts
+  • копирование Axie IP (бренд, арты, NFT/крипта, классы, blob)
+
+STYLE BIBLE (арт существ/карт/монстров):
 Clean mobile-game cel-shaded anthropomorphic cat. Thick even dark-brown outlines,
 flat color blocks, two or three hard-edged shadow shapes, no painterly brush,
 no fur strands, no photorealism, no chibi, no thin anime lineart, no 3D render.
 Large head, adult body, big eyes with white sclera, colored iris and one catchlight.
 Rounded cat paws with toe beans, no human fingers. Readable costume shapes.
 Solid dark navy background (#0b1220), small ground shadow. Facing right.
-
-Etalon: client/web-hud/public/stitch-assets/cat-heroes/rigs/tank-fire-v3/
+Etalon: stitch-assets/cat-heroes/rigs/tank-fire-v3/
 Preview: /hero-preview.html?hero=tank-fire-v3
 
-Монстры / dummies — тот же cel язык (readable silhouette, flat+hard shadow,
-thick outline), не photoreal.
+Арт replace in place (список: docs/skills/art-cel-mvp.md inventory):
+  3 starters portrait+battle · 18 attack cards · 3 dummies · Mythmir ch1–5 cutouts
+  + cache-bust в app.js
 
-═══════════════════════════════════════════════════════════════
-ЧТО ПЕРЕРИСОВАТЬ (арт-pass, inventory уже в art-cel-mvp.md)
-═══════════════════════════════════════════════════════════════
+UI chrome Origin (не Mythfel):
+  pastoral sky/grass · cream panels #fff8ea · amber borders ·
+  blue CTA #2f6fd6 · amber secondary · dark text on light
 
-A) 3 стартовых героя (портрет lobby + battle cutout без фона D-037):
-   - starter_tank_stone  → Рыжик Огненный   (tank / fire)
-   - starter_fighter_fire → Барсик Громовержец (fighter / fire)
-   - starter_support_water → Мурка Водная   (support / water)
-   Replace in place:
-     stitch-assets/cat-heroes/{tank-fire|fighter-fire|support-water}.webp
-     stitch-assets/cat-heroes/battle/{...}.webp
+DoD Этапа 1:
+  1) Phone 390×844 / APK: Origin topbar+dock; Mythfel #appNav скрыт
+  2) Экраны Origin-набора работают на stubs (home/team/fight×3/shop/pass)
+  3) Cel-арты на месте, без 404
+  4) Никаких «наших доп. кнопок» меню ещё нет — это Этап 2
+  5) Smoke + cd client/android-apk && npm run build:apk
 
-B) 18 карт атак (по 6 частей eyes→tail) — illust + live plate:
-   attack-cards/{tank-fire|fighter-fire|support-water}/attack_shop_*_{part}.webp
-   (+ art-raw/... при необходимости)
-   Compose chrome: attack-card-chrome.mdc (одна рамка; не Mythfel metallic plates).
-
-C) Practice dummies (3):
-   dojo/battle/dummy-oak-knight.webp
-   dojo/battle/dummy-straw-berserk.webp
-   dojo/battle/dummy-stone-totem.webp
-
-D) Mythmir PvE cutouts ch1–5 (19 файлов) — список в docs/skills/art-cel-mvp.md §Inventory.
-   Путь: stitch-assets/monsters/battle/*
-
-После файлов: cache-bust ?v= в CAT_HERO_ART / CAT_HERO_BATTLE_ART / monster maps в app.js.
-
-═══════════════════════════════════════════════════════════════
-UI С НУЛЯ · каркас Origin + наши пункты меню
-═══════════════════════════════════════════════════════════════
-
-Фаза 1 — shell (обязательно до полировки экранов):
-  html.mf-origin-mobile
-  #mfOriginTop   — avatar · IGN/ур · energy/gold pills · settings
-  #mfOriginDock  — нижний dock (thumb zone)
-  #appNav / mythfel top-tabs — СКРЫТЫ на phone/APK (не SoT chrome)
-
-Базовый dock Origin-аналог (5 слотов):
-  1. Коты      → home / inventory-detail героя
-  2. Отряд     → collection (пресеты PvE/PvP…)
-  3. Бой       → sheet: Практика | Mythmir PvE | PvP
-  4. Лавка     → shop (MVP: коты + pass offer; без gacha jars)
-  5. Пасс      → battle pass
-
-Фаза 2 — ДОБАВИТЬ в меню кнопки из нашего MVP NAV (D-067), потом под них
-подогнать Origin-дизайн (не наоборот «наш desk»):
-  Обязательные доп. пункты MVP Beta:
-    - Новости (news)
-    - База знаний / кодекс (knowledge/codex) — только MVP-темы
-    - Друзья / чат (если в mvp_beta slice)
-    - Настройки (уже в topbar)
-  Как встроить:
-    - overflow «Ещё» в dock ИЛИ второй ряд / sheet из центральной кнопки;
-    - визуально — те же Origin pills/panels, НЕ Mythfel gold tabs.
-  Не тащить Stage-2 (ферма, питомник, гильдии live, аукцион…) — tip/Soon или News.
-
-Фаза 3 — экраны (каждый = новый Origin layout, Mythfel arts inside):
-  1. Home / Коты (inventory-detail) — уже каркас #mfAxHome; довести 1:1 Origin density
-  2. Отряд / Collection — сетка котов + 2×2 пресеты как Origin Team
-  3. Бой lobbies: Practice · Mythmir PvE · PvP — mode cards как Adventure/Arena
-  4. Live fight HUD — Origin-like hand снизу, end-turn справа (D-052/D-053),
-     cutouts cel; клиент НЕ SoT урона
-  5. Shop · Pass · News · Codex — светлые Origin panels
-  6. APK local stub: practice + Mythmir PvE + PvP рабочие на заглушках
-
-Цвета/материалы UI (ориентир Origin, не Mythfel):
-  - небо/трава pastoral фон;
-  - кремовые панели #fff8ea, дерево/янтарь бордеры;
-  - primary CTA синий #2f6fd6 + белая обводка;
-  - secondary CTA янтарь #e67e22;
-  - текст тёмный на светлом (#2b241c), не cream-on-charcoal.
-
-═══════════════════════════════════════════════════════════════
-НЕ ДЕЛАТЬ
-═══════════════════════════════════════════════════════════════
-
-- Чинить / ресайзить Stitch 12-col desk как «мобилку»
-- Копировать Axie IP (имена, арты, крипта, классы)
-- Выдумывать механику вне FULL-SPEC
-- Client SoT боя / награды
-- Ферма / питомник / clan-boss live (нет задачи Phase 5+)
-- Параллельный второй NAV массив без маппинга на navigate()
-- Половина экранов в старом стиле, половина в Origin
-
-═══════════════════════════════════════════════════════════════
-DoD
-═══════════════════════════════════════════════════════════════
-
-1) На phone 390×844 / APK: нет Mythfel top-tabs; есть Origin topbar+dock.
-2) Home: герой целиком виден + thumbs + 2×3 карты + CTA; не «только карты».
-3) 3 стартера + 18 карт + dummies + Mythmir ch1–5 cutouts в cel bible; 0×404.
-4) Режимы practice · Mythmir PvE · PvP открываются с dock и играют на stubs.
-5) Доп. кнопки нашего меню (News/Codex/…) есть и выглядят Origin, не Stitch.
-6) Smoke: mobile-fit-smoke.mjs + скрины artifacts/android-apk/mobile-fit/
-7) APK rebuild: cd client/android-apk && npm run build:apk
-
-Порядок работ: (1) art inventory replace → (2) Origin shell+dock+home →
-(3) lobbies/fight → (4) shop/pass/news → (5) доп. меню → (6) APK.
-Один экран = один результат; не рефакторить весь app.js «для красоты».
+Порядок: art cel → Origin shell+home → team → battle lobbies+fight →
+shop/pass → APK.
 ```
 
 ---
 
-## Короткий оркестратор-бриф
+## Этап 2 (позже · не смешивать с Этапом 1)
 
-| Шаг | Роль | Результат |
+```
+Только после приёмки Этапа 1 Andrew:
+
+Добавить в уже готовый Origin-каркас пункты нашего MVP-меню:
+  News · Codex/База знаний · Друзья (и др. из D-067 mvp_beta),
+через overflow «Ещё» / sheet / доп. dock slot.
+
+Подогнать ИХ визуал под Origin (кремовые панели, pills) —
+НЕ возвращать Stitch/gold tabs.
+
+DoD: все нужные наши разделы доступны; chrome всё ещё Origin.
+```
+
+---
+
+## Оркестратор
+
+| Этап | Роль | Результат |
 |---|---|---|
-| 1 | `art` | 3 героя + 18 карт + dummies + Mythmir cutouts cel |
-| 2 | `web-hud` | Origin shell (top/dock/home) без Mythfel chrome |
-| 3 | `web-hud` | Practice / PvE / PvP lobbies+fight под Origin |
-| 4 | `web-hud` | Shop / Pass / News + доп. кнопки нашего меню |
-| 5 | `web-hud` | APK  stubs build + smoke |
+| 1a | `art` | cel 3 героя + 18 карт + dummies + Mythmir cutouts |
+| 1b | `web-hud` | чистый Origin shell + home/team/fight/shop/pass |
+| 1c | `web-hud` | APK stubs smoke |
+| 2 | `web-hud` | наши доп. кнопки меню в Origin-каркас |
 
-Ссылки: `D-069` · `docs/skills/art-cel-mvp.md` (inventory) · `docs/skills/web-hud-mobile.md` · `docs/nav-ia.md` (ids только).
+Ссылки: `D-069` · `docs/skills/art-cel-mvp.md` · `docs/skills/web-hud-mobile.md`.
