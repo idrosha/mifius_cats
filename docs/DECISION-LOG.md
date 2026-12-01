@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-070 · 2026-12-01 · Origin HUD landscape-first + «Бои» modes hub
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; IA ids unchanged — D-025 / D-067; MVP scope D-066)
+- **Owner:** Andrew · web-hud / android
+- **Patches:** `docs/skills/web-hud-mobile.md`; Origin CSS `mf-origin-land`; `#mfOriginBattles`; Android `sensorLandscape`
+
+### Context
+Portrait Origin column (`max-width: 430px` + bottom dock) letterboxed landscape. Soft-launch modes were split (sheet / hidden `battle_hub`). Andrew: modes belong on «Бои»; vertically nobody will play.
+
+### Decision
+1. Origin/APK chrome is **landscape-first**: `html.mf-origin-land` → full-bleed stage, **left side dock**, compact top bar. Portrait shows rotate gate (`#orientGate`).
+2. Dock «Бой» + Home CTA → `battle_hub` Origin shell with 3 modes: Practice · Mythmir PvE · PvP (`#mfOriginBattles`). `battle_hub` removed from `MVP_HIDDEN_TABS`.
+3. Android activity `screenOrientation=sensorLandscape` (was `fullSensor`).
+
+### Consequences
+Phone/APK smoke targets ~844×390 landscape. Portrait is gate-only, not a second designed UI. PvE/PvP lobby Origin shells beyond hub still follow D-069 Phase 1.
+
 ## D-069 · 2026-12-01 · Mobile = Axie architecture + Mythfel cel arts (not Stitch desk)
 
 - **Status:** Accepted

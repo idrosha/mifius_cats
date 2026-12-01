@@ -1959,7 +1959,7 @@ const MVP_HIDDEN_TABS = new Set([
   "tavern",
   "market",
   "auction",
-  "battle_hub",
+  // battle_hub unlocked for Origin «Бои» modes (D-070) — practice · Mythmir PvE · PvP
   "boss_dungeon",
   "boss_raid",
   "raid_battle",
@@ -11928,18 +11928,60 @@ function wantsAxieHomeShell() {
   if (document.documentElement.classList.contains("apk-local")) return true;
   if (document.body.classList.contains("apk-local")) return true;
   try {
-    return matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
+    // D-070: landscape-first. Portrait phone still gets Origin; desk-wide stays Stitch.
+    return matchMedia("(max-width: 1024px)").matches;
   } catch {
     return false;
   }
 }
 
-/** Origin-like phone chrome (D-069): bottom dock + top resource bar — not Mythfel Stitch nav. */
+function syncOriginOrientationClass() {
+  let land = false;
+  try {
+    land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
+  } catch {
+    land = window.innerWidth > window.innerHeight;
+  }
+  document.documentElement.classList.toggle("mf-origin-land", land);
+  document.body?.classList?.toggle("mf-origin-land", land);
+}
+
+/** Origin-like phone chrome (D-069/D-070): top bar + dock — landscape-first, not Mythfel Stitch nav. */
 function ensureOriginMobileChrome() {
   const on = wantsAxieHomeShell();
   document.documentElement.classList.toggle("mf-origin-mobile", on);
   document.body?.classList?.toggle("mf-origin-mobile", on);
-  if (!on) return;
+  if (!on) {
+    document.documentElement.classList.remove("mf-origin-land");
+    document.body?.classList?.remove("mf-origin-land");
+    syncOrientGate();
+    return;
+  }
+  syncOriginOrientationClass();
+  syncOrientGate();
+  if (!window.__mfOriginOrientBound) {
+    window.__mfOriginOrientBound = true;
+    const bump = () => {
+      if (!wantsAxieHomeShell()) return;
+      syncOriginOrientationClass();
+      syncOrientGate();
+      // Re-sync visible Origin shells after rotate.
+      const tab = String(state.tab || "");
+      if (tab === "home") renderHome();
+      else if (tab === "collection") renderCollection();
+      else if (tab === "shop") renderShop();
+      else if (tab === "pass") renderPass();
+      else if (tab === "practice") renderPracticeSquad();
+      else if (tab === "battle_hub" || tab === "yard" || tab === "pve" || tab === "pvp") {
+        if (typeof syncOriginBattlesShell === "function") syncOriginBattlesShell();
+      }
+    };
+    window.addEventListener("orientationchange", () => setTimeout(bump, 120));
+    window.addEventListener("resize", () => {
+      clearTimeout(window.__mfOriginOrientT);
+      window.__mfOriginOrientT = setTimeout(bump, 160);
+    });
+  }
 
   if (!$("mfOriginTop")) {
     const top = document.createElement("header");
@@ -11973,7 +12015,7 @@ function ensureOriginMobileChrome() {
     dock.innerHTML = [
       ["home", "pets", "Коты"],
       ["collection", "groups", "Отряд"],
-      ["battle", "swords", "Бой"],
+      ["battle", "swords", "Бои"],
       ["shop", "storefront", "Лавка"],
       ["pass", "military_tech", "Пасс"],
     ]
@@ -11987,19 +12029,17 @@ function ensureOriginMobileChrome() {
       const btn = ev.target.closest("[data-origin-nav]");
       if (!btn) return;
       const id = btn.getAttribute("data-origin-nav");
-      if (id === "battle") {
-        toggleOriginBattleSheet(true);
-        return;
-      }
       toggleOriginBattleSheet(false);
       if (id === "home") navigate("home", { primary: "character" });
       else if (id === "collection") navigate("collection", { primary: "character" });
+      else if (id === "battle") navigate("battle_hub", { primary: "combat" });
       else if (id === "shop") navigate("shop", { primary: "trade" });
       else if (id === "pass") navigate("pass", { primary: "pass" });
       syncOriginDockActive();
     });
   }
 
+  // Keep sheet markup for «В бой» shortcut, but primary path is Бои page (D-070).
   if (!$("mfOriginBattleSheet")) {
     const sheet = document.createElement("div");
     sheet.id = "mfOriginBattleSheet";
@@ -12108,7 +12148,7 @@ function ensureAxieHomeShell(root) {
   `;
   main.insertBefore(shell, main.firstChild);
   root.classList.add("mf-has-ax-home");
-  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => toggleOriginBattleSheet(true));
+  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => navigate("battle_hub", { primary: "combat" }));
   return shell;
 }
 
@@ -12595,6 +12635,56 @@ function ensureOriginPassShell() {
     });
   }
   return shell;
+}
+
+/** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
+function ensureOriginBattlesShell() {
+  if (!originShellReady()) return null;
+  const shell = mountOriginShell(
+    "viewBattleHub",
+    "mfOriginBattles",
+    `
+    <div class="mf-ox-world mf-ox-battles">
+      <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
+      <div class="mf-ox-modes" id="mfOxModes">
+        <button type="button" class="mf-ox-mode" data-ox-mode="practice">
+          <span class="mf-ox-mode__ico" aria-hidden="true">🥋</span>
+          <strong>Практика</strong>
+          <em>3 манекена · без энергии</em>
+        </button>
+        <button type="button" class="mf-ox-mode" data-ox-mode="pve">
+          <span class="mf-ox-mode__ico" aria-hidden="true">🗺️</span>
+          <strong>Mythmir PvE</strong>
+          <em>Поход 3v3 · узлы Мифмира</em>
+        </button>
+        <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
+          <span class="mf-ox-mode__ico" aria-hidden="true">⚔️</span>
+          <strong>PvP</strong>
+          <em>Арена 3v3 · ranked / unranked</em>
+        </button>
+      </div>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const mode = ev.target.closest("[data-ox-mode]")?.getAttribute("data-ox-mode");
+      if (!mode) return;
+      if (mode === "practice") navigate("practice", { primary: "combat" });
+      else if (mode === "pve") navigate("pve", { primary: "combat" });
+      else if (mode === "pvp") navigate("pvp", { primary: "combat" });
+    });
+  }
+  return shell;
+}
+
+function syncOriginBattlesShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginBattlesShell();
+  if (!shell) return;
+  syncOriginDockActive();
+  syncOriginTopbar();
 }
 
 function syncOriginPassShell() {
@@ -21558,6 +21648,11 @@ function setFrontZoneOpen(root, front) {
 function renderBattleHub() {
   const root = $("viewBattleHub");
   if (!root || root.classList.contains("hidden")) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginBattlesShell();
+    return;
+  }
 
   if (!state.frontFilter) state.frontFilter = "all";
   // No default open card — pins only until hover / tap.
@@ -24552,11 +24647,21 @@ window.addEventListener("popstate", () => {
   if (state.tab !== tab) navigate(tab);
 });
 
-/** D-036 superseded: phones in portrait use the portrait layout (styles.css), no rotate gate. */
+/** D-070: Origin/APK is landscape-first — portrait shows rotate gate. */
 function syncOrientGate() {
   const gate = $("orientGate");
-  if (gate) gate.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("mythfel-phone-portrait");
+  if (!gate) return;
+  const wantLand = wantsAxieHomeShell() || isApkLocal();
+  let land = false;
+  try {
+    land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
+  } catch {
+    land = window.innerWidth > window.innerHeight;
+  }
+  const show = wantLand && !land;
+  gate.setAttribute("aria-hidden", show ? "false" : "true");
+  gate.style.display = show ? "flex" : "none";
+  document.body.classList.toggle("mythfel-phone-portrait", show);
 }
 
 async function main() {
