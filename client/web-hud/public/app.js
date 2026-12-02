@@ -984,9 +984,9 @@ const SHOP_STUB_ROWS = [
   { id: "armor_grey_pendant", label: "PvP кулон · grey R1", detail: "PvP shop · Rank 1", gated: false },
   { id: "pvp_set_green", label: "PvP сет · green R2", detail: "PvP shop · Rank 2", gated: false },
   { id: "battle_coin_gear", label: "PvP gear за battle coins", detail: "medals → PvP shop", gated: true },
-  { id: "potion_heal_pack", label: "Зелье жизни ×3", detail: "бой · +HP · green", gated: false, matId: "potion_heal", buyQty: 3, price: 110, iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy_pack", label: "Эликсир энергии ×3", detail: "бой · +1 AP · gold", gated: false, matId: "potion_energy", buyQty: 3, price: 150, iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse_pack", label: "Отвар очищения ×3", detail: "бой · −1 дебафф · blue", gated: false, matId: "potion_cleanse", buyQty: 3, price: 120, iconSrc: "/barn-icons/potion-cleanse.png" },
+  { id: "potion_heal_pack", label: "Зелье жизни ×10", detail: "бой · +HP · green", gated: false, matId: "potion_heal", buyQty: 10, price: 110, iconSrc: "/barn-icons/potion-nature.png" },
+  { id: "potion_energy_pack", label: "Эликсир энергии ×10", detail: "бой · +1 AP · gold", gated: false, matId: "potion_energy", buyQty: 10, price: 150, iconSrc: "/barn-icons/potion-energy.png" },
+  { id: "potion_cleanse_pack", label: "Отвар очищения ×10", detail: "бой · −1 дебафф · blue", gated: false, matId: "potion_cleanse", buyQty: 10, price: 120, iconSrc: "/barn-icons/potion-cleanse.png" },
 ];
 
 /** Codex knowledge base — titles/bodies from docs/game-wiki.md where possible. */
@@ -1104,7 +1104,7 @@ const PASS_SEASON_TRACK = (() => {
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
     const free =
       day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
-        ? { name: day === ORIGIN_PASS_DAYS ? "3,000 монет" : "10,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 } }
+        ? { name: day === ORIGIN_PASS_DAYS ? "3,000 рыбок" : "10,000 рыбок", img: PASS_ICON.gold, grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 } }
         : freeCycle[(day - 1) % freeCycle.length];
     const elite =
       day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
@@ -8127,6 +8127,28 @@ function spendYarn(amount) {
   return true;
 }
 
+function fishBalance() {
+  if (state.profile && Number.isFinite(state.profile.fish)) return Number(state.profile.fish) || 0;
+  return Number(state.wallet?.gold) || 0;
+}
+
+/** Soft currency spend — player-facing «рыбки» (= profile.fish / wallet.gold). */
+function spendFish(amount) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!cost) return true;
+  const have = fishBalance();
+  if (have < cost) {
+    toast(state.locale === "ru" ? `Недостаточно рыбок (нужно ${cost})` : `Need ${cost} fish`);
+    return false;
+  }
+  const next = have - cost;
+  if (state.profile) state.profile.fish = next;
+  if (state.wallet) state.wallet.gold = next;
+  renderCurrency();
+  syncOriginTopbar();
+  return true;
+}
+
 function grantShopHero(templateId, { silent = false } = {}) {
   if (!state.profile) {
     if (!silent) toast(state.locale === "ru" ? "Нет профиля" : "No profile");
@@ -8268,7 +8290,7 @@ function purchaseShopSku(sku, price, card) {
       toast(state.locale === "ru" ? "Герой уже куплен" : "Already owned");
       return false;
     }
-    if (!spendYarn(cost)) return false;
+    if (!spendFish(cost)) return false;
     const uid = state.session?.userId || state.profile?.userId;
     if (isMvpBeta() && uid) {
       api("/api/dev/shop/buy-cat", {
@@ -8327,25 +8349,27 @@ function purchaseShopSku(sku, price, card) {
     return true;
   }
   if (id === "fish_pack_s") {
-    if (!spendYarn(cost || 50)) return false;
+    if (!spendFish(cost || 50)) return false;
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 500;
     state.wallet.gold = (state.wallet.gold || 0) + 500;
     renderCurrency();
-    toast(state.locale === "ru" ? "+500 монет" : "+500 coins");
+    syncOriginTopbar();
+    toast(state.locale === "ru" ? "+500 рыбок" : "+500 fish");
     return true;
   }
   if (id === "fish_pack_m") {
-    if (!spendYarn(cost || 180)) return false;
+    if (!spendFish(cost || 180)) return false;
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 2000;
     state.wallet.gold = (state.wallet.gold || 0) + 2000;
     renderCurrency();
-    toast(state.locale === "ru" ? "+2 000 монет" : "+2000 coins");
+    syncOriginTopbar();
+    toast(state.locale === "ru" ? "+2 000 рыбок" : "+2000 fish");
     return true;
   }
   {
     const pot = ORIGIN_POTION_OFFERS.find((p) => p.id === id);
     if (pot) {
-      if (!spendYarn(cost || pot.price)) return false;
+      if (!spendFish(cost || pot.price)) return false;
       const mat = barnMatAdd(pot.matId, pot.qty);
       toast(
         state.locale === "ru"
@@ -12742,12 +12766,12 @@ function syncOriginPracticeShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_SHOP_V = "3";
+const ORIGIN_SHOP_V = "4";
 const ORIGIN_COIN_BAGS = [
   {
     id: "fish_pack_s",
     name: "Маленький мешок",
-    detail: "+500 монет",
+    detail: "+500 рыбок",
     amount: 500,
     price: 50,
     img: "/stitch-assets/shop-icons/coin-bag-s.webp?v=bag1",
@@ -12755,7 +12779,7 @@ const ORIGIN_COIN_BAGS = [
   {
     id: "fish_pack_m",
     name: "Большой мешок",
-    detail: "+2 000 монет",
+    detail: "+2 000 рыбок",
     amount: 2000,
     price: 180,
     img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
@@ -12765,28 +12789,28 @@ const ORIGIN_COIN_BAGS = [
 const ORIGIN_POTION_OFFERS = [
   {
     id: "potion_heal_pack",
-    name: "Зелье жизни ×3",
+    name: "Зелье жизни ×10",
     detail: "Бой · +HP",
     matId: "potion_heal",
-    qty: 3,
+    qty: 10,
     price: 110,
     img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
   },
   {
     id: "potion_cleanse_pack",
-    name: "Отвар очищения ×3",
+    name: "Отвар очищения ×10",
     detail: "Бой · −1 дебафф",
     matId: "potion_cleanse",
-    qty: 3,
+    qty: 10,
     price: 120,
     img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
   },
   {
     id: "potion_energy_pack",
-    name: "Эликсир энергии ×3",
+    name: "Эликсир энергии ×10",
     detail: "Бой · +1 AP",
     matId: "potion_energy",
-    qty: 3,
+    qty: 10,
     price: 150,
     img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
   },
@@ -12858,7 +12882,7 @@ function syncOriginShopShell() {
         <div class="mf-ox-offer__ico"><img alt="" src="${bag.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
           <strong>${bag.name}</strong>
-          <span>${bag.detail} · ${bag.price} пряжи</span>
+          <span>${bag.detail} · ${bag.price} рыбки</span>
         </div>
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">Купить</button>
       </article>`);
@@ -12869,7 +12893,7 @@ function syncOriginShopShell() {
         <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
           <strong>${pot.name}</strong>
-          <span>${pot.detail} · ${pot.price} пряжи</span>
+          <span>${pot.detail} · ${pot.price} рыбки</span>
         </div>
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">Купить</button>
       </article>`);
@@ -12886,7 +12910,7 @@ function syncOriginShopShell() {
         <div class="mf-ox-offer__ico">${art ? `<img alt="" src="${art}"/>` : "🐾"}</div>
         <div class="mf-ox-offer__body">
           <strong>${name}</strong>
-          <span>${CAT_ELEMENT_RU[meta.element] || "—"} · ${CAT_ROLE_RU[role] || role} · ${price} пряжи</span>
+          <span>${CAT_ELEMENT_RU[meta.element] || "—"} · ${CAT_ROLE_RU[role] || role} · ${price} рыбки</span>
         </div>
         ${
           owned
@@ -13793,7 +13817,7 @@ function renderHome() {
   if (wallet) {
     const w = state.wallet || {};
     wallet.innerHTML = [
-      ["золото", w.gold],
+      ["рыбки", w.gold],
       ["молоко", w.milk],
       ["энергия", w.energy],
       ["пряжа", w.gems],
