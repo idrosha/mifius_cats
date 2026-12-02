@@ -11944,7 +11944,8 @@ html.mf-origin-mobile #app {
   flex-direction: column !important;
 }
 html.mf-origin-mobile #mfOriginTop {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1.4fr) auto auto auto;
   position: fixed;
   top: env(safe-area-inset-top, 0px);
   left: 50%;
@@ -11954,7 +11955,7 @@ html.mf-origin-mobile #mfOriginTop {
   z-index: 85;
   height: var(--mf-origin-chrome);
   align-items: center;
-  gap: 0.35rem;
+  column-gap: 0.35rem;
   padding: 0.2rem 0.4rem;
   background: linear-gradient(180deg, #fff7e8 0%, #f0d7a8 100%);
   border-bottom: 3px solid #c9954a;
@@ -11967,19 +11968,21 @@ html.mf-origin-mobile.apk-local #app {
   max-width: var(--mf-phone-max) !important;
   width: min(100%, var(--mf-phone-max)) !important;
 }
-/* Dock lives inside #mfOriginTop (single row) */
+/* Dock lives inside #mfOriginTop (single row) — even 5-col grid */
 html.mf-origin-mobile #mfOriginDock {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: stretch;
+  align-items: stretch;
   position: static;
   left: auto;
   transform: none;
-  width: auto;
+  width: 100%;
   max-width: none;
-  flex: 1 1 auto;
   min-width: 0;
   height: 100%;
   padding: 0;
+  gap: 0.12rem;
   background: transparent;
   border: 0;
   box-sizing: border-box;
@@ -12027,12 +12030,73 @@ html.mf-origin-mobile #mfOriginDock {
   color: #7a5a2e;
 }
 .mf-origin-top__wallet {
-  display: flex;
-  gap: 0.3rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
+  gap: 0.28rem;
+  align-items: center;
 }
+.mf-origin-top__pots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(2.1rem, 2.55rem));
+  gap: 0.22rem;
+  align-items: center;
+  justify-items: stretch;
+}
+.mf-origin-pot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 1.85rem;
+  padding: 0.12rem 0.2rem 0.1rem;
+  border-radius: 0.7rem;
+  border: 2px solid #d7a35a;
+  background: linear-gradient(180deg, #fffdf6, #f3e0b8);
+  box-shadow: 0 2px 0 #a65f12;
+  cursor: pointer;
+}
+.mf-origin-pot img {
+  width: 1.15rem;
+  height: 1.15rem;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(80, 48, 16, 0.35));
+}
+.mf-origin-pot em {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.28rem;
+  min-width: 0.95rem;
+  height: 0.95rem;
+  padding: 0 0.18rem;
+  border-radius: 999px;
+  border: 1.5px solid #fffaf0;
+  font-style: normal;
+  font-size: 0.58rem;
+  font-weight: 900;
+  line-height: 0.95rem;
+  text-align: center;
+  color: #2b241c;
+  box-shadow: 0 1px 0 rgba(80, 48, 16, 0.25);
+}
+.mf-origin-pot.is-heal {
+  border-color: #3d8f4a;
+  background: linear-gradient(180deg, #f0fff0, #c8efc8);
+}
+.mf-origin-pot.is-heal em { background: #89d98c; }
+.mf-origin-pot.is-energy {
+  border-color: #e67e22;
+  background: linear-gradient(180deg, #fff8e0, #ffd45a);
+}
+.mf-origin-pot.is-energy em { background: #fdba45; }
+.mf-origin-pot.is-cleanse {
+  border-color: #2f6fd6;
+  background: linear-gradient(180deg, #f0f8ff, #b8dcff);
+}
+.mf-origin-pot.is-cleanse em { background: #6ec1ff; }
 .mf-origin-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 1.7rem;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
@@ -12049,6 +12113,7 @@ html.mf-origin-mobile #mfOriginDock {
   border: 2px solid #d7a35a;
   background: #fff;
   font-size: 1rem;
+  justify-self: end;
 }
 .mf-origin-dock__btn {
   display: flex;
@@ -12061,9 +12126,11 @@ html.mf-origin-mobile #mfOriginDock {
   color: #6b4a22;
   min-height: 0;
   height: 100%;
+  width: 100%;
   font-size: 0.55rem;
   font-weight: 800;
   padding: 0.1rem 0;
+  border-radius: 0.55rem;
 }
 .mf-origin-dock__btn .material-symbols-outlined {
   font-size: 1.45rem;
@@ -14614,9 +14681,16 @@ html.mf-origin-mobile.mf-origin-land #mfOriginTop {
   transform: none;
   width: 100%;
   max-width: none;
+  grid-template-columns: minmax(7rem, 0.85fr) minmax(0, 1.6fr) auto auto auto;
+  column-gap: 0.4rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-origin-top__profile {
   max-width: 9.5rem;
+}
+html.mf-origin-mobile.mf-origin-land #mfOriginDock {
+  gap: 0.2rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn {
   min-height: 0;
@@ -14625,6 +14699,10 @@ html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn {
 }
 html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn .material-symbols-outlined {
   font-size: 1.2rem;
+}
+html.mf-origin-mobile.mf-origin-land .mf-origin-top__pots {
+  grid-template-columns: repeat(3, minmax(2.25rem, 2.7rem));
+  gap: 0.28rem;
 }
 html.mf-origin-mobile.mf-origin-land body > #viewShop:not(.hidden),
 html.mf-origin-mobile.mf-origin-land body > #viewPass:not(.hidden),

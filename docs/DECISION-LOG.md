@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-081 · 2026-12-02 · Origin top potion qty + pass claim-all for fights
+
+- **Status:** Accepted
+- **Area:** hud | economy
+- **SSOT:** docs/FULL-SPEC.md §3.4 · §5 (pass ACTIVE) · D-052 / D-080
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginTop` v4 grid + 3 potion pills; Origin pass activate unlocks catch-up + Claim All → barn mats
+
+### Context
+Pass Activate / Claim All felt dead on Origin SL; fight potions exist (D-080) but warehouse qty was invisible in the top chrome. Dock buttons looked uneven once potions needed space.
+
+### Decision
+1. Activate pass on Origin/APK always enables local ACTIVE stub, unlocks free track to day 15, elite catch-up unchanged.
+2. Claim All grants free+elite for days 1–15 into barn (`potion_*`) and refreshes topbar counts.
+3. Top chrome: even dock grid + three potion qty chips (heal / energy / cleanse) before energy/gold.
+
+### Consequences
+Soft-launch warehouse can fill fast after one Activate+Claim All. Real IAP pass still preferred when MVP API is up.
+
 ## D-080 · 2026-12-02 · Soft-launch fight potions · heal / cleanse / +AP
 
 - **Status:** Accepted

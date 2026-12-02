@@ -2064,8 +2064,9 @@ function passActive() {
     const ts = typeof until === "number" ? until : Date.parse(until);
     if (Number.isFinite(ts) && ts > Date.now()) return true;
   }
-  if (state.mvpState?.pass) return !!state.mvpState.pass.active;
+  // Local Activate stub wins over a stale mvpState.pass.active=false (D-081).
   if (state.passActiveStub) return true;
+  if (state.mvpState?.pass) return !!state.mvpState.pass.active;
   return false;
 }
 
@@ -3288,7 +3289,11 @@ function applyPassGrant(grant) {
 
 async function buyBattlePass() {
   const uid = state.session?.userId || state.profile?.userId;
-  if (isMvpBeta() && uid) {
+  const originSl =
+    document.documentElement.classList.contains("mf-origin-mobile") ||
+    document.documentElement.classList.contains("apk-local");
+  // Prefer local stub on Origin/APK so Activate always works offline; still try MVP API when available.
+  if (!originSl && isMvpBeta() && uid) {
     try {
       const { data } = await api("/api/dev/shop/buy-pass", {
         method: "POST",
@@ -3296,37 +3301,46 @@ async function buyBattlePass() {
       });
       if (data?.ok) {
         await syncMvpStateFromServer();
+        state.passOwned = true;
+        state.passActiveStub = true;
+        persistPassStub();
         toast(
           state.locale === "ru"
-            ? "Боевой пасс активирован · лимиты 4 PvE / 10 PvP · ×2 XP котам · финал: случайный кот"
-            : "Battle Pass ACTIVE · limits 4 PvE / 10 PvP · 2× Cat XP · Finale: random cat",
+            ? "Боевой пасс активирован · элита открыта · заберите награды"
+            : "Battle Pass ACTIVE · claim elite rewards",
         );
         renderPass();
         renderShop();
+        syncOriginTopbar();
         return true;
       }
     } catch (err) {
-      toast(err?.message || "Не удалось активировать пасс");
+      toast(err?.message || "Не удалось активировать пасс · включаю локально");
     }
   }
-  if (state.passOwned && state.passSetGranted) {
-    state.passActiveStub = true;
-    toast("Боевой пасс уже куплен · элита ACTIVE");
+  if (state.passOwned && passActive()) {
+    toast("Боевой пасс уже активен · элита открыта");
     persistPassStub();
     renderPass();
+    syncOriginTopbar();
     return true;
   }
   state.passOwned = true;
   state.passActiveStub = true;
+  // Soft-launch: unlock free track days so Claim All can fill fight potions (elite already catch-up).
+  ensurePassClaimState();
+  state.passLevel = Math.max(state.passLevel || 1, ORIGIN_PASS_DAYS);
+  state.passXp = 0;
   if (!state.passSetGranted) grantPassGuaranteedSet();
   persistPassStub();
   toast(
-    isMvpBeta()
-      ? "Боевой пасс активирован · 4 PvE / 10 PvP · ×2 XP котам"
-      : "Боевой пасс куплен · ×2 XP · сет на котика · финал: Герой",
+    state.locale === "ru"
+      ? "Пасс активен · элита + свободный трек открыты · жмите «Забрать награды»"
+      : "Pass ACTIVE · claim all rewards for fight potions",
   );
   renderPass();
   renderShop();
+  syncOriginTopbar();
   if (!$("viewGear")?.classList.contains("hidden")) renderBarn();
   if (!$("viewHome")?.classList.contains("hidden")) renderHome();
   return true;
@@ -12039,9 +12053,9 @@ function ensureOriginMobileChrome() {
     });
   }
 
-  // D-073: one chrome row — profile (hub) + nav + wallet. Drop legacy dual bars.
+  // D-073 / D-081: one chrome row — profile · even dock · potion qty · wallet · settings.
   const legacyTop = $("mfOriginTop");
-  if (legacyTop && legacyTop.dataset.v !== "3") {
+  if (legacyTop && legacyTop.dataset.v !== "4") {
     $("mfOriginDock")?.remove();
     legacyTop.remove();
   }
@@ -12049,7 +12063,7 @@ function ensureOriginMobileChrome() {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
     top.className = "mf-origin-top mf-origin-chrome";
-    top.dataset.v = "3";
+    top.dataset.v = "4";
     top.innerHTML = `
       <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="Главный хаб" aria-label="Главный хаб">
         <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
@@ -12072,6 +12086,17 @@ function ensureOriginMobileChrome() {
           )
           .join("")}
       </nav>
+      <div class="mf-origin-top__pots" id="mfOriginPots" role="group" aria-label="Зелья на складе">
+        <button type="button" class="mf-origin-pot is-heal" data-origin-pot="heal" title="Зелье жизни">
+          <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfOriginPotHeal">0</em>
+        </button>
+        <button type="button" class="mf-origin-pot is-energy" data-origin-pot="energy" title="Эликсир энергии">
+          <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfOriginPotEnergy">0</em>
+        </button>
+        <button type="button" class="mf-origin-pot is-cleanse" data-origin-pot="cleanse" title="Отвар очищения">
+          <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfOriginPotCleanse">0</em>
+        </button>
+      </div>
       <div class="mf-origin-top__wallet">
         <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
         <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
@@ -12097,6 +12122,12 @@ function ensureOriginMobileChrome() {
       else if (id === "battle") navigate("battle_hub", { primary: "combat" });
       else if (id === "shop") navigate("shop", { primary: "trade" });
       else if (id === "pass") navigate("pass", { primary: "pass" });
+      syncOriginDockActive();
+    });
+    top.querySelector("#mfOriginPots")?.addEventListener("click", (ev) => {
+      if (!ev.target.closest("[data-origin-pot]")) return;
+      toggleOriginBattleSheet(false);
+      navigate("pass", { primary: "pass" });
       syncOriginDockActive();
     });
   }
@@ -12155,6 +12186,12 @@ function syncOriginTopbar() {
   const w = state.wallet || {};
   if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
+  const potHeal = $("mfOriginPotHeal");
+  const potEnergy = $("mfOriginPotEnergy");
+  const potCleanse = $("mfOriginPotCleanse");
+  if (potHeal) potHeal.textContent = String(barnMatQty("potion_heal") || 0);
+  if (potEnergy) potEnergy.textContent = String(barnMatQty("potion_energy") || 0);
+  if (potCleanse) potCleanse.textContent = String(barnMatQty("potion_cleanse") || 0);
 }
 
 function syncOriginDockActive() {
@@ -12916,7 +12953,7 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PASS_V = "5";
+const ORIGIN_PASS_V = "6";
 function syncOriginPassScrollArrows() {
   const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");
@@ -13704,8 +13741,17 @@ function syncOriginPassShell() {
   if (elite) elite.textContent = active ? "Элита вкл" : "Элита выкл";
   const buy = $("mfOxPassBuy");
   if (buy) {
-    buy.textContent = active || state.passOwned ? "Пасс активен" : "Активировать пасс";
-    buy.disabled = !!(active || state.passOwned);
+    const on = !!(active || state.passOwned);
+    buy.textContent = on ? "Пасс активен" : "Активировать пасс";
+    buy.disabled = on;
+    buy.classList.toggle("is-disabled", on);
+  }
+  const claimAll = $("mfOxPassClaimAll");
+  if (claimAll) {
+    const n = passClaimableCount();
+    claimAll.disabled = n <= 0;
+    claimAll.classList.toggle("is-disabled", n <= 0);
+    claimAll.textContent = n > 0 ? `Забрать награды (${n})` : "Забрать награды";
   }
   const track = $("mfOxPassTrack");
   if (track) {
@@ -15103,22 +15149,37 @@ function passClaimReward(track, day, { silent = false } = {}) {
   return true;
 }
 
+function passClaimableCount() {
+  ensurePassClaimState();
+  let n = 0;
+  for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
+    if (passCanClaim("free", row.day)) n += 1;
+    if (passCanClaim("elite", row.day)) n += 1;
+  }
+  return n;
+}
+
 function passClaimAllAvailable() {
   let n = 0;
-  for (const row of PASS_SEASON_TRACK) {
+  for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
     if (passCanClaim("free", row.day) && passClaimReward("free", row.day, { silent: true })) n += 1;
     if (passCanClaim("elite", row.day) && passClaimReward("elite", row.day, { silent: true })) n += 1;
   }
+  persistPassStub();
   if (n === 0) {
     toast(
       passActive()
         ? "Нет доступных наград"
-        : "Свободный трек пуст · элита требует боевой пасс",
+        : "Сначала активируйте пасс · элита откроет связки зелий",
     );
   } else {
-    toast(`Получено наград: ${n}`);
+    const h = barnMatQty("potion_heal");
+    const e = barnMatQty("potion_energy");
+    const c = barnMatQty("potion_cleanse");
+    toast(`Получено наград: ${n} · зелья ${h}/${e}/${c} (жизнь/энергия/очищение)`);
   }
   renderPass();
+  syncOriginTopbar();
 }
 
 function passBuyLevels(count = 5) {
@@ -20214,6 +20275,7 @@ async function usePvpFightPotion(slotKey) {
   diff.seq = (Number(diff.seq) || 0) + 1;
   diff.events = applied.events || [];
   renderPvpFightPots(true);
+  syncOriginTopbar();
   toast(
     state.locale === "ru"
       ? `${meta.name}: ${applied.msg}`
