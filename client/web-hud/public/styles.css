@@ -14855,7 +14855,7 @@ html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot {
   min-height: 7.5rem;
   justify-content: flex-end;
   /* Label band at top (name + lane/role) — Andrew */
-  padding: 1.55rem 0.15rem 0.2rem;
+  padding: 1.85rem 0.15rem 0.2rem;
   gap: 0;
   overflow: hidden;
   background: transparent;
@@ -14885,18 +14885,27 @@ html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot small {
   right: 0;
   z-index: 1;
   text-align: center;
-  padding: 0 0.2rem;
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.96), transparent);
+  padding: 0 0.25rem;
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.98) 35%, transparent);
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.9), 0 0 6px rgba(255, 248, 234, 0.85);
+  letter-spacing: 0.01em;
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot em {
-  top: 0.12rem;
+  /* Sit in the open band above the cat — not flush to the frame */
+  top: 0.42rem;
   bottom: auto;
-  font-size: 0.72rem;
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #2b241c;
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot small {
-  top: 0.88rem;
+  top: 1.35rem;
   bottom: auto;
-  font-size: 0.55rem;
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #6b4a22;
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot.is-empty {
   justify-content: center;
