@@ -17746,7 +17746,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel16";
+const STITCH_ASSET_V = "cel17";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";

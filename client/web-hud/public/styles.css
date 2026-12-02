@@ -15309,3 +15309,336 @@ html.mf-origin-mobile #viewPveVictory .pve-vic-foot .is-primary {
   background: linear-gradient(180deg, #ffd27a, #e09a2f) !important;
   color: #3b2a12 !important;
 }
+
+/* ============================================================================
+ * Fight tray polish · bigger hand + Mythfel act chrome + display fonts
+ * ============================================================================ */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+html.mf-in-live-fight #viewPracticeFight #pfHand,
+html.mf-in-live-fight #viewPvpFight #pvHand,
+html.mf-in-live-fight #viewPracticeFight .mf-attack-hand,
+html.mf-in-live-fight #viewPvpFight .mf-attack-hand {
+  --mf-hand-h: clamp(8.75rem, 42vh, 12.5rem) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act {
+  --mf-hand-h: clamp(8.75rem, 42vh, 12.5rem);
+  height: var(--mf-hand-h) !important;
+  min-height: var(--mf-hand-h) !important;
+  max-height: var(--mf-hand-h) !important;
+  width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  max-width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  flex-basis: calc(var(--mf-hand-h) * 2 / 3) !important;
+}
+@media (min-height: 500px) {
+  html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+  html.mf-in-live-fight #viewPvpFight .pv-foot,
+  html.mf-in-live-fight #viewPracticeFight #pfHand,
+  html.mf-in-live-fight #viewPvpFight #pvHand {
+    --mf-hand-h: clamp(10rem, 40vh, 13.5rem) !important;
+  }
+}
+
+/* Act panel — parchment / gold Mythfel chrome (replace flat Origin blue block) */
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act,
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act {
+  background:
+    linear-gradient(180deg, rgba(42, 34, 26, 0.96), rgba(22, 18, 14, 0.98)) !important;
+  border: 2px solid rgba(201, 149, 74, 0.65) !important;
+  border-radius: 0.85rem !important;
+  box-shadow:
+    0 0 0 1px rgba(80, 48, 16, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.45) !important;
+  padding: 0.32rem !important;
+  gap: 0.32rem !important;
+  align-self: stretch !important;
+  justify-content: space-between !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap {
+  background: linear-gradient(180deg, rgba(58, 46, 32, 0.95), rgba(36, 28, 20, 0.98)) !important;
+  border: 1px solid rgba(253, 186, 69, 0.55) !important;
+  color: #f3e6d2 !important;
+  border-radius: 0.65rem !important;
+  box-shadow: inset 0 1px 0 rgba(255, 222, 174, 0.12) !important;
+}
+html.mf-in-live-fight .pv-ap-label,
+html.mf-origin-mobile .pv-ap-label {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: #d5c4af !important;
+  text-transform: uppercase !important;
+}
+html.mf-in-live-fight .pv-ap-num b,
+html.mf-origin-mobile .pv-ap-num b {
+  font-family: Rubik, sans-serif !important;
+  color: #fdba45 !important;
+  font-size: 1.2rem !important;
+}
+html.mf-in-live-fight .pv-ap-num em,
+html.mf-origin-mobile .pv-ap-num em {
+  font-family: Rubik, sans-serif !important;
+  color: #9d8f7b !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end {
+  background: linear-gradient(180deg, #ffd27a, #e09a2f 55%, #b87f14) !important;
+  border: 2px solid rgba(255, 222, 174, 0.55) !important;
+  color: #2a1c08 !important;
+  border-radius: 0.7rem !important;
+  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.35), 0 8px 16px rgba(224, 163, 34, 0.28) !important;
+}
+html.mf-in-live-fight .pv-end-label,
+html.mf-origin-mobile .pv-end-label {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  font-size: clamp(0.62rem, 1.4vh, 0.82rem) !important;
+}
+html.mf-in-live-fight .pv-end-sub,
+html.mf-origin-mobile .pv-end-sub {
+  font-family: Rubik, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.58rem !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-auto,
+html.mf-in-live-fight #viewPvpFight .pv-auto,
+html.mf-origin-mobile #viewPracticeFight .pv-auto,
+html.mf-origin-mobile #viewPvpFight .pv-auto {
+  background: rgba(28, 22, 16, 0.95) !important;
+  border: 1px solid rgba(201, 149, 74, 0.4) !important;
+  color: #d5c4af !important;
+  border-radius: 0.65rem !important;
+  font-family: Rubik, sans-serif !important;
+}
+html.mf-in-live-fight .pv-auto-left,
+html.mf-origin-mobile .pv-auto-left {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+}
+html.mf-in-live-fight .pv-pots,
+html.mf-origin-mobile .pv-pots {
+  gap: 0.28rem !important;
+  justify-content: space-evenly !important;
+  align-items: center !important;
+}
+html.mf-in-live-fight .pv-pot,
+html.mf-origin-mobile .pv-pot {
+  border: 1px solid rgba(201, 149, 74, 0.45) !important;
+  background: rgba(24, 18, 12, 0.92) !important;
+  border-radius: 0.55rem !important;
+}
+
+/* Fight top chrome fonts — Cinzel headlines, Rubik body */
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .font-headline-md,
+html.mf-in-live-fight #viewPracticeFight #pfRound,
+html.mf-in-live-fight #pvRound,
+html.mf-origin-mobile #viewPracticeFight .pf-stage > .w-full .font-headline-md,
+html.mf-origin-mobile #viewPracticeFight #pfRound {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-body-sm,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-label-sm,
+html.mf-in-live-fight #viewPracticeFight #pfEnergy,
+html.mf-in-live-fight #pvEnergy,
+html.mf-in-live-fight #battle-timer,
+html.mf-in-live-fight #pvTimer {
+  font-family: Rubik, sans-serif !important;
+  font-weight: 700 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90,
+html.mf-origin-mobile #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 {
+  background: linear-gradient(180deg, rgba(28, 22, 16, 0.82), rgba(16, 14, 12, 0.72)) !important;
+  border-bottom: 1px solid rgba(201, 149, 74, 0.35) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(6px) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .bg-surface-container-high.rounded-full,
+html.mf-origin-mobile #viewPracticeFight .pf-stage > .w-full .bg-surface-container-high.rounded-full {
+  background: rgba(36, 28, 20, 0.92) !important;
+  border: 1px solid rgba(201, 149, 74, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 222, 174, 0.08) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfBack,
+html.mf-origin-mobile #viewPracticeFight #pfBack,
+html.mf-in-live-fight #pvSurrender {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  border: 2px solid rgba(220, 80, 70, 0.7) !important;
+  background: linear-gradient(180deg, #c45a4e, #8f2f28) !important;
+  color: #fff8f0 !important;
+  border-radius: 0.65rem !important;
+}
+
+/* Fight tray footer + broader HUD typography (match parchment act) */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-origin-mobile #viewPracticeFight .pf-console,
+html.mf-origin-mobile #viewPvpFight .pv-foot {
+  background: linear-gradient(180deg, rgba(28, 22, 16, 0.72), rgba(14, 11, 9, 0.92)) !important;
+  border-top: 1px solid rgba(201, 149, 74, 0.4) !important;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-headline-md,
+html.mf-in-live-fight #viewPvpFight .pv-top .font-headline-md,
+html.mf-in-live-fight #viewPvpFight #pvRound,
+html.mf-origin-mobile #viewPracticeFight .pf-stage > .w-full .font-headline-md {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-body-sm,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-label-sm,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-stat-numeral,
+html.mf-in-live-fight #viewPvpFight .pv-top,
+html.mf-in-live-fight #viewPvpFight #pvEnergy,
+html.mf-in-live-fight #viewPvpFight #pvTimer {
+  font-family: Rubik, sans-serif !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfEnergy,
+html.mf-origin-mobile #viewPracticeFight #pfEnergy {
+  font-family: Rubik, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #9fe870 !important;
+}
+
+/* Beat Origin ID-specific AP blue + fight hand card fonts */
+html.mf-origin-mobile #viewPracticeFight .pv-ap-num b,
+html.mf-origin-mobile #viewPvpFight .pv-ap-num b,
+html.mf-in-live-fight #viewPracticeFight .pv-ap-num b,
+html.mf-in-live-fight #viewPvpFight .pv-ap-num b {
+  color: #fdba45 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__title,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__title,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__name,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__name,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__desc,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__desc,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live-title,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live-title,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live-desc,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live-desc {
+  font-family: Cinzel, Rubik, serif !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__desc,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__desc,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live-desc,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live-desc {
+  font-family: Rubik, "Nunito Sans", sans-serif !important;
+  font-weight: 600 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__title,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__title,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live-title,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live-title,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__name,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__name {
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__live-effect,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__live-effect,
+html.mf-in-live-fight #viewPracticeFight .mf-atk-card__sub,
+html.mf-in-live-fight #viewPvpFight .mf-atk-card__sub {
+  font-family: Rubik, "Nunito Sans", sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* Compact act stack — no wrap, even rows inside card-width column */
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act,
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-auto,
+html.mf-in-live-fight #viewPvpFight .pv-auto,
+html.mf-origin-mobile #viewPracticeFight .pv-auto,
+html.mf-origin-mobile #viewPvpFight .pv-auto {
+  padding: 0.2rem 0.28rem !important;
+  gap: 0.15rem !important;
+  font-size: 0.58rem !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight .pv-auto-left,
+html.mf-origin-mobile .pv-auto-left {
+  gap: 0.15rem !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html.mf-in-live-fight .pv-auto-left .material-symbols-outlined,
+html.mf-origin-mobile .pv-auto-left .material-symbols-outlined {
+  font-size: 0.78rem !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight .pv-auto-right,
+html.mf-origin-mobile .pv-auto-right {
+  gap: 0.2rem !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight .pv-auto-track,
+html.mf-origin-mobile .pv-auto-track {
+  width: 1.45rem !important;
+  height: 0.78rem !important;
+}
+html.mf-in-live-fight .pv-auto-knob,
+html.mf-origin-mobile .pv-auto-knob {
+  width: 0.55rem !important;
+  height: 0.55rem !important;
+}
+html.mf-in-live-fight .pv-auto.is-on .pv-auto-knob,
+html.mf-origin-mobile .pv-auto.is-on .pv-auto-knob {
+  transform: translateX(0.55rem) !important;
+}
+html.mf-in-live-fight .pv-ap,
+html.mf-in-live-fight .pv-end,
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html.mf-in-live-fight .pv-pots,
+html.mf-origin-mobile .pv-pots {
+  flex: 0 0 auto !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html.mf-in-live-fight .pv-pot,
+html.mf-origin-mobile .pv-pot {
+  min-height: 1.55rem !important;
+  aspect-ratio: 1 / 1 !important;
+}
+html.mf-in-live-fight .pv-pot img,
+html.mf-origin-mobile .pv-pot img {
+  width: 1.05rem !important;
+  height: 1.05rem !important;
+}
