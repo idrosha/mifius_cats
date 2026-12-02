@@ -16248,8 +16248,8 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPractice .mf-ox-world--practice,
 html.mf-origin-mobile #mfOriginPractice .mf-ox-world--practice {
   display: grid !important;
   grid-template-columns: 1fr !important;
-  grid-template-rows: minmax(8rem, 1.1fr) minmax(0, 0.95fr) auto !important;
-  gap: 0.25rem !important;
+  grid-template-rows: minmax(7.2rem, 0.95fr) minmax(0, 1.2fr) auto !important;
+  gap: 0.2rem !important;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-world--practice .mf-ox-vs {
   grid-column: 1 !important;
@@ -16345,7 +16345,7 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-world--practice .mf-ox-panel--ros
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 0.28rem !important;
+  padding: 0.18rem !important;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-world--practice .mf-ox-roster {
   display: grid !important;
@@ -16357,71 +16357,67 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-world--practice .mf-ox-roster {
   min-height: 0 !important;
   height: 100% !important;
   align-content: stretch !important;
-  gap: 0.22rem !important;
+  gap: 0.14rem !important;
 }
-/* Roster cells fill 6×3 evenly — no black plate, no fixed rem height */
+/* Roster cells fill 6×3 evenly — cutouts, cream cell, labels under art */
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar {
   position: relative !important;
-  display: block !important;
-  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 0 !important;
+  padding: 0.1rem 0.08rem 0.12rem !important;
   height: 100% !important;
   min-height: 0 !important;
   max-height: none !important;
   overflow: hidden !important;
-  background: transparent !important;
+  background: #fffaf0 !important;
   background-image: none !important;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar img {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  top: 0 !important;
-  bottom: 1.15rem !important;
+  position: static !important;
+  flex: 1 1 auto !important;
   width: 100% !important;
   height: auto !important;
+  min-height: 0 !important;
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  object-fit: cover !important;
-  object-position: 55% 8% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  min-height: 0 !important;
-  z-index: 0;
-  transform: scale(0.9);
-  transform-origin: center 30%;
+  transform: none;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar em,
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar small {
-  position: absolute !important;
-  left: 0;
-  right: 0;
-  z-index: 1;
+  position: static !important;
+  flex: 0 0 auto !important;
   width: 100%;
   margin: 0 !important;
-  padding: 0.02rem 0.1rem;
+  padding: 0 !important;
   background: transparent !important;
   color: #2b241c !important;
   text-shadow: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.05;
+  text-align: center;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar em {
-  bottom: 0.55rem;
-  font-size: 0.5rem !important;
+  font-size: 0.48rem !important;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar small {
-  bottom: 0.02rem;
   color: #7a5a2e !important;
-  font-size: 0.42rem !important;
-  padding-top: 0;
+  font-size: 0.4rem !important;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar.is-on {
   border-color: #2f6fd6 !important;
   box-shadow: inset 0 0 0 2px rgba(47, 111, 214, 0.85);
-  background: rgba(47, 111, 214, 0.08) !important;
+  background: #eef5ff !important;
 }
 .mf-ox-cta-row {
   display: grid !important;

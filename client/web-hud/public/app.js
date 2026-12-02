@@ -12624,7 +12624,7 @@ function syncOriginTeamShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PRACTICE_V = "3";
+const ORIGIN_PRACTICE_V = "4";
 function ensureOriginPracticeShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPractice");
@@ -12730,8 +12730,9 @@ function syncOriginPracticeShell() {
       const h = practiceHeroByKey(key);
       if (!h) return "";
       const on = squad.includes(h.templateId);
-      // Studio/thumb plate + CSS cover crop → head + shoulders avatar.
-      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      // Cel cutouts (no studio black plate) — same as Team / live fight.
+      const art =
+        catHeroBattleArt(h.templateId) || catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
       return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
         ${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
       </button>`;
