@@ -10564,24 +10564,13 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "kitsune-tank-cutout",
   "kitsune-fighter-cutout",
   "kitsune-support-cutout",
-  // Ch1 grey dogs — cel9 opaque navy-cut; authored facing LEFT
-  "fighter-h",
-  "ranger-a",
-  "tank-b",
-  "tank-d",
-  "tank-b-faceleft",
-  "tank-d-faceleft",
-  "fighter-h-faceleft",
-  "ranger-a-faceleft",
+  // Ch1 grey dogs (fighter-h / ranger-a / tank-b / tank-d) and many *-faceleft
+  // rebakes are still authored RIGHT — omit so board-right foes flip toward cats (D-047).
   "wolf-fighter-cutout-faceleft",
   "wolf-tank-cutout-faceleft",
   "wolf-support-cutout-faceleft",
   "wolf-pitboss-cutout-faceleft",
-  "assassin-a-faceleft",
-  "zombie-fighter-cutout-faceleft",
-  "zombie-tank-cutout-faceleft",
-  "zombie-support-cutout-faceleft",
-  "zombie-pitboss-cutout-faceleft",
+  "zombie-pitboss-cutout-faceleft", // authored left (mirrored rebake)
   "ghost-tank-cutout-faceleft",
   "ghost-fighter-cutout-faceleft",
   "ghost-support-cutout-faceleft",
@@ -13277,7 +13266,7 @@ function syncOriginHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "4";
+const ORIGIN_PVE_V = "5";
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureOriginPveShell() {
@@ -13420,15 +13409,10 @@ function syncOriginPveShell() {
     chapters.innerHTML = chapterNums
       .map((n) => {
         const soon = n >= 6;
-        const full = soon ? `Глава ${n} · Скоро` : pveChapterData(n).title || `Глава ${n}`;
-        const short =
-          soon
-            ? "Скоро"
-            : String(pveChapterData(n).shortTitle || full)
-                .replace(/^Глава\s+\d+\s*[·:.]?\s*/i, "")
-                .trim() || full;
+        const full = soon ? `Скоро` : pveChapterData(n).title || `Глава ${n}`;
         return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
-          <span class="mf-ox-chapter__num"><strong>${n}</strong><em>${short}</em></span>
+          <span class="mf-ox-chapter__num"><strong>${n}</strong><small>глава</small></span>
+          <span class="mf-ox-chapter__title">${full}</span>
         </button>`;
       })
       .join("");
