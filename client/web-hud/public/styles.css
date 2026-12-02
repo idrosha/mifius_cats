@@ -16635,51 +16635,6 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   0%, 100% { background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%); }
   50% { background: linear-gradient(180deg, #e8f2ff 0%, #c7dcff 100%); }
 }
-/* Idle/search: one centered ??? cluster in the right pane (not 3 tall empty cards). */
-#mfOxPvpFoeSlots.mf-ox-slots--pvp.is-mystery-pane {
-  display: flex !important;
-  grid-template-columns: none !important;
-  align-items: center;
-  justify-content: center;
-}
-.mf-ox-pvp-mystery {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-width: min(100%, 12rem);
-  padding: 0.55rem 0.75rem;
-  border: 2px dashed #d7a35a;
-  border-radius: 0.75rem;
-  background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%);
-  color: #7a5a2e;
-  text-align: center;
-}
-.mf-ox-pvp-mystery.is-searching {
-  animation: mfOxPvpSlotPulse 1.05s ease-in-out infinite;
-  border-color: #2f6fd6;
-  color: #2f6fd6;
-}
-.mf-ox-pvp-mystery__marks {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-}
-.mf-ox-pvp-mystery__marks > span {
-  font-family: Cinzel, Rubik, serif;
-  font-size: clamp(1.7rem, 7vh, 2.6rem);
-  font-weight: 800;
-  line-height: 1;
-}
-.mf-ox-pvp-mystery > em {
-  font-style: normal;
-  font-size: 0.68rem;
-  font-weight: 800;
-  max-width: 11rem;
-  line-height: 1.2;
-}
 html.mf-origin-mobile #mfOriginPvp .mf-ox-world--pvp {
   position: relative;
   width: 100% !important;
@@ -16785,10 +16740,6 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em { bottom: 0.
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small { bottom: 0.05rem; font-size: 0.5rem; }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot.is-mystery > span {
   font-size: clamp(1.6rem, 6vh, 2.4rem);
-}
-html.mf-origin-mobile #mfOriginPvp #mfOxPvpFoeSlots.is-mystery-pane {
-  min-height: 0;
-  height: 100%;
 }
 .mf-ox-btn--pvp {
   min-height: 2.75rem !important;
