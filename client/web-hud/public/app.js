@@ -10292,48 +10292,43 @@ const MONSTER_BATTLE_BY_ROLE = {
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
     // D-076: use cleaned RGBA originals (not moth-eaten *-faceleft plates). Facing via applySpriteFacing.
-    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel9"],
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel19"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel9"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel19"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel9"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel19"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel9"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel19"],
   },
   wolves: {
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel1"],
-    // Andrew: no separate «Волк-клык»; ice archer cutout is Волк-лучник (ranger only).
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel1"],
-    // Original already faces left; faceleft rebake faced right.
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=cel1"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=cel1"],
+    // D-076b: prefer solid unique plates (faceleft 512² packs were moth-eaten duplicates).
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel19"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout.webp?v=cel19"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel19"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel19"],
   },
   red_dogs: {
-    // Ch3: all four use left-facing authored files (no faceleft for tank/fighter — rebakes faced wrong).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=cel1"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=cel1"],
-    // Andrew: drop Алый убийца; Пёс-искромёт art = assassin role.
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=cel1"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=cel1"],
+    // Ch3: unique faceleft plates (non-faceleft 512² pack was one shared moth-eaten file).
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=cel19"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=cel19"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=cel19"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel19"],
   },
   zombies: {
-    // Ch4: butcher fighter + poison assassin; pitboss original (faceleft rebake faced wrong).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1"],
-    fighter: [
-      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=cel1",
-      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel1",
-    ],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel1"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=cel1"],
+    // Ch4: unique full plates (faceleft 512² pack was one shared moth-eaten file).
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=cel19"],
+    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=cel19"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=cel19"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=cel19"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel19"],
   },
   ghosts: {
-    // Ch5: shield+flail / scimitar cape / shaman staff; banner-sword pitboss.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel1"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel1"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel1"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel1"],
+    // Ch5: unique full plates (faceleft 512² pack was one shared moth-eaten file).
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=cel19"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=cel19"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=cel19"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel19"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -10547,14 +10542,21 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "ranger-a-faceleft",
   "wolf-fighter-cutout-faceleft",
   "wolf-tank-cutout-faceleft",
+  "wolf-support-cutout-faceleft",
+  "wolf-pitboss-cutout-faceleft",
   "assassin-a-faceleft",
   "zombie-fighter-cutout-faceleft",
   "zombie-tank-cutout-faceleft",
   "zombie-support-cutout-faceleft",
+  "zombie-pitboss-cutout-faceleft",
   "ghost-tank-cutout-faceleft",
   "ghost-fighter-cutout-faceleft",
   "ghost-support-cutout-faceleft",
   "ghost-pitboss-cutout-faceleft",
+  "redd-tank-cutout-faceleft",
+  "redd-fighter-cutout-faceleft",
+  "redd-support-cutout-faceleft",
+  "redd-pitboss-cutout-faceleft",
 ]);
 
 function artSlugFromSrc(src) {
@@ -17746,7 +17748,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel18";
+const STITCH_ASSET_V = "cel19";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -18712,23 +18714,23 @@ function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide
 function applyPracticeFightBackdrop() {
   const bg = document.querySelector("#viewPracticeFight .pf-arena > .absolute.inset-0.bg-cover");
   const stage = document.querySelector("#viewPracticeFight .pf-stage");
-  // D-076: stage also paints the plate so transparent top chrome shows location art
-  // (header sits above .pf-arena in the flex column — arena alone never reaches under it).
+  // D-076b: one full-bleed plate on .pf-stage; .pf-top floats inside .pf-arena (no second crop strip).
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
       : "/stitch-assets/fight-arenas/practice.webp?v=ox2";
   if (state.battleMode === "pve") preloadImages([url]);
-  if (bg) {
-    bg.style.backgroundImage = `url('${url}')`;
-    if (state.battleMode === "pve") bg.dataset.pveBg = "1";
-    else delete bg.dataset.pveBg;
-  }
   if (stage) {
     stage.style.backgroundImage = `url('${url}')`;
     stage.style.backgroundSize = "cover";
     stage.style.backgroundPosition = "center";
     stage.dataset.mfStageBg = "1";
+  }
+  if (bg) {
+    bg.style.backgroundImage = "none";
+    bg.style.opacity = "0";
+    if (state.battleMode === "pve") bg.dataset.pveBg = "1";
+    else delete bg.dataset.pveBg;
   }
 }
 
@@ -25163,9 +25165,11 @@ async function main() {
     state.battleMode = mode;
     state.selectedStageId = stageId || (mode === "practice" ? PRACTICE_STAGE : YARD_STAGE);
     if (mode === "pve") {
-      state.pveChapter = 1;
-      state.pveStage = "entrance";
-      state.selectedStageId = stageId || YARD_STAGE;
+      if (!syncPveFromStageId(stageId || state.selectedStageId)) {
+        state.pveChapter = 1;
+        state.pveStage = "entrance";
+        state.selectedStageId = stageId || YARD_STAGE;
+      }
     }
     if (mode === "practice") {
       state.practiceSquad = [
@@ -25175,7 +25179,7 @@ async function main() {
       ];
     }
     await startYard(false);
-    return { ok: !!state.battle, battleId: state.battle?.battleId, mode: state.battleMode, stageId: state.selectedStageId };
+    return { ok: !!state.battle, battleId: state.battle?.battleId, mode: state.battleMode, stageId: state.selectedStageId, chapter: state.pveChapter };
   };
   /** QA: force post-battle result screen (win/lose share painted victory forms). */
   window.mythfelDebugForceBattleResult = ({

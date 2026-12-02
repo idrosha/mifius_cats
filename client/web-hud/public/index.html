@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=chrome14" />
+  <link rel="stylesheet" href="/styles.css?v=chrome16" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface mythfel-shell">
@@ -7016,8 +7016,14 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <main class="w-full h-full min-h-0 bg-surface">
 <div class="pf-stage flex flex-col w-full relative select-none overflow-hidden">
 
-<div class="w-full bg-surface-container-lowest/90 backdrop-blur-md px-space-lg py-2 z-30 shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
-<div class="max-w-[1720px] mx-auto flex items-center justify-between gap-space-lg">
+<!-- Arena -->
+<div class="pf-arena relative w-full flex-1 min-h-[200px] flex items-center justify-between px-space-lg lg:px-8 max-w-[1720px] mx-auto overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center pointer-events-none" data-mf-bg="/stitch-assets/fight-arenas/practice.webp?v=ox2"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/80 pointer-events-none"></div>
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface-container-lowest/40 to-surface pointer-events-none"></div>
+
+<div class="pf-top absolute top-0 left-0 right-0 z-30 px-space-lg py-2 pointer-events-none">
+<div class="pf-top-inner max-w-[1720px] mx-auto flex items-center justify-between gap-space-lg pointer-events-auto">
 <div class="flex items-center gap-space-lg min-w-0">
 <div class="flex flex-col">
 <div class="flex items-center gap-2">
@@ -7069,12 +7075,6 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 </div>
 </div>
-
-<!-- Arena -->
-<div class="pf-arena relative w-full flex-1 min-h-[200px] flex items-center justify-between px-space-lg lg:px-8 max-w-[1720px] mx-auto overflow-hidden">
-<div class="absolute inset-0 bg-cover bg-center pointer-events-none" data-mf-bg="/stitch-assets/fight-arenas/practice.webp?v=ox2"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/80 pointer-events-none"></div>
-<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface-container-lowest/40 to-surface pointer-events-none"></div>
 
 <div class="relative z-10 flex items-end gap-3 lg:gap-4" id="pfAllies">
 <!-- Murka -->
@@ -12706,7 +12706,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-  <script type="module" src="/app.js?v=chrome14"></script>
+  <script type="module" src="/app.js?v=chrome16"></script>
 </body>
 </html>
 
