@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-077 · 2026-12-02 · MVP test: all 18 shop commons owned
+
+- **Status:** Accepted
+- **Area:** hud | economy (client test grant only)
+- **SSOT:** docs/FULL-SPEC.md §1.1
+- **Owner:** Andrew · web-hud
+- **Patches:** `ensureOriginElvenRosterOwned` always (not apk-local-only); Home/Отряд call before roster paint; §1.1 bullet
+
+### Context
+Origin «Коты» showed most elven-18 thumbs locked/`is-locked` (only starters owned). Andrew: for MVP testing every cat must be available now.
+
+### Decision
+1. Soft-launch / MVP Beta HUD treats all `HERO_CHEST_POOL` (18) as **owned** via silent `grantShopHero` after login and before Home/Отряд render.
+2. No lock styling / disabled thumbs for missing commons; shop may still label «Куплено».
+3. Client-only — not inventory SoT; remove or replace with server grant when beta inventory lands.
+
+### Consequences
+Home thumbs + Отряд roster selectable for all 18. Economy / yarn purchase path unchanged for already-owned.
+
 ## D-076 · 2026-12-02 · Live board facing lock + transparent fight chrome / Origin victory
 
 - **Status:** Accepted

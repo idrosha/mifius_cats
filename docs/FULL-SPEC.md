@@ -79,6 +79,7 @@
 - Soft **Мифиус/MIFOUS** (`fish`) + premium `yarn`; auth device/TG + **email link**
 - Клиенты: Telegram · Web · Android · iOS; кросс-плей один MM-пул; RU+EN
 - Стартовый грант §5.1
+- **Тестовый ростер (LOCKED `D-077`):** на время MVP все **18** shop commons (`HERO_CHEST_POOL`) считаются **owned** в HUD (клиентский грант после логина / на Коты·Отряд). Не экономика SoT; снять после беты / серверного inventory.
 
 **MUST NOT (MVP)**
 - Shop-гача / `gacha_jar` / pity UI (финал пасса ≠ shop-банка)

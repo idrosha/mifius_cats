@@ -11801,6 +11801,17 @@ function bindHomeEquipClicks() {
   if (!root || root.dataset.equipBound === "1") return;
   root.dataset.equipBound = "1";
   root.addEventListener("click", (event) => {
+    const lockedPick = event.target.closest("[data-home-locked]");
+    if (lockedPick && root.contains(lockedPick)) {
+      const tid = lockedPick.getAttribute("data-home-locked");
+      ensureOriginElvenRosterOwned();
+      const owned =
+        (state.profile?.cats || []).find((c) => c.templateId === tid) ||
+        (state.profile?.cats || []).find((c) => deckShopTemplate(c.templateId) === tid);
+      if (owned) state.selectedCatId = owned.catId;
+      renderHome();
+      return;
+    }
     const catPick = event.target.closest("[data-home-cat]");
     if (catPick && root.contains(catPick)) {
       state.selectedCatId = catPick.getAttribute("data-home-cat");
@@ -12410,7 +12421,10 @@ function ensureOriginTeamShell() {
   return shell;
 }
 
-/** Soft-launch Origin: ensure all 18 shop commons exist for Отряд picks. */
+/**
+ * MVP Beta test roster (D-077 / FULL-SPEC §1.1): all 18 shop commons are owned.
+ * Client grant only — not economy SoT; shop UI still shows «Куплено».
+ */
 function ensureOriginElvenRosterOwned() {
   if (!state.profile) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
@@ -12427,7 +12441,7 @@ function syncOriginTeamShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginTeamShell();
   if (!shell) return;
-  if (isApkLocal()) ensureOriginElvenRosterOwned();
+  ensureOriginElvenRosterOwned();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -12491,8 +12505,8 @@ function syncOriginTeamShell() {
       const m = starterMeta(tid);
       const role = CAT_ROLE_RU[c?.role || m.role] || "—";
       if (!c) {
-        // Not disabled: tap grants shop hero (soft-launch) then adds to Состав.
-        return `<button type="button" class="mf-ox-thumb is-locked" data-ox-tid="${tid}" title="Добавить в состав">
+        // D-077 should have granted; tap still grants then adds to Состав.
+        return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="Добавить в состав">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
           <em>${name}</em><small>${role}</small>
         </button>`;
@@ -13109,6 +13123,7 @@ function syncOriginPassShell() {
 function renderHomeRoster(cat) {
   const list = $("homeRoster");
   const axList = $("mfAxHomeRoster");
+  ensureOriginElvenRosterOwned(); // D-077 MVP: all 18 available
   const cats = homeRosterCats();
   const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
   const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев</div>`;
@@ -13147,7 +13162,7 @@ function renderHomeRoster(cat) {
     const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
     if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
   }
-  // Origin thumbs: all 18 elven heroes (locked if not owned) — don't collapse to 3 starters.
+  // Origin thumbs: all 18 elven heroes (D-077 owned) — don't collapse to 3 starters.
   if (axList) {
     const ownedByTpl = new Map();
     for (const c of cats) {
@@ -13162,7 +13177,8 @@ function renderHomeRoster(cat) {
       const name = (owned && catSheetName(owned)) || CAT_SHEET_NAMES[tid] || tid;
       const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
-        return `<button type="button" class="mf-ax-thumb is-locked" data-home-locked="${tid}" disabled title="${name} · нет в коллекции">
+        // Fallback if grant missed — tap still unlocks (not disabled).
+        return `<button type="button" class="mf-ax-thumb" data-home-locked="${tid}" title="${name}">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
         </button>`;
       }
@@ -24332,8 +24348,8 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     }
     state.loggedIn = true;
     await syncMvpStateFromServer();
-    // After MVP state sync (it replaces profile.cats) — soft-launch elven-18 for Origin Отряд.
-    if (isApkLocal()) ensureOriginElvenRosterOwned();
+    // After MVP state sync (it replaces profile.cats) — D-077: all 18 shop commons owned.
+    ensureOriginElvenRosterOwned();
     log(
       `stubAuth ok user=${state.session.userId} cats=${(state.profile?.cats || data?.profile?.cats || []).length} friends=${state.friends.length}`,
     );
