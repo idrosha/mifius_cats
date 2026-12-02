@@ -16425,41 +16425,26 @@ function victoryToneClass(tone) {
 
 function victoryHeroCardHtml(card, meta) {
   const mvp = !!(card.mvp || meta.mvp);
-  const height = mvp ? "h-[500px] lg:h-[555px] -mt-4 z-20" : "h-[460px] lg:h-[510px]";
-  const shadow = mvp ? "shadow-2xl shadow-primary/20 border border-primary/40" : "shadow-xl border border-outline-variant/40";
-  const badgeCls = mvp
-    ? "bg-primary text-on-primary shadow-lg shadow-primary/25"
-    : "bg-surface-container-high text-on-surface shadow";
-  const iconTone = meta.accent === "secondary" ? "text-secondary" : "text-primary";
   const stats = (card.stats || [])
     .map(
-      (s, i) =>
-        `<div class="${i === 1 ? "border-x border-outline-variant/30" : ""}"><p class="${victoryToneClass(s.tone)} text-[10px] font-bold uppercase">${s.label}</p><p class="font-extrabold text-[18px] text-on-surface">${s.value}</p></div>`
+      (s) =>
+        `<div><span>${s.label}</span><b class="${victoryToneClass(s.tone)}">${s.value}</b></div>`,
     )
     .join("");
-  const footCls = mvp
-    ? "bg-primary-container/20 text-primary"
-    : "bg-surface-container text-outline";
   const face = spriteFaceHtml(
-    `<img alt="${card.name}" class="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 mf-hero-portrait mf-battle-cutout" src="${card.art}"/>`,
-    { artSrc: card.art, desiredFace: "right" }
+    `<img alt="${card.name}" class="mf-battle-cutout" src="${card.art}"/>`,
+    { artSrc: card.art, desiredFace: "right" },
   );
-  return `<article class="relative flex flex-col justify-between ${height} rounded-xl bg-surface-container-high ${shadow} overflow-hidden transition-all duration-300 hover:-translate-y-1 group" data-vic-card="${card.id}" data-mvp="${mvp ? "1" : "0"}">
-<div class="absolute inset-0 z-0">
-${face}
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/55 to-surface-container-lowest/20"></div>
-</div>
-<div class="relative z-10 flex items-center justify-between p-3 border-b border-outline-variant/30 bg-surface-container-lowest/55 backdrop-blur-sm">
-<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${badgeCls}"><span class="material-symbols-outlined text-[16px] ${mvp ? "" : iconTone}">${mvp ? "crown" : meta.icon}</span><span class="text-[10px] font-bold uppercase tracking-wider">${meta.badge}</span></div>
-</div>
-<div class="relative z-10 flex-1 flex flex-col items-center justify-end p-3 text-center min-h-0">
-${mvp ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/25 text-primary-fixed mb-1"><span class="material-symbols-outlined text-[14px]">workspace_premium</span><span class="text-[10px] font-bold">Золотой MVP</span></div>` : ""}
-<h3 class="text-[18px] md:text-[22px] font-bold ${mvp ? "text-primary" : "text-on-surface"} drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">${card.name}</h3>
-<p class="text-[12px] text-on-surface-variant max-w-[220px]">${card.archetype || ""}</p>
-</div>
-<div class="relative z-10 p-3 bg-surface-container-lowest/92 border-t border-outline-variant/30 flex flex-col gap-1">
-<div class="grid grid-cols-3 gap-1 text-center bg-surface-container/80 rounded-lg p-1.5">${stats}</div>
-<div class="flex items-center justify-center py-2 px-2 rounded ${footCls} text-[11px] font-bold"><span class="material-symbols-outlined text-[16px] mr-1">${mvp ? "add_circle" : "emoji_events"}</span><span>${card.foot}</span></div>
+  const lane = String(meta?.badge || "")
+    .replace(/^СЛОТ:\s*/i, "")
+    .split("·")[0]
+    ?.trim() || "СЛОТ";
+  return `<article class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-card="${card.id}" data-mvp="${mvp ? "1" : "0"}">
+${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
+<div class="mf-vic-card__thumb">${face}<b>${card.name}</b></div>
+<div class="mf-vic-card__body">
+<div class="mf-vic-card__top"><strong>${lane}</strong><em>${card.roleRu || ""}</em></div>
+<div class="mf-vic-card__stats">${stats}</div>
 </div>
 </article>`;
 }
@@ -16525,12 +16510,8 @@ function renderVictorySlots(squad) {
     .join("");
   const btnCats = $("btnVicCats");
   const btnDummies = $("btnVicDummies");
-  const onCls =
-    "vic-squad-btn is-on flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-primary text-on-primary shadow-sm transition-all";
-  const offCls =
-    "vic-squad-btn flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-transparent text-on-surface-variant hover:text-on-surface transition-all";
-  if (btnCats) btnCats.className = squad === "cats" ? onCls : offCls;
-  if (btnDummies) btnDummies.className = squad === "dummies" ? onCls : offCls;
+  if (btnCats) btnCats.classList.toggle("is-on", squad === "cats");
+  if (btnDummies) btnDummies.classList.toggle("is-on", squad === "dummies");
   // Never set data-vic-squad on the hall root — it steals [data-win] clicks via closest().
   if (root) root.dataset.vicActive = squad;
 }
@@ -16618,9 +16599,9 @@ function renderPveVictory() {
     }
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
+    article.classList.toggle("is-mvp", i === 2 && win);
   });
-  // D-076: Origin pastoral plate — drop gothic Stitch boss-hall backdrop.
-  const bg = document.querySelector("#viewPveVictory .pve-vic-bg");
+  const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
   if (bg) {
     bg.setAttribute("src", "/stitch-assets/fight-arenas/pve.webp?v=ox2");
     bg.removeAttribute("data-mf-src");
@@ -16792,7 +16773,7 @@ function renderPvpVictory() {
   const turn = state.battle?.turn || state.battle?.round || 0;
   const streak = state.progress.pvpWins || 0;
   const root = $("viewPvpVictory");
-  const titleEl = root?.querySelector("h1");
+  const titleEl = $("colTitle") || root?.querySelector("h1");
   if (titleEl) titleEl.textContent = win ? "Славная победа в Колизее!" : "Поражение в бою";
   if ($("colStreak")) {
     $("colStreak").textContent = win
@@ -16802,33 +16783,37 @@ function renderPvpVictory() {
   if ($("colLead")) {
     const when = turn ? ` за ${ruRounds(turn)}` : "";
     $("colLead").textContent = win
-      ? `Арена рукоплещет отряду Хранителя. Все три мифических кота выстояли${when}.`
-      : `Поражение${when}. На форме — команда победителя «${state.pvpOpponentName || "соперника"}».`;
+      ? `Арена рукоплещет отряду Хранителя${when}.`
+      : `Поражение${when}. На форме — команда победителя.`;
   }
-  const list = root?.querySelector(".col-cats");
+  const list = root?.querySelector(".col-cats, #colVicSlots, .mf-vic__squad");
   if (list) {
-    // Winners only: win → fought allies / pvpSquad; lose → fought foes / opponent team (never own squad).
     const squad = win
       ? victorySideTemplateIds(0) || pvpSquadIds()
       : victoryFoeTemplateIds(state.pvpOpponentTeam) || [];
     const visual = PRACTICE_VISUAL_LANES.map((i) => squad[i]).filter(Boolean);
-    const chips = { tank: "is-storm", fighter: "is-fire", assassin: "is-storm", ranger: "is-fire", mage: "is-fire", support: "is-water" };
+    const lanes = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
     list.innerHTML = visual
       .map((tid, idx) => {
         const hero = practiceHeroByTemplate(tid);
         const role = hero?.role || starterMeta(tid).role;
-        const el = practiceElementOf(hero || { templateId: tid }) || starterMeta(tid).element;
         const name = hero?.name || catSheetName({ templateId: tid });
-        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14";
-        const mvp = idx === 1 ? ` class="is-mvp"` : "";
-        const badge = idx === 1 ? `<span class="col-badge">MVP матча</span>` : "";
-        return `<li${mvp} data-vic-tid="${tid}">
-${badge}
-<span class="col-chip ${chips[role] || "is-fire"}">${CAT_ELEMENT_RU[el] || el} · ${hero?.roleRu || CAT_ROLE_RU[role] || role}</span>
-<figure><img alt="" src="${art}"/></figure>
-<div>
-<b>${name}</b>
-<small>${hero?.roleRu || CAT_ROLE_RU[role] || role}</small>
+        const art =
+          catHeroBattleArt(tid) ||
+          catHeroArt(tid) ||
+          "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14";
+        const mvp = idx === 1;
+        const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
+        return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
+${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
+<div class="mf-vic-card__thumb"><img alt="" src="${art}" class="mf-battle-cutout"/><b>${name}</b></div>
+<div class="mf-vic-card__body">
+<div class="mf-vic-card__top"><strong>${lanes[idx] || "СЛОТ"}</strong><em>${roleRu}</em></div>
+<div class="mf-vic-card__stats">
+<div><span>РОЛЬ</span><b>${roleRu}</b></div>
+<div><span>ИТОГ</span><b>${win ? "Победа" : "Победа врага"}</b></div>
+<div><span>ХОДЫ</span><b>${turn || "—"}</b></div>
+</div>
 </div>
 </li>`;
       })

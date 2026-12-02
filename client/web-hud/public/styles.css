@@ -15214,105 +15214,7 @@ html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .w-full.h-2\.5 
   background: linear-gradient(90deg, #6ec1ff, #2f6fd6) !important;
 }
 
-/* Origin victory — cream pastoral, not Stitch dark hall (all modes) */
-html.mf-origin-mobile #viewPveVictory.stitch-view,
-html.mf-origin-mobile #viewVictoryHall,
-html.mf-origin-mobile #viewPvpVictory,
-html.mf-origin-mobile #viewResultWin {
-  background: #fff4dc !important;
-  color: #2b241c !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-bg,
-html.mf-origin-mobile #viewVictoryHall .vic-bg,
-html.mf-origin-mobile #viewPvpVictory img.col-bg,
-html.mf-origin-mobile #viewResultWin .result-bg {
-  filter: saturate(1.05) brightness(1.08);
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-shade,
-html.mf-origin-mobile #viewVictoryHall .vic-shade,
-html.mf-origin-mobile #viewPvpVictory .pvp-vic-shade,
-html.mf-origin-mobile #viewPvpVictory .col-win::after,
-html.mf-origin-mobile #viewResultWin .result-shade {
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72) 0%, rgba(255, 248, 234, 0.22) 42%, rgba(255, 244, 220, 0.55) 100%) !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-head,
-html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
-html.mf-origin-mobile #viewPveVictory .pve-vic-foot,
-html.mf-origin-mobile #viewVictoryHall .vic-head,
-html.mf-origin-mobile #viewVictoryHall .vic-squad,
-html.mf-origin-mobile #viewVictoryHall .vic-foot,
-html.mf-origin-mobile #viewPvpVictory .pvp-vic-panel,
-html.mf-origin-mobile #viewPvpVictory .col-win > *:not(.col-bg),
-html.mf-origin-mobile #viewResultWin .result-panel {
-  background: rgba(255, 248, 234, 0.94) !important;
-  border: 3px solid #c9954a !important;
-  border-radius: 1rem !important;
-  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
-  color: #2b241c !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-title,
-html.mf-origin-mobile #viewVictoryHall .vic-title,
-html.mf-origin-mobile #viewPvpVictory .pvp-vic-title,
-html.mf-origin-mobile #viewResultWin .result-title,
-html.mf-origin-mobile #viewResultWin #resultTitle {
-  color: #1d4f9a !important;
-  text-shadow: none !important;
-  font-family: inherit !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-badge {
-  background: #fffaf0 !important;
-  border: 2px solid #d7a35a !important;
-  color: #6b4a22 !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-lead,
-html.mf-origin-mobile #viewPveVictory .pve-vic-metrics,
-html.mf-origin-mobile #viewPveVictory .pve-vic-metrics span,
-html.mf-origin-mobile #viewPveVictory .pve-vic-metrics i {
-  color: #6b4a22 !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-card {
-  background: #fffaf0 !important;
-  border: 2px solid #d7a35a !important;
-  border-radius: 0.85rem !important;
-  box-shadow: none !important;
-  color: #2b241c !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-art {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-art img {
-  object-fit: contain !important;
-  object-position: center bottom !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-art::after {
-  display: none !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-btn,
-html.mf-origin-mobile #viewPveVictory [id^="pveVic"] .mf-ox-btn,
-html.mf-origin-mobile #viewPveVictory button.pve-vic-cta {
-  border-radius: 999px !important;
-}
-html.mf-origin-mobile #viewPveVictory .pve-vic-foot button,
-html.mf-origin-mobile #viewVictoryHall .vic-foot button,
-html.mf-origin-mobile #viewPvpVictory button,
-html.mf-origin-mobile #viewResultWin button {
-  border-radius: 999px !important;
-  border: 3px solid #2f6fd6 !important;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
-  color: #fff !important;
-  font-weight: 900 !important;
-}
-html.mf-origin-mobile #viewPveVictory #pveVicNext,
-html.mf-origin-mobile #viewPveVictory .pve-vic-foot .is-primary {
-  border-color: #c9954a !important;
-  background: linear-gradient(180deg, #ffd27a, #e09a2f) !important;
-  color: #3b2a12 !important;
-}
+/* Origin victory cream skin → superseded by D-079 compact `.mf-vic` (end of file). */
 
 /* ============================================================================
  * Fight tray polish · bigger hand + Mythfel act chrome + display fonts
@@ -16058,4 +15960,487 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-mode__art {
   object-fit: cover !important;
   object-position: center !important;
+}
+
+/* ============================================================================
+ * D-079 · Compact Origin victory — one form for PvE / Practice / PvP (~960×430)
+ * ============================================================================ */
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)),
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)),
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) {
+  --mythfel-chrome-stack: 0px;
+}
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)) #mfOriginTop,
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)) #mfOriginTop,
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) #mfOriginTop,
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)) #mfOriginDock,
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)) #mfOriginDock,
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) #mfOriginDock,
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)) #appNav,
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)) #appNav,
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) #appNav,
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)) #appSubTabs,
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)) #appSubTabs,
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) #appSubTabs {
+  display: none !important;
+}
+
+html.mf-origin-mobile #viewPveVictory.stitch-view:not(.hidden),
+html.mf-origin-mobile #viewVictoryHall.stitch-view:not(.hidden),
+html.mf-origin-mobile #viewPvpVictory.stitch-view:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  background: #fff4dc !important;
+  color: #2b241c !important;
+}
+
+html.mf-origin-mobile .mf-vic {
+  position: relative;
+  display: grid !important;
+  grid-template-rows: auto auto auto !important;
+  align-content: center !important;
+  gap: 0.3rem !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  padding: 0.35rem 0.5rem 0.4rem !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+html.mf-origin-mobile .mf-vic__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+html.mf-origin-mobile .mf-vic__bg img,
+html.mf-origin-mobile .mf-vic__bg .pve-vic-bg,
+html.mf-origin-mobile .mf-vic__bg .col-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.05) brightness(1.06);
+}
+html.mf-origin-mobile .mf-vic__shade,
+html.mf-origin-mobile .mf-vic .pve-vic-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 234, 0.78) 0%,
+    rgba(255, 248, 234, 0.28) 45%,
+    rgba(255, 244, 220, 0.62) 100%
+  ) !important;
+}
+
+html.mf-origin-mobile .mf-vic__head,
+html.mf-origin-mobile .mf-vic__squad,
+html.mf-origin-mobile .mf-vic__foot {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 248, 234, 0.96) !important;
+  border: 2px solid #c9954a !important;
+  border-radius: 0.7rem !important;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.1) !important;
+  color: #2b241c !important;
+}
+
+html.mf-origin-mobile .mf-vic__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem 0.55rem 0.35rem !important;
+  text-align: center;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile .mf-vic__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: #fffaf0;
+  border: 1.5px solid #d7a35a;
+  color: #6b4a22;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html.mf-origin-mobile .mf-vic__badge .material-symbols-outlined { font-size: 0.85rem; }
+html.mf-origin-mobile .mf-vic__title {
+  margin: 0 !important;
+  font-family: Cinzel, Rubik, serif !important;
+  font-size: clamp(0.95rem, 2.6vh, 1.25rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.03em;
+  color: #1d4f9a !important;
+  text-shadow: none !important;
+  line-height: 1.1 !important;
+}
+html.mf-origin-mobile .mf-vic__lead {
+  margin: 0 !important;
+  max-width: 52rem;
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  color: #6b4a22 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html.mf-origin-mobile .mf-vic__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.55rem;
+  margin-top: 0.1rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #6b4a22 !important;
+}
+html.mf-origin-mobile .mf-vic__metrics span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: inherit !important;
+}
+html.mf-origin-mobile .mf-vic__metrics .material-symbols-outlined {
+  font-size: 0.8rem;
+  color: #c9954a;
+}
+html.mf-origin-mobile .mf-vic__tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+  padding: 0.12rem;
+  border-radius: 999px;
+  background: rgba(201, 149, 74, 0.12);
+}
+html.mf-origin-mobile .mf-vic__tab {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: transparent;
+  color: #6b4a22;
+  cursor: pointer;
+}
+html.mf-origin-mobile .mf-vic__tab.is-on {
+  background: #2f6fd6;
+  color: #fff;
+}
+
+html.mf-origin-mobile .mf-vic__squad {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.3rem !important;
+  align-content: start !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0.3rem !important;
+  list-style: none !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile .mf-vic-card {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 4.4rem minmax(0, 1fr) !important;
+  gap: 0.35rem !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0.35rem !important;
+  border-radius: 0.55rem !important;
+  background: #fffaf0 !important;
+  border: 1.5px solid #d7a35a !important;
+  box-shadow: none !important;
+  color: #2b241c !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile .mf-vic-card.is-mvp {
+  border-color: #e09a2f !important;
+  background: #fff6e4 !important;
+}
+html.mf-origin-mobile .mf-vic-mvp {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.25rem;
+  z-index: 3;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  background: #fdba45;
+  color: #432c00;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+html.mf-origin-mobile .mf-vic-card__thumb {
+  position: relative;
+  width: 4.4rem !important;
+  height: 5.1rem !important;
+  min-height: 5.1rem !important;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: rgba(43, 36, 28, 0.06);
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+html.mf-origin-mobile .mf-vic-card__thumb img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  margin: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  filter: none !important;
+}
+html.mf-origin-mobile .mf-vic-card__thumb b {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0.1rem 0.15rem;
+  background: linear-gradient(180deg, transparent, rgba(43, 36, 28, 0.72));
+  color: #fffaf0;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.mf-origin-mobile .mf-vic-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+html.mf-origin-mobile .mf-vic-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+html.mf-origin-mobile .mf-vic-card__top .pve-vic-slot,
+html.mf-origin-mobile .mf-vic-card__top strong {
+  color: #6b4a22;
+}
+html.mf-origin-mobile .mf-vic-card__top em {
+  margin-left: auto;
+  font-style: normal;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(47, 111, 214, 0.12);
+  color: #1d4f9a;
+  font-size: 0.52rem;
+  font-weight: 800;
+}
+html.mf-origin-mobile .mf-vic-card__top em.is-heal { background: #e5f8e6; color: #1d6b2a; }
+html.mf-origin-mobile .mf-vic-card__top em.is-dps { background: #ffe8e2; color: #8a2a18; }
+html.mf-origin-mobile .mf-vic-card__top em.is-tank { background: #ffe7b8; color: #6b4a22; }
+html.mf-origin-mobile .mf-vic-card__stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.15rem !important;
+  padding: 0.25rem !important;
+  border-radius: 0.4rem !important;
+  background: rgba(43, 36, 28, 0.08) !important;
+  text-align: center;
+}
+html.mf-origin-mobile .mf-vic-card__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+html.mf-origin-mobile .mf-vic-card__stats span {
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a7355;
+}
+html.mf-origin-mobile .mf-vic-card__stats b {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #2b241c;
+  line-height: 1.05;
+}
+html.mf-origin-mobile .mf-vic-card__stats .is-accent span,
+html.mf-origin-mobile .mf-vic-card__stats .is-accent b { color: #b87f14; }
+html.mf-origin-mobile .mf-vic-card[data-role="support"] .mf-vic-card__stats .is-accent span,
+html.mf-origin-mobile .mf-vic-card[data-role="support"] .mf-vic-card__stats .is-accent b { color: #1d6b2a; }
+html.mf-origin-mobile .mf-vic-card.is-dps .mf-vic-card__stats .is-accent span,
+html.mf-origin-mobile .mf-vic-card.is-dps .mf-vic-card__stats .is-accent b { color: #8a2a18; }
+
+html.mf-origin-mobile .mf-vic__foot {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+  gap: 0.4rem !important;
+  align-items: center !important;
+  padding: 0.35rem 0.45rem !important;
+  flex: 0 0 auto !important;
+}
+html.mf-origin-mobile .mf-vic__loot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  min-width: 0;
+}
+html.mf-origin-mobile .mf-vic__loot-label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b4a22;
+}
+html.mf-origin-mobile .mf-vic__loot-label em {
+  font-style: normal;
+  opacity: 0.65;
+  margin-left: 0.25rem;
+}
+html.mf-origin-mobile .mf-vic__currencies,
+html.mf-origin-mobile .mf-vic__items {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+html.mf-origin-mobile .mf-vic__currencies > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+html.mf-origin-mobile .mf-vic__currencies .material-symbols-outlined,
+html.mf-origin-mobile .mf-vic__items .material-symbols-outlined {
+  font-size: 0.95rem;
+}
+html.mf-origin-mobile .mf-vic__currencies .is-gold { color: #b87f14; }
+html.mf-origin-mobile .mf-vic__currencies .is-gem { color: #8a2a18; }
+html.mf-origin-mobile .mf-vic__currencies .is-dust { color: #1d6b2a; }
+html.mf-origin-mobile .mf-vic__items .material-symbols-outlined {
+  width: 1.45rem;
+  height: 1.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.3rem;
+  background: rgba(43, 36, 28, 0.08);
+  color: #6b4a22;
+}
+html.mf-origin-mobile .mf-vic__actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1.35fr !important;
+  gap: 0.3rem !important;
+}
+html.mf-origin-mobile .mf-vic__btn,
+html.mf-origin-mobile .mf-vic__actions .pve-vic-btn,
+html.mf-origin-mobile .mf-vic__actions .pve-vic-next {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.25rem !important;
+  min-height: 2.1rem !important;
+  padding: 0.35rem 0.55rem !important;
+  border-radius: 999px !important;
+  border: 2px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-size: 0.68rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+html.mf-origin-mobile .mf-vic__btn .material-symbols-outlined,
+html.mf-origin-mobile .mf-vic__actions .material-symbols-outlined {
+  font-size: 0.95rem !important;
+}
+html.mf-origin-mobile .mf-vic__btn.is-primary,
+html.mf-origin-mobile .mf-vic__actions .pve-vic-next,
+html.mf-origin-mobile .mf-vic__actions #pveVicNext {
+  border-color: #c9954a !important;
+  background: linear-gradient(180deg, #ffd27a, #e09a2f) !important;
+  color: #3b2a12 !important;
+}
+
+/* Kill leftover Stitch/desktop victory chrome inside Origin compact form */
+html.mf-origin-mobile #viewPveVictory .pve-vic-flourish,
+html.mf-origin-mobile #viewPveVictory .pve-vic-xp,
+html.mf-origin-mobile #viewPveVictory .pve-vic-mvp-tag,
+html.mf-origin-mobile #viewPveVictory .pve-vic-art::after,
+html.mf-origin-mobile #viewPvpVictory .col-keys,
+html.mf-origin-mobile #viewPvpVictory .col-panel,
+html.mf-origin-mobile #viewPvpVictory .col-shade {
+  display: none !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
+  flex: none !important;
+}
+html.mf-origin-mobile #viewPvpVictory ul.mf-vic__squad {
+  margin: 0;
+  padding: 0.35rem;
+}
+
+/* D-079 specificity: beat Stitch #viewPveVictory card rules */
+html.mf-origin-mobile #viewPveVictory .mf-vic-card,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card {
+  display: grid !important;
+  grid-template-columns: 4.4rem minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  flex-direction: unset !important;
+  gap: 0.35rem !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0.35rem !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art,
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb {
+  position: relative !important;
+  flex: none !important;
+  width: 4.4rem !important;
+  height: 5.1rem !important;
+  min-height: 5.1rem !important;
+  max-height: 5.1rem !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art img,
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-stats,
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__squad,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
+  flex: 0 0 auto !important;
+  height: auto !important;
 }

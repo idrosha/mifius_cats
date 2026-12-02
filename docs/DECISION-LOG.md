@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-079 · 2026-12-02 · Compact Origin victory (all modes)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; D-076 cream skin kept as palette)
+- **Owner:** Andrew · web-hud
+- **Patches:** shared `.mf-vic` shell for `#viewPveVictory` / `#viewVictoryHall` / `#viewPvpVictory`; drop Stitch tall cards
+
+### Context
+Victory screens still used Stitch hall/tall cards (`h-[500px]`) + cream paint (D-076). On Origin landscape (~960×430) squad art collapsed, text overlapped, and Practice/PvE/PvP looked like three different forms.
+
+### Decision
+1. One compact `.mf-vic` layout for Practice / PvE / PvP: head · 3 mini horizontal cards · loot+CTAs.
+2. Hero thumb fixed ~4.4×5.1rem; stats as a 3-col strip; no XP bars / flourishes / gothic panels.
+3. Hide Origin top/dock + `#appNav` while any victory view is open.
+
+### Consequences
+Bind IDs (`pveVic*`, `data-win`, `data-col`) preserved. Dungeon/raid `#viewResultWin` unchanged this pass.
+
 ## D-078 · 2026-12-02 · Home deck: rebake plates + live bottom desc
 
 - **Status:** Accepted
