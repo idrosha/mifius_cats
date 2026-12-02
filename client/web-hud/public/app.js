@@ -12200,7 +12200,7 @@ function syncAxieHomeShell(cat) {
   const metaEl = $("mfAxHomeMeta");
   const artEl = $("mfAxHomeArt");
   if (nameEl) nameEl.textContent = name;
-  if (metaEl) metaEl.textContent = `${el} · ${role}`;
+  if (metaEl) metaEl.textContent = `${el} • ${role}`;
   if (artEl && art) {
     artEl.src = art;
     artEl.alt = name;

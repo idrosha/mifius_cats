@@ -12212,7 +12212,7 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0.15rem 0.25rem 3.35rem; /* room for absolute nameplate */
+  padding: 0.15rem 0.25rem 2.1rem; /* room for plain name + class */
   overflow: hidden; /* full-body art must not cover thumbs row */
   background:
     radial-gradient(ellipse at 50% 70%, rgba(255, 255, 255, 0.35), transparent 55%),
@@ -12290,8 +12290,14 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   flex: 0 0 auto;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 0.35rem;
-  padding: 0.05rem 0;
+  padding: 0.35rem 0.45rem;
+  background: rgba(255, 248, 234, 0.94);
+  border: 3px solid #c9954a;
+  border-radius: 0.85rem;
+  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
+  box-sizing: border-box;
 }
 .mf-ax-thumb {
   position: relative;
@@ -14677,8 +14683,13 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__thumbs {
   flex-wrap: nowrap;
   overflow-x: auto;
   gap: 0.28rem;
+  padding: 0.28rem 0.4rem;
   position: relative;
   z-index: 4; /* above stage art if anything still overflows */
+  scrollbar-width: none;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ax-home__thumbs::-webkit-scrollbar {
+  display: none;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage {
   grid-column: 1;
@@ -14735,7 +14746,7 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
   position: absolute;
   left: 0.55rem;
   right: 0.55rem;
-  bottom: 0.4rem;
+  bottom: 0.25rem;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -14743,23 +14754,28 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
   gap: 0.05rem;
   max-width: calc(100% - 1.1rem);
   box-sizing: border-box;
-  padding: 0.28rem 0.65rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #5aa8ff, #2f6fd6);
-  border: 3px solid #fff;
-  box-shadow: 0 3px 0 #1d4f9a;
-  color: #fff;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #2b1a0c;
   text-align: center;
   pointer-events: none;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 6px rgba(255, 248, 234, 0.85);
 }
 .mf-ax-home__nameplate strong {
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 900;
   line-height: 1.1;
 }
 .mf-ax-home__nameplate span {
-  font-size: 0.62rem;
-  opacity: 0.95;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #5a4020;
+  opacity: 1;
 }
 .mf-ax-thumb {
   width: 2.35rem;
