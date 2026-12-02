@@ -13016,8 +13016,54 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
   </div>`;
 }
 
-/** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
-const ORIGIN_BATTLES_V = "8";
+/** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
+const ORIGIN_BATTLES_V = "9";
+const ORIGIN_BATTLES_PAGES = [
+  [
+    {
+      id: "practice",
+      title: "Практика",
+      body: "3 манекена · без энергии",
+      art: "/stitch-assets/mode-banners/practice.webp?v=cel24",
+    },
+    {
+      id: "pve",
+      title: "Мифмир",
+      body: "Поход 3×3 · узлы Мифмира",
+      art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+    },
+    {
+      id: "pvp",
+      title: "Арена",
+      body: "Бой 3×3 · рейтинг / без рейтинга",
+      art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+    },
+  ],
+  [
+    {
+      id: "dungeon",
+      title: "Данжи",
+      body: "Кооп 3×3 · этажи и боссы",
+      art: "/stitch-assets/mode-banners/dungeon.webp?v=cel1",
+      soon: true,
+    },
+    {
+      id: "raid",
+      title: "Рейды",
+      body: "Пати · короткий / длинный путь",
+      art: "/stitch-assets/mode-banners/raid.webp?v=cel1",
+      soon: true,
+    },
+    {
+      id: "guild",
+      title: "Война гильдий",
+      body: "Клан vs клан · осада",
+      art: "/stitch-assets/mode-banners/guild.webp?v=cel1",
+      soon: true,
+    },
+  ],
+];
+
 function ensureOriginBattlesShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginBattles");
@@ -13031,31 +13077,33 @@ function ensureOriginBattlesShell() {
     "mfOriginBattles",
     `
     <div class="mf-ox-world mf-ox-battles">
-      <div class="mf-ox-modes" id="mfOxModes">
-        <button type="button" class="mf-ox-mode" data-ox-mode="practice">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel24" decoding="async"/>
-          <strong>Практика</strong>
-          <em>3 манекена · без энергии</em>
-        </button>
-        <button type="button" class="mf-ox-mode" data-ox-mode="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel23" decoding="async"/>
-          <strong>Мифмир</strong>
-          <em>Поход 3×3 · узлы Мифмира</em>
-        </button>
-        <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
-          <strong>Арена</strong>
-          <em>Бой 3×3 · рейтинг / без рейтинга</em>
-        </button>
-      </div>
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" id="mfOxBattlesPrev" data-ox-battles-page="-1" aria-label="Рабочие режимы" hidden>
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <div class="mf-ox-modes" id="mfOxModes"></div>
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--next" id="mfOxBattlesNext" data-ox-battles-page="1" aria-label="Скоро">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
     </div>`,
   );
   if (shell) shell.dataset.battlesV = ORIGIN_BATTLES_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
-      const mode = ev.target.closest("[data-ox-mode]")?.getAttribute("data-ox-mode");
-      if (!mode) return;
+      const pageBtn = ev.target.closest("[data-ox-battles-page]");
+      if (pageBtn) {
+        const delta = Number(pageBtn.getAttribute("data-ox-battles-page")) || 0;
+        const max = ORIGIN_BATTLES_PAGES.length - 1;
+        state.oxBattlesPage = Math.max(0, Math.min(max, (state.oxBattlesPage || 0) + delta));
+        syncOriginBattlesShell();
+        return;
+      }
+      const modeBtn = ev.target.closest("[data-ox-mode]");
+      if (!modeBtn || modeBtn.classList.contains("is-soon")) {
+        if (modeBtn?.classList.contains("is-soon")) toast("Скоро");
+        return;
+      }
+      const mode = modeBtn.getAttribute("data-ox-mode");
       if (mode === "practice") navigate("practice", { primary: "combat" });
       else if (mode === "pve") navigate("pve", { primary: "combat" });
       else if (mode === "pvp") navigate("pvp", { primary: "combat" });
@@ -13069,6 +13117,29 @@ function syncOriginBattlesShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginBattlesShell();
   if (!shell) return;
+  const page = Math.max(0, Math.min(ORIGIN_BATTLES_PAGES.length - 1, state.oxBattlesPage || 0));
+  state.oxBattlesPage = page;
+  const modes = $("mfOxModes");
+  if (modes) {
+    modes.innerHTML = (ORIGIN_BATTLES_PAGES[page] || [])
+      .map((m) => {
+        const soon = m.soon ? " is-soon" : "";
+        const soonMark = m.soon ? `<span class="mf-ox-mode__soon">Скоро</span>` : "";
+        return `<button type="button" class="mf-ox-mode${soon}" data-ox-mode="${m.id}"${m.soon ? ' aria-disabled="true"' : ""}>
+          <span class="mf-ox-mode__art-wrap">
+            <img class="mf-ox-mode__art" alt="" src="${m.art}" decoding="async"/>
+            ${soonMark}
+          </span>
+          <strong>${m.title}</strong>
+          <em>${m.body}</em>
+        </button>`;
+      })
+      .join("");
+  }
+  const prev = $("mfOxBattlesPrev");
+  const next = $("mfOxBattlesNext");
+  if (prev) prev.hidden = page <= 0;
+  if (next) next.hidden = page >= ORIGIN_BATTLES_PAGES.length - 1;
   syncOriginDockActive();
   syncOriginTopbar();
 }
