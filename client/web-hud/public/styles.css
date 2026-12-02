@@ -12653,7 +12653,8 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
   object-fit: contain;
   object-position: center bottom;
   border: 2px solid #fff;
-  background: transparent;
+  background: transparent !important; /* beat .stitch-view img dark gradient */
+  min-height: 0 !important;
   box-shadow: none;
 }
 .mf-ox-thumb.is-on img,
@@ -12667,7 +12668,8 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb img {
   border-radius: 0.5rem;
   object-fit: contain;
   object-position: center bottom;
-  background: transparent;
+  background: transparent !important;
+  min-height: 0 !important;
   border: 0;
 }
 html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb.is-locked {
