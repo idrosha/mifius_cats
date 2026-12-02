@@ -25033,98 +25033,137 @@ function saveSettingsState() {
   }
 }
 
+const ORIGIN_SETTINGS_V = "1";
+
+function ensureOriginSettingsShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOxSettingsShell");
+  if (shell && shell.dataset.settingsV !== ORIGIN_SETTINGS_V) {
+    shell.remove();
+    shell = null;
+    $("viewSettings")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewSettings",
+    "mfOxSettingsShell",
+    `
+    <div class="mf-ox-world mf-ox-world--settings">
+      <section class="mf-ox-settings" aria-label="Настройки">
+        <header class="mf-ox-settings__head">
+          <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="Сменить аватар">
+            <img id="mfOxSetAvatarImg" alt="" decoding="async"/>
+          </button>
+          <div class="mf-ox-settings__who">
+            <strong id="mfOxSetName">Хранитель</strong>
+            <em id="mfOxSetTag">#—</em>
+            <div class="mf-ox-settings__nick" id="mfOxSetNickRow" hidden>
+              <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="Никнейм" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetNickSave">OK</button>
+            </div>
+          </div>
+          <div class="mf-ox-settings__lang" role="group" aria-label="Язык">
+            <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="ru">RU</button>
+            <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="en">EN</button>
+          </div>
+        </header>
+
+        <div class="mf-ox-settings__rows">
+          <label class="mf-ox-settings__row">
+            <span>Музыка</span>
+            <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
+            <em id="mfOxSetMusicVal">65%</em>
+          </label>
+          <label class="mf-ox-settings__row">
+            <span>Звуки</span>
+            <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
+            <em id="mfOxSetSfxVal">90%</em>
+          </label>
+          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
+            <span>Свечение рун</span>
+            <i class="mf-ox-switch" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
+            <span>Частицы очага</span>
+            <i class="mf-ox-switch" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
+            <span>Уведомления арены</span>
+            <i class="mf-ox-switch" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="mf-ox-settings__account">
+          <div class="mf-ox-settings__email">
+            <span>Email</span>
+            <strong id="mfOxSetEmail">—</strong>
+          </div>
+          <div class="mf-ox-settings__email-edit">
+            <input id="mfOxSetEmailInput" type="email" placeholder="новый email…" autocomplete="email" />
+            <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">Привязать</button>
+          </div>
+        </div>
+
+        <footer class="mf-ox-settings__foot">
+          <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxSetNick">Никнейм</button>
+          <button type="button" class="mf-ox-btn" id="mfOxSetDone">Готово</button>
+          <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">Выйти</button>
+        </footer>
+      </section>
+    </div>`,
+  );
+  if (shell) shell.dataset.settingsV = ORIGIN_SETTINGS_V;
+  return shell;
+}
+
 function renderSettings() {
   const s = loadSettingsState();
   const root = $("viewSettings");
   if (!root) return;
+  if (originShellReady()) {
+    ensureOriginMobileChrome();
+    ensureOriginSettingsShell();
+  }
+  const shell = $("mfOxSettingsShell");
+  if (!shell) return;
 
-  const fallbackName = state.profile?.name || state.login || "Мяурицио Громоносный";
-  const nameEl = $("settingsKeeperName");
+  const fallbackName = state.profile?.name || state.login || "Хранитель";
+  const nameEl = $("mfOxSetName");
   if (nameEl) nameEl.textContent = s.nickname || fallbackName;
-
-  const tagEl = $("settingsKeeperTag");
-  if (tagEl && state.profile?.playerId) {
-    tagEl.textContent = `#${String(state.profile.playerId).slice(0, 8).toUpperCase()}`;
+  const tagEl = $("mfOxSetTag");
+  if (tagEl) {
+    const pid = state.profile?.playerId || state.session?.userId || "";
+    tagEl.textContent = pid ? `#${String(pid).slice(0, 8).toUpperCase()}` : "#LOCAL";
   }
-
-  const avatarEl = $("settingsAvatarImg");
-  if (avatarEl) {
-    avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
-  }
+  const avatarEl = $("mfOxSetAvatarImg");
+  if (avatarEl) avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
 
   const linkedEmail = state.profile?.linkedEmail || "";
-  const emailEl = $("settingsCurrentEmail");
+  const emailEl = $("mfOxSetEmail");
   if (emailEl) {
-    emailEl.textContent = linkedEmail || s.email || (isMvpBeta() ? (state.locale === "ru" ? "Не привязан" : "Not linked") : DEFAULT_SETTINGS.email);
-  }
-  const emailBadge = $("settingsEmailStatusBadge");
-  if (emailBadge) {
-    emailBadge.textContent = linkedEmail
-      ? t("settings.email.linked", "Привязан для кросс-платформенного входа")
-      : (state.locale === "ru" ? "Привяжите email для переноса прогресса" : "Link email to sync across devices");
+    emailEl.textContent =
+      linkedEmail ||
+      s.email ||
+      (state.locale === "ru" ? "Не привязан" : "Not linked");
   }
 
-  const catsCount = state.profile?.cats?.length || 12;
-  const statCards = $("settingsStatCards");
-  if (statCards) statCards.textContent = `${catsCount} / 12`;
-
-  // Category tabs
-  for (const btn of root.querySelectorAll("[data-settings-tab]")) {
-    const active = btn.getAttribute("data-settings-tab") === s.activeSection;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-selected", active ? "true" : "false");
-  }
-  for (const sec of root.querySelectorAll("[data-settings-section]")) {
-    const match =
-      s.activeSection !== "profile" &&
-      sec.getAttribute("data-settings-section") === s.activeSection;
-    sec.classList.toggle("is-focus-highlight", match);
-  }
-
-  // Toggles
-  for (const el of root.querySelectorAll("[data-setting-toggle]")) {
-    const key = el.getAttribute("data-setting-toggle");
-    const on = !!s[key];
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    const pill = el.classList.contains("mf-toggle-pill")
-      ? el
-      : el.querySelector(".mf-toggle-pill");
-    if (pill) pill.classList.toggle("is-on", on);
-  }
-
-  // 2FA badge
-  const badge2fa = $("settings2faBadge");
-  if (badge2fa) {
-    badge2fa.innerHTML = s.twoFactor
-      ? '<span class="material-symbols-outlined text-[13px]">key</span> Ключ привязан'
-      : '<span class="material-symbols-outlined text-[13px]">key_off</span> Не привязан';
-    badge2fa.classList.toggle("text-secondary", !!s.twoFactor);
-    badge2fa.classList.toggle("text-outline", !s.twoFactor);
-  }
-
-  // Notifications status
-  const netStatus = $("settingsNetStatus");
-  if (netStatus) {
-    const anyOn = s.notifyFarm || s.notifyColosseum;
-    netStatus.textContent = anyOn ? "Активно" : "Отключено";
-    netStatus.classList.toggle("text-secondary", anyOn);
-    netStatus.classList.toggle("text-outline", !anyOn);
-  }
-
-  // Audio sliders
-  const musicEl = $("settingsMusicRange");
-  const sfxEl = $("settingsSfxRange");
+  const musicEl = $("mfOxSetMusic");
+  const sfxEl = $("mfOxSetSfx");
   if (musicEl) musicEl.value = String(s.musicVol);
   if (sfxEl) sfxEl.value = String(s.sfxVol);
-  const musicVal = $("settingsMusicVal");
-  const sfxVal = $("settingsSfxVal");
-  const masterEl = $("settingsAudioMaster");
+  const musicVal = $("mfOxSetMusicVal");
+  const sfxVal = $("mfOxSetSfxVal");
   if (musicVal) musicVal.textContent = `${s.musicVol}%`;
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
-  if (masterEl) {
-    const master = Math.round((Number(s.musicVol) + Number(s.sfxVol)) / 2);
-    masterEl.textContent = `Мастер: ${master}%`;
-  }
+
+  shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
+    const key = btn.getAttribute("data-ox-set-toggle");
+    btn.classList.toggle("is-on", !!s[key]);
+    btn.setAttribute("aria-pressed", s[key] ? "true" : "false");
+  });
+  shell.querySelectorAll("[data-ox-set-lang]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-ox-set-lang") === state.locale);
+  });
+  syncOriginTopbar();
 }
 
 function wireSettings() {
@@ -25132,206 +25171,104 @@ function wireSettings() {
   if (!root || root.dataset.wired === "1") return;
   root.dataset.wired = "1";
 
-  // Category tabs
   root.addEventListener("click", (e) => {
-    const tabBtn = e.target.closest("[data-settings-tab]");
-    if (tabBtn) {
+    if (!originShellReady()) return;
+    const shell = ensureOriginSettingsShell();
+    if (!shell || !shell.contains(e.target)) return;
+
+    if (e.target.closest("#mfOxSetAvatar")) {
       const s = loadSettingsState();
-      s.activeSection = tabBtn.getAttribute("data-settings-tab") || "profile";
+      s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
+      saveSettingsState();
       renderSettings();
-      const target = root.querySelector(`[data-settings-section="${s.activeSection}"]`);
-      if (target && s.activeSection !== "profile") {
-        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
+      return;
+    }
+    const lang = e.target.closest("[data-ox-set-lang]")?.getAttribute("data-ox-set-lang");
+    if (lang) {
+      state.locale = lang;
+      renderAll();
+      return;
+    }
+    const toggle = e.target.closest("[data-ox-set-toggle]")?.getAttribute("data-ox-set-toggle");
+    if (toggle) {
+      const s = loadSettingsState();
+      s[toggle] = !s[toggle];
+      saveSettingsState();
+      renderSettings();
+      return;
+    }
+    if (e.target.closest("#mfOxSetNick")) {
+      const row = $("mfOxSetNickRow");
+      const inp = $("mfOxSetNickInput");
+      if (!row || !inp) return;
+      const show = row.hasAttribute("hidden");
+      if (show) {
+        row.removeAttribute("hidden");
+        inp.value = $("mfOxSetName")?.textContent || "";
+        inp.focus();
+      } else {
+        row.setAttribute("hidden", "");
       }
       return;
     }
-
-    const toggleEl = e.target.closest("[data-setting-toggle]");
-    if (toggleEl) {
-      const key = toggleEl.getAttribute("data-setting-toggle");
-      const s = loadSettingsState();
-      s[key] = !s[key];
-      saveSettingsState();
-      renderSettings();
-    }
-  });
-
-  // Avatar cycle
-  $("btnSettingsAvatar")?.addEventListener("click", () => {
-    const s = loadSettingsState();
-    s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
-    saveSettingsState();
-    renderSettings();
-    toast("Аватар Хранителя обновлён");
-  });
-
-  // Nickname inline edit
-  $("btnSettingsNickname")?.addEventListener("click", () => {
-    const row = $("settingsNicknameRow");
-    const inp = $("settingsNicknameInput");
-    if (!row || !inp) return;
-    row.classList.toggle("hidden");
-    if (!row.classList.contains("hidden")) {
-      inp.value = $("settingsKeeperName")?.textContent || "";
-      inp.focus();
-    }
-  });
-  $("btnSettingsNicknameCancel")?.addEventListener("click", () => {
-    $("settingsNicknameRow")?.classList.add("hidden");
-  });
-  $("btnSettingsNicknameSave")?.addEventListener("click", () => {
-    const val = ($("settingsNicknameInput")?.value || "").trim();
-    if (!val) {
-      toast("Введите никнейм");
-      return;
-    }
-    const s = loadSettingsState();
-    s.nickname = val;
-    saveSettingsState();
-    $("settingsNicknameRow")?.classList.add("hidden");
-    renderSettings();
-    toast(`Никнейм изменён: ${val}`);
-  });
-
-  // Audio sliders
-  const onAudioInput = () => {
-    const s = loadSettingsState();
-    s.musicVol = Number($("settingsMusicRange")?.value ?? 65);
-    s.sfxVol = Number($("settingsSfxRange")?.value ?? 90);
-    saveSettingsState();
-    renderSettings();
-  };
-  $("settingsMusicRange")?.addEventListener("input", onAudioInput);
-  $("settingsSfxRange")?.addEventListener("input", onAudioInput);
-
-  // Reset other sessions
-  $("btnSettingsResetSessions")?.addEventListener("click", () => {
-    toast("Все остальные сеансы завершены");
-  });
-
-  // Email code / cross-client email link (D-066)
-  $("btnSettingsSendEmailCode")?.addEventListener("click", async () => {
-    const inp = $("settingsNewEmail");
-    const email = (inp?.value || "").trim().toLowerCase();
-    if (!email || !email.includes("@")) {
-      toast(state.locale === "ru" ? "Укажите корректный email" : "Enter a valid email");
-      return;
-    }
-    const uid = state.session?.userId || state.profile?.userId;
-    if (uid) {
-      try {
-        const { data } = await api("/api/dev/account/email", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, email }),
-        });
-        if (data?.ok) {
-          if (state.profile) state.profile.linkedEmail = data.linkedEmail;
-        }
-      } catch (err) {
-        toast(err?.message || "Email link error");
+    if (e.target.closest("#mfOxSetNickSave")) {
+      const val = ($("mfOxSetNickInput")?.value || "").trim();
+      if (!val) {
+        toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
         return;
       }
-    }
-    const s = loadSettingsState();
-    s.email = email;
-    saveSettingsState();
-    if (inp) inp.value = "";
-    renderSettings();
-    toast(
-      state.locale === "ru"
-        ? `Email ${email} привязан для кросс-платформенного входа`
-        : `Email ${email} linked for cross-platform sync`,
-    );
-  });
-
-  // Password eye toggle
-  $("btnSettingsPwdEye")?.addEventListener("click", () => {
-    const inp = $("settingsPwdCur");
-    const btn = $("btnSettingsPwdEye");
-    if (!inp || !btn) return;
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    btn.textContent = show ? "visibility_off" : "visibility";
-  });
-
-  // Password strength meter
-  $("settingsPwdNew")?.addEventListener("input", (e) => {
-    const val = e.target.value || "";
-    let score = 0;
-    if (val.length >= 4) score++;
-    if (val.length >= 8) score++;
-    if (/[0-9]/.test(val) && /[A-Za-zА-Яа-я]/.test(val)) score++;
-    if (/[^A-Za-zА-Яа-я0-9]/.test(val) || val.length >= 12) score++;
-    const meter = $("settingsPwdMeter");
-    const label = $("settingsPwdStrength");
-    if (meter) {
-      const bars = meter.children;
-      for (let i = 0; i < bars.length; i++) {
-        bars[i].className =
-          i < score
-            ? `h-full w-1/4 rounded-full ${score >= 3 ? "bg-secondary" : "bg-primary"}`
-            : "h-full w-1/4 rounded-full bg-surface-container-highest";
-      }
-    }
-    if (label) {
-      const names = ["Слабая печать", "Базовая руна", "Крепкий щит", "Сильная защита", "Рунический монолит"];
-      label.textContent = names[score] || names[0];
-    }
-  });
-
-  // Password update
-  $("btnSettingsPwdUpdate")?.addEventListener("click", () => {
-    const p1 = $("settingsPwdNew")?.value || "";
-    const p2 = $("settingsPwdConfirm")?.value || "";
-    if (p1.length < 8) {
-      toast("Новый пароль должен быть не короче 8 символов");
-      return;
-    }
-    if (p1 !== p2) {
-      toast("Пароли не совпадают");
-      return;
-    }
-    if ($("settingsPwdNew")) $("settingsPwdNew").value = "";
-    if ($("settingsPwdConfirm")) $("settingsPwdConfirm").value = "";
-    toast("Магический пароль успешно обновлён");
-  });
-
-  // 2FA setup
-  $("btnSettings2faSetup")?.addEventListener("click", () => {
-    toast("Отсканируйте QR-код в приложении Authenticator (stub)");
-  });
-
-  // Danger zone delete
-  $("btnSettingsDeleteAcc")?.addEventListener("click", () => {
-    toast("Запрос на заморозку аккаунта (14 дней) требует подтверждения по почте");
-  });
-
-  // Bottom actions
-  $("btnSettingsReset")?.addEventListener("click", () => {
-    state.settings = { ...DEFAULT_SETTINGS };
-    saveSettingsState();
-    renderSettings();
-    toast("Настройки сброшены по умолчанию");
-  });
-  $("btnSettingsCancel")?.addEventListener("click", () => {
-    navigate(state.prevTab || "hub");
-  });
-  $("btnSettingsSave")?.addEventListener("click", () => {
-    saveSettingsState();
-    toast("Настройки Хранителя успешно сохранены в свитках!");
-  });
-
-  // Space shortcut on settings view
-  window.addEventListener("keydown", (e) => {
-    if (
-      state.tab === "settings" &&
-      e.code === "Space" &&
-      e.target &&
-      !["INPUT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)
-    ) {
-      e.preventDefault();
+      const s = loadSettingsState();
+      s.nickname = val;
       saveSettingsState();
-      toast("Настройки Хранителя успешно сохранены в свитках!");
+      $("mfOxSetNickRow")?.setAttribute("hidden", "");
+      renderSettings();
+      toast(state.locale === "ru" ? `Никнейм: ${val}` : `Nickname: ${val}`);
+      return;
+    }
+    if (e.target.closest("#mfOxSetEmailSave")) {
+      const inp = $("mfOxSetEmailInput");
+      const email = (inp?.value || "").trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        toast(state.locale === "ru" ? "Укажите корректный email" : "Enter a valid email");
+        return;
+      }
+      const uid = state.session?.userId || state.profile?.userId;
+      if (uid) {
+        api("/api/dev/account/email", {
+          method: "POST",
+          body: JSON.stringify({ userId: uid, email }),
+        })
+          .then(({ data }) => {
+            if (data?.ok && state.profile) state.profile.linkedEmail = data.linkedEmail;
+          })
+          .catch(() => {});
+      }
+      const s = loadSettingsState();
+      s.email = email;
+      saveSettingsState();
+      if (inp) inp.value = "";
+      renderSettings();
+      toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
+      return;
+    }
+    if (e.target.closest("#mfOxSetDone")) {
+      saveSettingsState();
+      navigate(state.prevTab || "hub");
+      return;
+    }
+    if (e.target.closest("#mfOxSetLogout")) {
+      stubLogout();
+    }
+  });
+
+  root.addEventListener("input", (e) => {
+    if (e.target?.id === "mfOxSetMusic" || e.target?.id === "mfOxSetSfx") {
+      const s = loadSettingsState();
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
+      s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
+      saveSettingsState();
+      renderSettings();
     }
   });
 }

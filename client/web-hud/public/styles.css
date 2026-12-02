@@ -12457,8 +12457,15 @@ html.mf-origin-mobile #viewPass.mf-has-origin-shell > main > *:not(#mfOriginPass
 html.mf-origin-mobile #viewBattleHub.mf-has-origin-shell > main > *:not(#mfOriginBattles),
 html.mf-origin-mobile #viewYard.mf-has-origin-shell > main > *:not(#mfOriginPve),
 html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main > *:not(#mfOriginPvp):not(.dojo-load),
-html.mf-origin-mobile #viewNews.mf-has-origin-shell > *:not(#mfOriginHub) {
+html.mf-origin-mobile #viewNews.mf-has-origin-shell > *:not(#mfOriginHub),
+html.mf-origin-mobile #viewSettings.mf-has-origin-shell > *:not(#mfOxSettingsShell) {
   display: none !important;
+}
+html.mf-origin-mobile #viewSettings.mf-has-origin-shell {
+  padding: 0 !important;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
 }
 /* Pass/Shop/Collection Stitch fixed headers already hidden; kill leftover absolute charcoal layers */
 html.mf-origin-mobile #viewPass.mf-has-origin-shell > main,
@@ -17518,4 +17525,215 @@ html.mf-origin-mobile #viewPveVictory #pveVicSlots article {
   margin: 0 !important;
   transform: none !important;
   align-self: stretch !important;
+}
+
+/* ============================================================================
+ * Origin settings — Axie-like compact panel in Mythfel cream chrome
+ * ============================================================================ */
+html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0.35rem 0.55rem 0.45rem;
+  box-sizing: border-box;
+}
+.mf-ox-world--settings {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.mf-ox-settings {
+  width: min(34rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem 0.6rem;
+  border-radius: 0.75rem;
+  border: 3px solid #c9954a;
+  background: rgba(255, 248, 234, 0.97);
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12);
+  color: #2b241c;
+}
+.mf-ox-settings__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+.mf-ox-settings__avatar {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 999px;
+  border: 3px solid #2f6fd6;
+  overflow: hidden;
+  padding: 0;
+  background: #fffaf0;
+  cursor: pointer;
+}
+.mf-ox-settings__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.mf-ox-settings__who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+.mf-ox-settings__who strong {
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.mf-ox-settings__who > em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #7a5a2e;
+}
+.mf-ox-settings__nick {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+.mf-ox-settings__nick input,
+.mf-ox-settings__email-edit input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.7rem;
+  border: 2px solid #d7a35a;
+  border-radius: 0.4rem;
+  background: #fffaf0;
+  color: #2b241c;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+}
+.mf-ox-settings__lang {
+  display: flex;
+  gap: 0.25rem;
+}
+.mf-ox-settings__lang .mf-ox-chip--inline {
+  min-height: 1.55rem !important;
+  min-width: 2.4rem;
+  padding: 0.12rem 0.35rem !important;
+  font-size: 0.68rem !important;
+}
+.mf-ox-settings__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.mf-ox-settings__row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.28rem 0.45rem;
+  border-radius: 0.45rem;
+  border: 2px solid rgba(215, 163, 90, 0.55);
+  background: #fffaf0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.mf-ox-settings__row > span {
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.mf-ox-settings__row > em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #7a5a2e;
+  min-width: 2.4rem;
+  text-align: right;
+}
+.mf-ox-settings__row input[type="range"] {
+  width: 100%;
+  accent-color: #2f6fd6;
+}
+.mf-ox-settings__toggle {
+  grid-template-columns: 1fr auto;
+  cursor: pointer;
+}
+.mf-ox-switch {
+  width: 2.4rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #d7c4a0;
+  border: 2px solid #c9954a;
+  position: relative;
+  display: inline-block;
+}
+.mf-ox-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.mf-ox-settings__toggle.is-on {
+  border-color: #2f6fd6;
+}
+.mf-ox-settings__toggle.is-on .mf-ox-switch {
+  background: linear-gradient(180deg, #89d98c, #3d8f4a);
+  border-color: #2f6a38;
+}
+.mf-ox-settings__toggle.is-on .mf-ox-switch::after {
+  transform: translateX(1rem);
+  background: #fff;
+}
+.mf-ox-settings__account {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 0.45rem;
+  border: 2px solid rgba(215, 163, 90, 0.55);
+  background: linear-gradient(180deg, #fffaf0, #f3e6c8);
+}
+.mf-ox-settings__email {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.mf-ox-settings__email strong {
+  font-weight: 700;
+  color: #7a5a2e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mf-ox-settings__email-edit {
+  display: flex;
+  gap: 0.3rem;
+}
+.mf-ox-settings__foot {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 0.35rem;
+}
+.mf-ox-settings__foot .mf-ox-btn {
+  min-height: 2.2rem;
+  font-size: 0.78rem;
+  border-radius: 0.55rem;
 }
