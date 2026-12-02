@@ -12523,21 +12523,27 @@ function syncOriginTeamShell() {
   syncOriginTopbar();
 }
 
+const ORIGIN_PRACTICE_V = "2";
 function ensureOriginPracticeShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginPractice");
+  if (shell && shell.dataset.pracV !== ORIGIN_PRACTICE_V) {
+    shell.remove();
+    shell = null;
+    $("viewPractice")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewPractice",
     "mfOriginPractice",
     `
     <div class="mf-ox-world mf-ox-world--practice">
-      <header class="mf-ox-banner"><strong>Практика</strong><span id="mfOxPracFill">0 / 3</span></header>
       <section class="mf-ox-panel mf-ox-vs mf-ox-vs--row">
         <div id="mfOxPracAllies" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
         <div class="mf-ox-vs__mid"><b>VS</b><em>3v3</em></div>
         <div id="mfOxPracFoes" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
       </section>
       <section class="mf-ox-panel mf-ox-panel--roster">
-        <div class="mf-ox-panel__head"><span>Котики</span><span>18 · тап = в отряд</span></div>
+        <div class="mf-ox-panel__head"><span>Котики</span><span id="mfOxPracFill">0 / 3 · тап = в отряд</span></div>
         <div id="mfOxPracRoster" class="mf-ox-roster"></div>
       </section>
       <div class="mf-ox-cta-row">
@@ -12546,6 +12552,7 @@ function ensureOriginPracticeShell() {
       </div>
     </div>`,
   );
+  if (shell) shell.dataset.pracV = ORIGIN_PRACTICE_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -12591,7 +12598,7 @@ function syncOriginPracticeShell() {
   const squad = state.practiceSquad || [];
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const fill = $("mfOxPracFill");
-  if (fill) fill.textContent = `${heroes.length} / 3`;
+  if (fill) fill.textContent = `${heroes.length} / 3 · тап = в отряд`;
   const start = $("mfOxPracStart");
   if (start) {
     const ready = heroes.length === 3;
@@ -12605,15 +12612,15 @@ function syncOriginPracticeShell() {
       if (!h) {
         return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
       }
-      const art = catHeroBattleArt(h.templateId) || catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
-      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? `<img alt="" src="${art}"/>` : ""}<em>${h.short}</em></button>`;
+      const art = catHeroBattleArt(h.templateId) || catHeroArt(h.templateId) || catHeroThumb(h.templateId) || "";
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em></button>`;
     }).join("");
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
     foes.innerHTML = ORIGIN_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
-      return `<div class="mf-ox-mini">${art ? `<img alt="" src="${art}"/>` : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
@@ -12622,9 +12629,10 @@ function syncOriginPracticeShell() {
       const h = practiceHeroByKey(key);
       if (!h) return "";
       const on = squad.includes(h.templateId);
-      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
-      return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
-        ${art ? `<img alt="" src="${art}"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+      // Full plate + CSS crop → head/shoulders avatar filling the cell.
+      const art = catHeroArt(h.templateId) || catHeroThumb(h.templateId) || "";
+      return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
+        ${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
       </button>`;
     }).join("");
   }
@@ -13001,7 +13009,7 @@ function syncOriginPveShell() {
       .map((s, i) => {
         const on = state.selectedStageId === s.id;
         const sk = stageKey[i] || "entrance";
-        const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp`;
+        const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
         const bossArt =
           i === 2
             ? (chapterBossArt[ch] || "")
@@ -20047,19 +20055,19 @@ const PVE_LOAD_CHAPTERS = {
     stages: {
       // Enemy names = D-051 wave layouts (must match content/stages/mythmir_*).
       entrance: {
-        art: "/stitch-assets/pve-fight/ch1-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch1-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пёс-задира", "Пёс-задира", "Пёс-задира"],
         tip: "Этап 1/3 · Три бойца Железной Цитадели",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch1-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch1-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пёс-щитоносец", "Пёс-лучник", "Пёс-лучник"],
         tip: "Этап 2/3 · Танк + два лучника",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch1-boss.webp",
+        art: "/stitch-assets/pve-fight/ch1-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ПИТБОСС СОЛО)",
         enemies: ["Барон Гав"],
         tip: "Этап 3/3 · Соло Барон Гав · пробитие брони (D-042)",
@@ -20084,19 +20092,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch2-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch2-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Волк-лучник", "Шаман инея", "Волк-лучник"],
         tip: "Этап 1/3 · Лучник · хил · лучник",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch2-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch2-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Волк-лучник", "Волк-лучник", "Волк-лучник"],
         tip: "Этап 2/3 · Три лучника (center + taunt)",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch2-boss.webp",
+        art: "/stitch-assets/pve-fight/ch2-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ХИЛ · БОСС · ХИЛ)",
         enemies: ["Шаман инея", "Лютый Клык", "Шаман инея"],
         tip: "Этап 3/3 · Босс прыгает в тыл · сначала хилы, танк держит (D-042)",
@@ -20121,19 +20129,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch3-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch3-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пёс-углежуй", "Алый щитоносец", "Пёс-углежуй"],
         tip: "Этап 1/3 · Боец · танк · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch3-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch3-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пёс-искромёт", "Алый щитоносец", "Пёс-искромёт"],
         tip: "Этап 2/3 · Убийца · танк · убийца",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch3-boss.webp",
+        art: "/stitch-assets/pve-fight/ch3-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
         enemies: ["Алый щитоносец", "Алый Вожак", "Алый щитоносец"],
         tip: "Этап 3/3 · Снимите одного танка, чтобы добраться до вожака (D-042)",
@@ -20158,19 +20166,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch4-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch4-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 1/3 · Боец · убийца · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch4-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch4-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 2/3 · Боец · убийца · боец (сильнее)",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch4-boss.webp",
+        art: "/stitch-assets/pve-fight/ch4-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (УБИЙЦЫ + НЕКРО)",
         enemies: ["Ядовитый коготь", "Некропёс Мор", "Ядовитый коготь"],
         tip: "Этап 3/3 · Яд стекается · после убийц некро бьёт тыл (D-043)",
@@ -20196,19 +20204,19 @@ const PVE_LOAD_CHAPTERS = {
     stages: {
       // Andrew order: graveyard → ghost gallery → spectral crypt (cel remakes).
       entrance: {
-        art: "/stitch-assets/pve-fight/ch5-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch5-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Могильный страж", "Клинок душ", "Блуждающий огонёк"],
         tip: "Этап 1/3 · Танк · боец · хил",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch5-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch5-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Клинок душ", "Блуждающий огонёк", "Клинок душ"],
         tip: "Этап 2/3 · Боец · хил · боец",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch5-boss.webp",
+        art: "/stitch-assets/pve-fight/ch5-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ХИЛ)",
         enemies: ["Могильный страж", "Фантом Гул", "Блуждающий огонёк"],
         tip: "Этап 3/3 · Танк спереди, рубящий босс, хил сзади (D-042)",
@@ -20282,7 +20290,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
   const st = pveNormalizeStage(stage);
   const art =
     data.stages?.[st]?.art ||
-    `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp`;
+    `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp?v=cel25`;
   // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
   return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
 }
