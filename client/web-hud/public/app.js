@@ -12624,7 +12624,7 @@ function syncOriginTeamShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PRACTICE_V = "2";
+const ORIGIN_PRACTICE_V = "3";
 function ensureOriginPracticeShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPractice");
@@ -12644,11 +12644,11 @@ function ensureOriginPracticeShell() {
         <div id="mfOxPracFoes" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
       </section>
       <section class="mf-ox-panel mf-ox-panel--roster">
-        <div class="mf-ox-panel__head"><span>Котики</span><span id="mfOxPracFill">0 / 3 · тап = в отряд</span></div>
-        <div id="mfOxPracRoster" class="mf-ox-roster"></div>
+        <div id="mfOxPracRoster" class="mf-ox-roster" aria-label="Котики"></div>
       </section>
       <div class="mf-ox-cta-row">
         <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-prac="autopick">Автоподбор</button>
+        <span id="mfOxPracFill" class="mf-ox-prac-fill">0 / 3</span>
         <button type="button" class="mf-ox-btn" id="mfOxPracStart">Начать бой</button>
       </div>
     </div>`,
@@ -12699,7 +12699,7 @@ function syncOriginPracticeShell() {
   const squad = state.practiceSquad || [];
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const fill = $("mfOxPracFill");
-  if (fill) fill.textContent = `${heroes.length} / 3 · тап = в отряд`;
+  if (fill) fill.textContent = `${heroes.length} / 3`;
   const start = $("mfOxPracStart");
   if (start) {
     const ready = heroes.length === 3;
