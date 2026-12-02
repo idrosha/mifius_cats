@@ -12838,16 +12838,14 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
   const r = reward || {};
   const elite = track === "elite";
   const gated = !!needsElite;
+  const status = claimed
+    ? `<span class="mf-ox-owned">✓</span>`
+    : canClaim && !gated
+      ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="${track}" data-ox-pass-day="${day}">Забрать</button>`
+      : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`;
   return `<div class="mf-ox-pass-cell${elite ? " is-elite" : ""}${current ? " is-on" : ""}${locked || gated ? " is-locked" : ""}" data-ox-pass-day="${day}" data-ox-pass-track="${track}">
-    ${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}
-    <em>${r.name || "Награда"}</em>
-    ${
-      claimed
-        ? `<span class="mf-ox-owned">✓</span>`
-        : canClaim && !gated
-          ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="${track}" data-ox-pass-day="${day}">Забрать</button>`
-          : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`
-    }
+    <div class="mf-ox-pass-cell__art">${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}</div>
+    <div class="mf-ox-pass-cell__meta"><em>${r.name || "Награда"}</em>${status}</div>
   </div>`;
 }
 
