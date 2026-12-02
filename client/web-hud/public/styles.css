@@ -16444,3 +16444,99 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
   flex: 0 0 auto !important;
   height: auto !important;
 }
+
+/* D-079b · victory full-bleed: kill Origin chrome pad + stretch blocks edge-to-edge */
+html.mf-origin-mobile:has(#viewPveVictory:not(.hidden)) #app,
+html.mf-origin-mobile:has(#viewVictoryHall:not(.hidden)) #app,
+html.mf-origin-mobile:has(#viewPvpVictory:not(.hidden)) #app {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+}
+
+html.mf-origin-mobile #viewPveVictory .mf-vic.pve-vic,
+html.mf-origin-mobile #viewVictoryHall .mf-vic,
+html.mf-origin-mobile #viewPvpVictory .mf-vic {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-content: stretch !important;
+  justify-items: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0.35rem 0.45rem 0.4rem !important;
+  box-sizing: border-box !important;
+}
+
+html.mf-origin-mobile #viewPveVictory .mf-vic__head,
+html.mf-origin-mobile #viewPveVictory .pve-vic-head,
+html.mf-origin-mobile #viewPveVictory .mf-vic__squad,
+html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
+html.mf-origin-mobile #viewPveVictory .mf-vic__foot,
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__head,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__squad,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__foot,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__head,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__squad,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__foot {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-self: stretch !important;
+  box-sizing: border-box !important;
+}
+
+html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
+html.mf-origin-mobile #viewPveVictory .mf-vic__squad,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__squad,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
+  margin-top: 0.3rem !important;
+  margin-bottom: 0.3rem !important;
+  align-content: stretch !important;
+}
+
+html.mf-origin-mobile #viewPveVictory .mf-vic__foot,
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__foot,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__foot {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+  gap: 0.45rem !important;
+  align-items: center !important;
+}
+
+html.mf-origin-mobile #viewPveVictory .mf-vic__actions,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__actions,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__actions {
+  width: 100% !important;
+}
+
+/* D-079b · stretch cards to fill squad row; keep bg out of grid flow */
+html.mf-origin-mobile #viewPveVictory .mf-vic__bg,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__bg,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  grid-area: unset !important;
+  pointer-events: none !important;
+}
+html.mf-origin-mobile #viewPveVictory .mf-vic__squad,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__squad,
+html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
+  align-items: stretch !important;
+  min-height: 0 !important;
+}
+html.mf-origin-mobile #viewPveVictory .mf-vic-card,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card {
+  height: 100% !important;
+  min-height: 5.6rem !important;
+  align-content: center !important;
+}
