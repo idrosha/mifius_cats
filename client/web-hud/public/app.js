@@ -10130,21 +10130,21 @@ const CAT_HERO_ART = {
   shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14",
   shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=cel14",
   shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=cel14",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=cel14",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=cel28",
   shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.webp?v=cel14",
   shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.webp?v=cel14",
   shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.webp?v=cel14",
   shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.webp?v=cel14",
   shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.webp?v=cel14",
-  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=cel14",
+  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=cel28",
   shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=cel14",
   shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=cel14",
   shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=cel14",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel14",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel28",
   shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=cel14",
   starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel14",
   starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel14",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel28",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
@@ -10155,21 +10155,21 @@ const CAT_HERO_BATTLE_ART = {
   shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14",
   shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=cel14",
   shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=cel14",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=cel14",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=cel28",
   shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.webp?v=cel14",
   shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.webp?v=cel14",
   shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.webp?v=cel14",
   shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.webp?v=cel14",
   shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.webp?v=cel14",
-  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=cel14",
+  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=cel28",
   shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=cel14",
   shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=cel14",
   shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=cel14",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel14",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel28",
   shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=cel14",
   starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel14",
   starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel14",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel28",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
   bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
   bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
@@ -10243,7 +10243,7 @@ function catHeroThumb(templateId) {
   // thumbs/ regenerated from cel plates — bust stale tavern icons
   return full
     .replace("/cat-heroes/", "/cat-heroes/thumbs/")
-    .replace(/\?v=[^&]*/, "?v=cel14");
+    .replace(/\?v=[^&]*/, "?v=cel28");
 }
 
 /** No-background sprite for live battle boards only (D-037). */
