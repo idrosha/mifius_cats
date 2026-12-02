@@ -12721,35 +12721,40 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
   color: #6b4a22;
 }
 .mf-ox-panel__head--roster {
-  gap: 0.35rem;
-  flex-wrap: wrap;
+  gap: 0.3rem;
+  flex-wrap: nowrap;
 }
 .mf-ox-panel__head--roster > span:first-child {
   flex: 0 0 auto;
 }
 .mf-ox-panel__head--roster > #mfOxTeamRosterCount {
   flex: 0 0 auto;
-  margin-left: auto;
 }
 .mf-ox-role-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  flex-wrap: nowrap;
+  gap: 0.2rem;
   flex: 1 1 auto;
-  justify-content: center;
+  justify-content: flex-end;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mf-ox-role-filters::-webkit-scrollbar {
+  display: none;
 }
 .mf-ox-role-chip {
   border: 1.5px solid #d7a35a;
   background: #fff8ea;
   color: #6b4a22;
   border-radius: 999px;
-  padding: 0.18rem 0.5rem;
-  font-size: 0.62rem;
+  padding: 0.12rem 0.42rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   cursor: pointer;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 .mf-ox-role-chip.is-on {
   background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
