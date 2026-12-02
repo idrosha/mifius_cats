@@ -16598,7 +16598,7 @@ function renderPveVictory() {
   });
   const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
   if (bg) {
-    bg.setAttribute("src", "/stitch-assets/fight-arenas/pve.webp?v=ox2");
+    bg.setAttribute("src", `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`);
     bg.removeAttribute("data-mf-src");
   }
   bindPveVictory();
@@ -17754,7 +17754,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel29";
+const STITCH_ASSET_V = "cel30";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -18536,10 +18536,10 @@ const SCREEN_BG = {
   raidLoad: `/stitch-assets/modes/raid-lair-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoad: `/stitch-assets/pvp-battles/load-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
-  pveVictory: `/stitch-assets/pve-victory/bg.webp?v=${STITCH_ASSET_V}`,
-  victoryHall: `/stitch-ref/e608/victory_hall.webp?v=${STITCH_ASSET_V}`,
+  pveVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
+  victoryHall: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=cel29`,
-  pvpVictory: `/stitch-assets/pvp-battles/victory-hall.webp?v=${STITCH_ASSET_V}`,
+  pvpVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   resultWin: `/stitch-assets/result-win/bg.webp?v=${STITCH_ASSET_V}`,
 };
 
