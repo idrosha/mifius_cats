@@ -11403,7 +11403,7 @@ html, body {
 
 /* Touch hit-area floor on coarse-pointer tablets & phones */
 @media (pointer: coarse) {
-  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]):not(.mf-ox-role-chip),
+  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]):not(.mf-ox-role-chip):not(.mf-ax-thumb),
   .stitch-view a.mythfel-portal,
   .stitch-view [role="button"] {
     min-height: 36px;
@@ -12217,7 +12217,10 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   background:
     radial-gradient(ellipse at 50% 70%, rgba(255, 255, 255, 0.35), transparent 55%),
     linear-gradient(180deg, rgba(143, 211, 240, 0.35) 0%, rgba(183, 228, 166, 0.55) 100%);
+  border: 3px solid #c9954a;
   border-radius: 0.85rem;
+  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
+  box-sizing: border-box;
 }
 .mf-ax-home__ground {
   position: absolute;
@@ -12288,11 +12291,10 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
 }
 .mf-ax-home__thumbs {
   flex: 0 0 auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.45rem;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.28rem;
+  padding: 0.35rem 0.4rem;
   background: rgba(255, 248, 234, 0.94);
   border: 3px solid #c9954a;
   border-radius: 0.85rem;
@@ -12301,25 +12303,27 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
 }
 .mf-ax-thumb {
   position: relative;
-  width: 2.85rem;
-  height: 2.85rem;
-  border-radius: 999px;
-  border: 3px solid #fff;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  min-height: 0;
+  border-radius: 0.4rem;
+  border: 2px solid #d7a35a;
   background: #fff8ea;
-  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.16);
-  overflow: visible;
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
+  overflow: hidden;
   padding: 0;
-  flex: 0 0 auto;
 }
 .mf-ax-thumb.is-on {
   border-color: #2f6fd6;
-  box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.35), 0 2px 0 rgba(80, 48, 16, 0.16);
+  box-shadow: 0 0 0 2px rgba(47, 111, 214, 0.4), 0 2px 0 rgba(80, 48, 16, 0.12);
 }
 .mf-ax-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  border-radius: 0.28rem;
 }
 .mf-ax-home__parts {
   flex: 0 0 auto;
@@ -14681,17 +14685,12 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__world {
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__thumbs {
   grid-column: 1 / -1;
   grid-row: 1;
-  justify-content: flex-start;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 0.28rem;
-  padding: 0.28rem 0.4rem;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  overflow: visible;
+  gap: 0.22rem;
+  padding: 0.28rem 0.35rem;
   position: relative;
   z-index: 4; /* above stage art if anything still overflows */
-  scrollbar-width: none;
-}
-html.mf-origin-mobile.mf-origin-land .mf-ax-home__thumbs::-webkit-scrollbar {
-  display: none;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage {
   grid-column: 1;
@@ -14741,7 +14740,7 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
 }
 .mf-ax-thumb.is-locked img {
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 0.28rem;
 }
 .mf-ax-home__banner { display: none !important; } /* name lives on stage nameplate */
 .mf-ax-home__nameplate {
@@ -14778,10 +14777,6 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
   font-weight: 700;
   color: #5a4020;
   opacity: 1;
-}
-.mf-ax-thumb {
-  width: 2.35rem;
-  height: 2.35rem;
 }
 
 /* Бои: 3 mode cards across — full width + art */
