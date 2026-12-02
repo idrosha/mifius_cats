@@ -12429,9 +12429,8 @@ function ensureOriginElvenRosterOwned() {
   if (!state.profile) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   for (const tid of HERO_CHEST_POOL) {
-    const have = state.profile.cats.some(
-      (c) => c.templateId === tid || deckShopTemplate(c.templateId) === tid,
-    );
+    // Exact shop_* only — starter_* twins must not block the 18 commons (D-077).
+    const have = state.profile.cats.some((c) => c.templateId === tid);
     if (!have) grantShopHero(tid, { silent: true });
   }
 }
