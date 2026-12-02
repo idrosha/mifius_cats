@@ -1235,9 +1235,23 @@ body.mythfel-login .mythfel-settings-btn {
 #viewPracticeFight .mf-battle-unit--cutout[data-role="tank"],
 #viewPvpFight .mf-battle-unit--cutout[data-role="tank"],
 #viewBattle .mf-battle-unit--cutout[data-role="tank"],
-#viewRaidBattle .mf-battle-unit--cutout[data-role="tank"] {
+#viewRaidBattle .mf-battle-unit--cutout[data-role="tank"],
+#viewPracticeFight .mf-battle-unit--cutout[data-role="pitboss"],
+#viewPvpFight .mf-battle-unit--cutout[data-role="pitboss"],
+#viewBattle .mf-battle-unit--cutout[data-role="pitboss"],
+#viewRaidBattle .mf-battle-unit--cutout[data-role="pitboss"] {
   --mf-role-h: 1.32;
   --mf-role-w: 1.22;
+}
+/* D-085: cats were gloomier than cel monsters — lift battle cutouts to match. */
+img.mf-battle-cutout--cat,
+#viewPracticeFight img.mf-battle-cutout--cat,
+#viewPvpFight img.mf-battle-cutout--cat,
+#viewBattle img.mf-battle-cutout--cat,
+#viewRaidBattle img.mf-battle-cutout--cat,
+html.mf-in-live-fight #viewPracticeFight #pfAllies img.mf-battle-cutout--cat,
+html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
+  filter: brightness(1.14) saturate(1.2) contrast(1.06) !important;
 }
 /* Practice / Mythmir board: unify ally + enemy wells (cats, soldiers, bosses, dummies). */
 #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
@@ -16074,14 +16088,18 @@ html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-
   html.mf-in-live-fight #viewPvpFight .pv-foot {
     --mf-hand-h: clamp(7rem, 26vh, 11rem) !important;
   }
+  /* D-085: match later board pass (9.4 / 11) — keep allies+enemies identical. */
   html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
-  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout {
-    width: calc(7.5rem * var(--mf-role-w, 1)) !important;
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+    width: calc(9.4rem * var(--mf-role-w, 1)) !important;
   }
   html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
   html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
-  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full {
-    height: calc(8.75rem * var(--mf-role-h, 1)) !important;
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame {
+    height: calc(11rem * var(--mf-role-h, 1)) !important;
   }
 }
 
@@ -16627,17 +16645,12 @@ html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .
     drop-shadow(0 0 2px rgba(0, 0, 0, 0.9))
     drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)) !important;
 }
+/* D-085: monster punch filter — cats get their own lift via .mf-battle-cutout--cat */
 html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout,
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout {
-  filter: brightness(1.18) contrast(1.22) saturate(1.12) !important;
+  filter: brightness(1.12) contrast(1.12) saturate(1.1) !important;
 }
-html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
-  width: calc(6.4rem * var(--mf-role-w, 1)) !important;
-}
-html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
-html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame {
-  height: calc(7.4rem * var(--mf-role-h, 1)) !important;
-}
+/* (removed enemy-only larger wells — shared role ladder at §live-fight board sizes) */
 
 /* PvP top also floats on board (no second plate) */
 html.mf-in-live-fight #viewPvpFight .pv-top,
@@ -18968,33 +18981,4 @@ html.mf-in-live-fight #viewPvpFight .pv-side > h2,
 html.mf-origin-mobile #viewPvpFight .pv-side > h2 {
   display: none !important;
 }
-/* Cats a bit smaller than foe wells so 3v3 reads even (art fills wells denser than monsters). */
-html.mf-in-live-fight #viewPracticeFight #pfAllies [data-slot].mf-battle-unit--cutout {
-  width: calc(6.55rem * var(--mf-role-w, 1)) !important;
-}
-html.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .relative.w-full,
-html.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .mf-unit-frame {
-  height: calc(7.55rem * var(--mf-role-h, 1)) !important;
-}
-html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfAllies [data-slot].mf-battle-unit--cutout {
-  width: calc(6.95rem * var(--mf-role-w, 1)) !important;
-}
-html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .relative.w-full,
-html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .mf-unit-frame {
-  height: calc(8.1rem * var(--mf-role-h, 1)) !important;
-}
-@media (min-height: 500px) {
-  html.mf-in-live-fight #viewPracticeFight #pfAllies [data-slot].mf-battle-unit--cutout {
-    width: calc(7.55rem * var(--mf-role-w, 1)) !important;
-  }
-  html.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .relative.w-full,
-  html.mf-in-live-fight #viewPracticeFight #pfAllies .mf-battle-unit--cutout .mf-unit-frame {
-    height: calc(8.75rem * var(--mf-role-h, 1)) !important;
-  }
-}
-html.mf-in-live-fight #viewPvpFight .pv-side.is-ally .pv-units li {
-  width: calc(6.2rem * var(--mf-role-w, 1)) !important;
-}
-html.mf-in-live-fight #viewPvpFight .pv-side.is-ally .mf-battle-unit--cutout .mf-unit-frame {
-  height: calc(7.15rem * var(--mf-role-h, 1)) !important;
-}
+/* D-085: cats and monsters share one role well — do not shrink #pfAllies separately. */

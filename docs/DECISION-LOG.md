@@ -29,6 +29,25 @@ Bot opponent = three distinct shop cats: front `tank|fighter`, mid any of `fight
 ### Consequences
 Player recommended preset stays §3 (`tank + DPS + support`). Bot-only composition can omit pure tank or pure support.
 
+## D-085 · 2026-12-03 · Bright cats + shared role silhouette + ch2 wolf cel
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** docs/FULL-SPEC.md §6 · D-048 / D-047
+- **Owner:** Andrew · web-hud / art
+- **Patches:** cat-heroes portraits+battle brightened (`?v=cel29`); CSS lift `.mf-battle-cutout--cat`; `data-role` on practice/PvP/yard units; ch2 wolves → cel2 faceleft (`?v=cel2`)
+
+### Context
+Cats read gloomier than new cel monsters; board sizes drifted (missing `data-role`); Andrew wants ch2 wolves cartoon too.
+
+### Decision
+1. Lift cat hero art (file modulate + CSS brightness/saturation on battle cutouts).
+2. Paint `data-role` on live cutout cards (pitboss → tank well) so cats and monsters share D-048 silhouette ladder.
+3. Remake ch2 ice wolves to cel2 facing left; leave dungeon/raid plates alone.
+
+### Consequences
+All Mythmir ch1–5 soldiers use cel2. Size parity depends on role attribute — keep setting `dataset.role` on new board painters.
+
 ## D-084 · 2026-12-03 · Origin breeding interactive local stub (no Soon veil)
 
 - **Status:** Accepted

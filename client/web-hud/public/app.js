@@ -4300,7 +4300,7 @@ function renderDungeonTeamPicker() {
         if (!c) return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -4414,7 +4414,7 @@ function renderDungeonSquadStrip() {
     const role = c && typeof homeCatRole === "function" ? homeCatRole(c) : "";
     const art = c
       ? (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-        `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14`
+        `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
     const lvl = c?.level != null ? c.level : "—";
@@ -5605,7 +5605,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14" : "";
+    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -5685,7 +5685,7 @@ function renderPveYardTeamPicker() {
         }
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -6446,7 +6446,7 @@ function formationDisplayForTemplate(tid, fallbackName) {
   const art =
     (typeof catHeroArt === "function" && catHeroArt(tid)) ||
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel14`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel29`;
   return {
     name: hero?.short || fallbackName || tid,
     role,
@@ -7314,7 +7314,7 @@ function raidBattleRoleBadge(s) {
 function raidBattleCatArt(tid) {
   if (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[tid]) return CAT_HERO_BATTLE_ART[tid];
   if (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) return CAT_HERO_ART[tid];
-  return "/stitch-assets/cat-heroes/tank-fire.webp?v=cel14";
+  return "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29";
 }
 
 /** Stitch legion-12 battle board: columns L→R = тыл → даль → штурм → авангард. */
@@ -7760,7 +7760,7 @@ function renderRaidFormationEditor() {
   const v = validateRaidComposition();
   const artFor = (tid) =>
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel14`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel29`;
   lanes.innerHTML = "";
   const tip = document.createElement("p");
   tip.className = "meta formation-tip";
@@ -10163,52 +10163,52 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel14",
-  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=cel14",
-  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=cel14",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14",
-  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=cel14",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=cel14",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=cel28",
-  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.webp?v=cel14",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.webp?v=cel14",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.webp?v=cel14",
-  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.webp?v=cel14",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.webp?v=cel14",
-  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=cel28",
-  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=cel14",
-  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=cel14",
-  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=cel14",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel28",
-  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=cel14",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel14",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel28",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29",
+  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=cel29",
+  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=cel29",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=cel29",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=cel29",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=cel29",
+  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.webp?v=cel29",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.webp?v=cel29",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.webp?v=cel29",
+  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.webp?v=cel29",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.webp?v=cel29",
+  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=cel29",
+  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=cel29",
+  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=cel29",
+  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=cel29",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel29",
+  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=cel29",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel29",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel14",
-  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=cel14",
-  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=cel14",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14",
-  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=cel14",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=cel14",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=cel28",
-  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.webp?v=cel14",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.webp?v=cel14",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.webp?v=cel14",
-  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.webp?v=cel14",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.webp?v=cel14",
-  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=cel28",
-  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=cel14",
-  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=cel14",
-  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=cel14",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel28",
-  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=cel14",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel14",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel28",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel29",
+  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=cel29",
+  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=cel29",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
+  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=cel29",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=cel29",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=cel29",
+  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.webp?v=cel29",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.webp?v=cel29",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.webp?v=cel29",
+  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.webp?v=cel29",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.webp?v=cel29",
+  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=cel29",
+  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=cel29",
+  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=cel29",
+  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=cel29",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel29",
+  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=cel29",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel29",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel29",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
   bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
   bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
@@ -10282,7 +10282,7 @@ function catHeroThumb(templateId) {
   // thumbs/ regenerated from cel plates — bust stale tavern icons
   return full
     .replace("/cat-heroes/", "/cat-heroes/thumbs/")
-    .replace(/\?v=[^&]*/, "?v=cel28");
+    .replace(/\?v=[^&]*/, "?v=cel29");
 }
 
 /** No-background sprite for live battle boards only (D-037). */
@@ -10330,7 +10330,7 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // Ch1 iron dogs — cel2 cutouts authored face LEFT (D-047). Ch2 wolves untouched.
+    // Ch1 iron dogs — cel2 cutouts authored face LEFT (D-047).
     tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel2"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — ch3 scarlet look.
     fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel2"],
@@ -10339,11 +10339,12 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel2"],
   },
   wolves: {
-    // Ch2 ice wolves — leave as-is (Andrew: except chapter 2).
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=df1"],
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=df1"],
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=df1"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=df1"],
+    // Ch2 ice wolves — cel2 bright cartoon, face LEFT (D-085).
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel2"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   red_dogs: {
     // Ch3 scarlet kennel — cel2 crimson armor / fire blades, face LEFT.
@@ -17304,7 +17305,7 @@ function victoryCatCards() {
     const art =
       catHeroBattleArt(hero.templateId) ||
       catHeroArt(hero.templateId) ||
-      "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14";
+      "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
     const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
     const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
     const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
@@ -17396,7 +17397,7 @@ function victoryEnemyShowcaseCards() {
       catHeroArt(tid) ||
       (PRACTICE_DUMMY_ART_FALLBACKS[tid] || [])[0] ||
       battleUnitArt(u) ||
-      "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14";
+      "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29";
     const roleRu = CAT_ROLE_RU[u.role] || u.role || "ГЕРОЙ";
     return {
       id: tid || u.id,
@@ -17742,7 +17743,7 @@ function renderPvpVictory() {
         const art =
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
-          "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14";
+          "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
         const mvp = idx === 1;
         const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
         return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
@@ -18107,10 +18108,18 @@ function unitCard(u, side) {
   const elRu = CAT_ELEMENT_RU[u.element] || u.element || "";
   const desiredFace = desiredSpriteFace(u);
   const tidArt = unitTemplateId(u);
+  const roleKey = String(u.role || "").toLowerCase();
+  d.dataset.role =
+    roleKey === "pitboss" || String(tidArt).includes("pitboss") ? "tank" : roleKey || "fighter";
   const artFallback = (PRACTICE_DUMMY_ART_FALLBACKS[tidArt] || [])[0] || art;
+  const cutKind = /monsters\/battle/.test(art || "")
+    ? " mf-battle-cutout--monster"
+    : /cat-heroes/.test(art || "")
+      ? " mf-battle-cutout--cat"
+      : "";
   const cutout = art
     ? spriteFaceHtml(
-        `<img alt="" class="mf-battle-cutout${u.alive ? "" : " mf-unit-dim"}" src="${art}" onerror="this.onerror=null;this.src='${artFallback}'"/>`,
+        `<img alt="" class="mf-battle-cutout${cutKind}${u.alive ? "" : " mf-unit-dim"}" src="${art}" onerror="this.onerror=null;this.src='${artFallback}'"/>`,
         { artSrc: art, desiredFace }
       )
     : "";
@@ -19835,6 +19844,12 @@ function renderPracticeFight() {
       if (img) {
         img.classList.add("mf-battle-cutout");
         card.classList.add("mf-battle-unit--cutout");
+        // D-048: same role wells for cats + monsters (pitboss → tank silhouette).
+        const roleKey = String(u.role || "").toLowerCase();
+        card.dataset.role =
+          roleKey === "pitboss" || String(tid).includes("pitboss") ? "tank" : roleKey || card.dataset.role || "fighter";
+        img.classList.toggle("mf-battle-cutout--cat", /cat-heroes/.test(art || ""));
+        img.classList.toggle("mf-battle-cutout--monster", /monsters\/battle/.test(art || ""));
         const face = applySpriteFacing(img, {
           artSrc: art || img.getAttribute("src"),
           desiredFace: boardFace,
@@ -20061,16 +20076,19 @@ function playHandCardByHotkey(slotIndex) {
 function pvpUnitCard(u, foe, cleansedIds = []) {
   const li = document.createElement("li");
   const role = CAT_ROLE_RU[u.role] || u.role || "";
-  const name = catSheetName({ templateId: unitTemplateId(u), catId: u.id });
-  const art = catHeroBattleArt(unitTemplateId(u)) || catHeroBattleArt(u.id);
+  const tid = unitTemplateId(u);
+  const name = catSheetName({ templateId: tid, catId: u.id });
+  const art = catHeroBattleArt(tid) || catHeroBattleArt(u.id);
   const rest = unitFatalityLabel(u);
   li.className = (u.alive ? "" : "mf-unit-dead") + " mf-battle-unit--cutout";
+  const roleKey = String(u.role || "").toLowerCase();
+  li.dataset.role = roleKey === "pitboss" || String(tid).includes("pitboss") ? "tank" : roleKey || "fighter";
   li.classList.toggle("is-stunned", !!(u.alive && (u.statuses || []).some((s) => s.id === "stun" || s.id === "sleep")));
   // D-047: board side → toward center (PvP foe cats face left when on the right column).
   const desiredFace = foe ? "left" : "right";
   const cutout = art
     ? spriteFaceHtml(
-        `<img alt="" src="${art}" class="mf-battle-cutout ${u.alive ? "" : "mf-unit-dim"}"/>`,
+        `<img alt="" src="${art}" class="mf-battle-cutout mf-battle-cutout--cat ${u.alive ? "" : "mf-unit-dim"}"/>`,
         { artSrc: art, desiredFace }
       )
     : "";
@@ -21750,7 +21768,7 @@ function pvpRosterEntry(templateId) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel28",
+    art: catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
     bm: hero?.bm || 4500,
   };
 }

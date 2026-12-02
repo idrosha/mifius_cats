@@ -87,12 +87,12 @@ cardId pattern: `card_shop_{role}_{el}_{part}`.
 | Ch | Faction | files |
 |---|---|---|
 | 1 dogs | cel2 `tank-b.webp`, `fighter-h.webp`, `ranger-a.webp`, `tank-d.webp` (face LEFT · `?v=cel2`) |
-| 2 wolves | leave painterly/dark-fantasy faceleft plates (Andrew: except ch2) |
+| 2 wolves | cel2 `wolf-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 3 red_dogs | cel2 `redd-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 4 zombies | cel2 `zombie-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 5 ghosts | cel2 `ghost-*-cutout-faceleft.webp` (`?v=cel2`) |
 
-**Cel etalon:** `cat-heroes/battle/tank-fire.webp` + ch1/3/4/5 monster remakes. Ch2 wolves still dark-fantasy until a later pass.
+**Cel etalon:** bright `cat-heroes/battle/*?v=cel29` + ch1–5 monster cel2 remakes. Live silhouette: shared `data-role` wells (D-048 / D-085).
 
 ## Kickoff prompt (копипаст агенту)
 
