@@ -17567,35 +17567,43 @@ html.mf-origin-mobile #viewPveVictory #pveVicSlots article {
  * ============================================================================ */
 html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
   display: flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
   min-height: 0;
-  padding: 0.35rem 0.55rem 0.45rem;
+  /* Edge-to-edge under Origin top chrome (app already has padding-top). */
+  padding: 0 !important;
   box-sizing: border-box;
 }
 .mf-ox-world--settings {
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
   min-height: 0;
 }
 .mf-ox-settings {
-  width: min(34rem, 100%);
+  /* Andrew: full-bleed settings — not a centered narrow modal */
+  width: 100% !important;
+  max-width: none !important;
+  flex: 1 1 auto;
   max-height: 100%;
   overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  padding: 0.55rem 0.65rem 0.6rem;
-  border-radius: 0.75rem;
-  border: 3px solid #c9954a;
+  padding: 0.45rem 0.7rem 0.55rem;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
   background: rgba(255, 248, 234, 0.97);
-  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12);
+  box-shadow: none !important;
   color: #2b241c;
+  box-sizing: border-box;
 }
 .mf-ox-settings__head {
   display: grid;
