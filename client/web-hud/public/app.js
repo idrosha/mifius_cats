@@ -12783,7 +12783,7 @@ function ensureOriginBattlesShell() {
       <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
       <div class="mf-ox-modes" id="mfOxModes">
         <button type="button" class="mf-ox-mode" data-ox-mode="practice">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel23" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel24" decoding="async"/>
           <strong>Практика</strong>
           <em>3 манекена · без энергии</em>
         </button>
