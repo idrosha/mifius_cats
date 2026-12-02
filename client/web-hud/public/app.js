@@ -12956,7 +12956,7 @@ function syncOriginShopShell() {
 }
 
 /** Origin «Скрещевание» — Axie-like preview + Soon veil (D-082 · §4.4.1 stub). */
-const ORIGIN_BREED_V = "2";
+const ORIGIN_BREED_V = "3";
 const BREED_TOKEN_COST = 1;
 
 function ensureOriginBreedingShell() {
@@ -12987,18 +12987,22 @@ function ensureOriginBreedingShell() {
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
           <strong id="mfOxBreedFatherName">Родитель 1</strong>
         </div>
-        <div class="mf-ox-breed__heart" aria-hidden="true">
-          <span class="material-symbols-outlined">favorite</span>
-          <em>×${BREED_TOKEN_COST}</em>
-        </div>
+        <aside class="mf-ox-breed__mid" aria-label="О скрещивании">
+          <div class="mf-ox-breed__banner">
+            <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
+            <strong>Из обычных — в мификов</strong>
+            <p>Два родителя + 1 жетон. Малый шанс мифика · N=6 сильнейших карт родителей.</p>
+            <em class="mf-ox-breed__cost">×${BREED_TOKEN_COST} жетон</em>
+          </div>
+          <div class="mf-ox-breed__egg" aria-hidden="true">
+            <span class="material-symbols-outlined">egg</span>
+            <em>Потомок</em>
+          </div>
+        </aside>
         <div class="mf-ox-breed__parent" aria-label="Родитель 2">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
           <strong id="mfOxBreedMotherName">Родитель 2</strong>
         </div>
-      </div>
-      <div class="mf-ox-breed__egg" aria-hidden="true">
-        <span class="material-symbols-outlined">egg</span>
-        <em>Потомок</em>
       </div>
       <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled tabindex="-1">Начать скрещевание</button>
       <div class="mf-ox-breed__soon" aria-hidden="true"><strong>Скоро</strong></div>
