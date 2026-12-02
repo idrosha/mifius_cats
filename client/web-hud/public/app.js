@@ -8331,6 +8331,19 @@ function purchaseShopSku(sku, price, card) {
     toast(state.locale === "ru" ? "+2 000 монет" : "+2000 coins");
     return true;
   }
+  {
+    const pot = ORIGIN_POTION_OFFERS.find((p) => p.id === id);
+    if (pot) {
+      if (!spendYarn(cost || pot.price)) return false;
+      const mat = barnMatAdd(pot.matId, pot.qty);
+      toast(
+        state.locale === "ru"
+          ? `Куплено: ${pot.name}${mat ? ` · на складе ${mat.qty}` : ""}`
+          : `Bought: ${pot.name}`,
+      );
+      return true;
+    }
+  }
   if (id === "rename_token") {
     if (!spendYarn(cost || 25)) return false;
     return grantShopMatBySku("rename_token", 1);
@@ -12657,7 +12670,7 @@ function syncOriginPracticeShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_SHOP_V = "2";
+const ORIGIN_SHOP_V = "3";
 const ORIGIN_COIN_BAGS = [
   {
     id: "fish_pack_s",
@@ -12674,6 +12687,36 @@ const ORIGIN_COIN_BAGS = [
     amount: 2000,
     price: 180,
     img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
+  },
+];
+/** Soft-launch battle potions (§5 shop consumables) — after coin bags. */
+const ORIGIN_POTION_OFFERS = [
+  {
+    id: "potion_heal_pack",
+    name: "Зелье жизни ×3",
+    detail: "Бой · +HP",
+    matId: "potion_heal",
+    qty: 3,
+    price: 110,
+    img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
+  },
+  {
+    id: "potion_cleanse_pack",
+    name: "Отвар очищения ×3",
+    detail: "Бой · −1 дебафф",
+    matId: "potion_cleanse",
+    qty: 3,
+    price: 120,
+    img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
+  },
+  {
+    id: "potion_energy_pack",
+    name: "Эликсир энергии ×3",
+    detail: "Бой · +1 AP",
+    matId: "potion_energy",
+    qty: 3,
+    price: 150,
+    img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
   },
 ];
 
@@ -12746,6 +12789,17 @@ function syncOriginShopShell() {
           <span>${bag.detail} · ${bag.price} пряжи</span>
         </div>
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">Купить</button>
+      </article>`);
+  }
+  for (const pot of ORIGIN_POTION_OFFERS) {
+    rows.push(`
+      <article class="mf-ox-offer mf-ox-offer--coins">
+        <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
+        <div class="mf-ox-offer__body">
+          <strong>${pot.name}</strong>
+          <span>${pot.detail} · ${pot.price} пряжи</span>
+        </div>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">Купить</button>
       </article>`);
   }
   for (const tid of HERO_CHEST_POOL) {
