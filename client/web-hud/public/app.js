@@ -562,6 +562,7 @@ const BARN_MATS_SEED = [
   { id: "breed_stone_purr", name: "Каменный мур", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/stone.png" },
   { id: "breed_spark_pollen", name: "Искрящая пыльца", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/herbs.png" },
   { id: "breed_tide_scale", name: "Чешуя прилива", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/fish.png" },
+  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082).", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
   { id: "talisman_mythic_luck", name: "Амулет удачи", kind: "breed", rarity: "epic", qty: 0, tag: "Питомник", desc: "+20% mythic при скрещивании.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
   { id: "rename_token", name: "Жетон переименования", kind: "consumable", rarity: "rare", qty: 0, tag: "Утилита", desc: "Сменить имя котика или отряда.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
 ];
@@ -972,7 +973,7 @@ const PASS_ACTIVE_TIP = "Активируй боевой пасс";
 const SHOP_STUB_ROWS = [
   { id: "iap_yarn", label: "IAP · пряжа / донат", detail: "yarn packs", gated: false },
   { id: "pass_buy", label: "Боевой пасс (сет + герой)", detail: "гарант сет · финал герой", gated: false },
-  { id: "fish_pack_s", label: "Пак рыбок S · 500", detail: "fish coins", gated: false },
+  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · nursery", gated: false, matId: "breed_token", buyQty: 1, price: 50, iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
   { id: "fish_pack_m", label: "Пак рыбок M · 2000", detail: "fish coins", gated: false },
   { id: "breed_milk_essence", label: "Эссенция молока", detail: "nursery mat · Soon", gated: true },
   { id: "breed_moon_whisker", label: "Лунный ус", detail: "nursery mat · Soon", gated: true },
@@ -1927,7 +1928,7 @@ const MVP_HIDDEN_TABS = new Set([
   "farm",
   "craft",
   "gear",
-  "breeding",
+  // breeding unlocked for Origin dock «Скрещевание» (D-082) — HUD stub §4.4.1 / D-030
   "trade_hub",
   "tavern",
   "market",
@@ -2499,7 +2500,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
     showGateTip(
       t(
         "gate.tip.breeding",
-        "Питомник: обычные → мифики (малый шанс). Пока — подними ранг в боях",
+        "Скрещивание: 2 родителя + жетон. Live roll — Этап 2 (сервер SoT · D-030)",
       ),
     );
     tipShown = true;
@@ -8333,7 +8334,18 @@ function purchaseShopSku(sku, price, card) {
     if (!spendYarn(cost)) return false;
     return grantShopWeapon(id);
   }
-  if (id === "talisman_mythic_luck" || id.startsWith("breed_")) {
+  if (id === "breed_token") {
+    if (!spendFish(cost || 50)) return false;
+    const mat = barnMatAdd("breed_token", 1);
+    syncOriginTopbar();
+    toast(
+      state.locale === "ru"
+        ? `Жетон скрещевания · на складе ${mat?.qty || 1}`
+        : `Breed token · warehouse ${mat?.qty || 1}`,
+    );
+    return true;
+  }
+  if (id === "talisman_mythic_luck" || (id.startsWith("breed_") && id !== "breed_token")) {
     if (!spendYarn(cost)) return false;
     return grantShopMatBySku(id, 1);
   }
@@ -8360,15 +8372,6 @@ function purchaseShopSku(sku, price, card) {
     state.wallet.energy = "5/5";
     renderCurrency();
     toast(state.locale === "ru" ? "Энергия восстановлена" : "Energy refilled");
-    return true;
-  }
-  if (id === "fish_pack_s") {
-    if (!spendFish(cost || 50)) return false;
-    if (state.profile) state.profile.fish = (state.profile.fish || 0) + 500;
-    state.wallet.gold = (state.wallet.gold || 0) + 500;
-    renderCurrency();
-    syncOriginTopbar();
-    toast(state.locale === "ru" ? "+500 рыбок" : "+500 fish");
     return true;
   }
   if (id === "fish_pack_m") {
@@ -12053,9 +12056,9 @@ function ensureOriginMobileChrome() {
     });
   }
 
-  // D-073 / D-081: one chrome row — hub · even dock grid · potion qty · wallet · settings.
+  // D-073 / D-081 / D-082: one chrome row — hub · even dock grid · potion qty · wallet · settings.
   const legacyTop = $("mfOriginTop");
-  if (legacyTop && legacyTop.dataset.v !== "5") {
+  if (legacyTop && legacyTop.dataset.v !== "6") {
     $("mfOriginDock")?.remove();
     legacyTop.remove();
   }
@@ -12063,7 +12066,7 @@ function ensureOriginMobileChrome() {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
     top.className = "mf-origin-top mf-origin-chrome";
-    top.dataset.v = "5";
+    top.dataset.v = "6";
     top.innerHTML = `
       <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="Главный хаб" aria-label="Главный хаб">
         <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
@@ -12075,6 +12078,7 @@ function ensureOriginMobileChrome() {
       <nav id="mfOriginDock" class="mf-origin-dock" aria-label="Mobile dock">
         ${[
           ["home", "pets", "Коты"],
+          ["breeding", "favorite", "Скрещевание"],
           ["collection", "groups", "Отряд"],
           ["battle", "swords", "Бои"],
           ["shop", "storefront", "Лавка"],
@@ -12118,6 +12122,7 @@ function ensureOriginMobileChrome() {
       const id = btn.getAttribute("data-origin-nav");
       toggleOriginBattleSheet(false);
       if (id === "home") navigate("home", { primary: "character" });
+      else if (id === "breeding") navigate("breeding", { primary: "character" });
       else if (id === "collection") navigate("collection", { primary: "character" });
       else if (id === "battle") navigate("battle_hub", { primary: "combat" });
       else if (id === "shop") navigate("shop", { primary: "trade" });
@@ -12198,6 +12203,7 @@ function syncOriginDockActive() {
   const tab = String(state.tab || "");
   const map = {
     home: "home",
+    breeding: "breeding",
     collection: "collection",
     shop: "shop",
     pass: "pass",
@@ -12795,15 +12801,15 @@ function syncOriginPracticeShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_SHOP_V = "4";
+const ORIGIN_SHOP_V = "5";
 const ORIGIN_COIN_BAGS = [
   {
-    id: "fish_pack_s",
-    name: "Маленький мешок",
-    detail: "+500 рыбок",
-    amount: 500,
+    id: "breed_token",
+    name: "Жетон скрещевания",
+    detail: "1 попытка скрещивания",
+    amount: 1,
     price: 50,
-    img: "/stitch-assets/shop-icons/coin-bag-s.webp?v=bag1",
+    img: "/stitch-assets/kb-v3/items/item-4.webp?v=breed1",
   },
   {
     id: "fish_pack_m",
@@ -12949,6 +12955,190 @@ function syncOriginShopShell() {
       </article>`);
   }
   list.innerHTML = rows.join("");
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Origin «Скрещевание» — Axie-like 2 parents + breed token (D-082 · §4.4.1 stub). */
+const ORIGIN_BREED_V = "1";
+const BREED_TOKEN_COST = 1;
+
+function ensureOriginBreedingShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginBreed");
+  if (shell && shell.dataset.breedV !== ORIGIN_BREED_V) {
+    shell.remove();
+    shell = null;
+    $("viewBreeding")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewBreeding",
+    "mfOriginBreed",
+    `
+    <div class="mf-ox-world mf-ox-world--breed">
+      <header class="mf-ox-breed__head">
+        <div class="mf-ox-breed__titles">
+          <strong>Скрещевание</strong>
+          <span>2 родителя + жетон · без live roll</span>
+        </div>
+        <button type="button" class="mf-ox-breed__token" data-ox-breed="shop" title="Купить жетон в лавке">
+          <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
+          <em id="mfOxBreedTokenQty">0</em>
+        </button>
+      </header>
+      <div class="mf-ox-breed__stage">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-slot="father" aria-label="Родитель 1">
+          <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
+          <strong id="mfOxBreedFatherName">Родитель 1</strong>
+        </button>
+        <div class="mf-ox-breed__heart" aria-hidden="true">
+          <span class="material-symbols-outlined">favorite</span>
+          <em>×${BREED_TOKEN_COST}</em>
+        </div>
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-slot="mother" aria-label="Родитель 2">
+          <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
+          <strong id="mfOxBreedMotherName">Родитель 2</strong>
+        </button>
+      </div>
+      <div class="mf-ox-breed__egg" aria-hidden="true">
+        <span class="material-symbols-outlined">egg</span>
+        <em>Потомок</em>
+      </div>
+      <button type="button" class="mf-ox-btn mf-ox-breed__cta" data-ox-breed="start">Скрестить</button>
+      <p class="mf-ox-breed__tip" id="mfOxBreedTip">Выбери двух котиков · 1 жетон за попытку</p>
+      <div id="mfOxBreedPicker" class="mf-ox-breed__picker" hidden>
+        <div class="mf-ox-breed__picker-head">
+          <strong id="mfOxBreedPickerTitle">Выбор родителя</strong>
+          <button type="button" data-ox-breed="picker-close" aria-label="Закрыть">✕</button>
+        </div>
+        <div id="mfOxBreedPickerList" class="mf-ox-breed__picker-list"></div>
+      </div>
+    </div>`,
+  );
+  if (shell) shell.dataset.breedV = ORIGIN_BREED_V;
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const slotBtn = ev.target.closest("[data-ox-breed-slot]");
+      if (slotBtn) {
+        state.oxBreedPickSlot = slotBtn.getAttribute("data-ox-breed-slot") || "father";
+        syncOriginBreedingShell();
+        return;
+      }
+      const act = ev.target.closest("[data-ox-breed]");
+      if (!act) return;
+      const kind = act.getAttribute("data-ox-breed");
+      if (kind === "shop") {
+        navigate("shop", { primary: "trade" });
+        return;
+      }
+      if (kind === "picker-close") {
+        state.oxBreedPickSlot = null;
+        syncOriginBreedingShell();
+        return;
+      }
+      if (kind === "pick") {
+        const catId = act.getAttribute("data-ox-cat-id");
+        const slot = state.oxBreedPickSlot || "father";
+        if (slot === "father") state.breedFatherId = catId;
+        else state.breedMotherId = catId;
+        state.oxBreedPickSlot = null;
+        syncOriginBreedingShell();
+        return;
+      }
+      if (kind === "start") {
+        breedEnsureParents();
+        const father = breedCatById(state.breedFatherId);
+        const mother = breedCatById(state.breedMotherId);
+        if (!father || !mother || father.catId === mother.catId) {
+          toast(state.locale === "ru" ? "Выбери двух разных котиков" : "Pick two different cats");
+          return;
+        }
+        if (barnMatQty("breed_token") < BREED_TOKEN_COST) {
+          toast(state.locale === "ru" ? "Нужен жетон скрещевания — купи в Лавке" : "Need a breed token — buy in Shop");
+          return;
+        }
+        // D-030 / §4.4.1: no live breed / client roll — tip only, do not spend token.
+        showGateTip(
+          t(
+            "gate.tip.breeding",
+            "Скрещивание: форма готова. Live roll — Этап 2 / Phase 6 (сервер SoT)",
+          ),
+        );
+        toast(state.locale === "ru" ? "Скоро · жетон не списан" : "Soon · token not spent");
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginBreedingShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginBreedingShell();
+  if (!shell) return;
+  loadCatProgression();
+  breedEnsureParents();
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  const fillParent = (side, cat) => {
+    const art = $(side === "father" ? "mfOxBreedFatherArt" : "mfOxBreedMotherArt");
+    const plus = $(side === "father" ? "mfOxBreedFatherPlus" : "mfOxBreedMotherPlus");
+    const name = $(side === "father" ? "mfOxBreedFatherName" : "mfOxBreedMotherName");
+    if (cat) {
+      const src = catHeroThumb(cat.templateId) || catHeroArt(cat.templateId) || "";
+      if (art) {
+        art.hidden = !src;
+        if (src) {
+          art.src = src;
+          art.alt = catSheetName(cat);
+        }
+      }
+      if (plus) plus.hidden = true;
+      if (name) name.textContent = catSheetName(cat);
+    } else {
+      if (art) {
+        art.hidden = true;
+        art.removeAttribute("src");
+      }
+      if (plus) plus.hidden = false;
+      if (name) name.textContent = side === "father" ? "Родитель 1" : "Родитель 2";
+    }
+  };
+  fillParent("father", father);
+  fillParent("mother", mother);
+  const qtyEl = $("mfOxBreedTokenQty");
+  if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
+  const tip = $("mfOxBreedTip");
+  if (tip) {
+    tip.textContent =
+      father && mother
+        ? `Готово к stub · нужно ${BREED_TOKEN_COST} жетон`
+        : "Выбери двух котиков · 1 жетон за попытку";
+  }
+  const picker = $("mfOxBreedPicker");
+  const list = $("mfOxBreedPickerList");
+  const pickTitle = $("mfOxBreedPickerTitle");
+  const picking = !!state.oxBreedPickSlot;
+  if (picker) picker.hidden = !picking;
+  if (picking && list) {
+    if (pickTitle) {
+      pickTitle.textContent =
+        state.oxBreedPickSlot === "mother" ? "Родитель 2" : "Родитель 1";
+    }
+    const otherId = state.oxBreedPickSlot === "mother" ? state.breedFatherId : state.breedMotherId;
+    const cats = (state.profile?.cats || []).filter((c) => c && c.catId);
+    list.innerHTML = cats
+      .map((c) => {
+        const on = c.catId === (state.oxBreedPickSlot === "mother" ? state.breedMotherId : state.breedFatherId);
+        const blocked = otherId && c.catId === otherId;
+        const art = catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
+        return `<button type="button" class="mf-ox-breed__pick${on ? " is-on" : ""}" data-ox-breed="pick" data-ox-cat-id="${c.catId}" ${
+          blocked ? "disabled" : ""
+        }>${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${catSheetName(c)}</em></button>`;
+      })
+      .join("");
+  }
   syncOriginDockActive();
   syncOriginTopbar();
 }
@@ -15736,7 +15926,7 @@ function breedingGateTip() {
   showGateTip(
     t(
       "gate.tip.breeding",
-      "Питомник: обычные → мифики (малый шанс). Пока — подними ранг в боях",
+      "Скрещивание: 2 родителя + жетон. Live roll — Этап 2 (сервер SoT · D-030)",
     ),
   );
 }
@@ -15752,6 +15942,7 @@ const BREED_MAT_ART = {
   fish: "/barn-icons/fish.webp",
   "hearth-runes": "/barn-icons/stone.webp",
   "breed-token": "/stitch-assets/kb-v3/items/item-4.webp",
+  breed_token: "/stitch-assets/kb-v3/items/item-4.webp",
   "synth-potion": "/barn-icons/potions.webp",
 };
 
@@ -16220,6 +16411,11 @@ function bindNursery() {
 function renderBreeding() {
   const host = $("viewBreeding");
   if (!host) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginBreedingShell();
+    return;
+  }
   host.querySelector("[data-breeding-shell]")?.remove();
   bindNursery();
   if (!host.querySelector("main") && !host.querySelector(".nursery-hall")) {

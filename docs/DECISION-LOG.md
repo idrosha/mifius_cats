@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-082 · 2026-12-02 · Origin dock «Скрещевание» + breed_token shop
+
+- **Status:** Accepted
+- **Area:** hud | economy
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · §5 · D-030 / D-067 / D-070
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin dock 6-col (Коты → **Скрещевание** → Отряд…); `#mfOriginBreed` Axie-like stub; Shop `breed_token` replaces small fish bag; `breeding` out of `MVP_HIDDEN_TABS`
+
+### Context
+Andrew wants a visible breeding entry on Origin mobile between Cats and Squad, a new page without Stitch nursery chrome, Axie-like two-parent layout plus a breeding token, and the shop small bag slot swapped for that token.
+
+### Decision
+1. Origin dock only (not `#appNav` / locked D-033 NAV): insert `breeding` between `home` and `collection`.
+2. Unlock `breeding` on mvp_beta (same pattern as `battle_hub` / D-070) so dock navigate does not redirect to News.
+3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + CTA tip; local parent pick; **no live breed / no token spend** (D-030).
+4. Barn mat + Origin shop SKU `breed_token` (50 fish) replaces «Маленький мешок» / `fish_pack_s` on Origin shop list.
+
+### Consequences
+Breeding is a soft-launch HUD stub, not Phase 6 live nursery. Desktop Stitch nursery path unchanged when Origin chrome is off.
+
 ## D-081 · 2026-12-02 · Origin top potion qty + pass claim-all for fights
 
 - **Status:** Accepted

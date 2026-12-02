@@ -292,7 +292,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 | Мифик · карты | Пул = до **12** карт родителей (6+6). Из пула берутся **N=6 сильнейшие** → сет мифика |
 | Сила карты | LiveOps `card_power` (дефолт: `atk + shield`; tie-break `cardId` asc). Не клиент |
 | Мифик · прочее | `rarity: mythic`, `origin: nursery`; роль/стихия/части — серверный resolve Phase 6 (не выдумывать на SL) |
-| SL UI | Экран `breeding` / Soon «Питомник» показывает tip core fantasy; CTA gated («Подними ранг» / «Скоро»). На SL = **HUD stub** (`D-030`): форма + выбор родителей local; без live breed / client roll |
+| SL UI | Экран `breeding` / Soon «Питомник» показывает tip core fantasy; CTA gated («Подними ранг» / «Скоро»). На SL = **HUD stub** (`D-030` / `D-082`): форма + выбор родителей local; **жетон скрещевания** (`breed_token`, Shop); Origin dock «Скрещевание»; без live breed / client roll |
 
 **MUST NOT:** клиент как SoT награды/набора карт мифика; NFT/mint язык; безлимитный free breed.
 
@@ -322,7 +322,7 @@ Server validates all purchases.
 Soft display name: **Мифиус / MIFOUS** (`fish`). Тикер `$MIFOUS` — reserve only (`D-066`).
 
 **Каналы торговли (не смешивать):**
-- **Shop** — IAP/donate, pass, fish packs, breeding ingredients, **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
+- **Shop** — IAP/donate, pass, fish packs, breeding ingredients (**`breed_token`** на Origin SL вместо small fish bag, `D-082`), **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
 - **Tavern** — молоко на льду = post-fight HP restore; **другие молока** = pre-fight баффы **только PvE + данжи** (не ranked PvP/арена). Зелья крафтеров — не здесь.
 - **Market** — семена, расходные tools (shovel/axe/pick), sell crafted resources, **quick sell** лута по серверной цене без аукциона.
 - **Auction** — player-listed cats / weapons·armor / ingredients **по своей цене** (soft currency only; без денег/крипты).
