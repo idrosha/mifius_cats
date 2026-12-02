@@ -25049,7 +25049,7 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "1";
+const ORIGIN_SETTINGS_V = "2";
 
 function ensureOriginSettingsShell() {
   if (!originShellReady()) return null;
@@ -25083,39 +25083,41 @@ function ensureOriginSettingsShell() {
           </div>
         </header>
 
-        <div class="mf-ox-settings__rows">
-          <label class="mf-ox-settings__row">
-            <span>Музыка</span>
-            <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
-            <em id="mfOxSetMusicVal">65%</em>
-          </label>
-          <label class="mf-ox-settings__row">
-            <span>Звуки</span>
-            <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
-            <em id="mfOxSetSfxVal">90%</em>
-          </label>
-          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
-            <span>Свечение рун</span>
-            <i class="mf-ox-switch" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
-            <span>Частицы очага</span>
-            <i class="mf-ox-switch" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
-            <span>Уведомления арены</span>
-            <i class="mf-ox-switch" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="mf-ox-settings__account">
-          <div class="mf-ox-settings__email">
-            <span>Email</span>
-            <strong id="mfOxSetEmail">—</strong>
+        <div class="mf-ox-settings__scroll">
+          <div class="mf-ox-settings__rows">
+            <label class="mf-ox-settings__row">
+              <span>Музыка</span>
+              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
+              <em id="mfOxSetMusicVal">65%</em>
+            </label>
+            <label class="mf-ox-settings__row">
+              <span>Звуки</span>
+              <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
+              <em id="mfOxSetSfxVal">90%</em>
+            </label>
+            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
+              <span>Свечение рун</span>
+              <i class="mf-ox-switch" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
+              <span>Частицы очага</span>
+              <i class="mf-ox-switch" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
+              <span>Уведомления арены</span>
+              <i class="mf-ox-switch" aria-hidden="true"></i>
+            </button>
           </div>
-          <div class="mf-ox-settings__email-edit">
-            <input id="mfOxSetEmailInput" type="email" placeholder="новый email…" autocomplete="email" />
-            <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">Привязать</button>
+
+          <div class="mf-ox-settings__account">
+            <div class="mf-ox-settings__email">
+              <span>Email</span>
+              <strong id="mfOxSetEmail">—</strong>
+            </div>
+            <div class="mf-ox-settings__email-edit">
+              <input id="mfOxSetEmailInput" type="email" placeholder="новый email…" autocomplete="email" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">Привязать</button>
+            </div>
           </div>
         </div>
 

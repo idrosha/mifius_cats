@@ -12463,6 +12463,10 @@ html.mf-origin-mobile #viewSettings.mf-has-origin-shell > *:not(#mfOxSettingsShe
 }
 html.mf-origin-mobile #viewSettings.mf-has-origin-shell {
   padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  height: 100% !important;
   background:
     radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
     linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
@@ -13341,9 +13345,10 @@ html.mf-origin-mobile #viewBattleHub:not(.hidden) {
   flex: 1 1 auto !important;
   min-height: 0 !important;
 }
-/* Shop (and other body-level stitch views) sit outside #app — pin to phone column */
+/* Shop/Pass/Settings sit outside #app — pin below Origin top chrome */
 html.mf-origin-mobile body > #viewShop:not(.hidden),
-html.mf-origin-mobile body > #viewPass:not(.hidden) {
+html.mf-origin-mobile body > #viewPass:not(.hidden),
+html.mf-origin-mobile body > #viewSettings:not(.hidden) {
   position: fixed !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
@@ -14504,7 +14509,8 @@ html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn .material-symbols-outl
   font-size: 1.2rem;
 }
 html.mf-origin-mobile.mf-origin-land body > #viewShop:not(.hidden),
-html.mf-origin-mobile.mf-origin-land body > #viewPass:not(.hidden) {
+html.mf-origin-mobile.mf-origin-land body > #viewPass:not(.hidden),
+html.mf-origin-mobile.mf-origin-land body > #viewSettings:not(.hidden) {
   left: 0 !important;
   right: 0 !important;
   transform: none !important;
@@ -17571,58 +17577,73 @@ html.mf-origin-mobile #viewPveVictory #pveVicSlots article {
 html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
   display: flex !important;
   align-items: stretch;
-  justify-content: stretch;
+  justify-content: center;
   width: 100% !important;
   max-width: none !important;
   height: 100% !important;
   min-height: 0;
-  /* Edge-to-edge under Origin top chrome (app already has padding-top). */
   padding: 0 !important;
   box-sizing: border-box;
+  background: rgba(255, 248, 234, 0.97);
 }
 .mf-ox-world--settings {
   width: 100% !important;
   max-width: none !important;
   height: 100% !important;
   display: flex;
+  flex-direction: column;
   align-items: stretch;
   justify-content: stretch;
   min-height: 0;
+  padding: 0.2rem 0 0.25rem;
+  box-sizing: border-box;
 }
 .mf-ox-settings {
-  /* Andrew: full-bleed settings — not a centered narrow modal */
+  /* Full width + fill stage; head/foot fixed, mid scrolls */
   width: 100% !important;
   max-width: none !important;
   flex: 1 1 auto;
+  min-height: 0;
   max-height: 100%;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.45rem 0.7rem 0.55rem;
+  gap: 0.28rem;
+  padding: 0.3rem 0.7rem 0.35rem;
   border-radius: 0 !important;
   border: 0 !important;
   border-bottom: 0 !important;
-  background: rgba(255, 248, 234, 0.97);
+  background: transparent;
   box-shadow: none !important;
   color: #2b241c;
   box-sizing: border-box;
 }
+.mf-ox-settings__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  -webkit-overflow-scrolling: touch;
+}
 .mf-ox-settings__head {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 0.55rem;
+  gap: 0.45rem;
   align-items: center;
+  flex: 0 0 auto;
 }
 .mf-ox-settings__avatar {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 999px;
   border: 3px solid #2f6fd6;
   overflow: hidden;
   padding: 0;
   background: #fffaf0;
   cursor: pointer;
+  flex-shrink: 0;
 }
 .mf-ox-settings__avatar img {
   width: 100%;
@@ -17678,16 +17699,17 @@ html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
 .mf-ox-settings__rows {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.2rem;
+  flex: 0 0 auto;
 }
 .mf-ox-settings__row {
   display: grid;
   grid-template-columns: 7.5rem 1fr auto;
-  gap: 0.4rem;
+  gap: 0.35rem;
   align-items: center;
-  min-height: 2rem;
-  padding: 0.28rem 0.45rem;
-  border-radius: 0.45rem;
+  min-height: 1.7rem;
+  padding: 0.18rem 0.4rem;
+  border-radius: 0.4rem;
   border: 2px solid rgba(215, 163, 90, 0.55);
   background: #fffaf0;
   color: inherit;
@@ -17749,11 +17771,12 @@ html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
 .mf-ox-settings__account {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.4rem 0.45rem;
-  border-radius: 0.45rem;
+  gap: 0.22rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 0.4rem;
   border: 2px solid rgba(215, 163, 90, 0.55);
   background: linear-gradient(180deg, #fffaf0, #f3e6c8);
+  flex: 0 0 auto;
 }
 .mf-ox-settings__email {
   display: flex;
@@ -17776,10 +17799,12 @@ html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
 .mf-ox-settings__foot {
   display: grid;
   grid-template-columns: 1fr 1.2fr 1fr;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
 }
 .mf-ox-settings__foot .mf-ox-btn {
-  min-height: 2.2rem;
-  font-size: 0.78rem;
-  border-radius: 0.55rem;
+  min-height: 1.95rem;
+  font-size: 0.74rem;
+  border-radius: 0.5rem;
 }
