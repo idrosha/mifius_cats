@@ -12,6 +12,18 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-071 · 2026-12-02 · Shop attack cards retune ~10 HP hit scale
+
+- **Status:** Accepted
+- **Area:** liveops | content
+- **SSOT:** `docs/FULL-SPEC.md` §2.3 / §3; `docs/game-wiki.md` (ATK ≈ HP units)
+### Context
+Wiki/gear assumed card hits ~2–10 in HP units while L1 heroes sit ~28–50 HP; shop kits still clustered ~3–6 ATK (mean ≈3.3), so fights felt chip-damage long relative to HP grid (D-024).
+### Decision
+Retune all `content/cards/shop_*.json` (108×6 kits): cost-1 singles mostly **8–12** ATK (mean ≈10); cost-2 finishers **12–14**; multi-hit **5×2** (total ≈10); shield/heal amounts scaled to same band. HUD overlay regenerated via `scripts/gen-card-effects.py`.
+### Consequences
+LiveOps row in `liveops/CHANGELOG.md`. Client/sim read content JSON; no new tags/mechanics. Further enemy PvE tuning may follow if TTK drifts.
+
 ## D-070 · 2026-12-01 · Origin HUD landscape-first + «Бои» modes hub
 
 - **Status:** Accepted

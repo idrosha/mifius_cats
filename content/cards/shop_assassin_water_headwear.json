@@ -1,19 +1,17 @@
 {
-    "cost":  1,
-    "atk":  4,
-    "shield":  0,
-    "hits":  1,
-    "targetRule":  "backline",
-    "tags":  [
-                 "attack",
-                 "crit",
-                 "backline"
-             ],
-    "effectOps":  [
-
-                  ],
-    "cardId":  "card_shop_assassin_water_headwear",
-    "name_key":  "card.shop_assassin_water_headwear",
-    "roleGate":  "assassin",
-    "element":  "water"
+  "cost": 1,
+  "atk": 10,
+  "shield": 0,
+  "hits": 1,
+  "targetRule": "backline",
+  "tags": [
+    "attack",
+    "crit",
+    "backline"
+  ],
+  "effectOps": [],
+  "cardId": "card_shop_assassin_water_headwear",
+  "name_key": "card.shop_assassin_water_headwear",
+  "roleGate": "assassin",
+  "element": "water"
 }

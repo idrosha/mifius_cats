@@ -1,19 +1,17 @@
 {
-    "cost":  1,
-    "atk":  5,
-    "shield":  0,
-    "hits":  1,
-    "targetRule":  "backline",
-    "tags":  [
-                 "attack",
-                 "pierce",
-                 "backline"
-             ],
-    "effectOps":  [
-
-                  ],
-    "cardId":  "card_shop_ranger_wind_headwear",
-    "name_key":  "card.shop_ranger_wind_headwear",
-    "roleGate":  "ranger",
-    "element":  "wind"
+  "cost": 1,
+  "atk": 11,
+  "shield": 0,
+  "hits": 1,
+  "targetRule": "backline",
+  "tags": [
+    "attack",
+    "pierce",
+    "backline"
+  ],
+  "effectOps": [],
+  "cardId": "card_shop_ranger_wind_headwear",
+  "name_key": "card.shop_ranger_wind_headwear",
+  "roleGate": "ranger",
+  "element": "wind"
 }

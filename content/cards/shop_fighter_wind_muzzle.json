@@ -1,17 +1,15 @@
 {
-    "cost":  1,
-    "atk":  6,
-    "shield":  0,
-    "hits":  1,
-    "targetRule":  "nearest",
-    "tags":  [
-                 "attack"
-             ],
-    "effectOps":  [
-
-                  ],
-    "cardId":  "card_shop_fighter_wind_muzzle",
-    "name_key":  "card.shop_fighter_wind_muzzle",
-    "roleGate":  "fighter",
-    "element":  "wind"
+  "cost": 1,
+  "atk": 12,
+  "shield": 0,
+  "hits": 1,
+  "targetRule": "nearest",
+  "tags": [
+    "attack"
+  ],
+  "effectOps": [],
+  "cardId": "card_shop_fighter_wind_muzzle",
+  "name_key": "card.shop_fighter_wind_muzzle",
+  "roleGate": "fighter",
+  "element": "wind"
 }
