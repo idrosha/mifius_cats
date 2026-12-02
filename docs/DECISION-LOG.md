@@ -29,9 +29,30 @@ Bot opponent = three distinct shop cats: front `tank|fighter`, mid any of `fight
 ### Consequences
 Player recommended preset stays §3 (`tank + DPS + support`). Bot-only composition can omit pure tank or pure support.
 
-## D-082 · 2026-12-02 · Origin dock «Скрещевание» + breed_token shop
+## D-084 · 2026-12-03 · Origin breeding interactive local stub (no Soon veil)
 
 - **Status:** Accepted
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · D-082 / D-030
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginBreed` v4 — smaller parent pads + genotype/rank/stats under cats; mid banner raised; Soon veil removed; picker = all 18 commons; local incubate via existing `breedStartRitual` + `breed_token` spend
+
+### Context
+Andrew: shrink parent blocks, show genotype + rank 8 + stats under each cat, allow picking any of 18, raise center block, remove «Скоро» so the flow can be QA'd.
+
+### Decision
+1. Drop Origin Soon veil / toast lock (supersedes D-082 §3 Soon-locked UI).
+2. Parent pads shrink; under each: rank, gene purity/status, ATK/HP/DEF/SPD.
+3. Soft-launch demo seeds shop commons to **rank 8** + balanced allocated stats + starter tokens so pair evaluates as breedable.
+4. Parent picker lists **all 18** `shop_*` (via `ensureOriginElvenRosterOwned`). Start spends `breed_token` when local ritual fills a crib.
+5. Still **HUD stub**: client incubate/claim is not Phase 6 server SoT for mythic kit.
+
+### Consequences
+QA can walk parent pick → start → incubate locally. Phase 6 must replace client roll with server authority.
+
+## D-082 · 2026-12-02 · Origin dock «Скрещевание» + breed_token shop
+
+- **Status:** Accepted · UI Soon veil **Superseded by D-084** (dock + `breed_token` shop remain)
 - **Area:** hud | economy
 - **SSOT:** docs/FULL-SPEC.md §4.4.1 · §5 · D-030 / D-067 / D-070
 - **Owner:** Andrew · web-hud
@@ -43,7 +64,7 @@ Andrew wants a visible breeding entry on Origin mobile between Cats and Squad, a
 ### Decision
 1. Origin dock only (not `#appNav` / locked D-033 NAV): insert `breeding` between `home` and `collection`.
 2. Unlock `breeding` on mvp_beta (same pattern as `battle_hub` / D-070) so dock navigate does not redirect to News.
-3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + beige «Начать скрещевание»; whole page Soon-locked (grid veil + «Скоро»); **no live breed** (D-030).
+3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + beige «Начать скрещевание»; whole page Soon-locked (grid veil + «Скоро»); **no live breed** (D-030). **→ Soon veil removed in D-084.**
 4. Barn mat + Origin shop SKU `breed_token` (50 fish) replaces «Маленький мешок» / `fish_pack_s` on Origin shop list.
 
 ### Consequences
