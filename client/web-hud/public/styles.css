@@ -15785,3 +15785,19 @@ html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .
   z-index: 0;
   pointer-events: none;
 }
+
+/* Cleaner foe rim — avoid multi-shadow dither fringe on ice plates */
+html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout {
+  filter: contrast(1.28) saturate(1.25) brightness(1.08) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full {
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame::before,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::before {
+  background: radial-gradient(ellipse at center, rgba(6, 8, 14, 0.55), transparent 68%) !important;
+}
