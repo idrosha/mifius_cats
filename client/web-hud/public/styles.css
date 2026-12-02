@@ -12536,15 +12536,24 @@ html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main {
 .mf-ox-row--team-actions {
   flex-wrap: nowrap;
   align-items: center;
+  gap: 0.3rem;
+  width: 100%;
 }
 .mf-ox-row--team-actions .mf-ox-btn {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-height: 2.35rem;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.72rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
 }
 .mf-ox-row--team-actions .mf-ox-btn[data-ox-team="reorder"] {
   margin-left: auto;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
+  flex: 0 0 auto;
 }
 .mf-ox-lead {
   margin: 0;
