@@ -16656,6 +16656,18 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp {
   margin-inline: 0.35rem;
   box-sizing: border-box;
 }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-arena-modes--full {
+  gap: 0.28rem !important;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-chip--inline {
+  min-height: 1.55rem !important;
+  padding: 0.16rem 0.4rem !important;
+  font-size: 0.66rem !important;
+  border-radius: 0.55rem;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-chip--inline em {
+  font-size: 0.62rem !important;
+}
 html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -16738,8 +16750,24 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small {
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em { bottom: 0.08rem; padding-top: 0.28rem; font-size: 0.58rem; }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small { bottom: 0.05rem; font-size: 0.5rem; }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot.is-mystery {
+  justify-content: center;
+  align-items: center;
+  padding: 0.12rem;
+}
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot.is-mystery > span {
-  font-size: clamp(1.6rem, 6vh, 2.4rem);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.7rem, 6.5vh, 2.5rem);
+  z-index: 1;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot.is-mystery > em {
+  bottom: 0.2rem;
+  background: none;
+  opacity: 0.65;
+  font-size: 0.55rem;
 }
 .mf-ox-btn--pvp {
   min-height: 2.75rem !important;
