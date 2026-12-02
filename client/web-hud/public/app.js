@@ -13201,7 +13201,7 @@ function ensureOriginPvpShell() {
         $("mfOxPvpSquadSheet")?.classList.add("hidden");
         return;
       }
-      if (ev.target.closest("#mfOxPvpSearch") || ev.target.closest("[data-ox-pvp-search-go]")) {
+      if (ev.target.closest("#mfOxPvpSearch")) {
         if (state.pvpSearching) {
           if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
           else state.pvpSearching = false;
@@ -13266,7 +13266,6 @@ function syncOriginPvpSearchPane() {
       <span class="material-symbols-outlined">search</span>
       <strong>Ищем команду</strong>
       <em>${mm}:${ss}</em>
-      <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-pvp-search-go="1">Отмена</button>
     </div>`;
     return;
   }
@@ -13275,7 +13274,6 @@ function syncOriginPvpSearchPane() {
       <span class="material-symbols-outlined">group</span>
       <strong>Соперник найден</strong>
       <em>${state.pvpOpponentName || "Свора арены"}</em>
-      <button type="button" class="mf-ox-btn" data-ox-pvp-search-go="1">Искать снова</button>
     </div>`;
     return;
   }
@@ -13294,7 +13292,6 @@ function syncOriginPvpSearchPane() {
     <span class="material-symbols-outlined">swords</span>
     <strong>Готовы к поиску</strong>
     <em>${mode === "ranked" ? "Ranked · MMR" : "Unranked · без рейтинга"}</em>
-    <button type="button" class="mf-ox-btn" data-ox-pvp-search-go="1">Начать поиск</button>
   </div>`;
 }
 
