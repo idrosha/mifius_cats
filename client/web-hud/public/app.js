@@ -12775,7 +12775,7 @@ function ensureOriginPassShell() {
 }
 
 /** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
-const ORIGIN_BATTLES_V = "6";
+const ORIGIN_BATTLES_V = "7";
 function ensureOriginBattlesShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginBattles");
@@ -12789,7 +12789,6 @@ function ensureOriginBattlesShell() {
     "mfOriginBattles",
     `
     <div class="mf-ox-world mf-ox-battles">
-      <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
       <div class="mf-ox-modes" id="mfOxModes">
         <button type="button" class="mf-ox-mode" data-ox-mode="practice">
           <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel24" decoding="async"/>
