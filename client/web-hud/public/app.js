@@ -16980,7 +16980,7 @@ function renderPveVictory() {
       `Пит-Босс «${data.bossName}» повержен! Ваши герои стяжали славу и сокровища Очага.`,
     );
     setText("pveVicLosses", "0 Потерь");
-    setText("pveVicMvp", "MVP: Слот #1");
+    setText("pveVicMvp", "MVP: Центр");
     setText("pveVicGold", "+2,400");
     setText("pveVicGems", "+480");
     setText("pveVicDust", "+1,200");
@@ -17025,23 +17025,39 @@ function renderPveVictory() {
       // Victory portraits face right (same lock as ally column · D-076).
       applySpriteFacing(img, { artSrc: card.art, desiredFace: "right" });
     }
-    const nameEl = article.querySelector(".pve-vic-art b, b");
+    const nameEl = article.querySelector(".pve-vic-art b, .mf-vic-card__thumb b, b");
     if (nameEl) nameEl.textContent = card.name;
     const role = card.role || (card.roleRu || "").toLowerCase();
     const paint = roleEm[role] || { label: card.roleRu || "Герой", cls: "is-dps" };
-    const laneEl = article.querySelector(".pve-vic-card-top strong");
+    const laneEl = article.querySelector(".pve-vic-card-top strong, .mf-vic-card__top strong");
     if (laneEl) {
       const roleWord = (CAT_ROLE_RU[role] || card.roleRu || paint.label || "").toUpperCase();
       laneEl.textContent = `${lanePaint[i] || "СЛОТ"} / ${roleWord}`;
     }
-    const em = article.querySelector(".pve-vic-card-top em");
+    const em = article.querySelector(".pve-vic-card-top em, .mf-vic-card__top em");
     if (em) {
       em.className = paint.cls;
       em.textContent = paint.label;
     }
+    // Per-hero combat strip (урон / польза) under the cat — was hidden by D-079 art-first CSS.
+    const statsRoot = article.querySelector(".mf-vic-card__stats, .pve-vic-stats");
+    if (statsRoot && Array.isArray(card.stats) && card.stats.length) {
+      const accentIdx =
+        role === "support" || role === "mage"
+          ? card.stats.findIndex((s) => /леч|хил|heal/i.test(s.label))
+          : role === "tank"
+            ? card.stats.findIndex((s) => /блок|щит|принят/i.test(s.label))
+            : card.stats.findIndex((s) => /урон|dmg/i.test(s.label));
+      statsRoot.innerHTML = card.stats
+        .map((s, si) => {
+          const accent = si === (accentIdx >= 0 ? accentIdx : 0) ? " class=\"is-accent\"" : "";
+          return `<div${accent}><span>${String(s.label || "").toUpperCase()}</span><b>${s.value}</b></div>`;
+        })
+        .join("");
+    }
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
-    article.classList.toggle("is-mvp", i === 2 && win);
+    article.classList.toggle("is-mvp", i === 1 && win);
   });
   const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
   if (bg) {
