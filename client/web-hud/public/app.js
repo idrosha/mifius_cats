@@ -12927,7 +12927,7 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PASS_V = "4";
+const ORIGIN_PASS_V = "5";
 function syncOriginPassScrollArrows() {
   const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");
