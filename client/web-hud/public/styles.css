@@ -14660,9 +14660,6 @@ html.mf-origin-mobile.mf-origin-land body > #viewSettings:not(.hidden) {
   height: 100%;
   align-content: stretch;
 }
-.mf-ox-hub-portals--news {
-  grid-template-rows: minmax(0, 1fr);
-}
 .mf-ox-mode__news {
   position: absolute;
   top: 0.35rem;
@@ -14828,9 +14825,6 @@ html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
   flex: 1 1 auto;
   min-height: 0;
   align-content: stretch;
-}
-html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals--news {
-  grid-template-rows: minmax(0, 1fr);
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode__news {
   font-size: 0.85rem;

@@ -13168,8 +13168,8 @@ function syncOriginBattlesShell() {
   syncOriginTopbar();
 }
 
-/** Main hub via «Хранитель» — news tiles only (portals off) (D-073). */
-const ORIGIN_HUB_V = "10";
+/** Main hub via «Хранитель» — news row + portal row (D-073). */
+const ORIGIN_HUB_V = "11";
 const ORIGIN_HUB_TILES = [
   {
     id: "news_dungeons",
@@ -13192,6 +13192,24 @@ const ORIGIN_HUB_TILES = [
     art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
     news: true,
   },
+  {
+    id: "pvp",
+    title: "PvP Арена",
+    body: "Ranked · unranked · дружеский",
+    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+  },
+  {
+    id: "pve",
+    title: "Mythmir PvE",
+    body: "Поход 3v3 · узлы Мифмира",
+    art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+  },
+  {
+    id: "pass",
+    title: "Боевой пасс",
+    body: "Магазин · купить elite",
+    art: "/stitch-assets/mode-banners/pass.webp?v=cel7",
+  },
 ];
 
 function ensureOriginHubShell() {
@@ -13207,8 +13225,8 @@ function ensureOriginHubShell() {
     "mfOriginHub",
     `
     <div class="mf-ox-world mf-ox-hub">
-      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости</span></header>
-      <div class="mf-ox-hub-portals mf-ox-hub-portals--news" id="mfOxHubTiles"></div>
+      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости · порталы</span></header>
+      <div class="mf-ox-hub-portals" id="mfOxHubTiles"></div>
     </div>`,
   );
   if (shell) shell.dataset.hubV = ORIGIN_HUB_V;
