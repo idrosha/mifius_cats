@@ -2034,7 +2034,12 @@ async function syncMvpStateFromServer() {
     if (!data?.ok) return null;
     state.mvpState = data;
     if (data.profile) {
+      // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+      const keepPresets = state.profile?.presets;
+      const keepAutopicked = state._colAutopicked;
       state.profile = { ...(state.profile || {}), ...data.profile };
+      if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+      if (keepAutopicked) state._colAutopicked = keepAutopicked;
       state.passOwned = !!data.pass?.owned;
       state.passActiveStub = !!data.pass?.active;
       state.passLevel = Number(data.pass?.level || state.passLevel || 1);
@@ -2616,6 +2621,10 @@ function applyStarterGrant(profile) {
       };
     }
   }
+  // Grant ships only presets[0]. Restore local 4-squad edits (D-054); seed after elven roster when possible.
+  if (typeof ensureOriginElvenRosterOwned === "function") ensureOriginElvenRosterOwned();
+  if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+  if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
 }
 
 /**
@@ -12306,7 +12315,7 @@ const OX_TEAM_ROLE_FILTERS = [
   { id: "support", label: "Поддержка" },
 ];
 
-const ORIGIN_TEAM_V = "5";
+const ORIGIN_TEAM_V = "6";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
@@ -12395,7 +12404,14 @@ function ensureOriginTeamShell() {
         const roster = collectionRosterCats();
         collectionEnsurePresets();
         const idx = state.colPresetIndex || 0;
-        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set());
+        // Prefer cats not already used in other squads when roster is large enough.
+        const used = new Set();
+        for (let p = 0; p < COL_SQUADS; p++) {
+          if (p === idx) continue;
+          for (const id of state.profile.presets[p]?.catIds || []) if (id) used.add(id);
+        }
+        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used);
+        collectionMarkAutopicked(idx);
         persistCollectionStub();
         syncOriginTeamShell();
         toast(`Авто · ${state.profile.presets[idx]?.name || COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
@@ -12426,7 +12442,10 @@ function ensureOriginTeamShell() {
       const preset = ev.target.closest("[data-ox-preset]");
       if (preset) {
         const pi = Number(preset.getAttribute("data-ox-preset"));
-        if (pi >= 0 && pi < COL_SQUADS) state.colPresetIndex = pi;
+        if (pi >= 0 && pi < COL_SQUADS) {
+          state.colPresetIndex = pi;
+          persistCollectionStub();
+        }
         syncOriginTeamShell();
         return;
       }
@@ -12434,6 +12453,7 @@ function ensureOriginTeamShell() {
       if (slot) {
         const i = Number(slot.getAttribute("data-ox-slot"));
         const pi = state.colPresetIndex || 0;
+        state.oxTeamFocusSlot = i;
         const occupied = slot.getAttribute("data-ox-slot-cat");
         if (occupied) {
           collectionClearSlot(pi, i);
@@ -12458,16 +12478,21 @@ function ensureOriginTeamShell() {
         const cat = collectionCatById(catId);
         const name = catSheetName(cat || {});
         const { pi } = collectionActiveSquadSlots();
+        const squadName =
+          state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || "отряд";
         const result = collectionToggleCatInActive(catId);
         if (result === "full") {
           syncOriginTeamShell();
-          toast("Отряд полон");
+          toast("Отряд полон · тапни слот слева, чтобы очистить");
         } else if (result === "removed") {
           syncOriginTeamShell();
           toast(`${name} убран`);
+        } else if (result === "replaced") {
+          syncOriginTeamShell();
+          toast(`${name} ↔ ${squadName}`);
         } else if (result === "added") {
           syncOriginTeamShell();
-          toast(`${name} → ${COL_SQUAD_NAMES[pi] || "отряд"}`);
+          toast(`${name} → ${squadName}`);
         } else if (result === "missing") {
           toast("Котик недоступен");
         }
@@ -21774,7 +21799,8 @@ function collectionEnsurePresets() {
     if (ids.has(cat.catId)) return cat.catId;
     const twinTpl = STARTER_DECK_TEMPLATE[cat.templateId] || deckShopTemplate(cat.templateId);
     const twin = twinTpl && roster.find((c) => c.templateId === twinTpl || deckShopTemplate(c.templateId) === twinTpl);
-    return twin?.catId || null;
+    // Prefer shop twin when roster is shop-filtered; never drop an owned cat to null.
+    return twin?.catId || cat.catId;
   };
   let p0 = state.profile.presets[0];
   if (!p0 || typeof p0 !== "object") {
@@ -21782,23 +21808,49 @@ function collectionEnsurePresets() {
     state.profile.presets[0] = p0;
   }
   if (!Array.isArray(p0.catIds)) p0.catIds = [];
-  // Map starters → shop twins so slots match elven-18 roster.
-  p0.catIds = p0.catIds.map((id) => twinId(id)).filter(Boolean);
-  const uniq = [];
-  for (const id of p0.catIds) if (!uniq.includes(id)) uniq.push(id);
-  p0.catIds = uniq;
+  while (state.profile.presets.length < 5) {
+    state.profile.presets.push({ name: `preset_${state.profile.presets.length + 1}`, catIds: [] });
+  }
+  // Map starters → shop twins on every editable squad (not only preset 0).
+  for (let pi = 0; pi < COL_SQUADS; pi++) {
+    const p = state.profile.presets[pi];
+    if (!p || typeof p !== "object") {
+      state.profile.presets[pi] = { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      continue;
+    }
+    if (!Array.isArray(p.catIds)) p.catIds = [];
+    p.catIds = p.catIds.map((id) => twinId(id)).filter(Boolean);
+    const uniq = [];
+    for (const id of p.catIds) if (!uniq.includes(id)) uniq.push(id);
+    p.catIds = uniq;
+  }
+  p0 = state.profile.presets[0];
   // One-shot in-session: old grant sim seed (no localStorage yet) → visual slots.
   if (!state._colVisualMigrated && collectionSlotsAreLegacySimSeed(p0.catIds)) {
     p0.catIds = [p0.catIds[2], p0.catIds[1], p0.catIds[0]];
     state._colVisualMigrated = true;
   }
-  // First paint only: empty → visual autopick. Later clears stay empty (D-056 rebuild).
-  const seedEmpty = !state._colSeededEmpty;
-  if (seedEmpty && p0.catIds.filter(Boolean).length === 0 && roster.length) {
-    p0.catIds = collectionAutopickSquad(roster, new Set());
-  }
-  while (state.profile.presets.length < 5) {
-    state.profile.presets.push({ name: `preset_${state.profile.presets.length + 1}`, catIds: [] });
+  // Empty squads get one successful autopick until marked. User clears stay empty (D-056).
+  if (!state._colAutopicked) state._colAutopicked = [];
+  if (p0.catIds.filter(Boolean).length === 0 && roster.length && !state._colAutopicked[0]) {
+    const ids = collectionAutopickSquad(roster, new Set());
+    if (ids.length) {
+      p0.catIds = ids;
+      collectionMarkAutopicked(0);
+    }
+  } else if (
+    p0.catIds.filter(Boolean).length === 0 &&
+    roster.length &&
+    state._colAutopicked[0] &&
+    !(state.profile.presets || []).slice(1, COL_SQUADS).some((p) => (p?.catIds || []).filter(Boolean).length)
+  ) {
+    // Heal: all squads empty but marked — reseed (mvp wipe / bad twin pass).
+    state._colAutopicked = [];
+    const ids = collectionAutopickSquad(roster, new Set());
+    if (ids.length) {
+      p0.catIds = ids;
+      collectionMarkAutopicked(0);
+    }
   }
   for (let pi = 0; pi < COL_SQUADS; pi++) {
     const p = state.profile.presets[pi];
@@ -21811,11 +21863,23 @@ function collectionEnsurePresets() {
       p.name = COL_SQUAD_NAMES[pi];
     }
     if (!Array.isArray(p.catIds)) p.catIds = [];
-    if (seedEmpty && pi > 0 && p.catIds.filter(Boolean).length === 0 && roster.length) {
-      p.catIds = collectionAutopickSquad(roster, new Set());
+    if (pi > 0 && p.catIds.filter(Boolean).length === 0 && roster.length && !state._colAutopicked[pi]) {
+      const used = new Set();
+      for (let pJ = 0; pJ < pi; pJ++) {
+        for (const id of state.profile.presets[pJ]?.catIds || []) if (id) used.add(id);
+      }
+      const ids = collectionAutopickSquad(roster, used);
+      if (ids.length) {
+        p.catIds = ids;
+        collectionMarkAutopicked(pi);
+      }
     }
   }
-  state._colSeededEmpty = true;
+  // Legacy sessions: filled squads count as already seeded so clears won't refill.
+  for (let pi = 0; pi < COL_SQUADS; pi++) {
+    const n = (state.profile.presets[pi]?.catIds || []).filter(Boolean).length;
+    if (n > 0) collectionMarkAutopicked(pi);
+  }
 }
 
 /** Legacy grant seeded sim [tank,fighter,support] into visual collection slots — fingerprint after twin. */
@@ -21837,6 +21901,8 @@ function persistCollectionStub() {
     const payload = {
       activePresetIndex: state.colPresetIndex || 0,
       presets: (state.profile?.presets || []).slice(0, 5),
+      // Which squads already received first autopick / user edit (D-056: clears stay empty).
+      autopicked: Array.from({ length: COL_SQUADS }, (_, i) => !!state._colAutopicked?.[i]),
       // v1 = slots are visual тыл·центр·авангард (D-034); migrates legacy sim seed once.
       visualOrderV: 1,
     };
@@ -21846,6 +21912,11 @@ function persistCollectionStub() {
   }
 }
 
+function collectionMarkAutopicked(pi) {
+  if (!state._colAutopicked) state._colAutopicked = [];
+  if (pi >= 0 && pi < COL_SQUADS) state._colAutopicked[pi] = true;
+}
+
 function loadCollectionPresetsLocal() {
   try {
     const raw = localStorage.getItem("mythfel_sl_collection");
@@ -21853,6 +21924,16 @@ function loadCollectionPresetsLocal() {
     const data = JSON.parse(raw);
     if (typeof data.activePresetIndex === "number") {
       state.colPresetIndex = Math.max(0, Math.min(COL_SQUADS - 1, data.activePresetIndex));
+    }
+    if (Array.isArray(data.autopicked)) {
+      state._colAutopicked = Array.from({ length: COL_SQUADS }, (_, i) => !!data.autopicked[i]);
+      // Heal botched seed: mvp sync wiped cats but left autopicked marks on all empty side squads.
+      const sideEmpty = [1, 2, 3].every(
+        (i) => !((data.presets?.[i]?.catIds || []).filter(Boolean).length),
+      );
+      if (sideEmpty) {
+        for (const i of [1, 2, 3]) state._colAutopicked[i] = false;
+      }
     }
     if (Array.isArray(data.presets) && state.profile) {
       state.profile.presets = data.presets;
@@ -22198,6 +22279,7 @@ function collectionClearSlot(pi, slot) {
   if (!Array.isArray(p.catIds)) p.catIds = [];
   while (p.catIds.length < 3) p.catIds.push(null);
   p.catIds[slot] = null;
+  collectionMarkAutopicked(pi);
   persistCollectionStub();
 }
 
@@ -22216,8 +22298,9 @@ function collectionActiveSquadSlots() {
 
 /**
  * Practice-like pick into the active team (D-056):
- * already in squad → remove; else first empty slot; full → no-op.
- * @returns {"added"|"removed"|"full"|"missing"}
+ * already in squad → remove; else first empty slot;
+ * full → replace focused lane (default центр) so presets 1–3 stay editable at 3/3.
+ * @returns {"added"|"removed"|"replaced"|"full"|"missing"}
  */
 function collectionToggleCatInActive(catId) {
   if (!catId || !collectionCatById(catId)) return "missing";
@@ -22225,19 +22308,29 @@ function collectionToggleCatInActive(catId) {
   const at = slots.indexOf(catId);
   if (at >= 0) {
     slots[at] = null;
+    state.oxTeamFocusSlot = at;
+    collectionMarkAutopicked(state.colPresetIndex || 0);
     persistCollectionStub();
     return "removed";
   }
-  const empty = slots.findIndex((id) => !id);
-  if (empty < 0) return "full";
+  let empty = slots.findIndex((id) => !id);
+  let replaced = false;
+  if (empty < 0) {
+    // Full: swap into focused lane instead of no-op (felt like «only first squad editable»).
+    const focus = Number(state.oxTeamFocusSlot);
+    empty = Number.isFinite(focus) ? Math.max(0, Math.min(2, focus)) : 1;
+    replaced = true;
+  }
   for (let j = 0; j < 3; j++) {
     if (slots[j] === catId) slots[j] = null;
   }
   slots[empty] = catId;
   preset.catIds = slots;
   state.colSelectedId = catId;
+  state.oxTeamFocusSlot = empty;
+  collectionMarkAutopicked(state.colPresetIndex || 0);
   persistCollectionStub();
-  return "added";
+  return replaced ? "replaced" : "added";
 }
 
 function collectionParseDrag(ev) {
@@ -22254,18 +22347,29 @@ function collectionParseDrag(ev) {
 
 /** Visual L→R catIds: тыл · центр · авангард (D-034). Sim flips via collectionPresetTemplateIds. */
 function collectionAutopickSquad(roster, usedIds) {
+  const used = usedIds || new Set();
   const pick = [];
-  const take = (role) => {
-    const c = roster.find((x) => homeCatRole(x) === role && !usedIds.has(x.catId) && !pick.includes(x.catId));
+  const take = (role, skipUsed) => {
+    const c = roster.find(
+      (x) =>
+        homeCatRole(x) === role &&
+        !pick.includes(x.catId) &&
+        (!skipUsed || !used.has(x.catId)),
+    );
     if (c) pick.push(c.catId);
   };
-  take("support");
-  take("fighter");
-  take("tank");
-  for (const c of roster) {
-    if (pick.length >= 3) break;
-    if (!usedIds.has(c.catId) && !pick.includes(c.catId)) pick.push(c.catId);
-  }
+  const fill = (skipUsed) => {
+    take("support", skipUsed);
+    take("fighter", skipUsed);
+    take("tank", skipUsed);
+    for (const c of roster) {
+      if (pick.length >= 3) break;
+      if (!pick.includes(c.catId) && (!skipUsed || !used.has(c.catId))) pick.push(c.catId);
+    }
+  };
+  // Prefer cats not used in other squads; if roster too small, reuse.
+  fill(true);
+  if (pick.length < 3) fill(false);
   return pick.slice(0, 3);
 }
 
@@ -22436,10 +22540,12 @@ function bindCollectionRoster() {
         toast(`${COL_SQUAD_NAMES[pi] || `К${pi + 1}`}: ${name} убран`);
         return;
       }
-      if (result === "added") {
+      if (result === "replaced" || result === "added") {
         const lane = COL_LANE_LABEL[slots.indexOf(catId)] || "строй";
         renderCollection();
-        toast(`${name} → ${COL_SQUAD_NAMES[pi] || `К${pi + 1}`} · ${lane}`);
+        toast(
+          `${name} ${result === "replaced" ? "↔" : "→"} ${COL_SQUAD_NAMES[pi] || `К${pi + 1}`} · ${lane}`,
+        );
         return;
       }
       return;
@@ -24926,6 +25032,8 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     await syncMvpStateFromServer();
     // After MVP state sync (it replaces profile.cats) — D-077: all 18 shop commons owned.
     ensureOriginElvenRosterOwned();
+    if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+    if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
     log(
       `stubAuth ok user=${state.session.userId} cats=${(state.profile?.cats || data?.profile?.cats || []).length} friends=${state.friends.length}`,
     );

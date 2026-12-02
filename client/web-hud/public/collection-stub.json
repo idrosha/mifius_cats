@@ -1,9 +1,9 @@
 {
   "stub": true,
-  "note": "D-031 HUD stub; cats from grant/profile; 3 editable squads local; presets cap 5 until SavePreset RPC",
+  "note": "D-031/D-054 HUD stub; cats from grant/profile; 4 editable squads local; presets cap 5 until SavePreset RPC",
   "slotCap": 24,
   "presetSlots": 5,
-  "squadsEditable": 3,
+  "squadsEditable": 4,
   "rosterMode": "elven_x18",
   "activePresetIndex": 0,
   "presets": [
