@@ -12263,23 +12263,34 @@ const ORIGIN_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
+const ORIGIN_TEAM_V = "2";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginTeam");
+  if (shell && shell.dataset.teamV !== ORIGIN_TEAM_V) {
+    shell.remove();
+    shell = null;
+    $("viewCollection")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewCollection",
     "mfOriginTeam",
     `
     <div class="mf-ox-world">
-      <header class="mf-ox-banner"><strong>Отряд</strong><span id="mfOxTeamMeta">3 / 24</span></header>
-      <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+      <header class="mf-ox-banner mf-ox-banner--team">
+        <strong>Отряд</strong>
+        <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+        <span id="mfOxTeamMeta">3 / 24</span>
+      </header>
       <div class="mf-ox-team-split">
         <div class="mf-ox-team-left">
           <section class="mf-ox-panel">
             <div class="mf-ox-panel__head"><span>Состав</span><span id="mfOxTeamFill">0 / 3</span></div>
             <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
-            <div class="mf-ox-row">
+            <div class="mf-ox-row mf-ox-row--team-actions">
               <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">Авто</button>
               <button type="button" class="mf-ox-btn" data-ox-team="apply">Сохранить</button>
+              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="Тыл ↔ Авангард">Изменить порядок</button>
             </div>
           </section>
         </div>
@@ -12292,6 +12303,7 @@ function ensureOriginTeamShell() {
       </div>
     </div>`,
   );
+  if (shell) shell.dataset.teamV = ORIGIN_TEAM_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -12309,6 +12321,17 @@ function ensureOriginTeamShell() {
       if (act === "apply") {
         persistCollectionStub();
         toast("Отряды сохранены");
+        return;
+      }
+      if (act === "reorder") {
+        const { slots } = collectionActiveSquadSlots();
+        // D-034 visual: [0]=тыл · [2]=авангард (танк) — swap ends.
+        const tmp = slots[0];
+        slots[0] = slots[2];
+        slots[2] = tmp;
+        persistCollectionStub();
+        syncOriginTeamShell();
+        toast("Тыл ↔ Авангард");
         return;
       }
       const preset = ev.target.closest("[data-ox-preset]");
@@ -12332,6 +12355,7 @@ function ensureOriginTeamShell() {
       }
       const catBtn = ev.target.closest("[data-ox-cat]");
       if (catBtn) {
+        if (catBtn.disabled || catBtn.classList.contains("is-locked")) return;
         const catId = catBtn.getAttribute("data-ox-cat");
         const cat = collectionCatById(catId);
         const name = catSheetName(cat || {});
@@ -12344,6 +12368,8 @@ function ensureOriginTeamShell() {
         } else if (result === "added") {
           syncOriginTeamShell();
           toast(`${name} → ${COL_SQUAD_NAMES[pi] || "отряд"}`);
+        } else if (result === "missing") {
+          toast("Котик недоступен");
         }
       }
     });
@@ -12382,13 +12408,15 @@ function syncOriginTeamShell() {
         if (!cat) {
           return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
         }
-        const art = catHeroThumb(cat.templateId) || catHeroArt(cat.templateId) || "";
+        const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
+        const art = catHeroArt(tid) || catHeroThumb(tid) || catHeroArt(cat.templateId) || "";
         const name = catSheetName(cat);
-        const m = starterMeta(cat.templateId);
+        const m = starterMeta(tid || cat.templateId);
         const role = CAT_ROLE_RU[cat.role || m.role] || "—";
+        const lane = COL_LANE_LABEL[i] || "";
         return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="Убрать">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
-          <em>${name}</em><small>${role}</small>
+          <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
         </button>`;
       })
       .join("");
@@ -12396,10 +12424,17 @@ function syncOriginTeamShell() {
   const roster = $("mfOxTeamRoster");
   if (roster) {
     const active = new Set(slots.filter(Boolean));
-    const byTpl = new Map(cats.map((c) => [c.templateId, c]));
+    // Starters are combat twins of shop_* — index both so elven-18 grid unlocks owned cats.
+    const byTpl = new Map();
+    for (const c of cats) {
+      if (!c?.templateId) continue;
+      byTpl.set(c.templateId, c);
+      const shopTid = typeof deckShopTemplate === "function" ? deckShopTemplate(c.templateId) : c.templateId;
+      if (shopTid) byTpl.set(shopTid, c);
+    }
     roster.innerHTML = HERO_CHEST_POOL.map((tid) => {
       const c = byTpl.get(tid);
-      const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+      const art = catHeroArt(tid) || catHeroThumb(tid) || "";
       const name = (c && catSheetName(c)) || CAT_SHEET_NAMES[tid] || tid;
       const m = starterMeta(tid);
       const role = CAT_ROLE_RU[c?.role || m.role] || "—";
@@ -21044,7 +21079,15 @@ function renderAll() {
 /** SL editable squads: PvE · PvP · Данж · Рейд (of presets[5] cap). */
 const COL_SQUADS = 4;
 const COL_SQUAD_NAMES = ["PvE", "PvP", "Данж", "Рейд"];
-const COL_SQUAD_OLD_NAMES = ["Основной", "Второй эшелон", "Резерв", "Отряд 3", "Отряд 4"];
+const COL_SQUAD_OLD_NAMES = [
+  "Основной",
+  "Второй эшелон",
+  "Резерв",
+  "Отряд 3",
+  "Отряд 4",
+  "Стартовый 3v3",
+  "Starter 3v3",
+];
 
 function collectionRosterCats() {
   return homeRosterCats();
@@ -21055,17 +21098,30 @@ function collectionCatById(catId) {
   return (state.profile?.cats || []).find((c) => c.catId === catId) || null;
 }
 
+/** Starter_* combat twins → shop_* so Origin team grid / presets match elven-18. */
+function collectionMigrateStarterCatsToShop() {
+  if (!state.profile || !Array.isArray(state.profile.cats)) return;
+  for (const c of state.profile.cats) {
+    if (!c?.templateId) continue;
+    const shop = STARTER_DECK_TEMPLATE[c.templateId];
+    if (!shop) continue;
+    const haveShop = state.profile.cats.some((x) => x !== c && x.templateId === shop);
+    if (!haveShop) c.templateId = shop;
+  }
+}
+
 function collectionEnsurePresets() {
   if (!state.profile) return;
   if (!Array.isArray(state.profile.presets)) state.profile.presets = [];
+  collectionMigrateStarterCatsToShop();
   const roster = collectionRosterCats();
   const ids = new Set(roster.map((c) => c.catId));
   const twinId = (catId) => {
     const cat = collectionCatById(catId);
     if (!cat) return null;
     if (ids.has(cat.catId)) return cat.catId;
-    const twinTpl = STARTER_DECK_TEMPLATE[cat.templateId];
-    const twin = twinTpl && roster.find((c) => c.templateId === twinTpl);
+    const twinTpl = STARTER_DECK_TEMPLATE[cat.templateId] || deckShopTemplate(cat.templateId);
+    const twin = twinTpl && roster.find((c) => c.templateId === twinTpl || deckShopTemplate(c.templateId) === twinTpl);
     return twin?.catId || null;
   };
   let p0 = state.profile.presets[0];
