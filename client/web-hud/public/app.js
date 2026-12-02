@@ -12630,8 +12630,8 @@ function syncOriginPracticeShell() {
       const h = practiceHeroByKey(key);
       if (!h) return "";
       const on = squad.includes(h.templateId);
-      // Full plate + CSS crop → head/shoulders avatar filling the cell.
-      const art = catHeroArt(h.templateId) || catHeroThumb(h.templateId) || "";
+      // Studio/thumb plate + CSS cover crop → head + shoulders avatar.
+      const art = catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
       return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
         ${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
       </button>`;
