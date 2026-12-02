@@ -12971,56 +12971,22 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-/** Origin «Скрещевание» — interactive local HUD stub (D-084 · §4.4.1; not Phase 6 SoT). */
-const ORIGIN_BREED_V = "4";
+/** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
+const ORIGIN_BREED_V = "5";
 const BREED_TOKEN_COST = 1;
+const BREED_SOON_TIP = "Скоро будет доступно";
 
-/** Soft-launch QA: all 18 commons at rank 8 + balanced allocated stats so pair can start. */
+/** Soft-launch: seed tokens/roster quietly; parents stay empty until live breed unlocks. */
 function breedEnsureSlDemoRanks() {
   ensureOriginElvenRosterOwned();
-  loadCatProgression();
-  let changed = false;
-  for (const c of homeRosterCats()) {
-    const prog = getCatProg(c);
-    if ((prog.rank || 1) < 8) {
-      prog.rank = 8;
-      changed = true;
-    }
-    const a = prog.allocated || (prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 });
-    if (!(a.atk || a.hp || a.def || a.spd)) {
-      a.atk = 4;
-      a.hp = 4;
-      a.def = 4;
-      a.spd = 4;
-      changed = true;
-    }
-  }
-  // Keep at least one empty crib + fish for local ritual QA.
-  if (Array.isArray(state.breedingState?.slots)) {
-    const empty = state.breedingState.slots.some((s) => s.status === "empty");
-    if (!empty) {
-      const slot = state.breedingState.slots.find((s) => s.status !== "locked") || state.breedingState.slots[0];
-      if (slot) {
-        slot.status = "empty";
-        slot.egg = null;
-        changed = true;
-      }
-    }
-  }
-  if (changed) persistCatProgression();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
-  const fish = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
-  if (fish < 400) {
-    if (state.profile) state.profile.fish = 400;
-    if (state.wallet) state.wallet.gold = Math.max(Number(state.wallet.gold) || 0, 400);
-  }
 }
 
 function oxBreedParentInfoHtml(cat) {
   if (!cat) {
     return `<em class="mf-ox-breed__rank">Ранг —</em>
-      <p class="mf-ox-breed__gene">Выбери кота · генотип</p>
-      <ul class="mf-ox-breed__stats"><li>АТК —</li><li>ЖЗ —</li><li>ЗЩ —</li><li>СК —</li></ul>`;
+      <p class="mf-ox-breed__gene">Генотип · стихия</p>
+      <ul class="mf-ox-breed__stats"><li>АТК —</li><li>ЗЩ —</li><li>ЖИЗ —</li><li>СК —</li></ul>`;
   }
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
@@ -13031,8 +12997,8 @@ function oxBreedParentInfoHtml(cat) {
     <p class="mf-ox-breed__gene">${role} · ${el} · гены ${gene.quality}% · ${gene.status}</p>
     <ul class="mf-ox-breed__stats">
       <li>АТК ${formatSheetNum(st.atk)}</li>
-      <li>ЖЗ ${formatSheetNum(st.hp)}</li>
       <li>ЗЩ ${formatSheetNum(st.def)}</li>
+      <li>ЖИЗ ${formatSheetNum(st.hp)}</li>
       <li>СК ${formatSheetNum(st.spd)}</li>
     </ul>`;
 }
@@ -13053,7 +13019,7 @@ function ensureOriginBreedingShell() {
       <header class="mf-ox-breed__head">
         <div class="mf-ox-breed__titles">
           <strong>Скрещевание</strong>
-          <span>2 родителя · ранг 8+ · 1 жетон · local stub</span>
+          <span>2 родителя · ранг 8+ · 1 жетон</span>
         </div>
         <span class="mf-ox-breed__token" title="Жетон скрещевания">
           <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
@@ -13061,30 +13027,29 @@ function ensureOriginBreedingShell() {
         </span>
       </header>
       <div class="mf-ox-breed__stage">
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="Родитель 1">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="Выберите котика">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
-          <strong id="mfOxBreedFatherName">Родитель 1</strong>
-          <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
+          <strong id="mfOxBreedFatherName">выберите котика</strong>
         </button>
         <aside class="mf-ox-breed__mid" aria-label="О скрещивании">
           <div class="mf-ox-breed__banner">
             <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
             <strong>Из обычных — в мификов</strong>
-            <p id="mfOxBreedPairTip">Два родителя + 1 жетон. Малый шанс мифика · N=6 карт.</p>
+            <p id="mfOxBreedPairTip">При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.</p>
+            <p class="mf-ox-breed__banner-sub">Два родителя + 1 жетон · малый шанс мифика · N=6 карт</p>
             <em class="mf-ox-breed__cost">×${BREED_TOKEN_COST} жетон</em>
           </div>
-          <div class="mf-ox-breed__egg" aria-hidden="true">
-            <span class="material-symbols-outlined">egg</span>
-            <em>Потомок</em>
-          </div>
         </aside>
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="Родитель 2">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="Выберите котика">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
-          <strong id="mfOxBreedMotherName">Родитель 2</strong>
-          <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
+          <strong id="mfOxBreedMotherName">выберите котика</strong>
         </button>
       </div>
-      <button type="button" class="mf-ox-breed__start" data-ox-breed="start">Начать скрещевание</button>
+      <div class="mf-ox-breed__meta" aria-label="Статы родителей">
+        <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
+        <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
+      </div>
+      <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled>Начать скрещевание</button>
     </div>`,
   );
   if (shell) shell.dataset.breedV = ORIGIN_BREED_V;
@@ -13094,15 +13059,13 @@ function ensureOriginBreedingShell() {
       const pick = ev.target.closest("[data-ox-breed-pick]");
       if (pick) {
         ev.preventDefault();
-        breedOpenPicker(pick.getAttribute("data-ox-breed-pick"));
+        toast(BREED_SOON_TIP);
         return;
       }
       const start = ev.target.closest('[data-ox-breed="start"]');
       if (start) {
         ev.preventDefault();
-        breedStartRitual({ spendBreedToken: true });
-        syncOriginBreedingShell();
-        syncOriginTopbar();
+        toast(BREED_SOON_TIP);
       }
     });
   }
@@ -13116,49 +13079,26 @@ function syncOriginBreedingShell() {
   if (!shell) return;
   bindNursery();
   breedEnsureSlDemoRanks();
-  loadCatProgression();
-  breedEnsureParents();
-  const father = breedCatById(state.breedFatherId);
-  const mother = breedCatById(state.breedMotherId);
-  const fillParent = (side, cat) => {
+  // D-086: keep pads empty — clear any leftover demo parents.
+  state.breedFatherId = null;
+  state.breedMotherId = null;
+  const fillEmpty = (side) => {
     const art = $(side === "father" ? "mfOxBreedFatherArt" : "mfOxBreedMotherArt");
     const plus = $(side === "father" ? "mfOxBreedFatherPlus" : "mfOxBreedMotherPlus");
     const name = $(side === "father" ? "mfOxBreedFatherName" : "mfOxBreedMotherName");
     const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
-    if (cat) {
-      const src = catHeroThumb(cat.templateId) || catHeroArt(cat.templateId) || "";
-      if (art) {
-        art.hidden = !src;
-        if (src) {
-          art.src = src;
-          art.alt = catSheetName(cat);
-          art.loading = "lazy";
-          art.decoding = "async";
-        }
-      }
-      if (plus) plus.hidden = true;
-      if (name) name.textContent = catSheetName(cat);
-    } else {
-      if (art) {
-        art.hidden = true;
-        art.removeAttribute("src");
-      }
-      if (plus) plus.hidden = false;
-      if (name) name.textContent = side === "father" ? "Родитель 1" : "Родитель 2";
+    if (art) {
+      art.hidden = true;
+      art.removeAttribute("src");
     }
-    if (info) info.innerHTML = oxBreedParentInfoHtml(cat);
+    if (plus) plus.hidden = false;
+    if (name) name.textContent = "выберите котика";
+    if (info) info.innerHTML = oxBreedParentInfoHtml(null);
   };
-  fillParent("father", father);
-  fillParent("mother", mother);
-  const ev = evaluateBreedingPair(father, mother);
-  const tip = $("mfOxBreedPairTip");
-  if (tip) tip.textContent = ev.canBreed
-    ? `${ev.reason} · успех ${ev.successChance}% · мифик ${ev.mythicChance}%`
-    : ev.reason;
+  fillEmpty("father");
+  fillEmpty("mother");
   const startBtn = shell.querySelector('[data-ox-breed="start"]');
-  if (startBtn) {
-    startBtn.disabled = !ev.canBreed || barnMatQty("breed_token") < BREED_TOKEN_COST;
-  }
+  if (startBtn) startBtn.disabled = true;
   const qtyEl = $("mfOxBreedTokenQty");
   if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
   hideGateTip();

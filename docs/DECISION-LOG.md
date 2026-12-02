@@ -29,6 +29,26 @@ Bot opponent = three distinct shop cats: front `tank|fighter`, mid any of `fight
 ### Consequences
 Player recommended preset stays §3 (`tank + DPS + support`). Bot-only composition can omit pure tank or pure support.
 
+## D-086 · 2026-12-03 · Origin breeding Soon-locked layout (empty pads)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · supersedes D-084 interactive pick UI
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginBreed` v5 — centered mid banner + mix/bonus copy; meta stats row above CTA (АТК/ЗЩ/ЖИЗ/СК); larger empty parent pads; pick/start toast «Скоро будет доступно»
+
+### Context
+Andrew: center tip + mix description; drop info cards to CTA; one-row stats; bigger pads; empty «выберите котика»; click → Soon (no live pick yet).
+
+### Decision
+1. Remount Origin breed shell v5; remove egg cradle from mid.
+2. Pads stay empty; clear `breedFatherId`/`breedMotherId` on sync.
+3. Parent click / start → `toast("Скоро будет доступно")`; start button disabled.
+4. Keep token chip + fantasy tip copy (card mix → stronger + bonuses).
+
+### Consequences
+QA layout only until live pick unlocks. Stitch nursery binds may still exist under the shell hide.
+
 ## D-085 · 2026-12-03 · Bright cats + shared role silhouette + ch2 wolf cel
 
 - **Status:** Accepted
@@ -50,7 +70,7 @@ All Mythmir ch1–5 soldiers use cel2. Size parity depends on role attribute —
 
 ## D-084 · 2026-12-03 · Origin breeding interactive local stub (no Soon veil)
 
-- **Status:** Accepted
+- **Status:** Superseded by D-086
 - **Area:** hud
 - **SSOT:** docs/FULL-SPEC.md §4.4.1 · D-082 / D-030
 - **Owner:** Andrew · web-hud
