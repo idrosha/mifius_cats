@@ -13124,7 +13124,7 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "3";
+const ORIGIN_PVP_V = "4";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
@@ -13143,7 +13143,7 @@ function ensureOriginPvpShell() {
         <div class="mf-ox-pvp-hero__shade"></div>
         <div class="mf-ox-pvp-hero__copy"><strong>PvP Арена</strong><em>3v3 · кросс-плей</em></div>
       </div>
-      <div id="mfOxPvpModes" class="mf-ox-arena-modes">
+      <div id="mfOxPvpModes" class="mf-ox-arena-modes mf-ox-arena-modes--full">
         <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="ranked">Ranked <em>(MMR)</em></button>
         <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="unranked">Unranked <em>(без рейтинга)</em></button>
         <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="friendly">Дружеский <em>(код комнаты)</em></button>
@@ -13156,7 +13156,11 @@ function ensureOriginPvpShell() {
           </div>
           <div class="mf-ox-pvp-split__search">
             <div class="mf-ox-panel__head"><span>Поиск команды</span><span id="mfOxPvpSearchBadge">—</span></div>
-            <div id="mfOxPvpSearchPane" class="mf-ox-pvp-search-pane"></div>
+            <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
+            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room hidden">
+              <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">Войти</button>
+            </div>
           </div>
         </div>
       </section>
@@ -13247,51 +13251,51 @@ function fillOriginPvpSquadSheet() {
   </div>`;
 }
 
+function originPvpMysterySlotHtml(searching) {
+  return `<div class="mf-ox-slot is-empty is-mystery${searching ? " is-searching" : ""}"><span>?</span><em>${searching ? "…" : "—"}</em></div>`;
+}
+
+function originPvpFilledSlotHtml(tid) {
+  if (!tid) return originPvpMysterySlotHtml(false);
+  const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+  const name = CAT_SHEET_NAMES[tid] || tid;
+  return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}"/>` : ""}<em>${name}</em></div>`;
+}
+
 function syncOriginPvpSearchPane() {
-  const pane = $("mfOxPvpSearchPane");
+  const slots = $("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane");
   const badge = $("mfOxPvpSearchBadge");
-  if (!pane) return;
+  const room = $("mfOxPvpRoomRow");
+  if (!slots) return;
   const mode = state.pvpArenaMode || "ranked";
   const searching = !!state.pvpSearching;
   const found = Array.isArray(state.pvpOpponentTeam) && state.pvpOpponentTeam.length === 3;
   if (badge) {
-    badge.textContent = searching ? "поиск…" : found ? "найдено" : mode === "friendly" ? "комната" : "ожидание";
+    if (searching) {
+      const elapsed = Date.now() - (state.pvpSearchStartedAt || Date.now());
+      badge.textContent = formatPvpSearchElapsed(elapsed);
+    } else if (found) {
+      badge.textContent = "найдено";
+    } else {
+      badge.textContent = mode === "friendly" ? "комната" : "ожидание";
+    }
   }
-  if (searching) {
-    const elapsed = Date.now() - (state.pvpSearchStartedAt || Date.now());
-    const mm = String(Math.floor(elapsed / 60000)).padStart(2, "0");
-    const ss = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, "0");
-    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-searching">
-      <span class="material-symbols-outlined">search</span>
-      <strong>Ищем команду</strong>
-      <em>${mm}:${ss}</em>
-    </div>`;
-    return;
-  }
+  if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
+  const phase = searching ? "searching" : found ? "found" : "idle";
+  if (slots.dataset.phase === phase && phase !== "found") return;
+  slots.dataset.phase = phase;
   if (found) {
-    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-found">
-      <span class="material-symbols-outlined">group</span>
-      <strong>Соперник найден</strong>
-      <em>${state.pvpOpponentName || "Свора арены"}</em>
-    </div>`;
+    const team = state.pvpOpponentTeam || [];
+    slots.innerHTML = [0, 1, 2].map((i) => originPvpFilledSlotHtml(team[i])).join("");
     return;
   }
-  if (mode === "friendly") {
-    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-room">
-      <strong>Код комнаты</strong>
-      <div class="mf-ox-pvp-room">
-        <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">Войти</button>
-      </div>
-      <em>stub · без live комнаты</em>
-    </div>`;
-    return;
-  }
-  pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-idle">
-    <span class="material-symbols-outlined">swords</span>
-    <strong>Готовы к поиску</strong>
-    <em>${mode === "ranked" ? "Ranked · MMR" : "Unranked · без рейтинга"}</em>
-  </div>`;
+  slots.innerHTML = [0, 1, 2].map(() => originPvpMysterySlotHtml(searching)).join("");
+}
+
+function schedulePvpLoadAfterFound(delayMs = 1800) {
+  window.setTimeout(() => {
+    if (typeof openPvpLoad === "function") openPvpLoad();
+  }, delayMs);
 }
 
 function syncOriginPvpShell() {
@@ -23147,7 +23151,9 @@ function syncPvpSearchCtaUi() {
   }
   const oxSearch = $("mfOxPvpSearch");
   if (oxSearch) oxSearch.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
-  if ($("mfOxPvpSearchPane") && typeof syncOriginPvpSearchPane === "function") syncOriginPvpSearchPane();
+  if (($("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane")) && typeof syncOriginPvpSearchPane === "function") {
+    syncOriginPvpSearchPane();
+  }
 }
 
 function syncPvpSearchStatusUi() {
@@ -23280,7 +23286,7 @@ function applyPvpMmMatch(snap) {
   syncPvpSearchStatusUi();
   const names = team.map((id) => pvpRosterEntry(id).name).join(" · ");
   toast(`Найден игрок: ${state.pvpOpponentName} · место ${seat + 1} · ${names}`);
-  window.setTimeout(() => openPvpLoad(), 450);
+  schedulePvpLoadAfterFound(1800);
   return true;
 }
 
@@ -23429,8 +23435,11 @@ function startPvpSearch() {
   syncPvpSearchStatusUi();
   state.pvpSearchTick = setInterval(() => {
     if (!state.pvpSearching) return;
+    const elapsed = Date.now() - state.pvpSearchStartedAt;
     const timer = $("arenaSearchTimer");
-    if (timer) timer.textContent = formatPvpSearchElapsed(Date.now() - state.pvpSearchStartedAt);
+    if (timer) timer.textContent = formatPvpSearchElapsed(elapsed);
+    const badge = $("mfOxPvpSearchBadge");
+    if (badge) badge.textContent = formatPvpSearchElapsed(elapsed);
   }, 250);
 
   if (state.pvpBotMmStub) {
@@ -23451,7 +23460,7 @@ function startPvpSearch() {
       syncPvpSearchStatusUi();
       const names = state.pvpOpponentTeam.map((id) => pvpRosterEntry(id).name).join(" · ");
       toast(`Найден отряд: ${names}`);
-      window.setTimeout(() => openPvpLoad(), 450);
+      schedulePvpLoadAfterFound(1800);
     }, delay);
     return;
   }
