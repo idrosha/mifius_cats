@@ -10282,44 +10282,44 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // D-076: use cleaned RGBA originals (not moth-eaten *-faceleft plates). Facing via applySpriteFacing.
-    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel20"],
+    // D-076: cleaned RGBA originals. Facing via applySpriteFacing. Dark-fantasy redraw v=df1.
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=df1"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel20"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=df1"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel20"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=df1"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel20"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=df1"],
   },
   wolves: {
-    // D-076b + Mythfel cel redraw (dark charcoal, ice gear only — readable on snow).
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel22"],
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel22"],
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel22"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22"],
+    // Ice wolves — dark-fantasy redraw (not cartoon cel). Facing via faceleft plates.
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=df1"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=df1"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=df1"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=df1"],
   },
   red_dogs: {
-    // Ch3: unique faceleft plates (non-faceleft 512² pack was one shared moth-eaten file).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=cel20"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=cel20"],
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=cel20"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel20"],
+    // Ch3: dark-fantasy redraw — solid plates (replaced moth-eaten pack).
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=df1"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=df1"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=df1"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=df1"],
   },
   zombies: {
-    // Ch4: unique full plates (faceleft 512² pack was one shared moth-eaten file).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=cel20"],
-    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=cel20"],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=cel20"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=cel20"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel20"],
+    // Ch4 sewer dark-fantasy (toxic green dual-dagger + horned necro boss).
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=df1"],
+    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=df1"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df1"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df1"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=df1"],
   },
   ghosts: {
-    // Ch5: unique full plates (faceleft 512² pack was one shared moth-eaten file).
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=cel20"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=cel20"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=cel20"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel20"],
+    // Ch5 spectral dark-fantasy — solid plates (replaced moth-eaten pack).
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=df1"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=df1"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=df1"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=df1"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -10419,11 +10419,11 @@ function hashPickArt(key, pool) {
 
 /** Coop-dungeon boss cutout aliases (unique stage ids → named files). */
 const DUNGEON_BOSS_BATTLE_ART = {
-  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=dung1"],
-  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=dung1"],
+  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=df1"],
+  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=df1"],
   dungeon_whisper: [
-    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=dung1",
-    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=dung1",
+    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=df1",
+    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=df1",
   ],
 };
 
