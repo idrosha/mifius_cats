@@ -15803,11 +15803,13 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   font-weight: 700;
 }
 .mf-ox-chapter__boss {
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 3.1rem;
+  height: 3.1rem;
   object-fit: contain;
   object-position: center bottom;
   flex: 0 0 auto;
+  background: transparent;
+  image-rendering: auto;
   filter: drop-shadow(0 1px 0 rgba(0,0,0,0.25));
 }
 
@@ -15836,9 +15838,12 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   font-family: Rubik, sans-serif !important;
 }
 .mf-ox-node__art {
-  width: 3.8rem !important;
-  height: 3.8rem !important;
+  width: 4.6rem !important;
+  height: 4.6rem !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
   order: 2;
+  background: transparent !important;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)) !important;
 }
 .mf-ox-node__badge {
@@ -16419,10 +16424,10 @@ html.mf-origin-mobile #viewPveVictory .pve-vic-art,
 html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb {
   position: relative !important;
   flex: none !important;
-  width: 4.4rem !important;
-  height: 5.1rem !important;
-  min-height: 5.1rem !important;
-  max-height: 5.1rem !important;
+  width: 5.2rem !important;
+  height: 100% !important;
+  min-height: 6rem !important;
+  max-height: none !important;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-art img,
 html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb img {
@@ -16439,10 +16444,14 @@ html.mf-origin-mobile #viewPveVictory .mf-vic-card__stats {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
+html.mf-origin-mobile #viewPveVictory .mf-vic__squad,
 html.mf-origin-mobile #viewVictoryHall .mf-vic__squad,
 html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
-  flex: 0 0 auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
   height: auto !important;
+  align-content: stretch !important;
+  align-items: stretch !important;
 }
 
 /* D-079b · victory full-bleed: kill Origin chrome pad + stretch blocks edge-to-edge */
@@ -16460,16 +16469,17 @@ html.mf-origin-mobile #viewVictoryHall .mf-vic,
 html.mf-origin-mobile #viewPvpVictory .mf-vic {
   display: grid !important;
   grid-template-columns: 1fr !important;
-  grid-template-rows: auto auto auto !important;
-  align-content: center !important;
+  /* Fill leftover vertical voids: head / growing squad / foot */
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-content: stretch !important;
   justify-items: stretch !important;
   width: 100% !important;
   max-width: none !important;
   height: 100% !important;
   margin: 0 !important;
-  padding: 0.35rem 0.45rem 0.4rem !important;
+  padding: 0.3rem 0.4rem 0.35rem !important;
   box-sizing: border-box !important;
-  gap: 0.35rem !important;
+  gap: 0.3rem !important;
 }
 
 html.mf-origin-mobile #viewPveVictory .mf-vic__head,
@@ -16537,7 +16547,17 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
 html.mf-origin-mobile #viewPveVictory .mf-vic-card,
 html.mf-origin-mobile #viewVictoryHall .mf-vic-card,
 html.mf-origin-mobile #viewPvpVictory .mf-vic-card {
-  height: auto !important;
-  min-height: 5.4rem !important;
+  height: 100% !important;
+  min-height: 6.2rem !important;
   align-content: center !important;
+  grid-template-columns: 5.2rem minmax(0, 1fr) !important;
+}
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb,
+html.mf-origin-mobile #viewPveVictory .pve-vic-art,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
+  width: 5.2rem !important;
+  height: 100% !important;
+  min-height: 6rem !important;
+  max-height: none !important;
 }

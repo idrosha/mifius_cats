@@ -12783,17 +12783,17 @@ function ensureOriginBattlesShell() {
       <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
       <div class="mf-ox-modes" id="mfOxModes">
         <button type="button" class="mf-ox-mode" data-ox-mode="practice">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel21" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel23" decoding="async"/>
           <strong>Практика</strong>
           <em>3 манекена · без энергии</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel21" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel23" decoding="async"/>
           <strong>Mythmir PvE</strong>
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel21" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel23" decoding="async"/>
           <strong>PvP</strong>
           <em>Арена 3v3 · ranked / unranked</em>
         </button>
@@ -12863,12 +12863,12 @@ function ensureOriginHubShell() {
       </section>
       <div class="mf-ox-hub-portals">
         <button type="button" class="mf-ox-mode" data-ox-hub="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel21" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel23" decoding="async"/>
           <strong>PvP Арена</strong>
           <em>Ranked · unranked · дружеский</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-hub="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel21" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel23" decoding="async"/>
           <strong>Mythmir PvE</strong>
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
@@ -12963,15 +12963,16 @@ function syncOriginPveShell() {
   if (!shell) return;
   const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
   state.pveChapter = ch;
+  // Same pitboss plates as live fight (MONSTER_BATTLE_BY_FACTION).
+  const chapterBossArt = {
+    1: MONSTER_BATTLE_BY_FACTION.dogs.pitboss[0],
+    2: MONSTER_BATTLE_BY_FACTION.wolves.pitboss[0],
+    3: MONSTER_BATTLE_BY_FACTION.red_dogs.pitboss[0],
+    4: MONSTER_BATTLE_BY_FACTION.zombies.pitboss[0],
+    5: MONSTER_BATTLE_BY_FACTION.ghosts.pitboss[0],
+  };
   const chapters = $("mfOxPveChapters");
   if (chapters) {
-    const chapterBossArt = {
-      1: "/stitch-assets/monsters/battle/tank-d.webp?v=cel21",
-      2: "/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22",
-      3: "/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel20",
-      4: "/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel20",
-      5: "/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel20",
-    };
     chapters.innerHTML = [1, 2, 3, 4, 5]
       .map((n) => {
         const boss = chapterBossArt[n] || "";
@@ -13003,13 +13004,7 @@ function syncOriginPveShell() {
         const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp`;
         const bossArt =
           i === 2
-            ? ({
-                1: "/stitch-assets/monsters/battle/tank-d.webp?v=cel21",
-                2: "/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22",
-                3: "/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel20",
-                4: "/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel20",
-                5: "/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel20",
-              }[ch] || "")
+            ? (chapterBossArt[ch] || "")
             : "";
         return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 ? " is-boss" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
           <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
