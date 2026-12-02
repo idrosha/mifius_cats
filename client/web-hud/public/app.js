@@ -13017,7 +13017,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
 }
 
 /** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
-const ORIGIN_BATTLES_V = "10";
+const ORIGIN_BATTLES_V = "11";
 const ORIGIN_BATTLES_PAGES = [
   [
     {
@@ -13043,14 +13043,14 @@ const ORIGIN_BATTLES_PAGES = [
     {
       id: "dungeon",
       title: "Данжи",
-      body: "Кооп 3×3 · этажи и боссы",
+      body: "Пати 4×12 · этажи и боссы",
       art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
       soon: true,
     },
     {
       id: "raid",
       title: "Рейды",
-      body: "Пати · короткий / длинный путь",
+      body: "Пати 4×12 · этажи и боссы",
       art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
       soon: true,
     },
@@ -13144,44 +13144,29 @@ function syncOriginBattlesShell() {
   syncOriginTopbar();
 }
 
-/** Main hub via «Хранитель» — 2×3 equal tiles (news + portals) (D-073). */
-const ORIGIN_HUB_V = "9";
+/** Main hub via «Хранитель» — news tiles only (portals off) (D-073). */
+const ORIGIN_HUB_V = "10";
 const ORIGIN_HUB_TILES = [
   {
-    id: "battles",
+    id: "news_dungeons",
     title: "Данжи и Рейды",
-    body: "Скоро · кооп от 4 игроков",
+    body: "Пати 4×12 · этажи и боссы",
     art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
+    news: true,
   },
   {
-    id: "pvp",
+    id: "news_guild",
     title: "Война гильдий",
     body: "Новые PvP · клан против клана",
     art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
+    news: true,
   },
   {
-    id: "pass",
+    id: "news_autobattle",
     title: "Автобой",
     body: "Бонус за боевой пасс",
     art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
-  },
-  {
-    id: "pvp",
-    title: "PvP Арена",
-    body: "Ranked · unranked · дружеский",
-    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
-  },
-  {
-    id: "pve",
-    title: "Mythmir PvE",
-    body: "Поход 3v3 · узлы Мифмира",
-    art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
-  },
-  {
-    id: "pass",
-    title: "Боевой пасс",
-    body: "Магазин · купить elite",
-    art: "/stitch-assets/mode-banners/pass.webp?v=cel7",
+    news: true,
   },
 ];
 
@@ -13198,16 +13183,21 @@ function ensureOriginHubShell() {
     "mfOriginHub",
     `
     <div class="mf-ox-world mf-ox-hub">
-      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости · порталы</span></header>
-      <div class="mf-ox-hub-portals" id="mfOxHubTiles"></div>
+      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости</span></header>
+      <div class="mf-ox-hub-portals mf-ox-hub-portals--news" id="mfOxHubTiles"></div>
     </div>`,
   );
   if (shell) shell.dataset.hubV = ORIGIN_HUB_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
-      const go = ev.target.closest("[data-ox-hub]")?.getAttribute("data-ox-hub");
-      if (!go) return;
+      const btn = ev.target.closest("[data-ox-hub]");
+      if (!btn) return;
+      if (btn.classList.contains("is-news") || btn.getAttribute("data-ox-hub-news") === "1") {
+        toast("Новости · скоро");
+        return;
+      }
+      const go = btn.getAttribute("data-ox-hub");
       if (go === "pve") navigate("pve", { primary: "combat" });
       else if (go === "pvp") navigate("pvp", { primary: "combat" });
       else if (go === "pass") navigate("pass", { primary: "pass" });
@@ -13225,13 +13215,17 @@ function syncOriginHubShell() {
   if (!shell) return;
   const tiles = $("mfOxHubTiles");
   if (tiles) {
-    tiles.innerHTML = ORIGIN_HUB_TILES.map(
-      (t) => `<button type="button" class="mf-ox-mode" data-ox-hub="${t.id}">
-        <img class="mf-ox-mode__art" alt="" src="${t.art}" decoding="async"/>
+    tiles.innerHTML = ORIGIN_HUB_TILES.map((t) => {
+      const news = !!t.news;
+      return `<button type="button" class="mf-ox-mode${news ? " is-news" : ""}" data-ox-hub="${t.id}"${news ? ' data-ox-hub-news="1" aria-disabled="true"' : ""}>
+        <span class="mf-ox-mode__art-wrap">
+          <img class="mf-ox-mode__art" alt="" src="${t.art}" decoding="async"/>
+          ${news ? `<span class="mf-ox-mode__news">NEWS</span>` : ""}
+        </span>
         <strong>${t.title}</strong>
         <em>${t.body}</em>
-      </button>`,
-    ).join("");
+      </button>`;
+    }).join("");
   }
   syncOriginDockActive();
   syncOriginTopbar();

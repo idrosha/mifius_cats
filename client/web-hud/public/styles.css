@@ -14660,6 +14660,29 @@ html.mf-origin-mobile.mf-origin-land body > #viewSettings:not(.hidden) {
   height: 100%;
   align-content: stretch;
 }
+.mf-ox-hub-portals--news {
+  grid-template-rows: minmax(0, 1fr);
+}
+.mf-ox-mode__news {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.4rem;
+  z-index: 2;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.mf-ox-mode.is-news {
+  cursor: default;
+}
+.mf-ox-mode.is-news:active {
+  transform: none;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.14);
+}
 html.mf-origin-mobile #viewNews:not(.hidden) {
   position: relative !important;
   background: transparent !important;
@@ -14805,6 +14828,14 @@ html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
   flex: 1 1 auto;
   min-height: 0;
   align-content: stretch;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals--news {
+  grid-template-rows: minmax(0, 1fr);
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-mode__news {
+  font-size: 0.85rem;
+  top: 0.4rem;
+  left: 0.45rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode {
   align-items: stretch;
