@@ -16795,7 +16795,7 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp > .mf-ox-btn {
 html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: 20;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -16804,6 +16804,50 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet {
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet.hidden {
   display: none !important;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet__card {
+  width: min(26rem, 100%);
+  background: rgba(255, 248, 234, 0.98);
+  border: 3px solid #c9954a;
+  border-radius: 1rem;
+  padding: 0.55rem 0.6rem 0.65rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.75rem;
+  border: 2px solid #d7a35a;
+  background: #fffaf0;
+  color: #2b241c;
+  text-align: left;
+  font-weight: 800;
+  cursor: pointer;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-pick em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #7a5a2e;
+  font-weight: 700;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-pick.is-on {
+  border-color: #2f6fd6;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  color: #fff;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-pick.is-on em {
+  color: rgba(255, 255, 255, 0.9);
 }
 .mf-ox-slots--pvp {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -16976,7 +17020,7 @@ html.mf-origin-mobile .mf-vic__foot {
   position: relative;
   z-index: 2;
   background: transparent !important; /* show victory BG art */
-  border: 2px solid rgba(201, 149, 74, 0.65) !important;
+  border: 0 !important; /* Andrew: no frame lines on head/foot */
   border-radius: 0.7rem !important;
   box-shadow: none !important;
   color: #2b241c !important;
@@ -17109,7 +17153,7 @@ html.mf-origin-mobile .mf-vic-card {
   border: 0 !important; /* Andrew: no card border lines on victory */
   box-shadow: none !important;
   color: #2b241c !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   transform: none !important;
 }
 html.mf-origin-mobile .mf-vic-card.is-mvp {
@@ -17139,7 +17183,7 @@ html.mf-origin-mobile .mf-vic-card__thumb {
   height: auto !important;
   min-height: 0 !important;
   border-radius: 0;
-  overflow: visible; /* allow mild scale without ear/foot crop */
+  overflow: hidden;
   background: transparent !important;
   display: flex !important;
   flex-direction: column !important;
@@ -17162,7 +17206,7 @@ html.mf-origin-mobile .mf-vic-card__thumb img {
   margin: 0 !important;
   min-height: 0 !important;
   filter: none !important;
-  transform: scale(1.28) !important;
+  transform: none !important;
   transform-origin: center bottom !important;
 }
 html.mf-origin-mobile .mf-vic-card__thumb b {
@@ -17359,7 +17403,7 @@ html.mf-origin-mobile #viewPveVictory .pve-vic-card {
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  overflow: visible !important;
+  overflow: hidden !important;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-art,
 html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb,
@@ -17374,7 +17418,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
-  overflow: visible !important;
+  overflow: hidden !important; /* keep cats inside center block */
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-art img,
 html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb img,
@@ -17392,7 +17436,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb img {
   margin: 0 !important;
   object-fit: contain !important;
   object-position: center bottom !important;
-  transform: scale(1.28) !important;
+  transform: none !important;
   transform-origin: center bottom !important;
 }
 html.mf-origin-mobile #viewPveVictory .mf-vic-card__body,
@@ -17426,7 +17470,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  overflow: visible !important;
+  overflow: hidden !important; /* cats must not cover head/foot */
   padding: 0.1rem 0.2rem !important;
 }
 
@@ -17580,7 +17624,7 @@ html.mf-origin-mobile #viewPveVictory .pve-vic-art > img {
   max-height: none !important;
   object-fit: contain !important;
   object-position: center bottom !important;
-  transform: scale(1.28) !important;
+  transform: none !important;
   transform-origin: center bottom !important;
 }
 
@@ -17588,7 +17632,7 @@ html.mf-origin-mobile .mf-vic-card__thumb {
   aspect-ratio: auto !important; /* equal stretch from grid row, not per-card ratio drift */
   min-height: 0 !important;
   flex: 1 1 auto !important;
-  overflow: visible !important;
+  overflow: hidden !important;
 }
 html.mf-origin-mobile .mf-vic__squad {
   align-items: stretch !important;
@@ -17605,11 +17649,23 @@ html.mf-origin-mobile #viewVictoryHall .mf-vic__head,
 html.mf-origin-mobile #viewPvpVictory .mf-vic__head {
   padding: 0.1rem 0.35rem 0.12rem !important;
   gap: 0.04rem !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  z-index: 3 !important; /* above squad cutouts */
 }
 html.mf-origin-mobile #viewPveVictory .mf-vic__foot,
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot,
 html.mf-origin-mobile #viewVictoryHall .mf-vic__foot,
 html.mf-origin-mobile #viewPvpVictory .mf-vic__foot {
   padding: 0.25rem 0.4rem !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important; /* no framed loot plate */
+  z-index: 3 !important;
+}
+html.mf-origin-mobile #viewPveVictory .mf-vic__head,
+html.mf-origin-mobile #viewPveVictory .pve-vic-head {
+  background: transparent !important;
 }
 
 /* Kill Stitch podium / cover bust that made PvP cards crooked */
@@ -17640,7 +17696,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb img {
   object-fit: contain !important;
   object-position: center bottom !important;
   margin: 0 !important;
-  transform: scale(1.28) !important;
+  transform: none !important;
   transform-origin: center bottom !important;
   left: 0 !important;
   right: 0 !important;
