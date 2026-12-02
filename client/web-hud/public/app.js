@@ -8138,25 +8138,25 @@ function spendYarn(amount) {
   return true;
 }
 
-function grantShopHero(templateId) {
+function grantShopHero(templateId, { silent = false } = {}) {
   if (!state.profile) {
-    toast(state.locale === "ru" ? "Нет профиля" : "No profile");
+    if (!silent) toast(state.locale === "ru" ? "Нет профиля" : "No profile");
     return false;
   }
   if (!HERO_CHEST_POOL.includes(templateId)) {
-    toast(state.locale === "ru" ? "Неизвестный герой" : "Unknown hero");
+    if (!silent) toast(state.locale === "ru" ? "Неизвестный герой" : "Unknown hero");
     return false;
   }
   const owned = (state.profile.cats || []).some((c) => c.templateId === templateId);
   if (owned) {
-    toast(state.locale === "ru" ? "Герой уже куплен" : "Hero already owned");
+    if (!silent) toast(state.locale === "ru" ? "Герой уже куплен" : "Hero already owned");
     return false;
   }
   const parts = String(templateId).split("_");
   const role = parts[1] || "fighter";
   const element = parts[2] || "fire";
   const cat = {
-    catId: `${state.profile.userId || "local"}_shop_${Date.now().toString(36)}`,
+    catId: `${state.profile.userId || "local"}_shop_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     templateId,
     role,
     element,
@@ -8166,17 +8166,20 @@ function grantShopHero(templateId) {
     pendantId: "",
     bowByPart: {},
   };
+  if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   state.profile.cats.push(cat);
   const mapPve = equipMapForLane("pve");
   const mapPvp = equipMapForLane("pvp");
   mapPve[cat.catId] = emptyEquipSlots();
   mapPvp[cat.catId] = emptyEquipSlots();
   syncEquippedAlias();
-  toast(
-    state.locale === "ru"
-      ? `Куплено: ${catSheetName(cat)} (${CAT_ROLE_RU[role] || role})`
-      : `Bought: ${catSheetName(cat)}`,
-  );
+  if (!silent) {
+    toast(
+      state.locale === "ru"
+        ? `Куплено: ${catSheetName(cat)} (${CAT_ROLE_RU[role] || role})`
+        : `Bought: ${catSheetName(cat)}`,
+    );
+  }
   return true;
 }
 
@@ -12261,7 +12264,7 @@ const ORIGIN_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-const ORIGIN_TEAM_V = "2";
+const ORIGIN_TEAM_V = "3";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
@@ -12276,8 +12279,10 @@ function ensureOriginTeamShell() {
     `
     <div class="mf-ox-world">
       <header class="mf-ox-banner mf-ox-banner--team">
-        <strong>Отряд</strong>
-        <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+        <div class="mf-ox-banner__left">
+          <strong>Отряд</strong>
+          <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+        </div>
         <span id="mfOxTeamMeta">3 / 24</span>
       </header>
       <div class="mf-ox-team-split">
@@ -12351,16 +12356,27 @@ function ensureOriginTeamShell() {
         }
         return;
       }
-      const catBtn = ev.target.closest("[data-ox-cat]");
+      const catBtn = ev.target.closest("[data-ox-cat], [data-ox-tid]");
       if (catBtn) {
-        if (catBtn.disabled || catBtn.classList.contains("is-locked")) return;
-        const catId = catBtn.getAttribute("data-ox-cat");
+        let catId = catBtn.getAttribute("data-ox-cat");
+        const tid = catBtn.getAttribute("data-ox-tid");
+        // Soft-launch: locked elven-18 tap grants that shop hero, then adds to Состав.
+        if (!catId && tid) {
+          if (typeof grantShopHero === "function") grantShopHero(tid, { silent: true });
+          const owned =
+            (state.profile?.cats || []).find((c) => c.templateId === tid) ||
+            (state.profile?.cats || []).find((c) => deckShopTemplate(c.templateId) === tid);
+          catId = owned?.catId || "";
+        }
+        if (!catId) return;
         const cat = collectionCatById(catId);
         const name = catSheetName(cat || {});
         const { pi } = collectionActiveSquadSlots();
         const result = collectionToggleCatInActive(catId);
-        if (result === "full") toast("Отряд полон");
-        else if (result === "removed") {
+        if (result === "full") {
+          syncOriginTeamShell();
+          toast("Отряд полон");
+        } else if (result === "removed") {
           syncOriginTeamShell();
           toast(`${name} убран`);
         } else if (result === "added") {
@@ -12375,11 +12391,24 @@ function ensureOriginTeamShell() {
   return shell;
 }
 
+/** Soft-launch Origin: ensure all 18 shop commons exist for Отряд picks. */
+function ensureOriginElvenRosterOwned() {
+  if (!state.profile) return;
+  if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
+  for (const tid of HERO_CHEST_POOL) {
+    const have = state.profile.cats.some(
+      (c) => c.templateId === tid || deckShopTemplate(c.templateId) === tid,
+    );
+    if (!have) grantShopHero(tid, { silent: true });
+  }
+}
+
 function syncOriginTeamShell() {
   if (!originShellReady()) return;
   ensureOriginMobileChrome();
   const shell = ensureOriginTeamShell();
   if (!shell) return;
+  if (isApkLocal()) ensureOriginElvenRosterOwned();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -12407,7 +12436,13 @@ function syncOriginTeamShell() {
           return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
         }
         const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
-        const art = catHeroArt(tid) || catHeroThumb(tid) || catHeroArt(cat.templateId) || "";
+        // Cel cutouts (no navy studio plate) — same plates as live fight / Origin home.
+        const art =
+          catHeroBattleArt(tid) ||
+          catHeroBattleArt(cat.templateId) ||
+          catHeroThumb(tid) ||
+          catHeroArt(tid) ||
+          "";
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
         const role = CAT_ROLE_RU[cat.role || m.role] || "—";
@@ -12432,14 +12467,15 @@ function syncOriginTeamShell() {
     }
     roster.innerHTML = HERO_CHEST_POOL.map((tid) => {
       const c = byTpl.get(tid);
-      const art = catHeroArt(tid) || catHeroThumb(tid) || "";
+      const art = catHeroBattleArt(tid) || catHeroThumb(tid) || catHeroArt(tid) || "";
       const name = (c && catSheetName(c)) || CAT_SHEET_NAMES[tid] || tid;
       const m = starterMeta(tid);
       const role = CAT_ROLE_RU[c?.role || m.role] || "—";
       if (!c) {
-        return `<button type="button" class="mf-ox-thumb is-locked" disabled title="Нет в коллекции">
+        // Not disabled: tap grants shop hero (soft-launch) then adds to Состав.
+        return `<button type="button" class="mf-ox-thumb is-locked" data-ox-tid="${tid}" title="Добавить в состав">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
-          <em>${name}</em><small>🔒</small>
+          <em>${name}</em><small>${role}</small>
         </button>`;
       }
       const on = active.has(c.catId);
@@ -20007,20 +20043,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        // Existing painted forms remapped to D-039 factions (no new art).
-        art: "/stitch-assets/pve-fight/ch5-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch3-entrance.webp",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пёс-углежуй", "Алый щитоносец", "Пёс-углежуй"],
         tip: "Этап 1/3 · Боец · танк · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch5-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch3-tunnel.webp",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пёс-искромёт", "Алый щитоносец", "Пёс-искромёт"],
         tip: "Этап 2/3 · Убийца · танк · убийца",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch5-boss.webp",
+        art: "/stitch-assets/pve-fight/ch3-boss.webp",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
         enemies: ["Алый щитоносец", "Алый Вожак", "Алый щитоносец"],
         tip: "Этап 3/3 · Снимите одного танка, чтобы добраться до вожака (D-042)",
@@ -20045,19 +20080,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch3-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch4-entrance.webp",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 1/3 · Боец · убийца · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch3-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch4-tunnel.webp",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 2/3 · Боец · убийца · боец (сильнее)",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch3-boss.webp",
+        art: "/stitch-assets/pve-fight/ch4-boss.webp",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (УБИЙЦЫ + НЕКРО)",
         enemies: ["Ядовитый коготь", "Некропёс Мор", "Ядовитый коготь"],
         tip: "Этап 3/3 · Яд стекается · после убийц некро бьёт тыл (D-043)",
@@ -20081,22 +20116,21 @@ const PVE_LOAD_CHAPTERS = {
       { icon: "🌌", title: "Слабость", desc: "Короткий weak" },
     ],
     stages: {
+      // Andrew order: graveyard → ghost gallery → spectral crypt (cel remakes).
       entrance: {
-        // Andrew order: graveyard → ghost gallery → spectral cathedral.
-        // File names ch4-* are legacy remap; tunnel/boss files were swapped vs labels.
-        art: "/stitch-assets/pve-fight/ch4-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch5-entrance.webp",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Могильный страж", "Клинок душ", "Блуждающий огонёк"],
         tip: "Этап 1/3 · Танк · боец · хил",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch4-boss.webp",
+        art: "/stitch-assets/pve-fight/ch5-tunnel.webp",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Клинок душ", "Блуждающий огонёк", "Клинок душ"],
         tip: "Этап 2/3 · Боец · хил · боец",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch4-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch5-boss.webp",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ХИЛ)",
         enemies: ["Могильный страж", "Фантом Гул", "Блуждающий огонёк"],
         tip: "Этап 3/3 · Танк спереди, рубящий босс, хил сзади (D-042)",
@@ -20171,8 +20205,8 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
   const art =
     data.stages?.[st]?.art ||
     `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp`;
-  // D-075 Origin redraw — bust stale dark Stitch chapter plates.
-  return String(art).replace(/\?v=[^&]*/, "") + "?v=ox2";
+  // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */
@@ -24264,8 +24298,10 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     }
     state.loggedIn = true;
     await syncMvpStateFromServer();
+    // After MVP state sync (it replaces profile.cats) — soft-launch elven-18 for Origin Отряд.
+    if (isApkLocal()) ensureOriginElvenRosterOwned();
     log(
-      `stubAuth ok user=${state.session.userId} cats=${(data?.profile?.cats || []).length} friends=${state.friends.length}`,
+      `stubAuth ok user=${state.session.userId} cats=${(state.profile?.cats || data?.profile?.cats || []).length} friends=${state.friends.length}`,
     );
     toast(
       data?.message === "qa account"

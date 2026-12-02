@@ -12488,12 +12488,20 @@ html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main {
   font-weight: 700;
   opacity: 0.95;
 }
-/* Team: Отряд + presets + meta on one chrome row */
+/* Team: Отряд + presets left · meta right (Andrew) */
 .mf-ox-banner--team {
   gap: 0.4rem;
   padding: 0.28rem 0.45rem 0.28rem 0.65rem;
   flex-wrap: nowrap;
   min-height: 2.55rem;
+  justify-content: space-between;
+}
+.mf-ox-banner--team .mf-ox-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .mf-ox-banner--team strong {
   flex: 0 0 auto;
@@ -12502,15 +12510,16 @@ html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main {
 .mf-ox-banner--team > span {
   flex: 0 0 auto;
   white-space: nowrap;
+  margin-left: 0.35rem;
 }
 .mf-ox-banner--team .mf-ox-presets {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   gap: 0.28rem;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .mf-ox-banner--team .mf-ox-chip {
   min-height: 1.85rem;
@@ -12640,15 +12649,22 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
 .mf-ox-slot:not(.is-empty) img {
   border-color: #2f6fd6;
 }
-/* Team roster: full-body cel, not circular face crop of old tavern icons */
+/* Team roster: battle cutouts (cel, no navy plate) */
 html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb img {
   width: 100%;
-  height: clamp(3.4rem, 11vh, 4.6rem);
+  height: clamp(3.6rem, 12vh, 5rem);
   border-radius: 0.5rem;
   object-fit: contain;
   object-position: center bottom;
   background: transparent;
   border: 0;
+}
+html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb.is-locked {
+  opacity: 0.72;
+  cursor: pointer;
+}
+html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb.is-locked small {
+  color: #9a7a48;
 }
 .mf-ox-slot em,
 .mf-ox-thumb em {
@@ -14448,11 +14464,15 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPractice .mf-ox-roster {
 .mf-ox-team-right {
   flex: 1 1 auto;
 }
+html.mf-origin-mobile #mfOriginTeam .mf-ox-banner__left {
+  justify-content: flex-start;
+}
 html.mf-origin-mobile #mfOriginTeam .mf-ox-presets {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-wrap: nowrap;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  justify-content: flex-start;
 }
 html.mf-origin-mobile #mfOriginTeam .mf-ox-banner--team {
   flex: 0 0 auto;
