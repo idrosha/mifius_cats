@@ -12239,8 +12239,11 @@ function syncAxieHomeShell(cat) {
   const nameEl = $("mfAxHomeName");
   const metaEl = $("mfAxHomeMeta");
   const artEl = $("mfAxHomeArt");
-  if (nameEl) nameEl.textContent = name;
-  if (metaEl) metaEl.textContent = `${el} • ${role}`;
+  if (nameEl) nameEl.textContent = `${name} — ${el} • ${role}`;
+  if (metaEl) {
+    metaEl.textContent = "";
+    metaEl.hidden = true;
+  }
   if (artEl && art) {
     artEl.src = art;
     artEl.alt = name;
@@ -18406,7 +18409,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel30";
+const STITCH_ASSET_V = "cel31";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
