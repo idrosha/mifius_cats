@@ -12229,6 +12229,7 @@ function syncAxieHomeShell(cat) {
   if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
   const deck = $("mfAxHomeDeck");
   if (deck) {
+    if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
     if (!cards.length) {
       deck.innerHTML = Array.from({ length: 6 })
         .map(() => `<div class="mf-ax-card is-empty">+</div>`)
@@ -12237,11 +12238,19 @@ function syncAxieHomeShell(cat) {
       deck.innerHTML = cards
         .map((c) => {
           const title = t(c.name_key, c.stem);
-          const tip = escapeCardHtml(title);
+          const def = cardEffectDef(c.cardId);
+          const liveTitle = escapeCardHtml(def?.title_ru || title);
+          const liveEffect = def?.effect_ru ? escapeCardHtml(def.effect_ru) : "";
+          const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
           if (c.art) {
-            return `<div class="mf-ax-card" title="${tip}"><img alt="${tip}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><span class="mf-ax-card__name">${tip}</span></div>`;
+            // New illust + live bottom desc (D-078) — Origin Коты uses this deck, not #homeDeckGrid.
+            return `<div class="mf-ax-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+              liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+            }</div></div>`;
           }
-          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${tip}</b><span>${c.cost} AP</span></div>`;
+          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
+            liveEffect ? `<em>${liveEffect}</em>` : ""
+          }</div>`;
         })
         .join("");
     }
@@ -17181,7 +17190,10 @@ async function bootCardEffects() {
   const home = $("viewHome");
   if (home && !home.classList.contains("hidden")) {
     const cat = typeof homeActiveCat === "function" ? homeActiveCat() : null;
-    if (cat) renderHomeDeck(cat);
+    if (cat) {
+      renderHomeDeck(cat);
+      if (typeof syncAxieHomeShell === "function") syncAxieHomeShell(cat);
+    }
   }
 }
 
@@ -17734,7 +17746,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel13";
+const STITCH_ASSET_V = "cel16";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -18017,22 +18029,28 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
     : selected
       ? `${attackCardTooltip(c.cardId, title, cost)} · выбрана`
       : attackCardTooltip(c.cardId, title, cost);
+  const def = cardEffectDef(c.cardId);
+  const liveTitle = escapeCardHtml(def?.title_ru || title);
+  const liveEffect = def?.effect_ru ? escapeCardHtml(def.effect_ru) : "";
   if (art) {
-    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/><b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
+    // New-style illust plates (no baked chrome) — live bottom desc (D-078).
+    b.classList.add("mf-atk-card--live-desc");
+    const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+      liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+    }</div>`;
+    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
     const img = b.querySelector("img");
     img?.addEventListener("error", () => {
       // Missing/broken plate → text card instead of empty black tile.
-      b.classList.remove("mf-atk-card--art", "pf-card-art");
+      b.classList.remove("mf-atk-card--art", "pf-card-art", "mf-atk-card--live-desc");
       b.classList.add("mf-atk-card--text");
       img.remove();
-      const def = cardEffectDef(c.cardId);
-      const effect = def?.effect_ru ? `<span class="mf-atk-card__sub">${escapeCardHtml(def.effect_ru)}</span>` : "";
-      b.innerHTML = `<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+      const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
+      b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
     });
   } else {
-    const def = cardEffectDef(c.cardId);
-    const effect = def?.effect_ru ? `<span class="mf-atk-card__sub">${escapeCardHtml(def.effect_ru)}</span>` : "";
-    b.innerHTML = `<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+    const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
+    b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
   }
 
   b.addEventListener("click", () => {

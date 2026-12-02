@@ -3238,43 +3238,61 @@ body:has(#viewHome:not(.hidden)) #app {
   object-position: center 18%;
   background: #110d0b;
 }
-/* D-078: live name/effect on bottom — same card size, parchment wash over art. */
-#viewHome #homeDeckGrid .mf-atk-card--live-desc {
+/* D-078: live name/effect on bottom — same card size, opaque wash over new illust. */
+.mf-atk-card--live-desc {
   position: relative;
   overflow: hidden;
 }
-#viewHome #homeDeckGrid .mf-atk-card__live {
+.mf-atk-card__live {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 2;
-  padding: 0.55rem 0.28rem 0.38rem;
+  z-index: 3;
+  min-height: 34%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  padding: 1.1rem 0.4rem 0.5rem;
   background: linear-gradient(
     180deg,
-    rgba(12, 16, 22, 0) 0%,
-    rgba(12, 16, 22, 0.82) 32%,
-    rgba(8, 12, 18, 0.96) 100%
+    rgba(6, 8, 12, 0) 0%,
+    rgba(6, 8, 12, 0.55) 18%,
+    rgba(6, 8, 12, 0.92) 42%,
+    rgba(4, 6, 10, 0.97) 100%
   );
   text-align: center;
   pointer-events: none;
+  box-sizing: border-box;
 }
-#viewHome #homeDeckGrid .mf-atk-card__live-title {
+.mf-atk-card__live-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f7fbff;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.mf-atk-card__live-effect {
   display: block;
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #eef6ff;
-  line-height: 1.15;
+  color: #d7e3f0;
+  line-height: 1.25;
+  max-height: none;
+  overflow: visible;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+#viewHome #homeDeckGrid .mf-atk-card__live {
+  min-height: 38%;
+  padding: 0.95rem 0.34rem 0.45rem;
+}
+#viewHome #homeDeckGrid .mf-atk-card__live-title {
+  font-size: 10px;
 }
 #viewHome #homeDeckGrid .mf-atk-card__live-effect {
-  display: block;
-  margin-top: 0.12rem;
-  font-size: 7.5px;
-  color: #c5d4e4;
-  line-height: 1.2;
-  max-height: 2.6em;
-  overflow: hidden;
+  font-size: 8px;
 }
 /* Full-body hero stage between gear columns */
 #viewHome .home-hero-stage {
@@ -12317,7 +12335,21 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 0.28rem;
-  height: 7.6rem;
+  /* room for live name+effect wash (D-078) */
+  height: 11.2rem;
+}
+.mf-ax-card.mf-atk-card--live-desc .mf-ax-card__name {
+  display: none;
+}
+.mf-ax-card.mf-atk-card--live-desc .mf-atk-card__live {
+  min-height: 36%;
+  padding: 0.85rem 0.3rem 0.4rem;
+}
+.mf-ax-card.mf-atk-card--live-desc .mf-atk-card__live-title {
+  font-size: 9px;
+}
+.mf-ax-card.mf-atk-card--live-desc .mf-atk-card__live-effect {
+  font-size: 7.5px;
 }
 .mf-ax-card {
   position: relative;

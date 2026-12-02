@@ -18,19 +18,19 @@ Append-only. Новые записи — **сверху** (после шабло
 - **Area:** hud | content
 - **SSOT:** none (presentation; card numbers from `content/cards` / `card-effects.json`)
 - **Owner:** Andrew · web-hud
-- **Patches:** `scripts/build-attack-cards.mjs` rebake 108; home `mf-atk-card--live-desc`; cel13 cutouts
+- **Patches:** `scripts/build-attack-cards.mjs` rebake 108; home `mf-atk-card--live-desc`; cel14 cutouts
 
 ### Context
 Коты home deck cropped old 420×560 plates (`object-fit: cover` top) so name/effect vanished; baked «3 урона» lagged catalog (~8–10 ATK). Several cat cutouts moth-eaten after navy flood.
 
 ### Decision
-1. Rebake all shop attack webp from `art-raw` + elven chrome + `card-effects.json` (title/effect/badges).
-2. Home deck keeps plate size; CSS bottom wash + live `title_ru` / `effect_ru` from catalog (`D-038` Rejected → superseded for **home** only).
-3. Fight hand stays whole-plate (`D-050`); no compose chrome.
+1. Shop attack webp = **new illust style** (cel portrait / dark bg, no elven chrome frame). `tank-fire` / `fighter-fire` / `support-water` keep prior 1024 kits; others get new cel15 plates.
+2. Home + fight hand: CSS bottom wash + live `title_ru` / `effect_ru` from catalog (`D-038` Rejected → superseded for HUD desc).
+3. No compose chrome (`D-050` still paused).
 4. Moth-eaten cats: solid green-screen regen → chroma cut → fill true interior holes → `?v=cel14`.
 
 ### Consequences
-Home shows current dmg/heal text without resizing cards. Catalog remains HUD helper + rebake input. `D-038` superseded for home overlay; fight hand still plate-only.
+Коты/hand show new illustrations + live 8–12 dmg/heal text. Catalog = HUD helper. Elven framed rebake is not the live card face.
 
 ## D-077 · 2026-12-02 · MVP test: all 18 shop commons owned
 
