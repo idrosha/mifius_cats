@@ -8320,7 +8320,7 @@ function purchaseShopSku(sku, price, card) {
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 500;
     state.wallet.gold = (state.wallet.gold || 0) + 500;
     renderCurrency();
-    toast(state.locale === "ru" ? "+500 рыбок" : "+500 fish");
+    toast(state.locale === "ru" ? "+500 монет" : "+500 coins");
     return true;
   }
   if (id === "fish_pack_m") {
@@ -8328,7 +8328,7 @@ function purchaseShopSku(sku, price, card) {
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 2000;
     state.wallet.gold = (state.wallet.gold || 0) + 2000;
     renderCurrency();
-    toast(state.locale === "ru" ? "+2000 рыбок" : "+2000 fish");
+    toast(state.locale === "ru" ? "+2 000 монет" : "+2000 coins");
     return true;
   }
   if (id === "rename_token") {
@@ -12657,15 +12657,38 @@ function syncOriginPracticeShell() {
   syncOriginTopbar();
 }
 
+const ORIGIN_SHOP_V = "2";
+const ORIGIN_COIN_BAGS = [
+  {
+    id: "fish_pack_s",
+    name: "Маленький мешок",
+    detail: "+500 монет",
+    amount: 500,
+    price: 50,
+    img: "/stitch-assets/shop-icons/coin-bag-s.webp?v=bag1",
+  },
+  {
+    id: "fish_pack_m",
+    name: "Большой мешок",
+    detail: "+2 000 монет",
+    amount: 2000,
+    price: 180,
+    img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
+  },
+];
+
 function ensureOriginShopShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginShop");
+  if (shell && shell.dataset.shopV !== ORIGIN_SHOP_V) {
+    shell.remove();
+    shell = null;
+  }
+  shell = mountOriginShell(
     "viewShop",
     "mfOriginShop",
     `
     <div class="mf-ox-world">
-      <header class="mf-ox-banner"><strong>Лавка</strong><span id="mfOxShopYarn">Пряжа —</span></header>
-      <p class="mf-ox-lead">MVP · герои и боевой пасс · без гачи</p>
       <div id="mfOxShopList" class="mf-ox-shop-list"></div>
     </div>`,
   );
@@ -12688,6 +12711,7 @@ function ensureOriginShopShell() {
       syncOriginTopbar();
     });
   }
+  if (shell) shell.dataset.shopV = ORIGIN_SHOP_V;
   return shell;
 }
 
@@ -12696,8 +12720,6 @@ function syncOriginShopShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginShopShell();
   if (!shell) return;
-  const yarnEl = $("mfOxShopYarn");
-  if (yarnEl) yarnEl.textContent = `Пряжа ${yarnBalance()}`;
   const list = $("mfOxShopList");
   if (!list) return;
   const rows = [];
@@ -12715,6 +12737,17 @@ function syncOriginShopShell() {
           : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">Купить</button>`
       }
     </article>`);
+  for (const bag of ORIGIN_COIN_BAGS) {
+    rows.push(`
+      <article class="mf-ox-offer mf-ox-offer--coins">
+        <div class="mf-ox-offer__ico"><img alt="" src="${bag.img}" decoding="async"/></div>
+        <div class="mf-ox-offer__body">
+          <strong>${bag.name}</strong>
+          <span>${bag.detail} · ${bag.price} пряжи</span>
+        </div>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">Купить</button>
+      </article>`);
+  }
   for (const tid of HERO_CHEST_POOL) {
     const meta = starterMeta(tid) || {};
     const role = meta.role || "";

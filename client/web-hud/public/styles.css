@@ -12936,6 +12936,14 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-thumb.is-locked small {
   object-fit: cover;
   object-position: top;
 }
+.mf-ox-offer--coins .mf-ox-offer__ico {
+  background: #fffaf0;
+}
+.mf-ox-offer--coins .mf-ox-offer__ico img {
+  object-fit: contain;
+  object-position: center;
+  padding: 0.12rem;
+}
 .mf-ox-offer__body {
   display: flex;
   flex-direction: column;
