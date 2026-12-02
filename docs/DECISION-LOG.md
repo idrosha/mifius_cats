@@ -12,6 +12,23 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-083 · 2026-12-02 · PvP bot MM lanes (tank|fighter · DPS · backline)
+
+- **Status:** Accepted
+- **Area:** battle | hud
+- **SSOT:** docs/FULL-SPEC.md §4.2 · D-070
+- **Owner:** Andrew · web-hud
+- **Patches:** `rollPvpOpponentTeam` — unique random 3: `(tank|fighter)` · any DPS · `(ranger|mage|support)`
+
+### Context
+Solo bot MM must reshuffle each search, but keep a readable lane triangle (front pressure · mid damage · back utility) instead of always forcing tank+support.
+
+### Decision
+Bot opponent = three distinct shop cats: front `tank|fighter`, mid any of `fighter|assassin|ranger|mage`, back `ranger|mage|support`. Resampled every bot MM find.
+
+### Consequences
+Player recommended preset stays §3 (`tank + DPS + support`). Bot-only composition can omit pure tank or pure support.
+
 ## D-082 · 2026-12-02 · Origin dock «Скрещевание» + breed_token shop
 
 - **Status:** Accepted
@@ -26,7 +43,7 @@ Andrew wants a visible breeding entry on Origin mobile between Cats and Squad, a
 ### Decision
 1. Origin dock only (not `#appNav` / locked D-033 NAV): insert `breeding` between `home` and `collection`.
 2. Unlock `breeding` on mvp_beta (same pattern as `battle_hub` / D-070) so dock navigate does not redirect to News.
-3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + CTA tip; local parent pick; **no live breed / no token spend** (D-030).
+3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + beige «Начать скрещевание»; whole page Soon-locked (grid veil + «Скоро»); **no live breed** (D-030).
 4. Barn mat + Origin shop SKU `breed_token` (50 fish) replaces «Маленький мешок» / `fish_pack_s` on Origin shop list.
 
 ### Consequences

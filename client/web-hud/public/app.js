@@ -2497,13 +2497,9 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   const navTab = findNavTabMeta(tab)?.tab || TABS.find((x) => x.id === tab);
   let tipShown = false;
   if (tab === "breeding") {
-    showGateTip(
-      t(
-        "gate.tip.breeding",
-        "Скрещивание: 2 родителя + жетон. Live roll — Этап 2 (сервер SoT · D-030)",
-      ),
-    );
+    // Origin Soon veil carries the message; skip floating tip spam.
     tipShown = true;
+    hideGateTip();
   } else if (navTab?.gated && tab !== "pvp") {
     showGateTip();
     tipShown = true;
@@ -12959,8 +12955,8 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-/** Origin «Скрещевание» — Axie-like 2 parents + breed token (D-082 · §4.4.1 stub). */
-const ORIGIN_BREED_V = "1";
+/** Origin «Скрещевание» — Axie-like preview + Soon veil (D-082 · §4.4.1 stub). */
+const ORIGIN_BREED_V = "2";
 const BREED_TOKEN_COST = 1;
 
 function ensureOriginBreedingShell() {
@@ -12975,97 +12971,47 @@ function ensureOriginBreedingShell() {
     "viewBreeding",
     "mfOriginBreed",
     `
-    <div class="mf-ox-world mf-ox-world--breed">
+    <div class="mf-ox-world mf-ox-world--breed" aria-disabled="true">
       <header class="mf-ox-breed__head">
         <div class="mf-ox-breed__titles">
           <strong>Скрещевание</strong>
           <span>2 родителя + жетон · без live roll</span>
         </div>
-        <button type="button" class="mf-ox-breed__token" data-ox-breed="shop" title="Купить жетон в лавке">
+        <span class="mf-ox-breed__token" title="Жетон скрещевания">
           <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
           <em id="mfOxBreedTokenQty">0</em>
-        </button>
+        </span>
       </header>
       <div class="mf-ox-breed__stage">
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-slot="father" aria-label="Родитель 1">
+        <div class="mf-ox-breed__parent" aria-label="Родитель 1">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
           <strong id="mfOxBreedFatherName">Родитель 1</strong>
-        </button>
+        </div>
         <div class="mf-ox-breed__heart" aria-hidden="true">
           <span class="material-symbols-outlined">favorite</span>
           <em>×${BREED_TOKEN_COST}</em>
         </div>
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-slot="mother" aria-label="Родитель 2">
+        <div class="mf-ox-breed__parent" aria-label="Родитель 2">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
           <strong id="mfOxBreedMotherName">Родитель 2</strong>
-        </button>
+        </div>
       </div>
       <div class="mf-ox-breed__egg" aria-hidden="true">
         <span class="material-symbols-outlined">egg</span>
         <em>Потомок</em>
       </div>
-      <button type="button" class="mf-ox-btn mf-ox-breed__cta" data-ox-breed="start">Скрестить</button>
-      <p class="mf-ox-breed__tip" id="mfOxBreedTip">Выбери двух котиков · 1 жетон за попытку</p>
-      <div id="mfOxBreedPicker" class="mf-ox-breed__picker" hidden>
-        <div class="mf-ox-breed__picker-head">
-          <strong id="mfOxBreedPickerTitle">Выбор родителя</strong>
-          <button type="button" data-ox-breed="picker-close" aria-label="Закрыть">✕</button>
-        </div>
-        <div id="mfOxBreedPickerList" class="mf-ox-breed__picker-list"></div>
-      </div>
+      <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled tabindex="-1">Начать скрещевание</button>
+      <div class="mf-ox-breed__soon" aria-hidden="true"><strong>Скоро</strong></div>
     </div>`,
   );
   if (shell) shell.dataset.breedV = ORIGIN_BREED_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
+    // Page is Soon-locked (D-082): ignore clicks under the veil.
     shell.addEventListener("click", (ev) => {
-      const slotBtn = ev.target.closest("[data-ox-breed-slot]");
-      if (slotBtn) {
-        state.oxBreedPickSlot = slotBtn.getAttribute("data-ox-breed-slot") || "father";
-        syncOriginBreedingShell();
-        return;
-      }
-      const act = ev.target.closest("[data-ox-breed]");
-      if (!act) return;
-      const kind = act.getAttribute("data-ox-breed");
-      if (kind === "shop") {
-        navigate("shop", { primary: "trade" });
-        return;
-      }
-      if (kind === "picker-close") {
-        state.oxBreedPickSlot = null;
-        syncOriginBreedingShell();
-        return;
-      }
-      if (kind === "pick") {
-        const catId = act.getAttribute("data-ox-cat-id");
-        const slot = state.oxBreedPickSlot || "father";
-        if (slot === "father") state.breedFatherId = catId;
-        else state.breedMotherId = catId;
-        state.oxBreedPickSlot = null;
-        syncOriginBreedingShell();
-        return;
-      }
-      if (kind === "start") {
-        breedEnsureParents();
-        const father = breedCatById(state.breedFatherId);
-        const mother = breedCatById(state.breedMotherId);
-        if (!father || !mother || father.catId === mother.catId) {
-          toast(state.locale === "ru" ? "Выбери двух разных котиков" : "Pick two different cats");
-          return;
-        }
-        if (barnMatQty("breed_token") < BREED_TOKEN_COST) {
-          toast(state.locale === "ru" ? "Нужен жетон скрещевания — купи в Лавке" : "Need a breed token — buy in Shop");
-          return;
-        }
-        // D-030 / §4.4.1: no live breed / client roll — tip only, do not spend token.
-        showGateTip(
-          t(
-            "gate.tip.breeding",
-            "Скрещивание: форма готова. Live roll — Этап 2 / Phase 6 (сервер SoT)",
-          ),
-        );
-        toast(state.locale === "ru" ? "Скоро · жетон не списан" : "Soon · token not spent");
+      if (ev.target.closest("[data-ox-breed], .mf-ox-breed__parent, .mf-ox-breed__token")) {
+        ev.preventDefault();
+        toast(state.locale === "ru" ? "Скоро" : "Soon");
       }
     });
   }
@@ -13092,6 +13038,8 @@ function syncOriginBreedingShell() {
         if (src) {
           art.src = src;
           art.alt = catSheetName(cat);
+          art.loading = "lazy";
+          art.decoding = "async";
         }
       }
       if (plus) plus.hidden = true;
@@ -13109,36 +13057,7 @@ function syncOriginBreedingShell() {
   fillParent("mother", mother);
   const qtyEl = $("mfOxBreedTokenQty");
   if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
-  const tip = $("mfOxBreedTip");
-  if (tip) {
-    tip.textContent =
-      father && mother
-        ? `Готово к stub · нужно ${BREED_TOKEN_COST} жетон`
-        : "Выбери двух котиков · 1 жетон за попытку";
-  }
-  const picker = $("mfOxBreedPicker");
-  const list = $("mfOxBreedPickerList");
-  const pickTitle = $("mfOxBreedPickerTitle");
-  const picking = !!state.oxBreedPickSlot;
-  if (picker) picker.hidden = !picking;
-  if (picking && list) {
-    if (pickTitle) {
-      pickTitle.textContent =
-        state.oxBreedPickSlot === "mother" ? "Родитель 2" : "Родитель 1";
-    }
-    const otherId = state.oxBreedPickSlot === "mother" ? state.breedFatherId : state.breedMotherId;
-    const cats = (state.profile?.cats || []).filter((c) => c && c.catId);
-    list.innerHTML = cats
-      .map((c) => {
-        const on = c.catId === (state.oxBreedPickSlot === "mother" ? state.breedMotherId : state.breedFatherId);
-        const blocked = otherId && c.catId === otherId;
-        const art = catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
-        return `<button type="button" class="mf-ox-breed__pick${on ? " is-on" : ""}" data-ox-breed="pick" data-ox-cat-id="${c.catId}" ${
-          blocked ? "disabled" : ""
-        }>${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${catSheetName(c)}</em></button>`;
-      })
-      .join("");
-  }
+  hideGateTip();
   syncOriginDockActive();
   syncOriginTopbar();
 }
@@ -21623,19 +21542,24 @@ function pvpArenaPresetIndex() {
   return Math.min(1, Math.max(0, COL_SQUADS - 1));
 }
 
-/** MM stub: random tank + DPS + support from all shop cats. */
+/**
+ * MM bot stub (D-083): new random 3 each search.
+ * Lanes: (tank|fighter) · any DPS · (ranger|mage|support); unique templateIds.
+ */
 function rollPvpOpponentTeam(excludeIds = []) {
-  const exclude = new Set(excludeIds || []);
+  const used = new Set(excludeIds || []);
   const pool = Object.values(PRACTICE_HEROES);
-  const byRole = (pred) => {
+  const take = (pred) => {
     const all = pool.filter(pred);
-    const fresh = all.filter((h) => !exclude.has(h.templateId));
-    return fresh.length ? fresh : all;
+    const fresh = all.filter((h) => h && !used.has(h.templateId));
+    const pick = pickRandomItem(fresh.length ? fresh : all);
+    if (pick?.templateId) used.add(pick.templateId);
+    return pick;
   };
-  const tank = pickRandomItem(byRole((h) => h.role === "tank"));
-  const dps = pickRandomItem(byRole((h) => PVP_DPS_ROLES.has(h.role)));
-  const support = pickRandomItem(byRole((h) => h.role === "support"));
-  return [tank, dps, support].map((h) => h?.templateId).filter(Boolean);
+  const front = take((h) => h.role === "tank" || h.role === "fighter");
+  const mid = take((h) => PVP_DPS_ROLES.has(h.role));
+  const back = take((h) => h.role === "ranger" || h.role === "mage" || h.role === "support");
+  return [front, mid, back].map((h) => h?.templateId).filter(Boolean);
 }
 
 function ensurePvpSquad() {
@@ -26342,6 +26266,16 @@ async function main() {
     };
   };
   window.mythfelDebugUsePotion = (slotKey) => usePvpFightPotion(slotKey);
+  /** QA: PvP bot MM composition (D-083). */
+  window.mythfelDebugRollPvpBots = (n = 20, excludeIds = []) => {
+    const rolls = [];
+    for (let i = 0; i < Math.max(1, Number(n) || 1); i++) {
+      const team = rollPvpOpponentTeam(excludeIds);
+      const roles = team.map((id) => practiceHeroByTemplate(id)?.role || starterMeta(id)?.role || "?");
+      rolls.push({ team, roles });
+    }
+    return rolls;
+  };
   bindBattleFxGestureUnlock();
   syncOrientGate();
   window.addEventListener("orientationchange", syncOrientGate);

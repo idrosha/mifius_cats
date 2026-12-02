@@ -69,6 +69,17 @@ WEB_APP_URL='https://YOUR-LIVE-HUD.example/' npx cap add android
 - Shell: immersive System UI, `viewport-fit=cover`, Capacitor StatusBar overlay.
 - HUD: existing phone viewport meta + `PHONE PORTRAIT` CSS (`D-065`). Do **not** redesign web-hud for APK unless WebView shows desktop-zoom; then fix viewport/config first, CSS only in the PHONE PORTRAIT block.
 
+## iPhone solo package (no IPA on Linux)
+
+IPA / TestFlight needs macOS + Xcode. Solo smoke without App Store:
+
+```text
+artifacts/mobile-solo/mythfel-android-solo.apk
+artifacts/mobile-solo/mythfel-iphone-solo-web.zip
+```
+
+Unzip the iPhone zip → serve over HTTPS/LAN → Safari → Add to Home Screen (`?apk_local=1`). Same stub HUD as the APK.
+
 ## Not in this package
 
-Unity · iOS · Play Billing / store API · farm / nursery / clan · client SoT battle.
+Unity · signed iOS IPA · Play Billing / store API · farm / nursery / clan · client SoT battle.

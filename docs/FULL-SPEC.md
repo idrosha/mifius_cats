@@ -106,6 +106,7 @@
 Старые A/B kits (`shop_*_a` / `shop_*_b`, stone/bolt/grass…) удалены. LiveOps retune чисел — через change log; cost-2 snapshot в `battle/shop_card_cost_smoke_test.go`.
 
 **Пресет 3v3:** tank + (fighter\|assassin\|ranger\|mage) + support.  
+**PvP bot MM stub (`D-083`):** каждый поиск — новый random 3 из shop commons, unique ids: `(tank|fighter)` · any DPS (`fighter|assassin|ranger|mage`) · `(ranger|mage|support)`. Не SoT награды.  
 **Стартеры:** tank·stone, fighter·fire, support·water (`starter_tank_stone`, `starter_fighter_fire`, `starter_support_water`) — equal decks; shop common — доп. контент.
 
 **Equal decks (fair PvP):** все новые аккаунты получают **один и тот же** фиксированный стартовый кит карт (те же `templateId` → части → карты). Без RNG и без альтернативных стартовых колод. Роли сохраняют свои колоды из content; кит команды идентичен между игроками (§5.1).
