@@ -14548,3 +14548,305 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPve .mf-ox-chapter {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
 }
+
+/* ============================================================================
+ * D-074 · Axie-board live fight (practice / Mythmir PvE / PvP)
+ * Free-standing cutouts on pastoral arena; keep hand/cards/FX; strip Stitch unit plates.
+ * ============================================================================ */
+
+html.mf-in-live-fight #mfOriginTop,
+html.mf-in-live-fight #mfOriginDock,
+html.mf-in-live-fight #mfOriginSheet,
+html.mf-origin-mobile.mf-in-live-fight #mfOriginTop,
+html.mf-origin-mobile.mf-in-live-fight #mfOriginDock {
+  display: none !important;
+}
+html.mf-in-live-fight #app,
+html.mf-origin-mobile.mf-in-live-fight #app {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html.mf-in-live-fight #viewPracticeFight:not(.hidden),
+html.mf-in-live-fight #viewPvpFight:not(.hidden),
+html.mf-in-live-fight #viewBattle:not(.hidden),
+html.mf-in-live-fight #viewRaidBattle:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 80 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  background: #1a2740 !important;
+}
+
+/* Practice / PvE arena: soft pastoral plane, not crushed dark Stitch vignette */
+#viewPracticeFight .pf-arena > .absolute.inset-0.pointer-events-none:not([data-mf-bg]):not(.bg-cover) {
+  opacity: 0.22 !important;
+  background: linear-gradient(180deg, rgba(26, 39, 64, 0.32) 0%, transparent 45%, rgba(20, 28, 40, 0.4) 100%) !important;
+}
+#viewPracticeFight .pf-arena {
+  align-items: flex-end !important;
+  padding-bottom: clamp(0.5rem, 2vh, 1.25rem) !important;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 88%, rgba(90, 160, 90, 0.22), transparent 70%),
+    linear-gradient(180deg, transparent 55%, rgba(40, 70, 40, 0.18) 100%);
+}
+#viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 {
+  background: rgba(16, 22, 34, 0.55) !important;
+  backdrop-filter: blur(6px);
+  box-shadow: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+}
+/* Hide Stitch initiative strip + desktop enemy title clutter */
+#viewPracticeFight .pf-stage > .w-full .hidden.xl\:flex {
+  display: none !important;
+}
+#viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none {
+  opacity: 0.35;
+  transform: scale(0.72);
+  align-self: center;
+  margin-bottom: 2.5rem;
+}
+
+/* Free-standing unit sprites — drop Stitch card plates */
+#viewPracticeFight [data-slot].mf-battle-unit--cutout,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+#viewPvpFight .pv-units li.mf-battle-unit--cutout {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  scale: 1 !important;
+  gap: 0.2rem !important;
+  position: relative;
+}
+#viewPracticeFight [data-slot].mf-battle-unit--cutout > div.w-full,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout > div.w-full {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  gap: 0.2rem !important;
+}
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .relative.w-full,
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-unit-frame,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+#viewPvpFight .pv-units .mf-unit-frame {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+/* Compact fight header on short landscape */
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .font-body-sm {
+  display: none !important;
+}
+/* Oval ground puddle under feet (Axie-like) */
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .relative.w-full::after,
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-unit-frame::after,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full::after,
+#viewPvpFight .pv-units .mf-unit-frame::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -0.15rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+#viewPracticeFight [data-slot].mf-battle-unit--cutout img.mf-battle-cutout,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout,
+#viewPvpFight .pv-units img.mf-battle-cutout,
+#viewPracticeFight .mf-sprite-face,
+#viewPvpFight .mf-sprite-face {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+/* Compact lane chip above sprite; vitals as nameplate under feet */
+#viewPracticeFight [data-slot].mf-battle-unit--cutout > .flex.items-center.gap-1,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout > .flex.items-center.gap-1 {
+  margin-bottom: 0.15rem;
+  background: rgba(12, 16, 24, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .font-headline-md,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .font-headline-md {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+#viewPracticeFight [data-slot].mf-battle-unit--cutout .w-full.h-2\.5,
+#viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .w-full.h-2\.5 {
+  height: 0.4rem !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+
+/* PvP board: same free-standing read */
+.pv-shade {
+  background:
+    linear-gradient(180deg, rgba(12, 18, 28, 0.45) 0%, rgba(12, 18, 28, 0.08) 38%, rgba(12, 18, 28, 0.12) 62%, rgba(12, 18, 28, 0.5) 100%),
+    radial-gradient(ellipse 70% 40% at 50% 85%, rgba(80, 140, 80, 0.18), transparent 70%) !important;
+}
+.pv-field {
+  align-items: flex-end !important;
+  padding-bottom: clamp(0.35rem, 1.5vh, 1rem) !important;
+}
+.pv-side h2 {
+  background: rgba(12, 16, 24, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  font-size: 11px !important;
+}
+.pv-vs {
+  opacity: 0.4;
+  transform: scale(0.75);
+  margin-bottom: 2.25rem;
+  align-self: center !important;
+  box-shadow: none !important;
+}
+.pv-units {
+  align-items: flex-end !important;
+}
+.pv-units .mf-unit-lane span {
+  background: rgba(12, 16, 24, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pv-top {
+  background: rgba(16, 22, 34, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+.pv-clash {
+  display: none !important;
+}
+
+/* Origin fight tray stays readable over pastoral board */
+html.mf-origin-mobile #viewPracticeFight .pf-console,
+html.mf-origin-mobile #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot {
+  background: linear-gradient(180deg, rgba(20, 28, 40, 0.55), rgba(16, 22, 34, 0.88)) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act,
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act {
+  background: rgba(20, 28, 40, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end,
+html.mf-in-live-fight #viewPracticeFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end {
+  border-color: rgba(110, 193, 255, 0.45) !important;
+  background: linear-gradient(180deg, rgba(47, 111, 214, 0.55), rgba(30, 70, 140, 0.75)) !important;
+  color: #f4f8ff !important;
+}
+
+/* D-074: short landscape — give arena room; hand must not eat the board */
+html.mf-in-live-fight #viewPracticeFight .pf-stage,
+html.mf-in-live-fight #viewPvpFight .pv-fight {
+  height: 100%;
+  max-height: 100dvh;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena,
+html.mf-in-live-fight #viewPvpFight .pv-field {
+  flex: 1 1 auto !important;
+  min-height: 9rem !important;
+  overflow: visible !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row {
+  --mf-hand-h: clamp(4.6rem, 28vh, 7.25rem) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand,
+html.mf-in-live-fight #viewPvpFight #pvHand,
+html.mf-in-live-fight #viewPracticeFight .mf-attack-hand,
+html.mf-in-live-fight #viewPvpFight .mf-attack-hand {
+  --mf-hand-h: clamp(4.6rem, 28vh, 7.25rem) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act {
+  --mf-hand-h: clamp(4.6rem, 28vh, 7.25rem);
+  height: var(--mf-hand-h) !important;
+  min-height: var(--mf-hand-h) !important;
+  max-height: var(--mf-hand-h) !important;
+  width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  max-width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  flex-basis: calc(var(--mf-hand-h) * 2 / 3) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand > .mf-atk-card,
+html.mf-in-live-fight #viewPracticeFight #pfHand > .pf-card,
+html.mf-in-live-fight #viewPracticeFight #pfHand .mf-hand-slot,
+html.mf-in-live-fight #viewPvpFight #pvHand > .mf-atk-card,
+html.mf-in-live-fight #viewPvpFight #pvHand .mf-hand-slot {
+  width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  height: var(--mf-hand-h) !important;
+}
+/* Compact cutouts so 3v3 fits above the tray */
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(5.6rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(6.4rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-units li {
+  width: calc(5.4rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame {
+  height: calc(6.2rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-keys {
+  display: none !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies {
+  align-items: flex-end !important;
+  gap: 0.35rem !important;
+}
+/* Keep art wells above vitals; don't let overflow:hidden on ancestors clip sprites */
+html.mf-in-live-fight #viewPracticeFight .pf-arena,
+html.mf-in-live-fight #viewPracticeFight .pf-stage {
+  overflow: hidden !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-unit-frame {
+  overflow: visible !important;
+}
+@media (min-height: 500px) {
+  html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+  html.mf-in-live-fight #viewPvpFight .pv-foot {
+    --mf-hand-h: clamp(7rem, 26vh, 11rem) !important;
+  }
+  html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout {
+    width: calc(7.5rem * var(--mf-role-w, 1)) !important;
+  }
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full {
+    height: calc(8.75rem * var(--mf-role-h, 1)) !important;
+  }
+}

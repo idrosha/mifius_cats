@@ -2302,6 +2302,10 @@ function showView(id) {
     skipCombatFx();
   }
   lastShownViewId = id;
+  // D-074: Origin chrome off during live fight — full-bleed Axie board.
+  const liveFight = BATTLE_VIEW_IDS.has(id);
+  document.documentElement.classList.toggle("mf-in-live-fight", liveFight);
+  document.body?.classList?.toggle("mf-in-live-fight", liveFight);
   // #app > section: hide EVERY direct child section, including wireframe pads
   // (section.wf-block with empty id). Filtering to [id^=view] left those pads
   // visible and blanked Training/hubs after #137 (same symptom class as #135).
@@ -18777,7 +18781,8 @@ function renderPracticeFight() {
   if (hand) {
     hand.removeAttribute("data-pf-hand-static");
     hand.classList.add("mf-attack-hand");
-    hand.style.setProperty("--mf-hand-h", "16.75rem");
+    // D-074: size from CSS (--mf-hand-h on .pf-console-row); don't force desktop 16.75rem.
+    hand.style.removeProperty("--mf-hand-h");
     hand.style.removeProperty("height");
     hand.style.removeProperty("min-height");
     hand.innerHTML = "";

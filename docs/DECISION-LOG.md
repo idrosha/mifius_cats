@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-074 · 2026-12-02 · Axie-board live fight (cutouts face center)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; facing still D-047; cutouts D-037)
+- **Owner:** Andrew · web-hud
+- **Patches:** `styles.css` Axie board; `showView` → `mf-in-live-fight`; battle art flood-alpha
+
+### Context
+Live practice / Mythmir / PvP still read as Stitch unit cards with baked sprite plates — crooked vs Origin shells. Need Axie Infinity–like board: free-standing heroes/monsters facing each other, keep cards + FX.
+
+### Decision
+1. Live fight views strip Origin chrome (`mf-in-live-fight`) and Stitch unit plates.
+2. Sprites stand on pastoral arena with ground shadow; left→right / right→left via existing `applySpriteFacing`.
+3. Same board for practice · PvE (reuses practice HUD) · PvP. Hand / end-turn / idle breathe unchanged.
+
+### Consequences
+Victory/result screens untouched this pass. Remaining RGB arts flood-cut to RGBA under `/battle/`.
+
 ## D-073 · 2026-12-02 · Single Origin chrome + Хранитель → main hub
 
 - **Status:** Accepted
