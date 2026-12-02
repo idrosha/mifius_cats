@@ -10164,23 +10164,23 @@ const CAT_HERO_BATTLE_ART = {
   starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14",
   starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel28",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
-  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
-  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
-  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
+  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
+  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
+  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
 };
 
 /** Lobby JPG + battle WebP fallbacks when primary cutout 404s. */
 const PRACTICE_DUMMY_ART_FALLBACKS = {
   bot_practice_tank_a: [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cel1",
+    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
     "/stitch-assets/dojo/dummy-oak-knight.webp",
   ],
   bot_practice_fighter_a: [
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cel1",
+    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
     "/stitch-assets/dojo/dummy-straw-berserk.webp",
   ],
   bot_practice_support_a: [
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cel1",
+    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
     "/stitch-assets/dojo/dummy-stone-totem.webp",
   ],
 };
@@ -19033,7 +19033,7 @@ function preloadImages(urls = []) {
 const SCREEN_BG = {
   login: `/stitch-assets/login-bg.webp?v=${STITCH_ASSET_V}`,
   yard: `/stitch-assets/yard/meowkara-mines-bg.webp?v=${STITCH_ASSET_V}`,
-  dojo: `/stitch-assets/fight-arenas/practice.webp?v=ox2`,
+  dojo: `/stitch-assets/fight-arenas/practice.webp?v=dojo1`,
   dojoLoad: `/stitch-assets/dojo/practice-load-arena.webp?v=${STITCH_ASSET_V}`,
   raidLoad: `/stitch-assets/modes/raid-lair-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoad: `/stitch-assets/pvp-battles/load-bg.webp?v=${STITCH_ASSET_V}`,
@@ -19226,7 +19226,7 @@ function applyPracticeFightBackdrop() {
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
-      : "/stitch-assets/fight-arenas/practice.webp?v=ox2";
+      : "/stitch-assets/fight-arenas/practice.webp?v=dojo1";
   if (state.battleMode === "pve") preloadImages([url]);
   if (stage) {
     stage.style.backgroundImage = `url('${url}')`;
