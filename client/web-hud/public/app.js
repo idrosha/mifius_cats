@@ -10293,15 +10293,15 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // D-076: cleaned RGBA originals. Facing via applySpriteFacing. Dark-fantasy redraw v=df1.
-    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=df1"],
+    // D-076: ordinary iron dogs (no toxic slime — that look is ch4). Facing via applySpriteFacing.
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=df2"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=df1"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=df2"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=df1"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=df2"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=df1"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=df2"],
   },
   wolves: {
     // Ice wolves — dark-fantasy redraw (not cartoon cel). Facing via faceleft plates.
@@ -10311,26 +10311,26 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=df1"],
   },
   red_dogs: {
-    // Ch3: dark-fantasy redraw — solid plates (replaced moth-eaten pack).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=df1"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=df1"],
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=df1"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=df1"],
+    // Ch3: scarlet kennel — crimson armor / fire blades (distinct from ch1 iron dogs).
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=df2"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=df2"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=df2"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=df2"],
   },
   zombies: {
-    // Ch4 sewer dark-fantasy (toxic green dual-dagger + horned necro boss).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=df1"],
-    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=df1"],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df1"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df1"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=df1"],
+    // Ch4 plague undead — toxic green / rotting (must not look like ch1 iron dogs).
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=df2"],
+    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=df2"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df2"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df2"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=df2"],
   },
   ghosts: {
-    // Ch5 spectral dark-fantasy — solid plates (replaced moth-eaten pack).
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=df1"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=df1"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=df1"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=df1"],
+    // Ch5 spectral cyan/purple — distinct from living dogs and zombies.
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=df2"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=df2"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=df2"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=df2"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -13238,7 +13238,7 @@ function syncOriginHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "3";
+const ORIGIN_PVE_V = "4";
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureOriginPveShell() {
@@ -13381,15 +13381,24 @@ function syncOriginPveShell() {
     chapters.innerHTML = chapterNums
       .map((n) => {
         const soon = n >= 6;
-        const title = soon ? `Глава ${n} · Скоро` : pveChapterData(n).title || `Глава ${n}`;
-        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${title}">
-          <span class="mf-ox-chapter__num"><strong>${n}</strong><em>глава</em></span>
+        const full = soon ? `Глава ${n} · Скоро` : pveChapterData(n).title || `Глава ${n}`;
+        const short =
+          soon
+            ? "Скоро"
+            : String(pveChapterData(n).shortTitle || full)
+                .replace(/^Глава\s+\d+\s*[·:.]?\s*/i, "")
+                .trim() || full;
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
+          <span class="mf-ox-chapter__num"><strong>${n}</strong><em>${short}</em></span>
         </button>`;
       })
       .join("");
   }
   const label = $("mfOxPveChapterLabel");
-  if (label) label.textContent = ch >= 6 ? `Глава ${ch} · Скоро` : `Глава ${ch}`;
+  if (label) {
+    label.textContent =
+      ch >= 6 ? `Глава ${ch} · Скоро` : `Глава ${ch} · ${pveChapterData(ch).title || ""}`;
+  }
   const nodes = $("mfOxPveNodes");
   const soon = ch >= 6;
   const stages = soon
@@ -20668,6 +20677,7 @@ const PVE_STAGE_META = {
 const PVE_LOAD_CHAPTERS = {
   1: {
     title: "Железная Цитадель",
+    shortTitle: "Цитадель",
     bossName: "Барон Гав",
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
@@ -20706,6 +20716,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   2: {
     title: "Ледяные Пещеры",
+    shortTitle: "Пещеры",
     bossName: "Лютый Клык",
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
@@ -20743,6 +20754,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   3: {
     title: "Алая Псарня",
+    shortTitle: "Псарня",
     bossName: "Алый Вожак",
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
@@ -20780,6 +20792,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   4: {
     title: "Чумные Склепы",
+    shortTitle: "Склепы",
     bossName: "Некропёс Мор",
     bossRole: "Владыка Гнили",
     faction: "Зомби",
@@ -20817,6 +20830,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   5: {
     title: "Призрачный Чертог",
+    shortTitle: "Чертог",
     bossName: "Фантом Гул",
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
