@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-073 · 2026-12-02 · Single Origin chrome + Хранитель → main hub
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; uses existing `news` route — D-067)
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginTop` v3 (profile+nav+wallet one row); `#mfOriginHub` on `viewNews`
+
+### Context
+Two chrome rows (dock + resource bar) wasted landscape height. Need one bar; profile «Хранитель» should open a hub with news and PvE/PvP portals.
+
+### Decision
+1. One fixed top chrome: avatar/name (hub) · 5 nav · energy/gold · settings.
+2. Tap «Хранитель» → `navigate("news")` Origin shell: **large news block** (update feed) on top + bottom portals **PvP · Mythmir PvE · Боевой пасс (магазин)**. No new NAV id.
+
+### Consequences
+Padding uses `--mf-origin-chrome` only. Legacy dual-bar DOM rebuilt on load (`data-v=3`). Hub shell remounts on `data-hub-v` bump.
+
 ## D-072 · 2026-12-02 · Origin top menu + 18-hero lobbies (shells)
 
 - **Status:** Accepted

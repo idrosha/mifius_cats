@@ -10233,7 +10233,10 @@ function catHeroArt(templateId) {
 function catHeroThumb(templateId) {
   const full = catHeroArt(templateId);
   if (!full) return null;
-  return full.replace("/cat-heroes/", "/cat-heroes/thumbs/");
+  // thumbs/ regenerated from cel plates — bust stale tavern icons
+  return full
+    .replace("/cat-heroes/", "/cat-heroes/thumbs/")
+    .replace(/\?v=[^&]*/, "?v=thumb2");
 }
 
 /** No-background sprite for live battle boards only (D-037). */
@@ -11987,18 +11990,39 @@ function ensureOriginMobileChrome() {
     });
   }
 
+  // D-073: one chrome row — profile (hub) + nav + wallet. Drop legacy dual bars.
+  const legacyTop = $("mfOriginTop");
+  if (legacyTop && legacyTop.dataset.v !== "3") {
+    $("mfOriginDock")?.remove();
+    legacyTop.remove();
+  }
   if (!$("mfOriginTop")) {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
-    top.className = "mf-origin-top";
+    top.className = "mf-origin-top mf-origin-chrome";
+    top.dataset.v = "3";
     top.innerHTML = `
-      <div class="mf-origin-top__profile">
+      <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="Главный хаб" aria-label="Главный хаб">
         <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
         <div class="mf-origin-top__who">
           <strong id="mfOriginIgn">Хранитель</strong>
           <span id="mfOriginLvl">Ур. 1</span>
         </div>
-      </div>
+      </button>
+      <nav id="mfOriginDock" class="mf-origin-dock" aria-label="Mobile dock">
+        ${[
+          ["home", "pets", "Коты"],
+          ["collection", "groups", "Отряд"],
+          ["battle", "swords", "Бои"],
+          ["shop", "storefront", "Лавка"],
+          ["pass", "military_tech", "Пасс"],
+        ]
+          .map(
+            ([id, icon, label]) =>
+              `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
+          )
+          .join("")}
+      </nav>
       <div class="mf-origin-top__wallet">
         <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
         <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
@@ -12006,30 +12030,15 @@ function ensureOriginMobileChrome() {
       <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки">⚙</button>
     `;
     document.body.insertBefore(top, document.body.firstChild);
+    top.querySelector("#mfOriginHubBtn")?.addEventListener("click", () => {
+      toggleOriginBattleSheet(false);
+      navigate("news", { primary: "news" });
+      syncOriginDockActive();
+    });
     top.querySelector("#mfOriginSettings")?.addEventListener("click", () => {
       $("btnSettings")?.click();
     });
-  }
-
-  if (!$("mfOriginDock")) {
-    const dock = document.createElement("nav");
-    dock.id = "mfOriginDock";
-    dock.className = "mf-origin-dock";
-    dock.setAttribute("aria-label", "Mobile dock");
-    dock.innerHTML = [
-      ["home", "pets", "Коты"],
-      ["collection", "groups", "Отряд"],
-      ["battle", "swords", "Бои"],
-      ["shop", "storefront", "Лавка"],
-      ["pass", "military_tech", "Пасс"],
-    ]
-      .map(
-        ([id, icon, label]) =>
-          `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
-      )
-      .join("");
-    document.body.appendChild(dock);
-    dock.addEventListener("click", (ev) => {
+    top.querySelector("#mfOriginDock")?.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-origin-nav]");
       if (!btn) return;
       const id = btn.getAttribute("data-origin-nav");
@@ -12111,6 +12120,7 @@ function syncOriginDockActive() {
     pvp: "battle",
     battle_hub: "battle",
     yard: "battle",
+    news: "", // hub via «Хранитель» — no dock highlight
   };
   const active = map[tab] || "";
   document.querySelectorAll("#mfOriginDock [data-origin-nav]").forEach((btn) => {
@@ -12161,8 +12171,8 @@ function syncAxieHomeShell(cat) {
   const shell = ensureAxieHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
-  // Lobby spotlight: full-body cutout preferred (D-072); portrait fallback.
-  const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
+  // Lobby: full-body plate (catHeroArt). Battle cutouts crop heads in the stage.
+  const art = catHeroArt(cat.templateId) || catHeroBattleArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
   const el = CAT_ELEMENT_RU[cat.element || m.element] || cat.element || m.element || "—";
@@ -12257,9 +12267,9 @@ function ensureOriginTeamShell() {
     `
     <div class="mf-ox-world">
       <header class="mf-ox-banner"><strong>Отряд</strong><span id="mfOxTeamMeta">3 / 24</span></header>
+      <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
       <div class="mf-ox-team-split">
         <div class="mf-ox-team-left">
-          <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
           <section class="mf-ox-panel">
             <div class="mf-ox-panel__head"><span>Состав</span><span id="mfOxTeamFill">0 / 3</span></div>
             <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
@@ -12647,9 +12657,16 @@ function ensureOriginPassShell() {
 }
 
 /** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
+const ORIGIN_BATTLES_V = "6";
 function ensureOriginBattlesShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginBattles");
+  if (shell && shell.dataset.battlesV !== ORIGIN_BATTLES_V) {
+    shell.remove();
+    shell = null;
+    $("viewBattleHub")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewBattleHub",
     "mfOriginBattles",
     `
@@ -12657,23 +12674,24 @@ function ensureOriginBattlesShell() {
       <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
       <div class="mf-ox-modes" id="mfOxModes">
         <button type="button" class="mf-ox-mode" data-ox-mode="practice">
-          <span class="mf-ox-mode__ico" aria-hidden="true">🥋</span>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel4" decoding="async"/>
           <strong>Практика</strong>
           <em>3 манекена · без энергии</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pve">
-          <span class="mf-ox-mode__ico" aria-hidden="true">🗺️</span>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel4" decoding="async"/>
           <strong>Mythmir PvE</strong>
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
-          <span class="mf-ox-mode__ico" aria-hidden="true">⚔️</span>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel4" decoding="async"/>
           <strong>PvP</strong>
           <em>Арена 3v3 · ranked / unranked</em>
         </button>
       </div>
     </div>`,
   );
+  if (shell) shell.dataset.battlesV = ORIGIN_BATTLES_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -12692,6 +12710,98 @@ function syncOriginBattlesShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginBattlesShell();
   if (!shell) return;
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Main hub via «Хранитель» — big news + PvE/PvP/Pass portals (D-073). */
+const ORIGIN_HUB_V = "6";
+const ORIGIN_HUB_NEWS = [
+  {
+    tag: "Обновление",
+    title: "Большой апдейт Origin HUD",
+    body: "Один верхний chrome, 18 героев в лавке и отряде, режимы боёв на «Бои»: практика, Mythmir PvE и PvP.",
+  },
+  {
+    tag: "Сезон",
+    title: "Боевой пасс «Лапы Судьбы»",
+    body: "30 дней free + elite: золото, рыбка, герой-сундук. Забери награды и купи elite в магазине пасса.",
+  },
+  {
+    tag: "Контент",
+    title: "Карты атак · ~10 HP",
+    body: "Уникальные N=6 пластины на героя. Баланс ATK≈HP-юниты (D-071). Дальше — дорисовка оставшихся cel-артов.",
+  },
+];
+
+function ensureOriginHubShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginHub");
+  if (shell && shell.dataset.hubV !== ORIGIN_HUB_V) {
+    shell.remove();
+    shell = null;
+    $("viewNews")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewNews",
+    "mfOriginHub",
+    `
+    <div class="mf-ox-world mf-ox-hub">
+      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости · порталы</span></header>
+      <section class="mf-ox-panel mf-ox-hub-news" id="mfOxHubNewsPanel">
+        <div class="mf-ox-panel__head"><span>Новости обновления</span><span id="mfOxHubNewsStamp">MVP</span></div>
+        <div class="mf-ox-hub-news__list" id="mfOxHubNewsList"></div>
+      </section>
+      <div class="mf-ox-hub-portals">
+        <button type="button" class="mf-ox-mode" data-ox-hub="pvp">
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel4" decoding="async"/>
+          <strong>PvP Арена</strong>
+          <em>Ranked · unranked · дружеский</em>
+        </button>
+        <button type="button" class="mf-ox-mode" data-ox-hub="pve">
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel4" decoding="async"/>
+          <strong>Mythmir PvE</strong>
+          <em>Поход 3v3 · узлы Мифмира</em>
+        </button>
+        <button type="button" class="mf-ox-mode" data-ox-hub="pass">
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pass.webp?v=cel4" decoding="async"/>
+          <strong>Боевой пасс</strong>
+          <em>Магазин · купить elite</em>
+        </button>
+      </div>
+    </div>`,
+  );
+  if (shell) shell.dataset.hubV = ORIGIN_HUB_V;
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const go = ev.target.closest("[data-ox-hub]")?.getAttribute("data-ox-hub");
+      if (!go) return;
+      if (go === "pve") navigate("pve", { primary: "combat" });
+      else if (go === "pvp") navigate("pvp", { primary: "combat" });
+      else if (go === "pass") navigate("pass", { primary: "pass" });
+    });
+  }
+  return shell;
+}
+
+function syncOriginHubShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginHubShell();
+  if (!shell) return;
+  const list = $("mfOxHubNewsList");
+  if (list) {
+    list.innerHTML = ORIGIN_HUB_NEWS.map(
+      (n) => `<article class="mf-ox-hub-news__item">
+        <b class="mf-ox-hub-news__tag">${n.tag}</b>
+        <strong>${n.title}</strong>
+        <p>${n.body}</p>
+      </article>`,
+    ).join("");
+  }
+  const stamp = $("mfOxHubNewsStamp");
+  if (stamp) stamp.textContent = `${ORIGIN_HUB_NEWS.length} новости`;
   syncOriginDockActive();
   syncOriginTopbar();
 }
@@ -12762,10 +12872,20 @@ function syncOriginPveShell() {
     state.selectedStageId = stages[0].id;
   }
   if (nodes) {
+    const nodeArt = {
+      f1: "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp",
+      f2: "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp",
+      f3: "/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp",
+    };
     nodes.innerHTML = stages
-      .map((s) => {
+      .map((s, i) => {
         const on = state.selectedStageId === s.id;
-        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}" data-ox-pve-node="${s.id}" style="${on ? "border-color:#2f6fd6;box-shadow:0 0 0 2px rgba(47,111,214,.3)" : ""}"><strong>${s.name}</strong><em>${s.tip}</em></button>`;
+        const key = i === 2 ? "f3" : i === 1 ? "f2" : "f1";
+        const art = nodeArt[key];
+        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}" data-ox-pve-node="${s.id}">
+          ${art ? `<img class="mf-ox-node__art" alt="" src="${art}" decoding="async"/>` : ""}
+          <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
+        </button>`;
       })
       .join("");
   }
@@ -12935,7 +13055,30 @@ function renderHomeRoster(cat) {
     const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
     if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
   }
-  if (axList) axList.innerHTML = !cats.length ? emptyHtml : shown.map(thumbHtml).join("");
+  // Origin thumbs: all 18 elven heroes (locked if not owned) — don't collapse to 3 starters.
+  if (axList) {
+    const ownedByTpl = new Map();
+    for (const c of cats) {
+      const tid = deckShopTemplate(c.templateId);
+      if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
+      ownedByTpl.set(c.templateId, c);
+    }
+    const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
+    axList.innerHTML = HERO_CHEST_POOL.map((tid) => {
+      const owned = ownedByTpl.get(tid);
+      const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+      const name = (owned && catSheetName(owned)) || CAT_SHEET_NAMES[tid] || tid;
+      const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
+      if (!owned) {
+        return `<button type="button" class="mf-ax-thumb is-locked" data-home-locked="${tid}" disabled title="${name} · нет в коллекции">
+          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+        </button>`;
+      }
+      return `<button type="button" data-home-cat="${owned.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+        ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+      </button>`;
+    }).join("");
+  }
 }
 
 function renderHome() {
@@ -14648,6 +14791,11 @@ const NEWS_TG_PIN_EN = `🐾 MYTHFEL — MVP BETA IS LIVE!
 Farm & autofarm · Mythic Nursery/Breeding · Guilds & Clan Boss · Co-op Dungeons & 12-Hero Raids · Tavern, Market & Auction · Steam/PC · Extended Codex.`;
 
 function renderNews() {
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginHubShell();
+    return;
+  }
   const host = $("newsRoot");
   if (!host) return;
   const ru = state.locale === "ru";

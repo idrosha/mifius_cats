@@ -1381,6 +1381,28 @@ body.mythfel-login .mythfel-settings-btn {
   object-fit: contain;
   object-position: center bottom;
 }
+/* Origin home stage: facing wrap must keep full-body contain (not 100%×100% cover crop). */
+.mf-ax-home__stage > .mf-sprite-face:has(#mfAxHomeArt),
+.mf-ax-home__stage > .mf-sprite-face {
+  width: auto;
+  height: auto;
+  max-width: 72%;
+  max-height: calc(100% - 3.1rem); /* clear absolute nameplate */
+  margin-bottom: 2.9rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: flex-end;
+}
+.mf-ax-home__stage > .mf-sprite-face > #mfAxHomeArt,
+.mf-ax-home__stage > .mf-sprite-face > .mf-ax-home__art {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
 
 /* MF-149: live-fight idle / aura / hit / block (showcase → fight HUD only). */
 @keyframes heroBreathe1 {
@@ -11823,9 +11845,10 @@ html.mf-origin-mobile #appNav {
 }
 html.mf-origin-mobile,
 html.mf-origin-mobile body {
-  --mf-origin-menu: 3.15rem; /* D-072: game menu on top */
-  --mf-origin-top: 2.55rem;
-  --mf-origin-dock: var(--mf-origin-menu);
+  --mf-origin-chrome: 3.35rem; /* D-073: single top chrome row */
+  --mf-origin-menu: var(--mf-origin-chrome);
+  --mf-origin-top: var(--mf-origin-chrome);
+  --mf-origin-dock: var(--mf-origin-chrome);
   --mf-phone-max: 100%; /* D-070: fill device; portrait column only when not .mf-origin-land */
   height: 100% !important;
   max-height: 100dvh !important;
@@ -11844,7 +11867,7 @@ html.mf-origin-mobile body {
 }
 html.mf-origin-mobile #app {
   position: relative !important;
-  padding-top: calc(var(--mf-origin-menu) + var(--mf-origin-top)) !important;
+  padding-top: calc(var(--mf-origin-chrome) + env(safe-area-inset-top, 0px)) !important;
   padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   width: 100% !important;
   max-width: var(--mf-phone-max) !important;
@@ -11862,16 +11885,16 @@ html.mf-origin-mobile #app {
 html.mf-origin-mobile #mfOriginTop {
   display: flex;
   position: fixed;
-  top: calc(var(--mf-origin-menu) + env(safe-area-inset-top, 0px));
+  top: env(safe-area-inset-top, 0px);
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
   max-width: var(--mf-phone-max);
-  z-index: 80;
-  height: var(--mf-origin-top);
+  z-index: 85;
+  height: var(--mf-origin-chrome);
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.55rem;
+  gap: 0.35rem;
+  padding: 0.2rem 0.4rem;
   background: linear-gradient(180deg, #fff7e8 0%, #f0d7a8 100%);
   border-bottom: 3px solid #c9954a;
   box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
@@ -11883,30 +11906,36 @@ html.mf-origin-mobile.apk-local #app {
   max-width: var(--mf-phone-max) !important;
   width: min(100%, var(--mf-phone-max)) !important;
 }
+/* Dock lives inside #mfOriginTop (single row) */
 html.mf-origin-mobile #mfOriginDock {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: var(--mf-phone-max);
-  top: env(safe-area-inset-top, 0px);
-  bottom: auto;
-  z-index: 85;
-  height: var(--mf-origin-menu);
-  padding: 0.15rem 0.2rem;
-  background: linear-gradient(180deg, #fff4dc 0%, #efd09a 100%);
-  border-top: 0;
-  border-bottom: 3px solid #c9954a;
+  position: static;
+  left: auto;
+  transform: none;
+  width: auto;
+  max-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
   box-sizing: border-box;
 }
 .mf-origin-top__profile {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
+  max-width: 8.5rem;
+  border: 0;
+  background: transparent;
+  padding: 0.1rem 0.2rem;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
 }
 .mf-origin-top__avatar {
   width: 2.2rem;
@@ -11965,13 +11994,15 @@ html.mf-origin-mobile #mfOriginDock {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.05rem;
+  gap: 0.02rem;
   border: 0;
   background: transparent;
   color: #6b4a22;
-  min-height: 3.4rem;
-  font-size: 0.62rem;
+  min-height: 0;
+  height: 100%;
+  font-size: 0.55rem;
   font-weight: 800;
+  padding: 0.1rem 0;
 }
 .mf-origin-dock__btn .material-symbols-outlined {
   font-size: 1.45rem;
@@ -12194,14 +12225,16 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   padding: 0.05rem 0;
 }
 .mf-ax-thumb {
+  position: relative;
   width: 2.85rem;
   height: 2.85rem;
   border-radius: 999px;
   border: 3px solid #fff;
   background: #fff8ea;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.16);
-  overflow: hidden;
+  overflow: visible;
   padding: 0;
+  flex: 0 0 auto;
 }
 .mf-ax-thumb.is-on {
   border-color: #2f6fd6;
@@ -12340,7 +12373,8 @@ html.mf-origin-mobile #viewShop.mf-has-origin-shell > main > *:not(#mfOriginShop
 html.mf-origin-mobile #viewPass.mf-has-origin-shell > main > *:not(#mfOriginPass),
 html.mf-origin-mobile #viewBattleHub.mf-has-origin-shell > main > *:not(#mfOriginBattles),
 html.mf-origin-mobile #viewYard.mf-has-origin-shell > main > *:not(#mfOriginPve),
-html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main > *:not(#mfOriginPvp):not(.dojo-load) {
+html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main > *:not(#mfOriginPvp):not(.dojo-load),
+html.mf-origin-mobile #viewNews.mf-has-origin-shell > *:not(#mfOriginHub) {
   display: none !important;
 }
 /* Pass/Shop/Collection Stitch fixed headers already hidden; kill leftover absolute charcoal layers */
@@ -12384,6 +12418,17 @@ html.mf-origin-mobile #viewPvp.mf-has-origin-shell > main {
 .mf-ox-mode__ico {
   font-size: 1.55rem;
   line-height: 1;
+}
+.mf-ox-mode__art {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 0.75rem;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
+  background: #1a1613;
 }
 .mf-ox-mode strong {
   font-size: 1.05rem;
@@ -12842,7 +12887,7 @@ html.mf-origin-mobile body > #viewPass:not(.hidden) {
   position: fixed !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  top: calc(var(--mf-origin-menu) + var(--mf-origin-top)) !important;
+  top: calc(var(--mf-origin-chrome) + env(safe-area-inset-top, 0px)) !important;
   bottom: env(safe-area-inset-bottom, 0px) !important;
   width: 100% !important;
   max-width: var(--mf-phone-max) !important;
@@ -13968,44 +14013,146 @@ html.mf-origin-mobile .stitch-view:not(.hidden) { overflow: hidden !important; }
  * ============================================================================ */
 html.mf-origin-mobile.mf-origin-land,
 html.mf-origin-mobile.mf-origin-land body {
-  --mf-origin-menu: 2.85rem;
-  --mf-origin-top: 2.35rem;
+  --mf-origin-chrome: 3.05rem;
   --mf-phone-max: 100%;
 }
 html.mf-origin-mobile.mf-origin-land #app {
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  padding-top: calc(var(--mf-origin-menu) + var(--mf-origin-top)) !important;
+  padding-top: calc(var(--mf-origin-chrome) + env(safe-area-inset-top, 0px)) !important;
   padding-bottom: 0 !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
-html.mf-origin-mobile.mf-origin-land #mfOriginTop,
-html.mf-origin-mobile.mf-origin-land #mfOriginDock {
+html.mf-origin-mobile.mf-origin-land #mfOriginTop {
   left: 0;
   right: 0;
   transform: none;
   width: 100%;
   max-width: none;
 }
+html.mf-origin-mobile.mf-origin-land .mf-origin-top__profile {
+  max-width: 9.5rem;
+}
 html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn {
   min-height: 0;
-  gap: 0.05rem;
-  font-size: 0.55rem;
+  gap: 0.02rem;
+  font-size: 0.52rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-origin-dock__btn .material-symbols-outlined {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 html.mf-origin-mobile.mf-origin-land body > #viewShop:not(.hidden),
 html.mf-origin-mobile.mf-origin-land body > #viewPass:not(.hidden) {
   left: 0 !important;
   right: 0 !important;
   transform: none !important;
-  top: calc(var(--mf-origin-menu) + var(--mf-origin-top)) !important;
+  top: calc(var(--mf-origin-chrome) + env(safe-area-inset-top, 0px)) !important;
   bottom: 0 !important;
   width: auto !important;
   max-width: none !important;
+}
+
+.mf-ox-hub {
+  gap: 0.35rem;
+  display: grid !important;
+  grid-template-rows: auto minmax(7.5rem, 1.25fr) minmax(0, 1fr);
+  align-content: stretch;
+}
+.mf-ox-hub > .mf-ox-banner {
+  grid-row: 1;
+}
+.mf-ox-hub-news {
+  grid-row: 2;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mf-ox-hub-news__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.1rem;
+}
+.mf-ox-hub-news__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.45rem;
+  row-gap: 0.12rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.75rem;
+  border: 2px solid #e2c48a;
+  background: rgba(255, 252, 245, 0.95);
+}
+.mf-ox-hub-news__tag {
+  grid-row: 1 / 3;
+  align-self: start;
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mf-ox-hub-news__item strong {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #2b241c;
+  line-height: 1.15;
+}
+.mf-ox-hub-news__item p {
+  margin: 0;
+  grid-column: 2;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: #6b4a22;
+  line-height: 1.25;
+}
+.mf-ox-hub-portals {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-height: 0;
+  height: 100%;
+  align-content: stretch;
+}
+html.mf-origin-mobile #viewNews:not(.hidden) {
+  position: relative !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 0.3rem 0.4rem !important;
+  box-sizing: border-box !important;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-news__item strong {
+  font-size: 0.9rem;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-news__item p {
+  font-size: 0.72rem;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals .mf-ox-mode__art {
+  min-height: 5.5rem;
 }
 
 /* Home: thumbs top · full-body stage + nameplate · cards right */
@@ -14048,8 +14195,29 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__play {
   margin: 0;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__art {
-  max-width: 92%;
+  max-width: 88%;
   max-height: 100%;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
+  max-width: 88%;
+  max-height: 100%;
+}
+.mf-ax-thumb.is-locked {
+  opacity: 0.72;
+  filter: saturate(0.7);
+}
+.mf-ax-thumb.is-locked::after {
+  content: "🔒";
+  position: absolute;
+  right: -0.1rem;
+  bottom: -0.15rem;
+  font-size: 0.7rem;
+  line-height: 1;
+  z-index: 1;
+}
+.mf-ax-thumb.is-locked img {
+  overflow: hidden;
+  border-radius: 999px;
 }
 .mf-ax-home__banner { display: none !important; } /* name lives on stage nameplate */
 .mf-ax-home__nameplate {
@@ -14085,22 +14253,40 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__art {
   height: 2.35rem;
 }
 
-/* Бои: 3 mode cards across */
-html.mf-origin-mobile.mf-origin-land .mf-ox-modes {
+/* Бои: 3 mode cards across — full width + art */
+html.mf-origin-mobile.mf-origin-land .mf-ox-modes,
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.55rem;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: stretch;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode {
-  align-items: center;
+  align-items: stretch;
   text-align: center;
-  padding: 1rem 0.75rem;
-  min-height: 100%;
+  padding: 0.45rem 0.45rem 0.65rem;
+  min-height: 0;
+  height: 100%;
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-mode__art {
+  flex: 1 1 auto;
+  min-height: 7.5rem;
+  height: auto;
+  max-height: none;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode__ico {
   font-size: 2rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode strong {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+}
+html.mf-origin-mobile.mf-origin-land #mfOriginBattles .mf-ox-world {
+  padding: 0.15rem 0.35rem 0.25rem;
+  width: 100%;
 }
 
 /* Team / practice / shop / pass: use horizontal room */
@@ -14165,7 +14351,7 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPractice .mf-ox-roster {
 /* Team: left squads · right 18 cats */
 .mf-ox-team-split {
   display: grid !important;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 0.45rem;
   min-height: 0;
   flex: 1 1 auto;
@@ -14178,8 +14364,57 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPractice .mf-ox-roster {
   min-height: 0;
   overflow: hidden;
 }
+.mf-ox-team-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
 .mf-ox-team-right {
   flex: 1 1 auto;
+}
+html.mf-origin-mobile #mfOriginTeam .mf-ox-presets {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* Состав: 3 слота на всю панель (не 6-col land override) */
+html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots.mf-ox-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  align-content: stretch;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+  padding: 0.45rem 0.35rem;
+  gap: 0.25rem;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot img {
+  width: auto;
+  height: clamp(4.5rem, 22vh, 7rem);
+  max-width: 100%;
+  border-radius: 0.65rem;
+  object-fit: contain;
+  object-position: center bottom;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot em {
+  font-size: 0.78rem;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot small {
+  font-size: 0.65rem;
 }
 html.mf-origin-mobile #mfOriginTeam .mf-ox-team-right .mf-ox-roster {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -14217,18 +14452,21 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel--grow {
   overflow: hidden;
 }
 
-/* PvE / PvP Origin lobbies */
+/* PvE / PvP Origin lobbies — full-bleed width */
 .mf-ox-chapters {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.35rem;
+  width: 100%;
+  flex: 0 0 auto;
 }
 .mf-ox-chapter {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.15rem;
-  padding: 0.45rem 0.25rem;
+  padding: 0.55rem 0.25rem;
   border-radius: 0.85rem;
   border: 2px solid #d7a35a;
   background: #fffaf0;
@@ -14236,6 +14474,7 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel--grow {
   font-weight: 800;
   font-size: 0.68rem;
   min-height: 3.6rem;
+  width: 100%;
 }
 .mf-ox-chapter.is-on {
   border-color: #2f6fd6;
@@ -14245,21 +14484,65 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel--grow {
 .mf-ox-nodes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.5rem;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: stretch;
 }
 .mf-ox-node {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.55rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
   border-radius: 0.85rem;
   border: 3px solid #c9954a;
   background: rgba(255, 248, 234, 0.96);
   text-align: left;
   color: #2b241c;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
 }
-.mf-ox-node strong { font-size: 0.82rem; color: #2f6fd6; }
-.mf-ox-node em { font-style: normal; font-size: 0.65rem; color: #7a5a2e; font-weight: 700; }
+.mf-ox-node.is-on {
+  border-color: #2f6fd6;
+  box-shadow: 0 0 0 2px rgba(47, 111, 214, 0.3);
+}
+.mf-ox-node__art {
+  width: 3.6rem;
+  height: 3.6rem;
+  object-fit: contain;
+  object-position: center bottom;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 0 rgba(40, 30, 10, 0.15));
+}
+.mf-ox-node__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.mf-ox-node strong { font-size: 0.92rem; color: #2f6fd6; }
+.mf-ox-node em { font-style: normal; font-size: 0.7rem; color: #7a5a2e; font-weight: 700; }
+html.mf-origin-mobile #mfOriginPve .mf-ox-world {
+  width: 100%;
+  padding: 0.15rem 0.35rem 0.25rem;
+}
+html.mf-origin-mobile #mfOriginPve .mf-ox-panel--grow {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+html.mf-origin-mobile.mf-origin-land #mfOriginPve .mf-ox-node__art {
+  width: clamp(3.8rem, 12vh, 5.5rem);
+  height: clamp(3.8rem, 12vh, 5.5rem);
+}
+html.mf-origin-mobile.mf-origin-land #mfOriginPve .mf-ox-chapter {
+  min-height: 3.2rem;
+}
 .mf-ox-arena-modes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
