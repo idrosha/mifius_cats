@@ -18035,3 +18035,142 @@ html.mf-origin-mobile #viewSettings.mf-has-origin-shell #mfOxSettingsShell {
   font-size: 0.74rem;
   border-radius: 0.5rem;
 }
+
+/* ==========================================================================
+ * Live fight board + tray polish · bigger cutouts, clear dojo floor, end-turn chrome
+ * ========================================================================== */
+
+/* 1) Bigger units + teams pulled toward VS (landscape live fight) */
+html.mf-in-live-fight #viewPracticeFight .pf-arena,
+html.mf-origin-mobile #viewPracticeFight .pf-arena {
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  padding-left: 0.35rem !important;
+  padding-right: 0.35rem !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-origin-mobile #viewPracticeFight #pfAllies {
+  justify-content: flex-end !important;
+  gap: 0.45rem !important;
+  margin-left: 0 !important;
+  margin-right: 0.15rem !important;
+  flex: 0 1 auto !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfEnemies,
+html.mf-origin-mobile #viewPracticeFight #pfEnemies {
+  justify-content: flex-start !important;
+  gap: 0.45rem !important;
+  margin-left: 0.15rem !important;
+  margin-right: 0 !important;
+  flex: 0 1 auto !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none {
+  margin-bottom: 0.6rem !important;
+  transform: scale(0.78) !important;
+  opacity: 0.55 !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(8.1rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(9.4rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-units li {
+  width: calc(7.6rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame {
+  height: calc(8.8rem * var(--mf-role-h, 1)) !important;
+}
+/* Short Origin landscape: fill board height more aggressively */
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(8.6rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(10.1rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight #pfEnemies {
+  gap: 0.55rem !important;
+}
+html.mf-origin-mobile.mf-origin-land.mf-in-live-fight #viewPracticeFight .pf-arena {
+  gap: 0.2rem !important;
+}
+@media (min-height: 500px) {
+  html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+    width: calc(9.4rem * var(--mf-role-w, 1)) !important;
+  }
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+    height: calc(11rem * var(--mf-role-h, 1)) !important;
+  }
+}
+
+/* 2) Transparent hand tray — dojo floor must show through */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+html.mf-origin-mobile #viewPracticeFight .pf-console,
+html.mf-origin-mobile #viewPvpFight .pv-foot,
+html.mf-origin-mobile #viewPracticeFight .pf-console-row {
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-console.bg-surface-container-lowest,
+html.mf-origin-mobile #viewPracticeFight .pf-console.bg-surface-container-lowest {
+  background: transparent !important;
+}
+
+/* 3) End-turn CTA — Origin amber chrome (match mf-ox-btn--amber) */
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end,
+html.mf-in-live-fight #viewPracticeFight #pfEndTurn,
+html.mf-origin-mobile #viewPracticeFight #pfEndTurn {
+  border: 2px solid #c9954a !important;
+  background: linear-gradient(180deg, #ffd45a 0%, #f0a12a 48%, #e67e22 100%) !important;
+  color: #3a2712 !important;
+  border-radius: 0.7rem !important;
+  box-shadow:
+    0 3px 0 #a65f12,
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 6px 14px rgba(166, 95, 18, 0.28) !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.35) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-end-label,
+html.mf-in-live-fight #viewPvpFight .pv-end-label,
+html.mf-origin-mobile #viewPracticeFight .pv-end-label,
+html.mf-origin-mobile #viewPvpFight .pv-end-label {
+  font-family: Cinzel, Rubik, serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  font-size: clamp(0.58rem, 1.35vh, 0.78rem) !important;
+  color: #3a2712 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-end-sub,
+html.mf-in-live-fight #viewPvpFight .pv-end-sub,
+html.mf-origin-mobile #viewPracticeFight .pv-end-sub,
+html.mf-origin-mobile #viewPvpFight .pv-end-sub {
+  font-family: Rubik, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.55rem !important;
+  color: rgba(58, 39, 18, 0.78) !important;
+}
