@@ -24,6 +24,26 @@ Retune all `content/cards/shop_*.json` (108×6 kits): cost-1 singles mostly **8�
 ### Consequences
 LiveOps row in `liveops/CHANGELOG.md`. Client/sim read content JSON; no new tags/mechanics. Further enemy PvE tuning may follow if TTK drifts.
 
+## D-071 · 2026-12-02 · Origin top menu + 18-hero lobbies + ~10 HP card scale
+
+- **Status:** Accepted
+- **Area:** hud | content | balance
+- **SSOT:** docs/FULL-SPEC.md §2.3 / §3 (card ops unchanged); wiki HP scale
+- **Owner:** Andrew · web-hud / content / art
+- **Patches:** Origin CSS top dock; practice/team/pass/shop/pve/pvp shells; attack card art dedupe; LiveOps card atk retune toward ~10
+
+### Context
+Landscape side-dock felt wrong; «Бои» modes done, but practice/PvE/PvP/pass/team/home still mixed Stitch leftovers. Attack plates for starters duplicated; Andrew wants typical hit ≈10 HP and full 18 heroes in shop/practice.
+
+### Decision
+1. Origin game menu = **top** horizontal dock (not side/bottom). Resource bar under it.
+2. Home: thumbs top row; nameplate on art; full-body cutout + attack cards visible.
+3. Practice: no separate «Отряд» block; pick from all **18** commons. Team: left presets/slots · right 18. Pass: horizontal reward track + claim CTA bottom. Shop lists all 18. PvE/PvP = Origin shells (Stitch guts hidden).
+4. Card numbers: typical attack ≈ **10 HP** (same units as unit HP ~28–50); LiveOps changelog + content JSON. Art: unique N=6 plates per starter kit (dedupe); expand cel 18 ongoing.
+
+### Consequences
+Portrait still rotate-gate. Full cel redraw of remaining 15 heroes + 90 non-starter cards continues in follow-up art passes. Client remains not SoT of damage.
+
 ## D-070 · 2026-12-01 · Origin HUD landscape-first + «Бои» modes hub
 
 - **Status:** Accepted

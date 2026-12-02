@@ -14,10 +14,11 @@
 Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*`.  
 `#appNav` / `#appSubTabs` на phone/APK **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
-**Viewport (locked · D-070):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **левый side-dock**, `100dvh`, **без скролла страницы**. Portrait → `#orientGate` (поверни устройство). Android APK: `sensorLandscape`.  
-Скролл только внутри списков (лавка / пасс / длинный roster). Home · team · «Бои» · practice lobbies = всё в один экран.
+**Viewport (locked · D-070 / D-071):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **верхнее меню** (`#mfOriginDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
+Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Origin shells.
 
-**«Бои» hub (`battle_hub` / `#mfOriginBattles`):** Practice · Mythmir PvE · PvP. Dock «Бой» и Home CTA ведут сюда — не в sheet.
+**«Бои» hub (`battle_hub` / `#mfOriginBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
+**Practice:** выбор из **18** commons, без отдельного блока «Отряд». **Team:** слева отряды, справа 18. **Home:** thumbs сверху, nameplate на арте, full-body + карты.
 
 **Запрещено копировать:** имена Axie, арты, крипту/NFT, классы, копирайт, blob вместо котов.  
 **Брендтекст:** Мифиус / Mythfel (не «Axie» в UI).
