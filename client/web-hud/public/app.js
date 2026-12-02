@@ -12081,8 +12081,8 @@ function ensureOriginMobileChrome() {
       <div class="mf-origin-sheet__card" role="dialog" aria-label="Режимы боя">
         <h3>Бой</h3>
         <button type="button" data-origin-mode="practice">Практика</button>
-        <button type="button" data-origin-mode="pve">Mythmir PvE</button>
-        <button type="button" data-origin-mode="pvp">PvP</button>
+        <button type="button" data-origin-mode="pve">Мифмир</button>
+        <button type="button" data-origin-mode="pvp">Арена</button>
         <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">Отмена</button>
       </div>
     `;
@@ -12945,7 +12945,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
 }
 
 /** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
-const ORIGIN_BATTLES_V = "7";
+const ORIGIN_BATTLES_V = "8";
 function ensureOriginBattlesShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginBattles");
@@ -12967,13 +12967,13 @@ function ensureOriginBattlesShell() {
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pve">
           <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel23" decoding="async"/>
-          <strong>Mythmir PvE</strong>
-          <em>Поход 3v3 · узлы Мифмира</em>
+          <strong>Мифмир</strong>
+          <em>Поход 3×3 · узлы Мифмира</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
           <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
-          <strong>PvP</strong>
-          <em>Арена 3v3 · ranked / unranked</em>
+          <strong>Арена</strong>
+          <em>Бой 3×3 · рейтинг / без рейтинга</em>
         </button>
       </div>
     </div>`,
