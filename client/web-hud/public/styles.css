@@ -11823,7 +11823,7 @@ html.mf-origin-mobile #appNav {
 }
 html.mf-origin-mobile,
 html.mf-origin-mobile body {
-  --mf-origin-menu: 3.15rem; /* D-071: game menu on top */
+  --mf-origin-menu: 3.15rem; /* D-072: game menu on top */
   --mf-origin-top: 2.55rem;
   --mf-origin-dock: var(--mf-origin-menu);
   --mf-phone-max: 100%; /* D-070: fill device; portrait column only when not .mf-origin-land */
@@ -13963,7 +13963,7 @@ html.mf-origin-mobile .stitch-view.hidden { display: none !important; }
 html.mf-origin-mobile .stitch-view:not(.hidden) { overflow: hidden !important; }
 
 /* ============================================================================
- * Landscape-first Origin chrome (D-070 / D-071)
+ * Landscape-first Origin chrome (D-070 / D-072)
  * Top menu · full-bleed stage · 3 mode cards on Бои
  * ============================================================================ */
 html.mf-origin-mobile.mf-origin-land,

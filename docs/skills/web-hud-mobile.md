@@ -14,7 +14,7 @@
 Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*`.  
 `#appNav` / `#appSubTabs` на phone/APK **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
-**Viewport (locked · D-070 / D-071):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **верхнее меню** (`#mfOriginDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
+**Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **верхнее меню** (`#mfOriginDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
 Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Origin shells.
 
 **«Бои» hub (`battle_hub` / `#mfOriginBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  

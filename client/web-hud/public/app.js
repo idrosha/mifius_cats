@@ -12161,7 +12161,7 @@ function syncAxieHomeShell(cat) {
   const shell = ensureAxieHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
-  // Lobby spotlight: full-body cutout preferred (D-071); portrait fallback.
+  // Lobby spotlight: full-body cutout preferred (D-072); portrait fallback.
   const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
@@ -12696,7 +12696,7 @@ function syncOriginBattlesShell() {
   syncOriginTopbar();
 }
 
-/** Origin Mythmir PvE lobby (D-071) — replaces Stitch yard desk. */
+/** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
 function ensureOriginPveShell() {
   if (!originShellReady()) return null;
   const shell = mountOriginShell(
@@ -12775,7 +12775,7 @@ function syncOriginPveShell() {
   syncOriginTopbar();
 }
 
-/** Origin PvP arena lobby (D-071). */
+/** Origin PvP arena lobby (D-072). */
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   const shell = mountOriginShell(

@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-072 · 2026-12-02 · Origin top menu + 18-hero lobbies (shells)
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; IA ids unchanged — D-025 / D-067); card **numbers** = `D-071`
+- **Owner:** Andrew · web-hud / art
+- **Patches:** Origin CSS top dock; practice/team/pass/shop/pve/pvp shells; attack-card art dedupe; `docs/skills/web-hud-mobile.md`
+
+### Context
+Landscape side-dock felt wrong; «Бои» modes done, but practice/PvE/PvP/pass/team/home still mixed Stitch leftovers. Attack plates for starters duplicated; need full 18 heroes in shop/practice.
+
+### Decision
+1. Origin game menu = **top** horizontal dock (not side/bottom). Resource bar under it.
+2. Home: thumbs top row; nameplate on art; full-body cutout + attack cards visible.
+3. Practice: no separate «Отряд» block; pick from all **18** commons. Team: left presets/slots · right 18. Pass: horizontal reward track + claim CTA bottom. Shop lists all 18. PvE/PvP = Origin shells (Stitch guts hidden).
+4. Art: unique N=6 plates per starter kit (dedupe); expand cel 18 ongoing. Balance numbers → `D-071`.
+
+### Consequences
+Portrait still rotate-gate. Remaining heroes/cards cel redraw continues. Client remains not SoT of damage.
+
 ## D-071 · 2026-12-02 · Shop attack cards retune ~10 HP hit scale
 
 - **Status:** Accepted
@@ -22,27 +42,7 @@ Wiki/gear assumed card hits ~2–10 in HP units while L1 heroes sit ~28–50 HP;
 ### Decision
 Retune all `content/cards/shop_*.json` (108×6 kits): cost-1 singles mostly **8–12** ATK (mean ≈10); cost-2 finishers **12–14**; multi-hit **5×2** (total ≈10); shield/heal amounts scaled to same band. HUD overlay regenerated via `scripts/gen-card-effects.py`.
 ### Consequences
-LiveOps row in `liveops/CHANGELOG.md`. Client/sim read content JSON; no new tags/mechanics. Further enemy PvE tuning may follow if TTK drifts.
-
-## D-071 · 2026-12-02 · Origin top menu + 18-hero lobbies + ~10 HP card scale
-
-- **Status:** Accepted
-- **Area:** hud | content | balance
-- **SSOT:** docs/FULL-SPEC.md §2.3 / §3 (card ops unchanged); wiki HP scale
-- **Owner:** Andrew · web-hud / content / art
-- **Patches:** Origin CSS top dock; practice/team/pass/shop/pve/pvp shells; attack card art dedupe; LiveOps card atk retune toward ~10
-
-### Context
-Landscape side-dock felt wrong; «Бои» modes done, but practice/PvE/PvP/pass/team/home still mixed Stitch leftovers. Attack plates for starters duplicated; Andrew wants typical hit ≈10 HP and full 18 heroes in shop/practice.
-
-### Decision
-1. Origin game menu = **top** horizontal dock (not side/bottom). Resource bar under it.
-2. Home: thumbs top row; nameplate on art; full-body cutout + attack cards visible.
-3. Practice: no separate «Отряд» block; pick from all **18** commons. Team: left presets/slots · right 18. Pass: horizontal reward track + claim CTA bottom. Shop lists all 18. PvE/PvP = Origin shells (Stitch guts hidden).
-4. Card numbers: typical attack ≈ **10 HP** (same units as unit HP ~28–50); LiveOps changelog + content JSON. Art: unique N=6 plates per starter kit (dedupe); expand cel 18 ongoing.
-
-### Consequences
-Portrait still rotate-gate. Full cel redraw of remaining 15 heroes + 90 non-starter cards continues in follow-up art passes. Client remains not SoT of damage.
+LiveOps row in `liveops/CHANGELOG.md`. Wiki HP/card scale note patched (`docs/game-wiki.md` §3). Client/sim read content JSON; no new tags/mechanics. Further enemy PvE tuning may follow if TTK drifts.
 
 ## D-070 · 2026-12-01 · Origin HUD landscape-first + «Бои» modes hub
 
