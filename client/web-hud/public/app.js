@@ -13125,7 +13125,7 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "2";
+const ORIGIN_PVP_V = "3";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
@@ -13145,15 +13145,27 @@ function ensureOriginPvpShell() {
         <div class="mf-ox-pvp-hero__copy"><strong>PvP Арена</strong><em>3v3 · кросс-плей</em></div>
       </div>
       <div id="mfOxPvpModes" class="mf-ox-arena-modes">
-        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="ranked"><strong>Ranked</strong><em>MMR</em></button>
-        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="unranked"><strong>Unranked</strong><em>без рейтинга</em></button>
-        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="friendly"><strong>Дружеский</strong><em>код комнаты</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="ranked">Ranked <em>(MMR)</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="unranked">Unranked <em>(без рейтинга)</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="friendly">Дружеский <em>(код комнаты)</em></button>
       </div>
       <section class="mf-ox-panel mf-ox-panel--pvp-squad">
-        <div class="mf-ox-panel__head"><span>Отряд</span><span id="mfOxPvpFill">0 / 3</span></div>
-        <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
+        <div class="mf-ox-pvp-split">
+          <div class="mf-ox-pvp-split__team">
+            <div class="mf-ox-panel__head"><span>Отряд</span><span id="mfOxPvpFill">0 / 3</span></div>
+            <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
+          </div>
+          <div class="mf-ox-pvp-split__search">
+            <div class="mf-ox-panel__head"><span>Поиск команды</span><span id="mfOxPvpSearchBadge">—</span></div>
+            <div id="mfOxPvpSearchPane" class="mf-ox-pvp-search-pane"></div>
+          </div>
+        </div>
       </section>
-      <button type="button" class="mf-ox-btn mf-ox-btn--wide mf-ox-btn--pvp" id="mfOxPvpSearch">Искать бой</button>
+      <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPvpSquad">Выбор отряда</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPvpSearch">Искать бой</button>
+      </div>
+      <div id="mfOxPvpSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="Выбор отряда"></div>
     </div>`,
   );
   if (shell) shell.dataset.pvpV = ORIGIN_PVP_V;
@@ -13166,14 +13178,124 @@ function ensureOriginPvpShell() {
         syncOriginPvpShell();
         return;
       }
-      if (ev.target.closest("#mfOxPvpSearch")) {
+      if (ev.target.closest("#mfOxPvpSquad")) {
+        const sheet = $("mfOxPvpSquadSheet");
+        if (sheet) {
+          const open = sheet.classList.toggle("hidden") === false;
+          if (open) fillOriginPvpSquadSheet();
+        }
+        return;
+      }
+      const pick = ev.target.closest("[data-ox-pvp-squad]");
+      if (pick) {
+        const pi = Number(pick.getAttribute("data-ox-pvp-squad"));
+        if (applyPvpArenaSquad(pi)) {
+          state.colPresetIndex = pi;
+          toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
+        }
+        $("mfOxPvpSquadSheet")?.classList.add("hidden");
+        syncOriginPvpShell();
+        return;
+      }
+      if (ev.target.closest("[data-ox-pvp-squad-close]")) {
+        $("mfOxPvpSquadSheet")?.classList.add("hidden");
+        return;
+      }
+      if (ev.target.closest("#mfOxPvpSearch") || ev.target.closest("[data-ox-pvp-search-go]")) {
+        if (state.pvpSearching) {
+          if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
+          else state.pvpSearching = false;
+          syncOriginPvpShell();
+          toast("Поиск отменён");
+          return;
+        }
         const btn = document.querySelector("#viewPvp #btnArenaSearch, #btnArenaSearch");
         if (btn) btn.click();
+        else if (typeof startPvpSearch === "function") startPvpSearch();
         else toast("Поиск PvP…");
+        window.setTimeout(() => syncOriginPvpShell(), 120);
+        return;
+      }
+      if (ev.target.closest("[data-ox-pvp-room-join]")) {
+        const input = $("mfOxPvpRoomCode");
+        const code = String(input?.value || "").trim();
+        if (!code) {
+          toast("Введите код комнаты");
+          return;
+        }
+        toast(`Комната ${code} · stub`);
       }
     });
   }
   return shell;
+}
+
+function fillOriginPvpSquadSheet() {
+  const sheet = $("mfOxPvpSquadSheet");
+  if (!sheet) return;
+  collectionEnsurePresets();
+  const active = pvpArenaPresetIndex();
+  sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
+    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pvp-squad-close="1">Закрыть</button></div>
+    <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = active === pi;
+      return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pvp-squad="${pi}">
+        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+      </button>`;
+    }).join("")}</div>
+  </div>`;
+}
+
+function syncOriginPvpSearchPane() {
+  const pane = $("mfOxPvpSearchPane");
+  const badge = $("mfOxPvpSearchBadge");
+  if (!pane) return;
+  const mode = state.pvpArenaMode || "ranked";
+  const searching = !!state.pvpSearching;
+  const found = Array.isArray(state.pvpOpponentTeam) && state.pvpOpponentTeam.length === 3;
+  if (badge) {
+    badge.textContent = searching ? "поиск…" : found ? "найдено" : mode === "friendly" ? "комната" : "ожидание";
+  }
+  if (searching) {
+    const elapsed = Date.now() - (state.pvpSearchStartedAt || Date.now());
+    const mm = String(Math.floor(elapsed / 60000)).padStart(2, "0");
+    const ss = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, "0");
+    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-searching">
+      <span class="material-symbols-outlined">search</span>
+      <strong>Ищем команду</strong>
+      <em>${mm}:${ss}</em>
+      <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-pvp-search-go="1">Отмена</button>
+    </div>`;
+    return;
+  }
+  if (found) {
+    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-found">
+      <span class="material-symbols-outlined">group</span>
+      <strong>Соперник найден</strong>
+      <em>${state.pvpOpponentName || "Свора арены"}</em>
+      <button type="button" class="mf-ox-btn" data-ox-pvp-search-go="1">Искать снова</button>
+    </div>`;
+    return;
+  }
+  if (mode === "friendly") {
+    pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-room">
+      <strong>Код комнаты</strong>
+      <div class="mf-ox-pvp-room">
+        <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">Войти</button>
+      </div>
+      <em>stub · без live комнаты</em>
+    </div>`;
+    return;
+  }
+  pane.innerHTML = `<div class="mf-ox-pvp-search-pane__status is-idle">
+    <span class="material-symbols-outlined">swords</span>
+    <strong>Готовы к поиску</strong>
+    <em>${mode === "ranked" ? "Ranked · MMR" : "Unranked · без рейтинга"}</em>
+    <button type="button" class="mf-ox-btn" data-ox-pvp-search-go="1">Начать поиск</button>
+  </div>`;
 }
 
 function syncOriginPvpShell() {
@@ -13201,6 +13323,16 @@ function syncOriginPvpShell() {
       })
       .join("");
   }
+  const squadBtn = $("mfOxPvpSquad");
+  if (squadBtn) {
+    const pi = pvpArenaPresetIndex();
+    const p = state.profile?.presets?.[pi];
+    const n = (p?.catIds || []).filter(Boolean).length;
+    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
+  }
+  const searchBtn = $("mfOxPvpSearch");
+  if (searchBtn) searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  syncOriginPvpSearchPane();
   syncOriginDockActive();
   syncOriginTopbar();
 }
@@ -23017,6 +23149,9 @@ function syncPvpSearchCtaUi() {
     if (icon) icon.textContent = "swords";
     if (label) label.textContent = "Начать поиск";
   }
+  const oxSearch = $("mfOxPvpSearch");
+  if (oxSearch) oxSearch.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  if ($("mfOxPvpSearchPane") && typeof syncOriginPvpSearchPane === "function") syncOriginPvpSearchPane();
 }
 
 function syncPvpSearchStatusUi() {

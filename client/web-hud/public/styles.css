@@ -14862,9 +14862,11 @@ html.mf-origin-mobile.mf-origin-land #mfOriginPve .mf-ox-chapter {
   min-height: 3.2rem;
 }
 .mf-ox-arena-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 /* ============================================================================
@@ -16156,6 +16158,10 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
 }
 .mf-ox-pvp-hero__bg {
   position: absolute;
@@ -16206,6 +16212,26 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   color: #2b241c;
   min-height: 3.1rem;
 }
+.mf-ox-chip--inline {
+  flex-direction: row !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0;
+  min-height: 2.2rem !important;
+  padding: 0.38rem 0.75rem !important;
+  gap: 0.28rem !important;
+  white-space: nowrap;
+  font-family: Cinzel, Rubik, serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+.mf-ox-chip--inline em {
+  font-style: normal !important;
+  font-family: Rubik, sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #7a5a2e;
+}
 .mf-ox-chip strong {
   font-family: Cinzel, Rubik, serif;
   font-size: 0.9rem;
@@ -16226,15 +16252,141 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-panel--pvp-squad {
   background: rgba(255, 248, 234, 0.9) !important;
 }
+.mf-ox-pvp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.45rem;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+.mf-ox-pvp-split__team,
+.mf-ox-pvp-split__search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  min-width: 0;
+}
+.mf-ox-pvp-search-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+.mf-ox-pvp-search-pane__status {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 2px dashed rgba(201, 149, 74, 0.55);
+  background: rgba(255, 250, 240, 0.72);
+  color: #2b241c;
+}
+.mf-ox-pvp-search-pane__status .material-symbols-outlined {
+  font-size: 1.45rem;
+  color: #2f6fd6;
+}
+.mf-ox-pvp-search-pane__status strong {
+  font-family: Cinzel, Rubik, serif;
+  font-size: 0.85rem;
+}
+.mf-ox-pvp-search-pane__status em {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #7a5a2e;
+}
+.mf-ox-pvp-search-pane__status .mf-ox-btn {
+  margin-top: 0.2rem;
+  min-height: 2.1rem;
+  padding-inline: 0.8rem;
+  width: auto;
+}
+.mf-ox-pvp-search-pane__status.is-searching {
+  border-style: solid;
+  border-color: #2f6fd6;
+}
+.mf-ox-pvp-search-pane__status.is-found {
+  border-style: solid;
+  border-color: #c9954a;
+}
+.mf-ox-pvp-room {
+  display: flex;
+  gap: 0.3rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.mf-ox-pvp-room__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 8.5rem;
+  min-height: 2.1rem;
+  border-radius: 0.65rem;
+  border: 2px solid #d7a35a;
+  background: #fffaf0;
+  color: #2b241c;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.4rem;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-world--pvp {
+  position: relative;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.4rem !important;
+  width: 100%;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp > .mf-ox-btn {
+  width: 100%;
+  min-height: 2.55rem;
+  font-family: Cinzel, Rubik, serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 0.55rem;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.45rem;
+  background: rgba(20, 16, 12, 0.35);
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet.hidden {
+  display: none !important;
+}
 .mf-ox-slots--pvp {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   align-items: stretch !important;
   min-height: 0;
   max-height: 7.2rem;
+  flex: 1 1 auto;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-panel--pvp-squad {
   min-height: 0 !important;
   overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pvp-split {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot {
   position: relative;
