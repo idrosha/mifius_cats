@@ -1018,6 +1018,7 @@ const PASS_ICON = {
   potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp",
   potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp",
   potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp",
+  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
   catBox: "/stitch-assets/pass-icons/cat-box.webp",
@@ -1086,58 +1087,30 @@ const HERO_CHEST_POOL = [
   "shop_support_wind",
 ];
 
-/** Season III — soft-launch: daily 3-pack potions + finale prizes (coins / cat box). */
+/** Soft-launch pass: free = 1 jar/day (G→B→Y), elite = RGB trio/day; finales at 15. */
 const PASS_SEASON_TRACK = (() => {
-  const freePool = [
-    { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
-    { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
+  // Green → blue → yellow (user order).
+  const freeCycle = [
+    { name: "Зелье жизни ×1", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 1 } },
+    { name: "Отвар очищения ×1", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 1 } },
+    { name: "Эликсир энергии ×1", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 1 } },
   ];
-  const elitePool = [
-    { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
-    { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
-  ];
-  const specialElite = {
-    1: {
-      name: "Зелье жизни ×3",
-      img: PASS_ICON.potionHealX3,
-      tag: "СТАРТ",
-      grant: { type: "mat", id: "potion_heal", amount: 3 },
-    },
-    10: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    15: {
-      name: "Коробка с котиком",
-      img: PASS_ICON.catBox,
-      tag: "ФИНАЛ",
-      grant: { type: "hero_chest" },
-    },
-    20: { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
-    24: { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_heal", amount: 3 } },
-    25: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    28: { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
-    30: {
-      name: "Коробка с котиком",
-      img: PASS_ICON.catBox,
-      tag: "ФИНАЛ",
-      grant: { type: "hero_chest" },
-    },
-  };
-  const specialFree = {
-    5: { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
-    10: { name: "2,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 2000 } },
-    15: { name: "3,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 3000 } },
-    20: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    28: { name: "5,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 5000 } },
-    30: { name: "10,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 10000 } },
+  const eliteDaily = {
+    name: "Связка зелий ×3",
+    img: PASS_ICON.potionTrio,
+    grant: { type: "potion_trio", amount: 1 },
   };
   const rows = [];
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
-    rows.push({
-      day,
-      free: specialFree[day] || freePool[(day - 1) % freePool.length],
-      elite: specialElite[day] || elitePool[(day - 1) % elitePool.length],
-    });
+    const free =
+      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
+        ? { name: day === ORIGIN_PASS_DAYS ? "3,000 монет" : "10,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 } }
+        : freeCycle[(day - 1) % freeCycle.length];
+    const elite =
+      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
+        ? { name: "Коробка с котиком", img: PASS_ICON.catBox, tag: "ФИНАЛ", grant: { type: "hero_chest" } }
+        : eliteDaily;
+    rows.push({ day, free, elite });
   }
   return rows;
 })();
@@ -3271,6 +3244,13 @@ function applyPassGrant(grant) {
   }
   if (grant.type === "mat") {
     barnMatAdd(grant.id, grant.amount || 1);
+    return;
+  }
+  if (grant.type === "potion_trio") {
+    const n = Math.max(1, Number(grant.amount) || 1);
+    barnMatAdd("potion_heal", n);
+    barnMatAdd("potion_cleanse", n);
+    barnMatAdd("potion_energy", n);
     return;
   }
   if (grant.type === "pass_xp") {
@@ -13470,16 +13450,17 @@ function syncOriginPassShell() {
     track.innerHTML = rows
       .map((row) => {
         const current = row.day === lvl;
-        const locked = row.day > lvl;
         const freeClaimed = passRewardClaimed("free", row.day);
         const eliteClaimed = passRewardClaimed("elite", row.day);
-        const freeCan = !locked && !freeClaimed;
-        const eliteCan = !locked && !eliteClaimed;
+        const freeCan = passCanClaim("free", row.day);
+        const eliteCan = passCanClaim("elite", row.day);
+        const freeLocked = !freeClaimed && !freeCan;
+        const eliteLocked = !eliteClaimed && !eliteCan;
         const needsElite = !active && !eliteClaimed;
         return `<div class="mf-ox-pass-col${current ? " is-on" : ""}${row.day === ORIGIN_PASS_DAYS ? " is-finale" : ""}" data-ox-pass-col="${row.day}">
-          ${originPassCellHtml("free", row.day, row.free, { current, locked, claimed: freeClaimed, canClaim: freeCan, needsElite: false })}
+          ${originPassCellHtml("free", row.day, row.free, { current, locked: freeLocked, claimed: freeClaimed, canClaim: freeCan, needsElite: false })}
           <b class="mf-ox-pass-col__day">${row.day}</b>
-          ${originPassCellHtml("elite", row.day, row.elite, { current, locked, claimed: eliteClaimed, canClaim: eliteCan, needsElite })}
+          ${originPassCellHtml("elite", row.day, row.elite, { current, locked: eliteLocked, claimed: eliteClaimed, canClaim: eliteCan, needsElite })}
         </div>`;
       })
       .join("");
@@ -14797,11 +14778,26 @@ function passRewardClaimed(track, day) {
   return !!state.passClaimed[track]?.[day];
 }
 
+function passFreeFinaleReady() {
+  ensurePassClaimState();
+  for (let d = 1; d < ORIGIN_PASS_DAYS; d++) {
+    if (!passRewardClaimed("free", d)) return false;
+  }
+  return true;
+}
+
 function passCanClaim(track, day) {
   ensurePassClaimState();
-  if (day > state.passLevel) return false;
   if (passRewardClaimed(track, day)) return false;
-  if (track === "elite" && !passActive()) return false;
+  if (track === "elite") {
+    if (!passActive()) return false;
+    // Paid catch-up: any soft-launch day is claimable with an active pass.
+    if (day > ORIGIN_PASS_DAYS && day > state.passLevel) return false;
+    if (day <= ORIGIN_PASS_DAYS) return true;
+    return day <= state.passLevel;
+  }
+  if (day > state.passLevel) return false;
+  if (track === "free" && day === ORIGIN_PASS_DAYS && !passFreeFinaleReady()) return false;
   return true;
 }
 
@@ -14809,12 +14805,21 @@ function passClaimReward(track, day, { silent = false } = {}) {
   ensurePassClaimState();
   const row = PASS_SEASON_TRACK.find((r) => r.day === day);
   if (!row) return false;
-  if (day > state.passLevel) {
+  if (track === "elite") {
+    if (!passActive()) {
+      if (!silent) showPassGateTip();
+      return false;
+    }
+    if (day > ORIGIN_PASS_DAYS && day > state.passLevel) {
+      if (!silent) toast(`День ${day} ещё закрыт`);
+      return false;
+    }
+  } else if (day > state.passLevel) {
     if (!silent) toast(`День ${day} ещё закрыт`);
     return false;
   }
-  if (track === "elite" && !passActive()) {
-    if (!silent) showPassGateTip();
+  if (track === "free" && day === ORIGIN_PASS_DAYS && !passFreeFinaleReady()) {
+    if (!silent) toast("Сначала заберите бесплатные награды за дни 1–14");
     return false;
   }
   if (passRewardClaimed(track, day)) {
