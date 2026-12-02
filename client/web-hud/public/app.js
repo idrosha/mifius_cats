@@ -10330,44 +10330,42 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // D-076: ordinary iron dogs (no toxic slime — that look is ch4). Facing via applySpriteFacing.
-    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=df2"],
-    // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
-    // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=df2"],
-    // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=df2"],
-    // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=df2"],
+    // Ch1 iron dogs — cel2 cutouts authored face LEFT (D-047). Ch2 wolves untouched.
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel2"],
+    // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — ch3 scarlet look.
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel2"],
+    // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2).
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel2"],
   },
   wolves: {
-    // Ice wolves — dark-fantasy redraw (not cartoon cel). Facing via faceleft plates.
+    // Ch2 ice wolves — leave as-is (Andrew: except chapter 2).
     tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=df1"],
     ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=df1"],
     support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=df1"],
     pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=df1"],
   },
   red_dogs: {
-    // Ch3: scarlet kennel — crimson armor / fire blades (distinct from ch1 iron dogs).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=df2"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=df2"],
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=df2"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=df2"],
+    // Ch3 scarlet kennel — cel2 crimson armor / fire blades, face LEFT.
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=cel2"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   zombies: {
-    // Ch4 plague undead — toxic green / rotting (must not look like ch1 iron dogs).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout.webp?v=df2"],
-    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout.webp?v=df2"],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df2"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout.webp?v=df2"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=df2"],
+    // Ch4 plague undead — cel2 toxic green, face LEFT.
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=cel2"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   ghosts: {
-    // Ch5 spectral cyan/purple — distinct from living dogs and zombies.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout.webp?v=df2"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout.webp?v=df2"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout.webp?v=df2"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=df2"],
+    // Ch5 spectral cyan — cel2 cutouts face LEFT.
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -10544,7 +10542,7 @@ const DUMMY_NATIVE_FACE_LEFT = new Set([
  * (flopped right-authored files) — all listed so CSS does not flip them away from center.
  */
 const MONSTER_NATIVE_FACE_LEFT = new Set([
-  // Originals already facing left
+  // Originals / raid / dungeon already facing left
   "assassin-b",
   "fighter-a",
   "fighter-f",
@@ -10552,11 +10550,6 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "support-a",
   "wolf-support-cutout",
   "wolf-pitboss-cutout",
-  "redd-fighter-cutout",
-  "redd-tank-cutout",
-  "redd-support-cutout",
-  "redd-pitboss-cutout",
-  "zombie-pitboss-cutout",
   "dungeon-scarlet-boss-cutout",
   "dungeon-scarlet-boss-cutout-faceleft",
   "dungeon-howl-boss-cutout",
@@ -10564,7 +10557,6 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-whisper-boss-cutout",
   "dungeon-whisper-boss-cutout-faceleft",
   "dungeon-whisper-echo-boss-cutout-faceleft",
-  // Raid cutouts (authored left / three-quarter left · 2026-11-22)
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -10577,21 +10569,44 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "kitsune-tank-cutout",
   "kitsune-fighter-cutout",
   "kitsune-support-cutout",
-  // Ch1 grey dogs (fighter-h / ranger-a / tank-b / tank-d) and many *-faceleft
-  // rebakes are still authored RIGHT — omit so board-right foes flip toward cats (D-047).
+  // Ch2 wolves (untouched plates)
   "wolf-fighter-cutout-faceleft",
   "wolf-tank-cutout-faceleft",
   "wolf-support-cutout-faceleft",
   "wolf-pitboss-cutout-faceleft",
-  "zombie-pitboss-cutout-faceleft", // authored left (mirrored rebake)
-  "ghost-tank-cutout-faceleft",
-  "ghost-fighter-cutout-faceleft",
-  "ghost-support-cutout-faceleft",
-  "ghost-pitboss-cutout-faceleft",
+  // Cel remakes ch1/3/4/5 — authored facing LEFT toward cats (D-047)
+  "tank-b",
+  "tank-b-faceleft",
+  "fighter-h",
+  "fighter-h-faceleft",
+  "ranger-a",
+  "ranger-a-faceleft",
+  "tank-d",
+  "tank-d-faceleft",
+  "redd-fighter-cutout",
+  "redd-tank-cutout",
+  "redd-support-cutout",
+  "redd-pitboss-cutout",
   "redd-tank-cutout-faceleft",
   "redd-fighter-cutout-faceleft",
   "redd-support-cutout-faceleft",
   "redd-pitboss-cutout-faceleft",
+  "zombie-tank-cutout",
+  "zombie-fighter-cutout",
+  "zombie-support-cutout",
+  "zombie-pitboss-cutout",
+  "zombie-tank-cutout-faceleft",
+  "zombie-fighter-cutout-faceleft",
+  "zombie-support-cutout-faceleft",
+  "zombie-pitboss-cutout-faceleft",
+  "ghost-tank-cutout",
+  "ghost-fighter-cutout",
+  "ghost-support-cutout",
+  "ghost-pitboss-cutout",
+  "ghost-tank-cutout-faceleft",
+  "ghost-fighter-cutout-faceleft",
+  "ghost-support-cutout-faceleft",
+  "ghost-pitboss-cutout-faceleft",
 ]);
 
 function artSlugFromSrc(src) {

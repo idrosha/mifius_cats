@@ -86,13 +86,13 @@ cardId pattern: `card_shop_{role}_{el}_{part}`.
 
 | Ch | Faction | files |
 |---|---|---|
-| 1 dogs | `tank-b-faceleft.webp`, `fighter-h-faceleft.webp`, `ranger-a-faceleft.webp`, `tank-d-faceleft.webp` |
-| 2 wolves | `wolf-fighter-cutout-faceleft.webp`, `wolf-support-cutout.webp`, `wolf-pitboss-cutout.webp` |
-| 3 red_dogs | `redd-tank-cutout.webp`, `redd-fighter-cutout.webp`, `redd-support-cutout.webp`, `redd-pitboss-cutout.webp` |
-| 4 zombies | `zombie-fighter-cutout-faceleft.webp`, `zombie-tank-cutout-faceleft.webp`, `zombie-support-cutout-faceleft.webp`, `zombie-pitboss-cutout.webp` |
-| 5 ghosts | `ghost-tank-cutout-faceleft.webp`, `ghost-fighter-cutout-faceleft.webp`, `ghost-support-cutout-faceleft.webp`, `ghost-pitboss-cutout-faceleft.webp` |
+| 1 dogs | cel2 `tank-b.webp`, `fighter-h.webp`, `ranger-a.webp`, `tank-d.webp` (face LEFT · `?v=cel2`) |
+| 2 wolves | leave painterly/dark-fantasy faceleft plates (Andrew: except ch2) |
+| 3 red_dogs | cel2 `redd-*-cutout-faceleft.webp` (`?v=cel2`) |
+| 4 zombies | cel2 `zombie-*-cutout-faceleft.webp` (`?v=cel2`) |
+| 5 ghosts | cel2 `ghost-*-cutout-faceleft.webp` (`?v=cel2`) |
 
-**Cel etalon only today:** `cat-heroes/rigs/tank-fire-v3/parts/*.png`. Everything in this inventory is painterly until replaced.
+**Cel etalon:** `cat-heroes/battle/tank-fire.webp` + ch1/3/4/5 monster remakes. Ch2 wolves still dark-fantasy until a later pass.
 
 ## Kickoff prompt (копипаст агенту)
 
