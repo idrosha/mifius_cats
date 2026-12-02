@@ -13073,23 +13073,44 @@ function syncOriginBattlesShell() {
   syncOriginTopbar();
 }
 
-/** Main hub via «Хранитель» — big news + PvE/PvP/Pass portals (D-073). */
-const ORIGIN_HUB_V = "6";
-const ORIGIN_HUB_NEWS = [
+/** Main hub via «Хранитель» — 2×3 equal tiles (news + portals) (D-073). */
+const ORIGIN_HUB_V = "7";
+const ORIGIN_HUB_TILES = [
   {
-    tag: "Обновление",
+    id: "battles",
     title: "Большой апдейт Origin HUD",
-    body: "Один верхний chrome, 18 героев в лавке и отряде, режимы боёв на «Бои»: практика, Mythmir PvE и PvP.",
+    body: "Chrome · 18 героев · практика · Mythmir · PvP",
+    art: "/stitch-assets/mode-banners/hub-update.webp?v=cel1",
   },
   {
-    tag: "Сезон",
-    title: "Боевой пасс «Лапы Судьбы»",
-    body: "30 дней free + elite: золото, рыбка, герой-сундук. Забери награды и купи elite в магазине пасса.",
+    id: "pass",
+    title: "Пасс «Лапы Судьбы»",
+    body: "30 дней free + elite · награды и сундук",
+    art: "/stitch-assets/mode-banners/hub-season.webp?v=cel1",
   },
   {
-    tag: "Контент",
+    id: "home",
     title: "Карты атак · ~10 HP",
-    body: "Уникальные N=6 пластины на героя. Баланс ATK≈HP-юниты (D-071). Дальше — дорисовка оставшихся cel-артов.",
+    body: "N=6 пластин на героя · ATK≈HP (D-071)",
+    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel1",
+  },
+  {
+    id: "pvp",
+    title: "PvP Арена",
+    body: "Ranked · unranked · дружеский",
+    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+  },
+  {
+    id: "pve",
+    title: "Mythmir PvE",
+    body: "Поход 3v3 · узлы Мифмира",
+    art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+  },
+  {
+    id: "pass",
+    title: "Боевой пасс",
+    body: "Магазин · купить elite",
+    art: "/stitch-assets/mode-banners/pass.webp?v=cel5",
   },
 ];
 
@@ -13107,27 +13128,7 @@ function ensureOriginHubShell() {
     `
     <div class="mf-ox-world mf-ox-hub">
       <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости · порталы</span></header>
-      <section class="mf-ox-panel mf-ox-hub-news" id="mfOxHubNewsPanel">
-        <div class="mf-ox-panel__head"><span>Новости обновления</span><span id="mfOxHubNewsStamp">MVP</span></div>
-        <div class="mf-ox-hub-news__list" id="mfOxHubNewsList"></div>
-      </section>
-      <div class="mf-ox-hub-portals">
-        <button type="button" class="mf-ox-mode" data-ox-hub="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
-          <strong>PvP Арена</strong>
-          <em>Ranked · unranked · дружеский</em>
-        </button>
-        <button type="button" class="mf-ox-mode" data-ox-hub="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel23" decoding="async"/>
-          <strong>Mythmir PvE</strong>
-          <em>Поход 3v3 · узлы Мифмира</em>
-        </button>
-        <button type="button" class="mf-ox-mode" data-ox-hub="pass">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pass.webp?v=cel4" decoding="async"/>
-          <strong>Боевой пасс</strong>
-          <em>Магазин · купить elite</em>
-        </button>
-      </div>
+      <div class="mf-ox-hub-portals" id="mfOxHubTiles"></div>
     </div>`,
   );
   if (shell) shell.dataset.hubV = ORIGIN_HUB_V;
@@ -13139,6 +13140,8 @@ function ensureOriginHubShell() {
       if (go === "pve") navigate("pve", { primary: "combat" });
       else if (go === "pvp") navigate("pvp", { primary: "combat" });
       else if (go === "pass") navigate("pass", { primary: "pass" });
+      else if (go === "battles") navigate("battle_hub", { primary: "combat" });
+      else if (go === "home") navigate("home", { primary: "character" });
     });
   }
   return shell;
@@ -13149,18 +13152,16 @@ function syncOriginHubShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginHubShell();
   if (!shell) return;
-  const list = $("mfOxHubNewsList");
-  if (list) {
-    list.innerHTML = ORIGIN_HUB_NEWS.map(
-      (n) => `<article class="mf-ox-hub-news__item">
-        <b class="mf-ox-hub-news__tag">${n.tag}</b>
-        <strong>${n.title}</strong>
-        <p>${n.body}</p>
-      </article>`,
+  const tiles = $("mfOxHubTiles");
+  if (tiles) {
+    tiles.innerHTML = ORIGIN_HUB_TILES.map(
+      (t) => `<button type="button" class="mf-ox-mode" data-ox-hub="${t.id}">
+        <img class="mf-ox-mode__art" alt="" src="${t.art}" decoding="async"/>
+        <strong>${t.title}</strong>
+        <em>${t.body}</em>
+      </button>`,
     ).join("");
   }
-  const stamp = $("mfOxHubNewsStamp");
-  if (stamp) stamp.textContent = `${ORIGIN_HUB_NEWS.length} новости`;
   syncOriginDockActive();
   syncOriginTopbar();
 }

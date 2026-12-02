@@ -14580,75 +14580,20 @@ html.mf-origin-mobile.mf-origin-land body > #viewSettings:not(.hidden) {
 }
 
 .mf-ox-hub {
-  gap: 0.35rem;
+  gap: 0.3rem;
   display: grid !important;
-  grid-template-rows: auto minmax(7.5rem, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   align-content: stretch;
 }
 .mf-ox-hub > .mf-ox-banner {
   grid-row: 1;
 }
-.mf-ox-hub-news {
-  grid-row: 2;
-  min-height: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.mf-ox-hub-news__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-right: 0.1rem;
-}
-.mf-ox-hub-news__item {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  column-gap: 0.45rem;
-  row-gap: 0.12rem;
-  padding: 0.45rem 0.55rem;
-  border-radius: 0.75rem;
-  border: 2px solid #e2c48a;
-  background: rgba(255, 252, 245, 0.95);
-}
-.mf-ox-hub-news__tag {
-  grid-row: 1 / 3;
-  align-self: start;
-  padding: 0.2rem 0.4rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
-  color: #fff;
-  font-size: 0.58rem;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.mf-ox-hub-news__item strong {
-  font-size: 0.82rem;
-  font-weight: 900;
-  color: #2b241c;
-  line-height: 1.15;
-}
-.mf-ox-hub-news__item p {
-  margin: 0;
-  grid-column: 2;
-  font-size: 0.68rem;
-  font-weight: 650;
-  color: #6b4a22;
-  line-height: 1.25;
-}
 .mf-ox-hub-portals {
-  grid-row: 3;
+  grid-row: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
   min-height: 0;
   height: 100%;
   align-content: stretch;
@@ -14670,14 +14615,9 @@ html.mf-origin-mobile #viewNews:not(.hidden) {
     radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
     linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
 }
-html.mf-origin-mobile.mf-origin-land .mf-ox-hub-news__item strong {
-  font-size: 0.9rem;
-}
-html.mf-origin-mobile.mf-origin-land .mf-ox-hub-news__item p {
-  font-size: 0.72rem;
-}
 html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals .mf-ox-mode__art {
-  min-height: 5.5rem;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
 /* Home: thumbs top · full-body stage + nameplate · cards right */
@@ -14786,11 +14726,19 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
   opacity: 1;
 }
 
-/* Бои: 3 mode cards across — full width + art */
-html.mf-origin-mobile.mf-origin-land .mf-ox-modes,
-html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
+/* Бои: 3 mode cards · Hub: 2×3 equal tiles */
+html.mf-origin-mobile.mf-origin-land .mf-ox-modes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.55rem;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: stretch;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
@@ -14799,23 +14747,29 @@ html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals {
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode {
   align-items: stretch;
   text-align: center;
-  padding: 0.45rem 0.45rem 0.65rem;
+  padding: 0.35rem 0.35rem 0.45rem;
   min-height: 0;
   height: 100%;
   justify-content: flex-start;
-  gap: 0.35rem;
+  gap: 0.22rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode__art {
   flex: 1 1 auto;
-  min-height: 7.5rem;
+  min-height: 0;
   height: auto;
   max-height: none;
+  background: #2a1c10;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode__ico {
   font-size: 2rem;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ox-mode strong {
-  font-size: 1.05rem;
+  font-size: 0.92rem;
+  line-height: 1.1;
+}
+html.mf-origin-mobile.mf-origin-land .mf-ox-hub-portals .mf-ox-mode em {
+  font-size: 0.62rem;
+  line-height: 1.15;
 }
 html.mf-origin-mobile.mf-origin-land #mfOriginBattles .mf-ox-world {
   padding: 0.15rem 0.35rem 0.25rem;
