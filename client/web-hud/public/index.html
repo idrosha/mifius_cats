@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=chrome80" />
+  <link rel="stylesheet" href="/styles.css?v=chrome81" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface mythfel-shell">
@@ -5998,18 +5998,17 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="pv-shade" aria-hidden="true"></div>
 <div class="pv-ui">
 <header class="pv-top">
-<div class="pv-top-spacer" aria-hidden="true"></div>
-<div class="pv-top-center">
-<div class="pf-round-pill">
-<span class="material-symbols-outlined pf-round-pill__ico" aria-hidden="true">swords</span>
-<span class="pf-round-pill__txt" id="pvRound">Раунд 1 · Ход игрока</span>
-<span class="pf-round-pill__timer">
+<div class="pf-top-left">
+<div class="pf-round-line">
+<span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
+<span class="pf-round-line__txt" id="pvRound">Раунд 1 · Ход игрока</span>
+<span class="pf-round-line__timer">
 <span class="material-symbols-outlined" aria-hidden="true">timer</span>
 <span id="pvTimer">0:30</span>
 </span>
 </div>
-<p class="pf-top-meta" id="pvEnergy">Энергия 0</p>
 </div>
+<p class="pf-top-meta" id="pvEnergy">Энергия 0</p>
 <button type="button" class="pf-exit" id="pvSurrender">
 <span class="material-symbols-outlined" aria-hidden="true">logout</span>
 <span>Выход</span>
@@ -6884,20 +6883,19 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/80 pointer-events-none"></div>
 <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface-container-lowest/40 to-surface pointer-events-none"></div>
 
-<div class="pf-top absolute top-0 left-0 right-0 z-30 px-space-lg py-2 pointer-events-none">
-<div class="pf-top-inner max-w-[1720px] mx-auto grid grid-cols-[1fr_auto_1fr] items-start gap-space-sm pointer-events-auto">
-<div class="pf-top-spacer" aria-hidden="true"></div>
-<div class="pf-top-center flex flex-col items-center">
-<div class="pf-round-pill">
-<span class="material-symbols-outlined pf-round-pill__ico" aria-hidden="true">swords</span>
-<span class="pf-round-pill__txt" id="pfRound">РАУНД 2 • ХОД ИГРОКА</span>
-<span class="pf-round-pill__timer">
+<div class="pf-top absolute top-0 left-0 right-0 z-30 px-space-lg py-1.5 pointer-events-none">
+<div class="pf-top-inner max-w-[1720px] mx-auto pointer-events-auto">
+<div class="pf-top-left">
+<div class="pf-round-line">
+<span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
+<span class="pf-round-line__txt" id="pfRound">РАУНД 2 • ХОД ИГРОКА</span>
+<span class="pf-round-line__timer">
 <span class="material-symbols-outlined" aria-hidden="true">timer</span>
 <span id="battle-timer">1:00</span>
 </span>
 </div>
-<p class="pf-top-meta" id="pfEnergy">ДОДЗЁ СПАРРИНГ · Энергия хода</p>
 </div>
+<p class="pf-top-meta" id="pfEnergy">ДОДЗЁ СПАРРИНГ · Энергия хода</p>
 <button id="pfBack" class="pf-exit" title="Выход из боя (ESC)" type="button">
 <span class="material-symbols-outlined" aria-hidden="true">logout</span>
 <span>Выход</span>
