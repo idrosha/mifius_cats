@@ -12053,9 +12053,9 @@ function ensureOriginMobileChrome() {
     });
   }
 
-  // D-073 / D-081: one chrome row — profile · even dock · potion qty · wallet · settings.
+  // D-073 / D-081: one chrome row — hub · even dock grid · potion qty · wallet · settings.
   const legacyTop = $("mfOriginTop");
-  if (legacyTop && legacyTop.dataset.v !== "4") {
+  if (legacyTop && legacyTop.dataset.v !== "5") {
     $("mfOriginDock")?.remove();
     legacyTop.remove();
   }
@@ -12063,7 +12063,7 @@ function ensureOriginMobileChrome() {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
     top.className = "mf-origin-top mf-origin-chrome";
-    top.dataset.v = "4";
+    top.dataset.v = "5";
     top.innerHTML = `
       <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="Главный хаб" aria-label="Главный хаб">
         <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
@@ -12101,7 +12101,7 @@ function ensureOriginMobileChrome() {
         <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
         <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
       </div>
-      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки">⚙</button>
+      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
     `;
     document.body.insertBefore(top, document.body.firstChild);
     top.querySelector("#mfOriginHubBtn")?.addEventListener("click", () => {
