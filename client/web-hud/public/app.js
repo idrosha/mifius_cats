@@ -1001,40 +1001,43 @@ const PASS_REWARDS = [
 ];
 
 const PASS_SEASON_DAYS = 30;
+/** Soft-launch Origin pass strip — 15 columns (finale at 15). */
+const ORIGIN_PASS_DAYS = 15;
 const PASS_XP_PER_LEVEL = 3000;
 const PASS_ICON = {
-  gold: "/stitch-ref/pass-hearth/icon-1.webp",
+  gold: "/stitch-assets/pass-icons/gold.webp",
   fish: "/barn-icons/fish.webp",
   herbs: "/barn-icons/herbs.webp",
   veggies: "/barn-icons/veggies.webp",
   fruit: "/barn-icons/fruit.webp",
-  milk: "/stitch-assets/tavern/milk-on-ice.webp",
+  milk: "/barn-icons/milk.webp",
   potions: "/barn-icons/potions.webp",
   potionHeal: "/barn-icons/potion-nature.webp",
   potionEnergy: "/barn-icons/potion-energy.webp",
   potionCleanse: "/barn-icons/potion-cleanse.webp",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
+  catBox: "/stitch-assets/pass-icons/cat-box.webp",
   seeds: "/barn-icons/seeds.webp",
   wood: "/barn-icons/wood.webp",
   iron: "/barn-icons/iron.webp",
   stone: "/barn-icons/stone.webp",
-  scroll: "/stitch-assets/hero-icons/deck_1.webp",
-  tome: "/stitch-assets/hero-icons/deck_3.webp",
-  amulet: "/stitch-assets/hero-icons/slot_amulet.webp",
+  scroll: "/barn-icons/seal-paw.webp",
+  tome: "/barn-icons/seal-warehouse.webp",
+  amulet: "/barn-icons/ring.webp",
   collar: "/barn-icons/collar.webp",
-  cloak: "/stitch-assets/kb-v3/items/item-1.webp",
-  belt: "/stitch-assets/kb-v3/items/item-2.webp",
-  helm: "/stitch-assets/kb-v3/items/item-3.webp",
-  boots: "/stitch-assets/kb-v3/items/item-4.webp",
-  panzer: "/stitch-assets/kb-v3/items/item-5.webp",
-  gloves: "/stitch-assets/kb-v3/items/item-6.webp",
-  dragonSet: "/stitch-assets/kb-v3/armor/r6-dragon.webp",
-  sunBars: "/stitch-assets/monsters/battle/solar-lion-fighter-cutout.webp",
-  freeBox: "/stitch-ref/pass-hearth/icon-2.png",
-  rune: "/stitch-assets/kb-v3/items/item-2.webp",
-  set: "/gear-sets/thumbs/green-armor.png",
-  weapon: "/gear-sets/thumbs/green-armor.png",
+  cloak: "/barn-icons/chest.webp",
+  belt: "/barn-icons/collar.webp",
+  helm: "/barn-icons/helmet.webp",
+  boots: "/barn-icons/boots.webp",
+  panzer: "/barn-icons/guard.webp",
+  gloves: "/barn-icons/dagger.webp",
+  dragonSet: "/barn-icons/guard.webp",
+  sunBars: "/stitch-assets/pass-icons/cat-box.webp",
+  freeBox: "/barn-icons/chest.webp",
+  rune: "/barn-icons/seal-paw.webp",
+  set: "/barn-icons/guard.webp",
+  weapon: "/barn-icons/dagger.webp",
 };
 
 /** Low-chance PvE gear / rune tables — gear is the CP key for dungeons / raids / sieges. */
@@ -1114,14 +1117,19 @@ const PASS_SEASON_TRACK = (() => {
       grant: { type: "mat", id: "rune_shard", amount: 3 },
     },
     10: { name: "Багровый Плащ", img: PASS_ICON.cloak, tag: "ЭПИК", grant: { type: "pve_piece", set: "blue", slot: "cloak" } },
-    15: { name: "Пояс Дракона", img: PASS_ICON.belt, tag: "ЭПИК", grant: { type: "pve_piece", set: "yellow", slot: "belt" } },
+    15: {
+      name: "Коробка с котиком",
+      img: PASS_ICON.catBox,
+      tag: "ФИНАЛ",
+      grant: { type: "hero_chest" },
+    },
     20: { name: "Шлем Архипса", img: PASS_ICON.helm, tag: "ЭПИК", grant: { type: "pve_piece", set: "purple", slot: "helm" } },
     24: { name: "Сапоги Когтя", img: PASS_ICON.boots, tag: "ЭПИК", grant: { type: "pve_piece", set: "purple", slot: "boots" } },
     25: { name: "Гребень руны ×2", img: PASS_ICON.rune, tag: "РУНЫ", grant: { type: "mat", id: "rune_crest", amount: 2 } },
     28: { name: "Панцирь Дракона", img: PASS_ICON.panzer, tag: "МИФИК", grant: { type: "pve_piece", set: "red", slot: "armor" } },
     30: {
       name: "Сундук Героя +1",
-      img: PASS_ICON.sunBars,
+      img: PASS_ICON.catBox,
       tag: "ФИНАЛ",
       grant: { type: "hero_chest" },
     },
@@ -1129,7 +1137,7 @@ const PASS_SEASON_TRACK = (() => {
   const specialFree = {
     5: { name: "Осколок руны ×1", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_shard", amount: 1 } },
     10: { name: "2,500 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 2500 } },
-    15: { name: "Руна Метки", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_mark", amount: 1 } },
+    15: { name: "3,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 3000 } },
     20: { name: "Фолиант Опыта", img: PASS_ICON.tome, grant: { type: "pass_xp", amount: 1500 } },
     28: { name: "5,000 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 5000 } },
     30: { name: "10,000 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 10000 } },
@@ -12725,29 +12733,47 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
+const ORIGIN_PASS_V = "2";
 function ensureOriginPassShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginPass");
+  if (shell && shell.dataset.passV !== ORIGIN_PASS_V) {
+    shell.remove();
+    shell = null;
+    $("viewPass")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewPass",
     "mfOriginPass",
     `
-    <div class="mf-ox-world">
-      <header class="mf-ox-banner"><strong>Боевой пасс</strong><span id="mfOxPassSeason">Сезон</span></header>
-      <section class="mf-ox-panel mf-ox-panel--compact">
-        <div class="mf-ox-panel__head"><span id="mfOxPassLvl">Ур. 1</span><span id="mfOxPassElite">Элита выкл</span></div>
+    <div class="mf-ox-world mf-ox-world--pass">
+      <section class="mf-ox-pass-xpbar" aria-label="Уровень пасса">
+        <strong id="mfOxPassLvl">Ур. 1</strong>
         <div class="mf-ox-xp"><i id="mfOxPassXpBar"></i></div>
-        <div class="mf-ox-panel__head"><span id="mfOxPassXpLabel">0 XP</span><span>MVP · 4/10 · ×2</span></div>
+        <em id="mfOxPassXpLabel">0 XP</em>
+        <span id="mfOxPassElite">Элита выкл</span>
+        <span id="mfOxPassSeason" class="mf-ox-pass-xpbar__season">1 / ${ORIGIN_PASS_DAYS}</span>
       </section>
-      <section class="mf-ox-panel mf-ox-panel--grow">
-        <div class="mf-ox-panel__head"><span>Награды</span><span class="mf-ox-hint">← скролл вправо →</span></div>
-        <div id="mfOxPassTrack" class="mf-ox-pass-track"></div>
+      <section class="mf-ox-panel mf-ox-panel--grow mf-ox-panel--pass-track">
+        <div class="mf-ox-panel__head">
+          <span>Награды</span>
+          <span class="mf-ox-pass-rails"><i>бесплатно</i><i>с пассом</i></span>
+          <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ур.</span>
+        </div>
+        <div class="mf-ox-pass-track-wrap">
+          <div id="mfOxPassTrack" class="mf-ox-pass-track" role="region" aria-label="Трек боевого пропуска"></div>
+          <button type="button" class="mf-ox-pass-arrow" id="mfOxPassScroll" aria-label="Дальше">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
       </section>
       <div class="mf-ox-pass-claimbar">
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" id="mfOxPassClaimAll">Забрать награды</button>
         <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPassBuy">Активировать пасс</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" id="mfOxPassClaimAll">Забрать награды</button>
       </div>
     </div>`,
   );
+  if (shell) shell.dataset.passV = ORIGIN_PASS_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -12758,6 +12784,11 @@ function ensureOriginPassShell() {
       if (ev.target.closest("#mfOxPassClaimAll")) {
         if (typeof passClaimAllAvailable === "function") passClaimAllAvailable();
         syncOriginPassShell();
+        return;
+      }
+      if (ev.target.closest("#mfOxPassScroll")) {
+        const track = $("mfOxPassTrack");
+        if (track) track.scrollBy({ left: Math.max(220, track.clientWidth * 0.7), behavior: "smooth" });
         return;
       }
       const claim = ev.target.closest("[data-ox-pass-claim]");
@@ -12772,6 +12803,23 @@ function ensureOriginPassShell() {
     });
   }
   return shell;
+}
+
+function originPassCellHtml(track, day, reward, { current, locked, claimed, canClaim, needsElite }) {
+  const r = reward || {};
+  const elite = track === "elite";
+  const gated = !!needsElite;
+  return `<div class="mf-ox-pass-cell${elite ? " is-elite" : ""}${current ? " is-on" : ""}${locked || gated ? " is-locked" : ""}" data-ox-pass-day="${day}" data-ox-pass-track="${track}">
+    ${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}
+    <em>${r.name || "Награда"}</em>
+    ${
+      claimed
+        ? `<span class="mf-ox-owned">✓</span>`
+        : canClaim && !gated
+          ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="${track}" data-ox-pass-day="${day}">Забрать</button>`
+          : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`
+    }
+  </div>`;
 }
 
 /** Origin «Бои» hub — Practice · Mythmir PvE · PvP (D-070). */
@@ -13347,7 +13395,7 @@ function syncOriginPassShell() {
   const xp = state.passXp || 0;
   const active = passActive();
   const season = $("mfOxPassSeason");
-  if (season) season.textContent = `День ${lvl} / ${PASS_SEASON_DAYS}`;
+  if (season) season.textContent = `${Math.min(lvl, ORIGIN_PASS_DAYS)} / ${ORIGIN_PASS_DAYS}`;
   const lvlEl = $("mfOxPassLvl");
   if (lvlEl) lvlEl.textContent = `Ур. ${lvl}`;
   const bar = $("mfOxPassXpBar");
@@ -13355,7 +13403,7 @@ function syncOriginPassShell() {
   const xpLabel = $("mfOxPassXpLabel");
   if (xpLabel) xpLabel.textContent = `${xp.toLocaleString("ru-RU")} / ${PASS_XP_PER_LEVEL.toLocaleString("ru-RU")} XP`;
   const elite = $("mfOxPassElite");
-  if (elite) elite.textContent = active ? "Элита активна" : "Элита выкл";
+  if (elite) elite.textContent = active ? "Элита вкл" : "Элита выкл";
   const buy = $("mfOxPassBuy");
   if (buy) {
     buy.textContent = active || state.passOwned ? "Пасс активен" : "Активировать пасс";
@@ -13363,25 +13411,23 @@ function syncOriginPassShell() {
   }
   const track = $("mfOxPassTrack");
   if (track) {
-    track.innerHTML = PASS_SEASON_TRACK.map((row) => {
-      const current = row.day === lvl;
-      const locked = row.day > lvl;
-      const claimed = passRewardClaimed("free", row.day);
-      const canClaim = !locked && !claimed;
-      const free = row.free || {};
-      return `<div class="mf-ox-pass-day${current ? " is-on" : ""}${locked ? " is-locked" : ""}" data-ox-pass-day="${row.day}">
-          <b>${row.day}</b>
-          ${free.img ? `<img alt="" src="${free.img}"/>` : `<span>🎁</span>`}
-          <em>${free.name || "Награда"}</em>
-          ${
-            claimed
-              ? `<span class="mf-ox-owned">✓</span>`
-              : canClaim
-                ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="free" data-ox-pass-day="${row.day}">Забрать</button>`
-                : `<span class="mf-ox-lock">🔒</span>`
-          }
+    const rows = PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS);
+    track.innerHTML = rows
+      .map((row) => {
+        const current = row.day === lvl;
+        const locked = row.day > lvl;
+        const freeClaimed = passRewardClaimed("free", row.day);
+        const eliteClaimed = passRewardClaimed("elite", row.day);
+        const freeCan = !locked && !freeClaimed;
+        const eliteCan = !locked && !eliteClaimed;
+        const needsElite = !active && !eliteClaimed;
+        return `<div class="mf-ox-pass-col${current ? " is-on" : ""}${row.day === ORIGIN_PASS_DAYS ? " is-finale" : ""}" data-ox-pass-col="${row.day}">
+          ${originPassCellHtml("free", row.day, row.free, { current, locked, claimed: freeClaimed, canClaim: freeCan, needsElite: false })}
+          <b class="mf-ox-pass-col__day">${row.day}</b>
+          ${originPassCellHtml("elite", row.day, row.elite, { current, locked, claimed: eliteClaimed, canClaim: eliteCan, needsElite })}
         </div>`;
-    }).join("");
+      })
+      .join("");
   }
   syncOriginDockActive();
   syncOriginTopbar();
