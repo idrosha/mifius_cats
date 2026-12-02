@@ -13447,9 +13447,15 @@ function syncOriginPveShell() {
       .map((n) => {
         const soon = n >= 6;
         const full = soon ? `Скоро` : pveChapterData(n).title || `Глава ${n}`;
+        const parts = String(full).trim().split(/\s+/).filter(Boolean);
+        const line1 = (parts.length <= 1 ? full : parts.slice(0, -1).join(" ")).toUpperCase();
+        const line2 = parts.length <= 1 ? "" : parts[parts.length - 1].toUpperCase();
+        const titleHtml = line2
+          ? `<em>${line1}</em><em>${line2}</em>`
+          : `<em>${line1}</em>`;
         return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
           <span class="mf-ox-chapter__num"><strong>${n}</strong><small>глава</small></span>
-          <span class="mf-ox-chapter__title">${full}</span>
+          <span class="mf-ox-chapter__title">${titleHtml}</span>
         </button>`;
       })
       .join("");
