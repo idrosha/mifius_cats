@@ -13017,7 +13017,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
 }
 
 /** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
-const ORIGIN_BATTLES_V = "9";
+const ORIGIN_BATTLES_V = "10";
 const ORIGIN_BATTLES_PAGES = [
   [
     {
@@ -13044,21 +13044,21 @@ const ORIGIN_BATTLES_PAGES = [
       id: "dungeon",
       title: "Данжи",
       body: "Кооп 3×3 · этажи и боссы",
-      art: "/stitch-assets/mode-banners/dungeon.webp?v=cel1",
+      art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
       soon: true,
     },
     {
       id: "raid",
       title: "Рейды",
       body: "Пати · короткий / длинный путь",
-      art: "/stitch-assets/mode-banners/raid.webp?v=cel1",
+      art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
       soon: true,
     },
     {
       id: "guild",
       title: "Война гильдий",
       body: "Клан vs клан · осада",
-      art: "/stitch-assets/mode-banners/guild.webp?v=cel1",
+      art: "/stitch-assets/mode-banners/guild.webp?v=cel2",
       soon: true,
     },
   ],
