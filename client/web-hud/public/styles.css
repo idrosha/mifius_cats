@@ -15959,22 +15959,23 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar img {
   position: absolute !important;
   left: 0 !important;
   right: 0 !important;
-  top: 0 !important;
-  bottom: 1.35rem !important; /* nameplate */
+  top: 0.1rem !important;
+  bottom: 1.35rem !important;
   width: 100% !important;
-  height: calc(100% - 1.35rem) !important;
+  height: calc(100% - 1.45rem) !important;
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  object-fit: cover !important; /* avatar: full head + shoulders fill cell */
-  object-position: center 8% !important;
+  /* top band of full-body thumb = head + shoulders; slight zoom-out keeps ears inside */
+  object-fit: cover !important;
+  object-position: 55% 0% !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   min-height: 0 !important;
   z-index: 0;
-  transform: scale(1.08);
-  transform-origin: center top;
+  transform: scale(0.84);
+  transform-origin: center 35%;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar em,
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar small {
