@@ -1015,6 +1015,9 @@ const PASS_ICON = {
   potionHeal: "/stitch-assets/pass-icons/potion-heal.webp",
   potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp",
   potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp",
+  potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp",
+  potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp",
+  potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
   catBox: "/stitch-assets/pass-icons/cat-box.webp",
@@ -1083,42 +1086,36 @@ const HERO_CHEST_POOL = [
   "shop_support_wind",
 ];
 
-/** Season III — soft-launch: battle potions + locked main prizes (coins / cat box). */
+/** Season III — soft-launch: daily 3-pack potions + finale prizes (coins / cat box). */
 const PASS_SEASON_TRACK = (() => {
   const freePool = [
-    { name: "Зелье жизни ×1", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 1 } },
-    { name: "Эликсир энергии ×1", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 1 } },
-    { name: "Отвар очищения ×1", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 1 } },
-    { name: "Зелье жизни ×2", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 2 } },
-    { name: "Эликсир энергии ×2", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 2 } },
-    { name: "Отвар очищения ×2", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 2 } },
+    { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
+    { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
+    { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
   ];
   const elitePool = [
-    { name: "Зелье жизни ×2", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 2 } },
-    { name: "Эликсир энергии ×2", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 2 } },
-    { name: "Отвар очищения ×2", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 2 } },
-    { name: "Зелье жизни ×3", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 3 } },
-    { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 3 } },
-    { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
+    { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
+    { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
+    { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
   ];
   const specialElite = {
     1: {
       name: "Зелье жизни ×3",
-      img: PASS_ICON.potionHeal,
+      img: PASS_ICON.potionHealX3,
       tag: "СТАРТ",
       grant: { type: "mat", id: "potion_heal", amount: 3 },
     },
-    10: { name: "Эликсир энергии ×4", img: PASS_ICON.potionEnergy, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 4 } },
+    10: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 3 } },
     15: {
       name: "Коробка с котиком",
       img: PASS_ICON.catBox,
       tag: "ФИНАЛ",
       grant: { type: "hero_chest" },
     },
-    20: { name: "Отвар очищения ×4", img: PASS_ICON.potionCleanse, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 4 } },
-    24: { name: "Зелье жизни ×5", img: PASS_ICON.potionHeal, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_heal", amount: 5 } },
-    25: { name: "Эликсир энергии ×5", img: PASS_ICON.potionEnergy, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 5 } },
-    28: { name: "Отвар очищения ×5", img: PASS_ICON.potionCleanse, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 5 } },
+    20: { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
+    24: { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_heal", amount: 3 } },
+    25: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_energy", amount: 3 } },
+    28: { name: "Отвар очищения ×3", img: PASS_ICON.potionCleanseX3, tag: "ЭЛИТА", grant: { type: "mat", id: "potion_cleanse", amount: 3 } },
     30: {
       name: "Коробка с котиком",
       img: PASS_ICON.catBox,
@@ -1127,10 +1124,10 @@ const PASS_SEASON_TRACK = (() => {
     },
   };
   const specialFree = {
-    5: { name: "Зелье жизни ×2", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 2 } },
+    5: { name: "Зелье жизни ×3", img: PASS_ICON.potionHealX3, grant: { type: "mat", id: "potion_heal", amount: 3 } },
     10: { name: "2,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 2000 } },
     15: { name: "3,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 3000 } },
-    20: { name: "Эликсир энергии ×2", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 2 } },
+    20: { name: "Эликсир энергии ×3", img: PASS_ICON.potionEnergyX3, grant: { type: "mat", id: "potion_energy", amount: 3 } },
     28: { name: "5,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 5000 } },
     30: { name: "10,000 монет", img: PASS_ICON.gold, grant: { type: "fish", amount: 10000 } },
   };
