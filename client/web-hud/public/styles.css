@@ -14699,6 +14699,13 @@ html.mf-in-live-fight #viewRaidBattle:not(.hidden) {
   padding-top: 0.35rem !important;
   padding-bottom: 0.35rem !important;
 }
+/* D-076 live: no opaque top plate — location art from .pf-stage shows through */
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
 /* Hide Stitch initiative strip + desktop enemy title clutter */
 #viewPracticeFight .pf-stage > .w-full .hidden.xl\:flex {
   display: none !important;
@@ -14740,7 +14747,8 @@ html.mf-in-live-fight #viewRaidBattle:not(.hidden) {
   border: 0 !important;
   border-radius: 0 !important;
   overflow: visible !important;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+  /* Soft foot contact only — heavy drop-shadow reads as a plate behind moth-eaten cutouts (D-076). */
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 /* Compact fight header on short landscape */
 html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .font-body-sm {
@@ -15042,4 +15050,173 @@ html.mf-in-live-fight .pv-shade {
   background:
     linear-gradient(180deg, rgba(20, 40, 70, 0.28) 0%, transparent 40%, rgba(20, 40, 50, 0.3) 100%),
     radial-gradient(ellipse 70% 35% at 50% 88%, rgba(80, 150, 90, 0.2), transparent 70%) !important;
+}
+
+
+/* —— D-076 · transparent fight top chrome + plate-free cutouts + Origin victory —— */
+/* Stage paints location art under the top chrome (see applyPracticeFightBackdrop). */
+html.mf-in-live-fight #viewPracticeFight,
+html.mf-in-live-fight #viewPracticeFight > main.bg-surface {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage[data-mf-stage-bg] {
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full[class*="bg-surface-container-lowest"]:not(.pf-arena):not(.pf-console) {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+}
+/* Header pills only — NEVER `.pf-stage > .w-full` alone (`.pf-arena` is also w-full → painted plates). */
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .bg-surface-container-high,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .bg-surface-container-lowest {
+  background: rgba(12, 16, 24, 0.35) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html.mf-in-live-fight .pv-top,
+html.mf-origin-mobile .pv-top {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+/* Kill leftover Stitch unit plates behind cutouts (ch1 dogs + ally cards) */
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout [class*="bg-surface"],
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout [class*="bg-primary"],
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout [class*="bg-error"],
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout [class*="bg-surface"],
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout [class*="bg-primary"],
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Keep HP track / fill readable */
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .w-full.h-2\.5,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .w-full.h-2\.5 > i,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .w-full.h-2\.5,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .w-full.h-2\.5 > i {
+  background-image: none !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .w-full.h-2\.5 {
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .w-full.h-2\.5 > i {
+  background: linear-gradient(90deg, #6ec1ff, #2f6fd6) !important;
+}
+
+/* Origin victory — cream pastoral, not Stitch dark hall (all modes) */
+html.mf-origin-mobile #viewPveVictory.stitch-view,
+html.mf-origin-mobile #viewVictoryHall,
+html.mf-origin-mobile #viewPvpVictory,
+html.mf-origin-mobile #viewResultWin {
+  background: #fff4dc !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-bg,
+html.mf-origin-mobile #viewVictoryHall .vic-bg,
+html.mf-origin-mobile #viewPvpVictory img.col-bg,
+html.mf-origin-mobile #viewResultWin .result-bg {
+  filter: saturate(1.05) brightness(1.08);
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-shade,
+html.mf-origin-mobile #viewVictoryHall .vic-shade,
+html.mf-origin-mobile #viewPvpVictory .pvp-vic-shade,
+html.mf-origin-mobile #viewPvpVictory .col-win::after,
+html.mf-origin-mobile #viewResultWin .result-shade {
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72) 0%, rgba(255, 248, 234, 0.22) 42%, rgba(255, 244, 220, 0.55) 100%) !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-head,
+html.mf-origin-mobile #viewPveVictory .pve-vic-squad,
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot,
+html.mf-origin-mobile #viewVictoryHall .vic-head,
+html.mf-origin-mobile #viewVictoryHall .vic-squad,
+html.mf-origin-mobile #viewVictoryHall .vic-foot,
+html.mf-origin-mobile #viewPvpVictory .pvp-vic-panel,
+html.mf-origin-mobile #viewPvpVictory .col-win > *:not(.col-bg),
+html.mf-origin-mobile #viewResultWin .result-panel {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-title,
+html.mf-origin-mobile #viewVictoryHall .vic-title,
+html.mf-origin-mobile #viewPvpVictory .pvp-vic-title,
+html.mf-origin-mobile #viewResultWin .result-title,
+html.mf-origin-mobile #viewResultWin #resultTitle {
+  color: #1d4f9a !important;
+  text-shadow: none !important;
+  font-family: inherit !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-badge {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  color: #6b4a22 !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-lead,
+html.mf-origin-mobile #viewPveVictory .pve-vic-metrics,
+html.mf-origin-mobile #viewPveVictory .pve-vic-metrics span,
+html.mf-origin-mobile #viewPveVictory .pve-vic-metrics i {
+  color: #6b4a22 !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-card {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  border-radius: 0.85rem !important;
+  box-shadow: none !important;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art img {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-art::after {
+  display: none !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-btn,
+html.mf-origin-mobile #viewPveVictory [id^="pveVic"] .mf-ox-btn,
+html.mf-origin-mobile #viewPveVictory button.pve-vic-cta {
+  border-radius: 999px !important;
+}
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot button,
+html.mf-origin-mobile #viewVictoryHall .vic-foot button,
+html.mf-origin-mobile #viewPvpVictory button,
+html.mf-origin-mobile #viewResultWin button {
+  border-radius: 999px !important;
+  border: 3px solid #2f6fd6 !important;
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  color: #fff !important;
+  font-weight: 900 !important;
+}
+html.mf-origin-mobile #viewPveVictory #pveVicNext,
+html.mf-origin-mobile #viewPveVictory .pve-vic-foot .is-primary {
+  border-color: #c9954a !important;
+  background: linear-gradient(180deg, #ffd27a, #e09a2f) !important;
+  color: #3b2a12 !important;
 }

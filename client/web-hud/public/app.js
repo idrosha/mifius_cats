@@ -10291,15 +10291,15 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // *-faceleft = flopped toward cats (board-right faces left). Native-left originals unchanged.
-    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=cel1"],
+    // D-076: use cleaned RGBA originals (not moth-eaten *-faceleft plates). Facing via applySpriteFacing.
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel8"],
     // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
     // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=cel1"],
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel8"],
     // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=cel1"],
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel8"],
     // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=cel1"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel8"],
   },
   wolves: {
     tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel1"],
@@ -10485,10 +10485,26 @@ function battleUnitArt(unit) {
  * Flip via `.mf-sprite-face.is-flipped` only when native art ≠ desired.
  * New assets: add slug to *_NATIVE_FACE_LEFT only if the file is authored facing left.
  */
-/** Authored-left cat battle/portrait slugs. Default native = RIGHT. */
+/**
+ * Authored-left cat battle/portrait slugs. Default native = RIGHT.
+ * Locked (D-076): ally column must face RIGHT — list only files whose opaque-mass bias is left
+ * so applySpriteFacing flips them toward the enemy. Do not list native-right tanks / ranger-fire / etc.
+ */
 const CAT_NATIVE_FACE_LEFT = new Set([
-  "tank-a", // shield on viewer's left → looks left
+  "tank-a", // legacy shield plate
   "fighter-b", // tiger plate, three-quarter left
+  // Elven-18 battle cutouts authored left (pixel mass · 2026-12-02)
+  "assassin-fire",
+  "fighter-fire",
+  "fighter-water",
+  "fighter-wind",
+  "mage-fire",
+  "mage-water",
+  "mage-wind",
+  "ranger-water",
+  "ranger-wind",
+  "support-fire",
+  "support-water",
 ]);
 /** Practice dummies are authored facing RIGHT (mass bias). Do not list them here — enemies flip via CSS. */
 const DUMMY_NATIVE_FACE_LEFT = new Set([]);
@@ -10531,10 +10547,12 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "kitsune-tank-cutout",
   "kitsune-fighter-cutout",
   "kitsune-support-cutout",
-  // Flopped rebakes (*-faceleft.webp)
-  "tank-b-faceleft",
+  // Ch1 grey dogs — cleaned originals (D-076); faceleft rebakes kept for legacy refs
+  "fighter-h",
+  "ranger-a",
+  "tank-b-faceleft", // mirror of native-right tank-b → faces left
   "tank-d-faceleft",
-  "fighter-h-faceleft",
+  "fighter-h-faceleft", // legacy moth-eaten; prefer fighter-h
   "ranger-a-faceleft",
   "wolf-fighter-cutout-faceleft",
   "wolf-tank-cutout-faceleft",
@@ -16312,7 +16330,10 @@ function victoryCatCards() {
       };
     const meta = VICTORY_SLOT_META[visualPos];
     const isMvp = !!meta?.mvp;
-    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel1";
+    const art =
+      catHeroBattleArt(hero.templateId) ||
+      catHeroArt(hero.templateId) ||
+      "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel1";
     const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
     const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
     const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
@@ -16376,8 +16397,8 @@ function victoryHeroCardHtml(card, meta) {
     ? "bg-primary-container/20 text-primary"
     : "bg-surface-container text-outline";
   const face = spriteFaceHtml(
-    `<img alt="${card.name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 mf-hero-portrait" src="${card.art}"/>`,
-    { artSrc: card.art, desiredFace: desiredFaceFromArtSrc(card.art) }
+    `<img alt="${card.name}" class="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 mf-hero-portrait mf-battle-cutout" src="${card.art}"/>`,
+    { artSrc: card.art, desiredFace: "right" }
   );
   return `<article class="relative flex flex-col justify-between ${height} rounded-xl bg-surface-container-high ${shadow} overflow-hidden transition-all duration-300 hover:-translate-y-1 group" data-vic-card="${card.id}" data-mvp="${mvp ? "1" : "0"}">
 <div class="absolute inset-0 z-0">
@@ -16533,6 +16554,9 @@ function renderPveVictory() {
       img.src = card.art;
       img.alt = card.name;
       img.removeAttribute("data-mf-src");
+      img.classList.add("mf-battle-cutout");
+      // Victory portraits face right (same lock as ally column · D-076).
+      applySpriteFacing(img, { artSrc: card.art, desiredFace: "right" });
     }
     const nameEl = article.querySelector(".pve-vic-art b, b");
     if (nameEl) nameEl.textContent = card.name;
@@ -16551,10 +16575,12 @@ function renderPveVictory() {
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
   });
-  // Prefer chapter boss hall as backdrop when present.
+  // D-076: Origin pastoral plate — drop gothic Stitch boss-hall backdrop.
   const bg = document.querySelector("#viewPveVictory .pve-vic-bg");
-  const bossArt = data.stages?.boss?.art;
-  if (bg && bossArt) bg.setAttribute("src", bossArt);
+  if (bg) {
+    bg.setAttribute("src", "/stitch-assets/fight-arenas/pve.webp?v=ox2");
+    bg.removeAttribute("data-mf-src");
+  }
   bindPveVictory();
 }
 
@@ -18648,17 +18674,24 @@ function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide
 
 function applyPracticeFightBackdrop() {
   const bg = document.querySelector("#viewPracticeFight .pf-arena > .absolute.inset-0.bg-cover");
-  if (!bg) return;
-  if (state.battleMode === "pve") {
-    const art = pveStageArt(state.pveChapter, state.pveStage);
-    // Decode off main paint when possible, then swap (avoids multi-MB PNG hitch).
-    preloadImages([art]);
-    bg.style.backgroundImage = `url('${art}')`;
-    bg.dataset.pveBg = "1";
-  } else {
-    // D-075: Origin pastoral dojo plate (redraw of Stitch arena_dojo).
-    bg.style.backgroundImage = "url('/stitch-assets/fight-arenas/practice.webp?v=ox2')";
-    delete bg.dataset.pveBg;
+  const stage = document.querySelector("#viewPracticeFight .pf-stage");
+  // D-076: stage also paints the plate so transparent top chrome shows location art
+  // (header sits above .pf-arena in the flex column — arena alone never reaches under it).
+  const url =
+    state.battleMode === "pve"
+      ? pveStageArt(state.pveChapter, state.pveStage)
+      : "/stitch-assets/fight-arenas/practice.webp?v=ox2";
+  if (state.battleMode === "pve") preloadImages([url]);
+  if (bg) {
+    bg.style.backgroundImage = `url('${url}')`;
+    if (state.battleMode === "pve") bg.dataset.pveBg = "1";
+    else delete bg.dataset.pveBg;
+  }
+  if (stage) {
+    stage.style.backgroundImage = `url('${url}')`;
+    stage.style.backgroundSize = "cover";
+    stage.style.backgroundPosition = "center";
+    stage.dataset.mfStageBg = "1";
   }
 }
 

@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-076 · 2026-12-02 · Live board facing lock + transparent fight chrome / Origin victory
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; facing D-047)
+- **Owner:** Andrew · web-hud
+- **Patches:** `CAT_NATIVE_FACE_LEFT` (left-bias only); stage BG under top chrome; plate-kill scoped off `.pf-arena.w-full`; Origin cream victory all modes
+
+### Context
+PvE board: allies needed face-right lock; top HUD looked black even when `background:transparent` (header sits *above* `.pf-arena`, so `main.bg-surface` showed through); ch1 dogs kept blue/black plates because a “header pill” rule matched `.pf-stage > .w-full` which also hits `.pf-arena.w-full`; victory still used gothic Stitch hall.
+
+### Decision
+1. Ally column → face **right** via `applySpriteFacing` + `CAT_NATIVE_FACE_LEFT` listing only left-authored elven-18 battle cutouts (pixel-mass check; native-right tanks/ranger-fire stay out).
+2. `applyPracticeFightBackdrop` paints location art on `.pf-stage` too; live fight makes `#viewPracticeFight > main` transparent so top chrome shows the plate.
+3. Never style `.pf-stage > .w-full …` for unit wells — scope header pills to `.w-full.bg-surface-container-lowest/90` only; cutout wells stay `background:transparent`.
+4. Victory (PvE / practice hall / PvP / result) on Origin mobile: pastoral cream panels + `fight-arenas/pve.webp` backdrop (drop boss-hall gothic).
+
+### Consequences
+`fight-facing.mdc` updated. Smoke: allies `data-face=right`, foe art-well `background` transparent, header band shows arena pixels.
+
 ## D-075 · 2026-12-02 · Fight board polish — Origin arenas, no head labels
 
 - **Status:** Accepted

@@ -1,14 +1,14 @@
 ---
-description: Live-board sprite facing toward center (D-047 / D-075)
+description: Live-board sprite facing toward center (D-047 / D-075 / D-076)
 globs: client/web-hud/public/**/*.{js,css}
 alwaysApply: false
 ---
 
-# Fight facing (D-047 · D-075)
+# Fight facing (D-047 · D-075 · D-076)
 
-Live fight / load roster columns — **face each other**:
+Live fight / load roster columns — **face each other** (locked):
 
-- **Left** column (allies / `#pfAllies` / PvP own) → face **right**
+- **Left** column (allies / `#pfAllies` / PvP own) → face **right** (body toward enemies)
 - **Right** column (enemies / `#pfEnemies` / PvP foe) → face **left**
 
 One path: `applySpriteFacing` / `spriteFaceHtml` + `.mf-sprite-face.is-flipped`.
@@ -17,8 +17,8 @@ When adding new cutouts:
 
 1. Check which way the file is authored (opaque-mass bias / visual).
 2. If authored **left**, add the slug to `CAT_NATIVE_FACE_LEFT` / `DUMMY_NATIVE_FACE_LEFT` / `MONSTER_NATIVE_FACE_LEFT` in `app.js`.
-3. If authored **right** (default — practice dummies, most cats) → **do not** list it; board-right enemies flip via CSS.
+3. If authored **right** (tanks, ranger-fire, assassin-water/wind, support-wind, practice dummies) → **do not** list it; board-right enemies flip via CSS.
 
 Do **not** blanket `scaleX(-1)` on `.is-enemy`. Do not change `#appNav`.
 
-Smoke: allies `data-face=right`, foes `data-face=left` on practice · Mythmir · PvP.
+Smoke: allies `data-face=right` + computed `scaleX(-1)` only when native≠desired; foes `data-face=left` on practice · Mythmir · PvP.
