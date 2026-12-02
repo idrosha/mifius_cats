@@ -16140,16 +16140,17 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 /* Axie-like PvP lobby */
 .mf-ox-world--pvp {
   display: grid !important;
-  grid-template-rows: minmax(5.2rem, 0.72fr) auto minmax(0, 1.1fr) auto !important;
-  gap: 0.35rem !important;
+  grid-template-rows: minmax(6.2rem, 0.85fr) auto minmax(0, 1.45fr) auto !important;
+  gap: 0.28rem !important;
   min-height: 0 !important;
 }
 .mf-ox-pvp-hero {
   position: relative;
-  border-radius: 1rem;
+  border-radius: 0.85rem;
   overflow: hidden;
-  min-height: 5.2rem;
-  max-height: 7.2rem;
+  min-height: 6.2rem;
+  max-height: none;
+  width: 100%;
   border: 2px solid rgba(201, 149, 74, 0.55);
   box-shadow: 0 8px 20px rgba(0,0,0,0.28);
   z-index: 0;
@@ -16338,12 +16339,29 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-world--pvp {
   position: relative;
+  width: 100% !important;
+  padding: 0 0 0.15rem !important; /* full-bleed banner; gutters on rows below */
+  gap: 0.28rem !important;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-pvp-hero {
+  width: 100%;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  min-height: clamp(6.4rem, 28vh, 9rem);
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-arena-modes--full,
+html.mf-origin-mobile #mfOriginPvp .mf-ox-panel--pvp-squad,
+html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp {
+  width: auto !important;
+  max-width: none;
+  margin-inline: 0.35rem;
+  box-sizing: border-box;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 0.4rem !important;
-  width: 100%;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-cta-row--pvp > .mf-ox-btn {
   width: 100%;
@@ -16373,26 +16391,29 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-pve-squad-sheet.hidden {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   align-items: stretch !important;
   min-height: 0;
-  max-height: 7.2rem;
+  max-height: none !important;
   flex: 1 1 auto;
+  height: 100%;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-panel--pvp-squad {
   min-height: 0 !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
+  padding: 0.35rem 0.4rem 0.4rem !important;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-pvp-split {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
 }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot {
   position: relative;
   min-height: 0;
   height: 100%;
-  max-height: 6.6rem;
+  max-height: none;
   justify-content: flex-end;
-  padding: 0.1rem 0.1rem 1.2rem;
+  padding: 0.15rem 0.12rem 1.05rem;
   overflow: hidden;
   background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%);
 }
@@ -16401,7 +16422,7 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot img {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  transform: scale(1.12);
+  transform: none;
   transform-origin: center bottom;
   border: 0;
   background: transparent;
@@ -16415,8 +16436,11 @@ html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small {
   z-index: 1;
   background: linear-gradient(180deg, transparent, rgba(255,248,234,0.95));
 }
-html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em { bottom: 0.65rem; }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em { bottom: 0.12rem; padding-top: 0.35rem; }
 html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small { bottom: 0.05rem; font-size: 0.5rem; }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot.is-mystery > span {
+  font-size: clamp(1.6rem, 6vh, 2.4rem);
+}
 .mf-ox-btn--pvp {
   min-height: 2.75rem !important;
   font-family: Cinzel, Rubik, serif !important;
