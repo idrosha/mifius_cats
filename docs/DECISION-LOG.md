@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-078 · 2026-12-02 · Home deck: rebake plates + live bottom desc
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; card numbers from `content/cards` / `card-effects.json`)
+- **Owner:** Andrew · web-hud
+- **Patches:** `scripts/build-attack-cards.mjs` rebake 108; home `mf-atk-card--live-desc`; cel13 cutouts
+
+### Context
+Коты home deck cropped old 420×560 plates (`object-fit: cover` top) so name/effect vanished; baked «3 урона» lagged catalog (~8–10 ATK). Several cat cutouts moth-eaten after navy flood.
+
+### Decision
+1. Rebake all shop attack webp from `art-raw` + elven chrome + `card-effects.json` (title/effect/badges).
+2. Home deck keeps plate size; CSS bottom wash + live `title_ru` / `effect_ru` from catalog (`D-038` Rejected → superseded for **home** only).
+3. Fight hand stays whole-plate (`D-050`); no compose chrome.
+4. Moth-eaten cats: solid green-screen regen → chroma cut → fill true interior holes → `?v=cel14`.
+
+### Consequences
+Home shows current dmg/heal text without resizing cards. Catalog remains HUD helper + rebake input. `D-038` superseded for home overlay; fight hand still plate-only.
+
 ## D-077 · 2026-12-02 · MVP test: all 18 shop commons owned
 
 - **Status:** Accepted
@@ -751,19 +771,19 @@ Stage JSON + campaign/wiki синхронизированы с фракциям�
 
 ## D-038 · 2026-11-17 · Attack-card text = live overlay (not baked art)
 
-- **Status:** Rejected
+- **Status:** Superseded by D-078 (home live bottom desc; fight hand still plate-only / D-050)
 - **Area:** hud | content | liveops
-- **SSOT:** none (откат HUD overlay)
+- **SSOT:** none (откат HUD overlay → partial return on home)
 - **Owner:** Andrew / web-hud
 
 ### Context
 Баланс D-035 ломал цифры на PNG/WebP пластинах. Пробовали live overlay поверх арта.
 
 ### Decision
-**Rejected (Andrew):** оверлей выглядит плохо (мелкий текст / чужой пергамент). Текст эффекта снова **только на арте**. Playable SoT = content JSON; пластины с устаревшим текстом правит Andrew вручную — список: `docs/stitch-prompts-d035-tank-support-retune.md`.
+**Rejected (Andrew, 2026-11-17):** оверлей выглядит плохо (мелкий текст / чужой пергамент). Текст эффекта снова **только на арте**. Playable SoT = content JSON; пластины с устаревшим текстом правит Andrew вручную — список: `docs/stitch-prompts-d035-tank-support-retune.md`.
 
 ### Consequences
-HUD без overlay. Каталог `card-effects.json` / `gen-card-effects.py` можно оставить как helper для копипаста, не как live UI.
+HUD без overlay until `D-078` (home). Каталог `card-effects.json` / `gen-card-effects.py` — helper + rebake input.
 
 ## D-037 · 2026-11-17 · Cat-hero без фона только в live-бою
 
