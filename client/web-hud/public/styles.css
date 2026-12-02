@@ -14653,14 +14653,14 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel--grow {
 
 /* PvE / PvP Origin lobbies — full-bleed width */
 .mf-ox-chapters-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex; /* hidden arrow drops out — 5 chapter tabs fill remaining width */
   gap: 0.35rem;
   align-items: stretch;
   width: 100%;
   flex: 0 0 auto;
 }
 .mf-ox-chapter-arrow {
+  flex: 0 0 2.4rem;
   width: 2.4rem;
   min-height: 3.1rem;
   border-radius: 0.85rem;
@@ -14684,8 +14684,9 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel--grow {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.35rem;
-  width: 100%;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
 }
 .mf-ox-chapter {
   display: flex;
