@@ -1323,6 +1323,7 @@ const state = {
   pvpStarting: false,
   /** PvE campaign (MF-151): chapter 1–5, stage entrance|tunnel|boss. */
   pveChapter: 1,
+  pveChapterPage: 0,
   pveStage: "entrance",
   pveLoadPct: 0,
   pveLoadTimer: null,
@@ -12924,38 +12925,99 @@ function syncOriginHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
+const ORIGIN_PVE_V = "3";
+const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
+
 function ensureOriginPveShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginPve");
+  if (shell && shell.dataset.pveV !== ORIGIN_PVE_V) {
+    shell.remove();
+    shell = null;
+    $("viewYard")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewYard",
     "mfOriginPve",
     `
-    <div class="mf-ox-world">
-      <header class="mf-ox-banner"><strong>Mythmir</strong><span id="mfOxPveMeta">Поход 3v3</span></header>
-      <div id="mfOxPveChapters" class="mf-ox-chapters"></div>
+    <div class="mf-ox-world mf-ox-world--pve">
+      <div class="mf-ox-chapters-row">
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePagePrev" data-ox-pve-page="-1" aria-label="Главы 1–5" hidden>
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <div id="mfOxPveChapters" class="mf-ox-chapters"></div>
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePageNext" data-ox-pve-page="1" aria-label="Главы 6–10">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
       <section class="mf-ox-panel mf-ox-panel--grow">
         <div class="mf-ox-panel__head"><span>Узлы главы</span><span id="mfOxPveChapterLabel">1</span></div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>
-      <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPveStart">В бой</button>
+      <div class="mf-ox-cta-row mf-ox-cta-row--pve">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPveSquad">Выбор отряда</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPveStart">В бой</button>
+      </div>
+      <div id="mfOxPveSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="Выбор отряда"></div>
     </div>`,
   );
+  if (shell) shell.dataset.pveV = ORIGIN_PVE_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
+      const pageBtn = ev.target.closest("[data-ox-pve-page]");
+      if (pageBtn) {
+        const delta = Number(pageBtn.getAttribute("data-ox-pve-page")) || 0;
+        const page = Math.max(0, Math.min(1, (Number(state.pveChapterPage) || 0) + delta));
+        state.pveChapterPage = page;
+        // Jump to first chapter of the page when paging.
+        state.pveChapter = page === 0 ? 1 : 6;
+        syncOriginPveShell();
+        return;
+      }
       const ch = ev.target.closest("[data-ox-pve-ch]");
       if (ch) {
         state.pveChapter = Number(ch.getAttribute("data-ox-pve-ch")) || 1;
+        state.pveChapterPage = state.pveChapter >= 6 ? 1 : 0;
         syncOriginPveShell();
         return;
       }
       const node = ev.target.closest("[data-ox-pve-node]");
       if (node) {
+        if (node.classList.contains("is-soon")) {
+          toast("Скоро · главы 6–10");
+          return;
+        }
         state.selectedStageId = node.getAttribute("data-ox-pve-node") || state.selectedStageId;
         syncOriginPveShell();
         return;
       }
+      if (ev.target.closest("#mfOxPveSquad")) {
+        const sheet = $("mfOxPveSquadSheet");
+        if (sheet) {
+          const open = sheet.classList.toggle("hidden") === false;
+          if (open) fillOriginPveSquadSheet();
+        }
+        return;
+      }
+      const pick = ev.target.closest("[data-ox-pve-squad]");
+      if (pick) {
+        const pi = Number(pick.getAttribute("data-ox-pve-squad"));
+        if (pi >= 0 && pi < COL_SQUADS) {
+          state.colPresetIndex = pi;
+          collectionEnsurePresets();
+          toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
+        }
+        $("mfOxPveSquadSheet")?.classList.add("hidden");
+        syncOriginPveShell();
+        return;
+      }
       if (ev.target.closest("#mfOxPveStart")) {
+        const chNow = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
+        if (chNow >= 6) {
+          toast("Скоро · главы 6–10");
+          return;
+        }
         if (typeof startYard === "function") startYard();
         else toast("Старт PvE…");
       }
@@ -12964,51 +13026,100 @@ function ensureOriginPveShell() {
   return shell;
 }
 
+function fillOriginPveSquadSheet() {
+  const sheet = $("mfOxPveSquadSheet");
+  if (!sheet) return;
+  collectionEnsurePresets();
+  const active = state.colPresetIndex || 0;
+  sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
+    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">Закрыть</button></div>
+    <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = active === pi;
+      return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pve-squad="${pi}">
+        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+      </button>`;
+    }).join("")}</div>
+  </div>`;
+  sheet.querySelector("[data-ox-pve-squad-close]")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    sheet.classList.add("hidden");
+  });
+}
+
 function syncOriginPveShell() {
   if (!originShellReady()) return;
   ensureOriginMobileChrome();
   const shell = ensureOriginPveShell();
   if (!shell) return;
-  const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const ch = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
   state.pveChapter = ch;
+  // Page follows selected chapter; pager buttons set both page + chapter.
+  const pageNow = ch >= 6 ? 1 : 0;
+  state.pveChapterPage = pageNow;
+  const chapterNums = pageNow === 0 ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+  const prev = $("mfOxPvePagePrev");
+  const next = $("mfOxPvePageNext");
+  if (prev) prev.hidden = pageNow === 0;
+  if (next) next.hidden = pageNow === 1;
   const chapters = $("mfOxPveChapters");
   if (chapters) {
-    chapters.innerHTML = [1, 2, 3, 4, 5]
+    chapters.innerHTML = chapterNums
       .map((n) => {
-        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}" data-ox-pve-ch="${n}" title="${(pveChapterData(n).title || ("Глава "+n))}">
+        const soon = n >= 6;
+        const title = soon ? `Глава ${n} · Скоро` : pveChapterData(n).title || `Глава ${n}`;
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${title}">
           <span class="mf-ox-chapter__num"><strong>${n}</strong><em>глава</em></span>
         </button>`;
       })
       .join("");
   }
   const label = $("mfOxPveChapterLabel");
-  if (label) label.textContent = `Глава ${ch}`;
+  if (label) label.textContent = ch >= 6 ? `Глава ${ch} · Скоро` : `Глава ${ch}`;
   const nodes = $("mfOxPveNodes");
-  const stages = [
-    { id: `mythmir_${ch}_f1`, name: "Солдаты I", tip: "1 энергия" },
-    { id: `mythmir_${ch}_f2`, name: "Солдаты II", tip: "1 энергия" },
-    { id: `mythmir_${ch}_f3`, name: "Питбосс", tip: "1 энергия · босс" },
-  ];
-  if (!state.selectedStageId || !String(state.selectedStageId).startsWith(`mythmir_${ch}_`)) {
-    state.selectedStageId = stages[0].id;
+  const soon = ch >= 6;
+  const stages = soon
+    ? [
+        { id: `soon_${ch}_f1`, name: "Скоро", tip: "заглушка", soon: true },
+        { id: `soon_${ch}_f2`, name: "Скоро", tip: "заглушка", soon: true },
+        { id: `soon_${ch}_f3`, name: "Скоро", tip: "заглушка", soon: true },
+      ]
+    : [
+        { id: `mythmir_${ch}_f1`, name: "Солдаты I", tip: "1 энергия" },
+        { id: `mythmir_${ch}_f2`, name: "Солдаты II", tip: "1 энергия" },
+        { id: `mythmir_${ch}_f3`, name: "Питбосс", tip: "1 энергия · босс" },
+      ];
+  if (!soon) {
+    if (!state.selectedStageId || !String(state.selectedStageId).startsWith(`mythmir_${ch}_`)) {
+      state.selectedStageId = stages[0].id;
+    }
   }
   if (nodes) {
     const stageKey = ["entrance", "tunnel", "boss"];
-    const data = pveChapterData(ch);
+    const data = soon ? null : pveChapterData(ch);
     nodes.innerHTML = stages
       .map((s, i) => {
-        const on = state.selectedStageId === s.id;
+        const on = !soon && state.selectedStageId === s.id;
         const sk = stageKey[i] || "entrance";
-        const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
-        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 ? " is-boss" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
+        const bg = soon
+          ? PVE_SOON_NODE_BG
+          : data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
+        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 && !soon ? " is-boss" : ""}${soon ? " is-soon" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
           <span class="mf-ox-node__badge">${i + 1}</span>
           <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
         </button>`;
       })
       .join("");
   }
-  const meta = $("mfOxPveMeta");
-  if (meta) meta.textContent = state.selectedStageId || "Поход";
+  const squadBtn = $("mfOxPveSquad");
+  if (squadBtn) {
+    collectionEnsurePresets();
+    const pi = state.colPresetIndex || 0;
+    const p = state.profile?.presets?.[pi];
+    const n = (p?.catIds || []).filter(Boolean).length;
+    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
+  }
   syncOriginDockActive();
   syncOriginTopbar();
 }
