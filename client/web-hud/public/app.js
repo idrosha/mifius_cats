@@ -1012,13 +1012,13 @@ const PASS_ICON = {
   fruit: "/barn-icons/fruit.webp",
   milk: "/barn-icons/milk.webp",
   potions: "/barn-icons/potions.webp",
-  potionHeal: "/stitch-assets/pass-icons/potion-heal.webp",
-  potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp",
-  potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp",
-  potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp",
-  potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp",
-  potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp",
-  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp",
+  potionHeal: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
+  potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
+  potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
+  potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp?v=cut4",
+  potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp?v=cut4",
+  potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp?v=cut4",
+  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp?v=cut4",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
   catBox: "/stitch-assets/pass-icons/cat-box.webp",
@@ -12741,7 +12741,7 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PASS_V = "3";
+const ORIGIN_PASS_V = "4";
 function syncOriginPassScrollArrows() {
   const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");

@@ -13046,6 +13046,16 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel:has(.mf-ox-pass-track) {
   min-height: 0 !important;
   padding: 0.35rem 0.4rem 0.4rem !important;
 }
+html.mf-origin-mobile #mfOriginPass .mf-ox-panel {
+  border-radius: 0;
+}
+html.mf-origin-mobile #mfOriginPass .mf-ox-pass-xpbar {
+  border-radius: 0;
+}
+html.mf-origin-mobile #mfOriginPass .mf-ox-pass-xpbar .mf-ox-xp,
+html.mf-origin-mobile #mfOriginPass .mf-ox-pass-xpbar .mf-ox-xp > i {
+  border-radius: 0;
+}
 .mf-ox-pass-rails {
   display: inline-flex;
   flex-direction: column;
@@ -13129,7 +13139,7 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel:has(.mf-ox-pass-track) {
   min-height: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 0.7rem;
+  border-radius: 0;
   background: #fffaf0;
   border: 2px solid #d7a35a;
   text-align: center;
@@ -13210,6 +13220,10 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-pass-claimbar {
 html.mf-origin-mobile #mfOriginPass .mf-ox-pass-claimbar > .mf-ox-btn {
   width: 100%;
   min-height: 2.45rem;
+  border-radius: 0;
+}
+html.mf-origin-mobile #mfOriginPass .mf-ox-pass-cell__meta .mf-ox-btn--tiny {
+  border-radius: 0;
 }
 html.mf-origin-mobile #mfOriginTeam .mf-ox-panel:has(.mf-ox-roster),
 html.mf-origin-mobile #mfOriginPractice .mf-ox-panel:has(.mf-ox-roster) {
