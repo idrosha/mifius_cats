@@ -12293,7 +12293,7 @@ const ORIGIN_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-const ORIGIN_TEAM_V = "3";
+const ORIGIN_TEAM_V = "4";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
@@ -12309,7 +12309,10 @@ function ensureOriginTeamShell() {
     <div class="mf-ox-world">
       <header class="mf-ox-banner mf-ox-banner--team">
         <div class="mf-ox-banner__left">
-          <strong>Отряд</strong>
+          <label class="mf-ox-team-name" for="mfOxTeamName">
+            <span class="mf-ox-team-name__lbl">Отряд</span>
+            <input id="mfOxTeamName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Название команды" />
+          </label>
           <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
         </div>
         <span id="mfOxTeamMeta">3 / 24</span>
@@ -12338,7 +12341,38 @@ function ensureOriginTeamShell() {
   if (shell) shell.dataset.teamV = ORIGIN_TEAM_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
+    const commitTeamName = (persist = false) => {
+      collectionEnsurePresets();
+      const pi = state.colPresetIndex || 0;
+      const inp = $("mfOxTeamName");
+      const raw = String(inp?.value || "").trim().slice(0, 24);
+      const name = raw || COL_SQUAD_NAMES[pi] || `Команда ${pi + 1}`;
+      if (state.profile?.presets?.[pi]) state.profile.presets[pi].name = name;
+      if (inp && raw !== name) inp.value = name;
+      const presets = $("mfOxTeamPresets");
+      if (presets) {
+        const p = state.profile?.presets?.[pi] || { name, catIds: [] };
+        const n = (p.catIds || []).filter(Boolean).length;
+        const chip = presets.querySelector(`[data-ox-preset="${pi}"]`);
+        if (chip) chip.textContent = `${name} · ${n}/3`;
+      }
+      if (persist) persistCollectionStub();
+    };
+    shell.addEventListener("input", (ev) => {
+      if (ev.target?.id === "mfOxTeamName") commitTeamName(false);
+    });
+    shell.addEventListener("change", (ev) => {
+      if (ev.target?.id === "mfOxTeamName") commitTeamName(true);
+    });
+    shell.addEventListener("keydown", (ev) => {
+      if (ev.target?.id === "mfOxTeamName" && ev.key === "Enter") {
+        ev.preventDefault();
+        commitTeamName(true);
+        ev.target.blur();
+      }
+    });
     shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxTeamName") || ev.target.closest(".mf-ox-team-name")) return;
       const act = ev.target.closest("[data-ox-team]")?.getAttribute("data-ox-team");
       if (act === "autopick") {
         const roster = collectionRosterCats();
@@ -12347,7 +12381,7 @@ function ensureOriginTeamShell() {
         state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set());
         persistCollectionStub();
         syncOriginTeamShell();
-        toast(`Авто · ${COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
+        toast(`Авто · ${state.profile.presets[idx]?.name || COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
         return;
       }
       if (act === "apply") {
@@ -12445,16 +12479,21 @@ function syncOriginTeamShell() {
   const cap = state.collectionStub?.slotCap || 24;
   const meta = $("mfOxTeamMeta");
   if (meta) meta.textContent = `${cats.length} / ${cap}`;
+  const { pi, slots } = collectionActiveSquadSlots();
+  const nameIn = $("mfOxTeamName");
+  if (nameIn && document.activeElement !== nameIn) {
+    const p = state.profile?.presets?.[pi];
+    nameIn.value = p?.name || COL_SQUAD_NAMES[pi] || "";
+  }
   const presets = $("mfOxTeamPresets");
   if (presets) {
-    presets.innerHTML = Array.from({ length: COL_SQUADS }, (_, pi) => {
-      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+    presets.innerHTML = Array.from({ length: COL_SQUADS }, (_, i) => {
+      const p = state.profile?.presets?.[i] || { name: COL_SQUAD_NAMES[i], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
-      const on = (state.colPresetIndex || 0) === pi;
-      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${pi}">${p.name || COL_SQUAD_NAMES[pi]} · ${n}/3</button>`;
+      const on = pi === i;
+      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${p.name || COL_SQUAD_NAMES[i]} · ${n}/3</button>`;
     }).join("");
   }
-  const { pi, slots } = collectionActiveSquadSlots();
   const fill = $("mfOxTeamFill");
   if (fill) fill.textContent = `${slots.filter(Boolean).length} / 3`;
   const slotHost = $("mfOxTeamSlots");
