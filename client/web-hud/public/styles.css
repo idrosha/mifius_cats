@@ -13028,7 +13028,6 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel:has(.mf-ox-pass-track) {
 }
 .mf-ox-pass-arrow {
   position: absolute;
-  right: 0.15rem;
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
@@ -13044,6 +13043,9 @@ html.mf-origin-mobile #mfOriginPass .mf-ox-panel:has(.mf-ox-pass-track) {
   box-shadow: 0 3px 0 rgba(29, 79, 154, 0.28);
   padding: 0;
 }
+.mf-ox-pass-arrow--right { right: 0.15rem; }
+.mf-ox-pass-arrow--left { left: 0.15rem; }
+.mf-ox-pass-arrow[hidden] { display: none !important; }
 .mf-ox-pass-arrow .material-symbols-outlined {
   font-size: 1.45rem;
   font-variation-settings: "FILL" 0, "wght" 700, "GRAD" 0, "opsz" 24;
@@ -14805,12 +14807,20 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-right .mf-ox-roster {
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 0.1rem 2.6rem 0.2rem 0.1rem;
+  padding: 0.1rem 0 0.2rem;
+  scroll-padding-inline: 2.55rem;
   scroll-snap-type: x proximity;
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
   align-items: stretch;
+}
+.mf-ox-pass-track::before,
+.mf-ox-pass-track::after {
+  content: "";
+  flex: 0 0 2.55rem;
+  width: 2.55rem;
+  pointer-events: none;
 }
 .mf-ox-pass-day {
   flex: 0 0 5.6rem;

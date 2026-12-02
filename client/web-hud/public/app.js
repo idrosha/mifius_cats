@@ -12733,7 +12733,20 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PASS_V = "2";
+const ORIGIN_PASS_V = "3";
+function syncOriginPassScrollArrows() {
+  const track = $("mfOxPassTrack");
+  const left = $("mfOxPassScrollLeft");
+  const right = $("mfOxPassScrollRight") || $("mfOxPassScroll");
+  if (!track) return;
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  const x = track.scrollLeft;
+  // Snap/spacers can leave a few px residual; treat near-edges as edges.
+  const eps = 12;
+  if (left) left.hidden = x <= eps;
+  if (right) right.hidden = max - x <= eps || max <= eps;
+}
+
 function ensureOriginPassShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPass");
@@ -12761,8 +12774,11 @@ function ensureOriginPassShell() {
           <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ур.</span>
         </div>
         <div class="mf-ox-pass-track-wrap">
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--left" id="mfOxPassScrollLeft" aria-label="Назад" hidden>
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
           <div id="mfOxPassTrack" class="mf-ox-pass-track" role="region" aria-label="Трек боевого пропуска"></div>
-          <button type="button" class="mf-ox-pass-arrow" id="mfOxPassScroll" aria-label="Дальше">
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--right" id="mfOxPassScrollRight" aria-label="Дальше">
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         </div>
@@ -12786,21 +12802,34 @@ function ensureOriginPassShell() {
         syncOriginPassShell();
         return;
       }
-      if (ev.target.closest("#mfOxPassScroll")) {
-        const track = $("mfOxPassTrack");
-        if (track) track.scrollBy({ left: Math.max(220, track.clientWidth * 0.7), behavior: "smooth" });
+      const track = $("mfOxPassTrack");
+      const step = () => Math.max(220, (track?.clientWidth || 0) * 0.7);
+      if (ev.target.closest("#mfOxPassScrollRight") || ev.target.closest("#mfOxPassScroll")) {
+        track?.scrollBy({ left: step(), behavior: "smooth" });
+        return;
+      }
+      if (ev.target.closest("#mfOxPassScrollLeft")) {
+        track?.scrollBy({ left: -step(), behavior: "smooth" });
         return;
       }
       const claim = ev.target.closest("[data-ox-pass-claim]");
       if (claim) {
-        const track = claim.getAttribute("data-ox-pass-claim");
+        const kind = claim.getAttribute("data-ox-pass-claim");
         const day = Number(claim.getAttribute("data-ox-pass-day"));
-        if (track && day) {
-          passClaimReward(track, day);
+        if (kind && day) {
+          passClaimReward(kind, day);
           syncOriginPassShell();
         }
       }
     });
+    const track = () => $("mfOxPassTrack");
+    const bindScroll = () => {
+      const el = track();
+      if (!el || el.dataset.arrowBound === "1") return;
+      el.dataset.arrowBound = "1";
+      el.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+    };
+    bindScroll();
   }
   return shell;
 }
@@ -13429,6 +13458,17 @@ function syncOriginPassShell() {
       })
       .join("");
   }
+  const trackEl = $("mfOxPassTrack");
+  if (trackEl) {
+    if (trackEl.dataset.arrowBound !== "1") {
+      trackEl.dataset.arrowBound = "1";
+      trackEl.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+    }
+    // Rebuild resets intent to start; keep arrows honest after layout.
+    trackEl.scrollLeft = 0;
+    window.requestAnimationFrame(() => syncOriginPassScrollArrows());
+  }
+  syncOriginPassScrollArrows();
   syncOriginDockActive();
   syncOriginTopbar();
 }
