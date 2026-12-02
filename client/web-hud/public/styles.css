@@ -11403,7 +11403,7 @@ html, body {
 
 /* Touch hit-area floor on coarse-pointer tablets & phones */
 @media (pointer: coarse) {
-  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]),
+  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]):not(.mf-ox-role-chip),
   .stitch-view a.mythfel-portal,
   .stitch-view [role="button"] {
     min-height: 36px;
@@ -12750,14 +12750,16 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
   display: none;
 }
 .mf-ox-role-chip {
-  border: 1.5px solid #d7a35a;
+  border: 1px solid #d7a35a;
   background: #fff8ea;
   color: #6b4a22;
   border-radius: 999px;
-  padding: 0.12rem 0.42rem;
-  font-size: 0.58rem;
+  padding: 0.02rem 0.4rem;
+  font-size: 0.56rem;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.05;
+  min-height: 0;
+  height: 1.15rem;
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
