@@ -13145,25 +13145,25 @@ function syncOriginBattlesShell() {
 }
 
 /** Main hub via «Хранитель» — 2×3 equal tiles (news + portals) (D-073). */
-const ORIGIN_HUB_V = "7";
+const ORIGIN_HUB_V = "8";
 const ORIGIN_HUB_TILES = [
   {
     id: "battles",
-    title: "Большой апдейт Origin HUD",
-    body: "Chrome · 18 героев · практика · Mythmir · PvP",
-    art: "/stitch-assets/mode-banners/hub-update.webp?v=cel1",
+    title: "Данжи и Рейды",
+    body: "Скоро · кооп от 4 игроков",
+    art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
+  },
+  {
+    id: "pvp",
+    title: "Война гильдий",
+    body: "Новые PvP · клан против клана",
+    art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
   },
   {
     id: "pass",
-    title: "Пасс «Лапы Судьбы»",
-    body: "30 дней free + elite · награды и сундук",
-    art: "/stitch-assets/mode-banners/hub-season.webp?v=cel1",
-  },
-  {
-    id: "home",
-    title: "Карты атак · ~10 HP",
-    body: "N=6 пластин на героя · ATK≈HP (D-071)",
-    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel1",
+    title: "Автобой",
+    body: "Бонус за боевой пасс",
+    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel2",
   },
   {
     id: "pvp",
@@ -13181,7 +13181,7 @@ const ORIGIN_HUB_TILES = [
     id: "pass",
     title: "Боевой пасс",
     body: "Магазин · купить elite",
-    art: "/stitch-assets/mode-banners/pass.webp?v=cel5",
+    art: "/stitch-assets/mode-banners/pass.webp?v=cel6",
   },
 ];
 
