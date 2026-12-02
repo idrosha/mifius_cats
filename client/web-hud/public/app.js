@@ -10483,8 +10483,15 @@ const CAT_NATIVE_FACE_LEFT = new Set([
   "fighter-b", // tiger plate, three-quarter left
   // Elven-18 cel10 remakes authored facing RIGHT — do not list (D-047 ally face-right)
 ]);
-/** Practice dummies are authored facing RIGHT (mass bias). Do not list them here — enemies flip via CSS. */
-const DUMMY_NATIVE_FACE_LEFT = new Set([]);
+/**
+ * Practice dummy battle cutouts (cut2) are authored facing LEFT (lobby shows them unflipped).
+ * List so board-right foes keep face-left toward allies — empty set wrongly flipped them away.
+ */
+const DUMMY_NATIVE_FACE_LEFT = new Set([
+  "dummy-oak-knight",
+  "dummy-straw-berserk",
+  "dummy-stone-totem",
+]);
 /**
  * Authored-left monster cutouts. Default native = RIGHT → flip for board-right (face left).
  * 2026-11-22: roster faces left toward cats. Native-left originals + *-faceleft rebakes
@@ -19502,14 +19509,29 @@ function renderPracticeFight() {
 function leaveLiveFightHud() {
   setPvpAutoBattle(false, { silent: true });
   clearTimeout(_pvpAutoStepTimer);
+  if (typeof clearBattleTurnTimer === "function") clearBattleTurnTimer();
   clearHandSelection();
   state.turnCommitPlaying = false;
-  state.battle = null;
-  state.lastResult = null;
   state.oppThrowPlaying = false;
   state.actionBusy = false;
   hideOppThrow();
-  if (state.battleMode === "pve") navigate("yard", { primary: "combat" });
+  const mode = state.battleMode;
+  const live = state.battle && !state.battle.result;
+  // Ignore late SubmitAction/applyDiff for this battleId (re-open practice fight bug).
+  if (state.battle?.battleId) state._abandonedBattleId = state.battle.battleId;
+  // Practice mid-fight exit → finished defeat screen (not a dangling live battle).
+  if (mode === "practice" && live) {
+    const turn = state.battle.turn || state.battle.round || 1;
+    const battleId = state.battle.battleId || "";
+    state.battle = { ...state.battle, result: "p2_win", active: -1 };
+    state.lastResult = { result: "p2_win", battleId, turn };
+    state.battleMode = "practice";
+    renderAll();
+    return;
+  }
+  state.battle = null;
+  state.lastResult = null;
+  if (mode === "pve") navigate("yard", { primary: "combat" });
   else navigate("practice");
 }
 
@@ -20133,6 +20155,13 @@ function prefetchHandCardArt(hand) {
 }
 
 async function applyDiff(diff, note = "") {
+  // Quit mid-fight: never revive an abandoned live battle (practice reopen bug).
+  if (state._abandonedBattleId && diff?.battleId === state._abandonedBattleId) {
+    return;
+  }
+  if (diff?.battleId && diff.battleId !== state._abandonedBattleId) {
+    state._abandonedBattleId = "";
+  }
   state.battle = diff;
   state.lastResult = null;
   prefetchHandCardArt(diff?.hand);
@@ -20317,6 +20346,13 @@ async function submitAction(action) {
       method: "POST",
       body: JSON.stringify(body),
     });
+    // Quit mid-fight: drop stale server paint so practice HUD does not reopen.
+    if (
+      state._abandonedBattleId &&
+      (data?.battleId === state._abandonedBattleId || body.battleId === state._abandonedBattleId)
+    ) {
+      return;
+    }
     // After own endTurn: PvE/bot-smoke resolve AI on server; live human waits for poll.
     // Paint stateDiff FIRST (HP/floats), then face-down throw overlay for AI only.
     const shouldThrow =
@@ -20387,6 +20423,8 @@ async function submitAction(action) {
 
 async function startYard(autoPlay = false) {
   try {
+    // New CreatePvE — allow applyDiff again (clears mid-fight quit guard).
+    state._abandonedBattleId = "";
     if (!state.battleMode) state.battleMode = "pve";
     const plan = resolveBattlePlan(state.battleMode);
     if (plan.mode === "pve" || plan.mode === "boss" || plan.mode === "dungeon") {

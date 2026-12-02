@@ -17,7 +17,8 @@ When adding new cutouts:
 
 1. Check which way the file is authored (opaque-mass bias / visual).
 2. If authored **left**, add the slug to `CAT_NATIVE_FACE_LEFT` / `DUMMY_NATIVE_FACE_LEFT` / `MONSTER_NATIVE_FACE_LEFT` in `app.js`.
-3. If authored **right** (tanks, ranger-fire, assassin-water/wind, support-wind, practice dummies) → **do not** list it; board-right enemies flip via CSS.
+3. If authored **right** (tanks, ranger-fire, assassin-water/wind, support-wind) → **do not** list it; board-right enemies flip via CSS.
+4. Practice dummy battle cutouts (`dummy-oak-knight` / `dummy-straw-berserk` / `dummy-stone-totem`, cut2) are authored **left** — keep them in `DUMMY_NATIVE_FACE_LEFT`.
 
 Do **not** blanket `scaleX(-1)` on `.is-enemy`. Do not change `#appNav`.
 
