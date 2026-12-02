@@ -12720,6 +12720,42 @@ html.mf-origin-mobile #mfOriginTeam .mf-ox-team-left .mf-ox-row--team-actions {
   font-weight: 800;
   color: #6b4a22;
 }
+.mf-ox-panel__head--roster {
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.mf-ox-panel__head--roster > span:first-child {
+  flex: 0 0 auto;
+}
+.mf-ox-panel__head--roster > #mfOxTeamRosterCount {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.mf-ox-role-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+.mf-ox-role-chip {
+  border: 1.5px solid #d7a35a;
+  background: #fff8ea;
+  color: #6b4a22;
+  border-radius: 999px;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mf-ox-role-chip.is-on {
+  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  border-color: #2f6fd6;
+  color: #fff;
+}
 .mf-ox-presets,
 .mf-ox-row {
   display: flex;

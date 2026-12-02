@@ -1223,6 +1223,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
+  /** Origin Отряд «Все котики» role chip (OX_TEAM_ROLE_FILTERS). */
+  oxTeamRoleFilter: "all",
   homeBagFocus: null,
   selectedCatId: null,
   /** Farm zones: farmer hired + crop cycle (local stub). */
@@ -12286,7 +12288,18 @@ const ORIGIN_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-const ORIGIN_TEAM_V = "4";
+/** Origin «Все котики» role chips — labels match roster role strip (CAT_ROLE_RU). */
+const OX_TEAM_ROLE_FILTERS = [
+  { id: "all", label: "Все" },
+  { id: "tank", label: "Страж" },
+  { id: "fighter", label: "Боец" },
+  { id: "assassin", label: "Убийца" },
+  { id: "ranger", label: "Следопыт" },
+  { id: "mage", label: "Чародей" },
+  { id: "support", label: "Поддержка" },
+];
+
+const ORIGIN_TEAM_V = "5";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
@@ -12324,7 +12337,11 @@ function ensureOriginTeamShell() {
         </div>
         <div class="mf-ox-team-right">
           <section class="mf-ox-panel" style="flex:1;min-height:0;overflow:hidden">
-            <div class="mf-ox-panel__head"><span>Все котики</span><span>18</span></div>
+            <div class="mf-ox-panel__head mf-ox-panel__head--roster">
+              <span>Все котики</span>
+              <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="Фильтр по роли"></div>
+              <span id="mfOxTeamRosterCount">18</span>
+            </div>
             <div id="mfOxTeamRoster" class="mf-ox-roster"></div>
           </section>
         </div>
@@ -12391,6 +12408,12 @@ function ensureOriginTeamShell() {
         persistCollectionStub();
         syncOriginTeamShell();
         toast("Тыл ↔ Авангард");
+        return;
+      }
+      const roleChip = ev.target.closest("[data-ox-team-role]");
+      if (roleChip) {
+        state.oxTeamRoleFilter = roleChip.getAttribute("data-ox-team-role") || "all";
+        syncOriginTeamShell();
         return;
       }
       const preset = ev.target.closest("[data-ox-preset]");
@@ -12517,6 +12540,14 @@ function syncOriginTeamShell() {
       })
       .join("");
   }
+  const roleFilter = state.oxTeamRoleFilter || "all";
+  const roleFilters = $("mfOxTeamRoleFilters");
+  if (roleFilters) {
+    roleFilters.innerHTML = OX_TEAM_ROLE_FILTERS.map((it) => {
+      const on = it.id === roleFilter;
+      return `<button type="button" class="mf-ox-role-chip${on ? " is-on" : ""}" data-ox-team-role="${it.id}">${it.label}</button>`;
+    }).join("");
+  }
   const roster = $("mfOxTeamRoster");
   if (roster) {
     const active = new Set(slots.filter(Boolean));
@@ -12528,7 +12559,15 @@ function syncOriginTeamShell() {
       const shopTid = typeof deckShopTemplate === "function" ? deckShopTemplate(c.templateId) : c.templateId;
       if (shopTid) byTpl.set(shopTid, c);
     }
-    roster.innerHTML = HERO_CHEST_POOL.map((tid) => {
+    const pool = HERO_CHEST_POOL.filter((tid) => {
+      if (roleFilter === "all") return true;
+      const c = byTpl.get(tid);
+      const role = c?.role || starterMeta(tid)?.role || "";
+      return role === roleFilter;
+    });
+    const countEl = $("mfOxTeamRosterCount");
+    if (countEl) countEl.textContent = String(pool.length);
+    roster.innerHTML = pool.map((tid) => {
       const c = byTpl.get(tid);
       const art = catHeroBattleArt(tid) || catHeroThumb(tid) || catHeroArt(tid) || "";
       const name = (c && catSheetName(c)) || CAT_SHEET_NAMES[tid] || tid;
