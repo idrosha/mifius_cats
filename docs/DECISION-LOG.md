@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-075 · 2026-12-02 · Fight board polish — Origin arenas, no head labels
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; facing still D-047)
+- **Owner:** Andrew · web-hud / art
+- **Patches:** `fight-arenas/*` + redrawn `pve-fight/ch*`; hide lane pills; taller hand; `DUMMY_NATIVE_FACE_LEFT` empty
+
+### Context
+Axie board (D-074) still had Stitch dark arenas, lane/role pills over heads, wrong dummy facing (oak/totem listed native-left while authored right), and a too-short card tray.
+
+### Decision
+1. Redraw live arenas to Origin pastoral plates (`stitch-assets/fight-arenas/` + chapter PvE variants).
+2. No lane/role labels above heads — vitals under feet only.
+3. Keep cutouts free of plates; left→right / right→left via `applySpriteFacing` (dummies default native-right).
+4. Raise `--mf-hand-h` so attack cards read on short landscape.
+
+### Consequences
+`fight-facing.mdc` updated. Victory screens unchanged.
+
 ## D-074 · 2026-12-02 · Axie-board live fight (cutouts face center)
 
 - **Status:** Accepted

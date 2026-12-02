@@ -10487,10 +10487,8 @@ const CAT_NATIVE_FACE_LEFT = new Set([
   "tank-a", // shield on viewer's left → looks left
   "fighter-b", // tiger plate, three-quarter left
 ]);
-const DUMMY_NATIVE_FACE_LEFT = new Set([
-  "dummy-oak-knight",
-  "dummy-stone-totem",
-]);
+/** Practice dummies are authored facing RIGHT (mass bias). Do not list them here — enemies flip via CSS. */
+const DUMMY_NATIVE_FACE_LEFT = new Set([]);
 /**
  * Authored-left monster cutouts. Default native = RIGHT → flip for board-right (face left).
  * 2026-11-22: roster faces left toward cats. Native-left originals + *-faceleft rebakes
@@ -18426,14 +18424,14 @@ function preloadImages(urls = []) {
 const SCREEN_BG = {
   login: `/stitch-assets/login-bg.webp?v=${STITCH_ASSET_V}`,
   yard: `/stitch-assets/yard/meowkara-mines-bg.webp?v=${STITCH_ASSET_V}`,
-  dojo: `/stitch-ref/e608/arena_dojo.webp?v=${STITCH_ASSET_V}`,
+  dojo: `/stitch-assets/fight-arenas/practice.webp?v=ox2`,
   dojoLoad: `/stitch-assets/dojo/practice-load-arena.webp?v=${STITCH_ASSET_V}`,
   raidLoad: `/stitch-assets/modes/raid-lair-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoad: `/stitch-assets/pvp-battles/load-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
   pveVictory: `/stitch-assets/pve-victory/bg.webp?v=${STITCH_ASSET_V}`,
   victoryHall: `/stitch-ref/e608/victory_hall.webp?v=${STITCH_ASSET_V}`,
-  arenaInterior: `/stitch-assets/pvp-battles/fight-bg.webp?v=${STITCH_ASSET_V}`,
+  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=ox2`,
   pvpVictory: `/stitch-assets/pvp-battles/victory-hall.webp?v=${STITCH_ASSET_V}`,
   resultWin: `/stitch-assets/result-win/bg.webp?v=${STITCH_ASSET_V}`,
 };
@@ -18621,8 +18619,9 @@ function applyPracticeFightBackdrop() {
     preloadImages([art]);
     bg.style.backgroundImage = `url('${art}')`;
     bg.dataset.pveBg = "1";
-  } else if (bg.dataset.pveBg === "1") {
-    bg.style.backgroundImage = "url('/stitch-ref/e608/arena_dojo.webp?v=opt1')";
+  } else {
+    // D-075: Origin pastoral dojo plate (redraw of Stitch arena_dojo).
+    bg.style.backgroundImage = "url('/stitch-assets/fight-arenas/practice.webp?v=ox2')";
     delete bg.dataset.pveBg;
   }
 }
@@ -18795,10 +18794,11 @@ function renderPracticeFight() {
         em.textContent =
           seeSh && u.shield > 0 ? `${u.hp} / ${u.maxHp} +${u.shield}` : `${u.hp} / ${u.maxHp}`;
       }
+      // D-075: no lane/role pills above heads on Axie board.
       if (laneBadge) {
-        const lane = PRACTICE_LANE_LABEL[u.lane] || `Л${u.lane}`;
-        const role = hero?.roleRu || CAT_ROLE_RU[u.role] || u.role || "";
-        laneBadge.textContent = role ? `${lane} • ${role}` : lane;
+        const pill = laneBadge.closest(".flex.items-center.gap-1") || laneBadge;
+        pill.hidden = true;
+        pill.classList.add("hidden");
       }
       // Status icons replace legacy text strip on portrait.
       if (fxWrap) fxWrap.hidden = true;
@@ -19000,12 +19000,8 @@ function pvpUnitCard(u, foe, cleansedIds = []) {
       )
     : "";
   const statusHtml = statusIconsHtml(u.alive ? unitStatusList(u) : [], { cleansed: cleansedIds });
-  const lane = PRACTICE_LANE_LABEL[u.lane] || `Л${u.lane}`;
-  const laneBadge = role
-    ? `<div class="mf-unit-lane"><span>${lane} • ${role}</span></div>`
-    : "";
-  // Same bottom vitals as PvE/practice (name | HP · HP + shield bars). D-032 fog via canSeeUnitShield.
-  li.innerHTML = `${laneBadge}${
+  // D-075: no lane/role pills above heads — vitals under feet only.
+  li.innerHTML = `${
     art
       ? `<figure class="mf-unit-frame">${cutout}<div class="mf-status-row">${statusHtml}</div><div class="mf-fatality" ${u.alive ? "hidden" : ""}><span>${rest}</span></div></figure>`
       : ""
@@ -20172,7 +20168,11 @@ function pveFatigueActive() {
 function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
   const data = pveChapterData(chapter);
   const st = pveNormalizeStage(stage);
-  return data.stages?.[st]?.art || `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp`;
+  const art =
+    data.stages?.[st]?.art ||
+    `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp`;
+  // D-075 Origin redraw — bust stale dark Stitch chapter plates.
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=ox2";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */

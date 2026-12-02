@@ -14726,21 +14726,31 @@ html.mf-in-live-fight #viewRaidBattle:not(.hidden) {
 html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 .font-body-sm {
   display: none !important;
 }
-/* Oval ground puddle under feet (Axie-like) */
+/* Soft ground contact only — no plate glow behind cutouts */
 #viewPracticeFight [data-slot].mf-battle-unit--cutout .relative.w-full::after,
 #viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-unit-frame::after,
 #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full::after,
 #viewPvpFight .pv-units .mf-unit-frame::after {
   content: "";
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -0.15rem;
-  height: 0.55rem;
+  left: 18%;
+  right: 18%;
+  bottom: -0.1rem;
+  height: 0.4rem;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28), transparent 72%);
   pointer-events: none;
   z-index: 0;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout {
+  filter: none !important;
+}
+/* Idle aura stays subtle — never a filled plate behind the sprite */
+html.mf-in-live-fight .mf-fx-aura::before,
+html.mf-in-live-fight .mf-fx-aura::after,
+html.mf-in-live-fight [class*="mf-aura"]::before {
+  opacity: 0.35 !important;
 }
 #viewPracticeFight [data-slot].mf-battle-unit--cutout img.mf-battle-cutout,
 #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout,
@@ -14929,4 +14939,87 @@ html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout .mf-
   html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full {
     height: calc(8.75rem * var(--mf-role-h, 1)) !important;
   }
+}
+
+/* ============================================================================
+ * D-075 · Fight board polish: no head labels, taller hand, Origin arenas
+ * ============================================================================ */
+
+/* Hide lane/role pills above heads (practice HTML + PvP mf-unit-lane) */
+html.mf-in-live-fight #viewPracticeFight [data-slot] > .flex.items-center.gap-1,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card > .flex.items-center.gap-1,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .font-label-sm.text-label-sm,
+html.mf-in-live-fight .mf-unit-lane,
+html.mf-in-live-fight #viewPvpFight .mf-unit-lane {
+  display: none !important;
+}
+
+/* Kill leftover Stitch plate fills on unit wells (primary/error borders) */
+html.mf-in-live-fight #viewPracticeFight [data-slot] > div.w-full,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card > div.w-full,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .bg-surface-container\/95,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .bg-surface-container-low\/95,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .bg-surface-container,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .bg-primary-container,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .bg-surface-container-high,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .shadow-2xl,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .shadow-inner {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-width: 0 !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot] .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight [data-slot] .mf-unit-frame,
+html.mf-in-live-fight #viewPvpFight .mf-unit-frame {
+  background: transparent !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Taller hand tray so attack cards read (still leaves room for sprites) */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row {
+  --mf-hand-h: clamp(6.75rem, 36vh, 9.75rem) !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand,
+html.mf-in-live-fight #viewPvpFight #pvHand,
+html.mf-in-live-fight #viewPracticeFight .mf-attack-hand,
+html.mf-in-live-fight #viewPvpFight .mf-attack-hand {
+  --mf-hand-h: clamp(6.75rem, 36vh, 9.75rem) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act {
+  --mf-hand-h: clamp(6.75rem, 36vh, 9.75rem);
+}
+@media (min-height: 500px) {
+  html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+  html.mf-in-live-fight #viewPvpFight .pv-foot,
+  html.mf-in-live-fight #viewPracticeFight #pfHand,
+  html.mf-in-live-fight #viewPvpFight #pvHand {
+    --mf-hand-h: clamp(8.5rem, 32vh, 12rem) !important;
+  }
+}
+
+/* Soft Origin arena overlays — less dark crush */
+html.mf-in-live-fight #viewPracticeFight .pf-arena > .absolute.inset-0.pointer-events-none:not([data-mf-bg]):not(.bg-cover) {
+  opacity: 0.12 !important;
+  background: linear-gradient(180deg, rgba(20, 40, 70, 0.18) 0%, transparent 50%, rgba(20, 40, 50, 0.22) 100%) !important;
+}
+html.mf-in-live-fight .pv-shade {
+  background:
+    linear-gradient(180deg, rgba(20, 40, 70, 0.28) 0%, transparent 40%, rgba(20, 40, 50, 0.3) 100%),
+    radial-gradient(ellipse 70% 35% at 50% 88%, rgba(80, 150, 90, 0.2), transparent 70%) !important;
 }
