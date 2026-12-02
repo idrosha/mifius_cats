@@ -20,7 +20,7 @@ adb install -r ../../artifacts/android-apk/mythfel-mvp-debug.apk
 
 Or download from the PR branch:
 
-https://raw.githubusercontent.com/idrosha/mifius_cats/cursor/mvp-android-apk-a3be/artifacts/android-apk/mythfel-mvp-debug.apk
+https://raw.githubusercontent.com/idrosha/mifius_cats/cursor/origin-shells-strip-stitch-a3be/artifacts/android-apk/mythfel-mvp-debug.apk
 
 Copy to the phone and open it (allow unknown sources).
 
@@ -39,7 +39,7 @@ cd client/android-apk
 npm ci
 export ANDROID_HOME=/path/to/android-sdk
 npm run build:apk
-# → artifacts/android-apk/mythfel-mvp-debug.apk  (versionName 0.1.4-local-www)
+# → artifacts/android-apk/mythfel-mvp-debug.apk  (versionName 0.1.9-breed-d086)
 ```
 
 Needs Go 1.22+ on the build machine (`prepare-local-stub` cross-compiles `battle/cmd/apkhost` for arm64 / arm / x86_64).
