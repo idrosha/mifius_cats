@@ -13240,7 +13240,7 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "4";
+const ORIGIN_PVP_V = "5";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
@@ -13367,15 +13367,22 @@ function fillOriginPvpSquadSheet() {
   </div>`;
 }
 
-function originPvpMysterySlotHtml(searching) {
-  return `<div class="mf-ox-slot is-empty is-mystery${searching ? " is-searching" : ""}"><span>?</span><em>${searching ? "…" : "—"}</em></div>`;
+function originPvpFilledSlotHtml(tid) {
+  if (!tid) {
+    return `<div class="mf-ox-slot is-empty is-mystery"><span>?</span><em>—</em></div>`;
+  }
+  // Full-body plate (not thumbs bust) so tall slots show the whole cat.
+  const art = catHeroArt(tid) || catHeroThumb(tid) || "";
+  const name = CAT_SHEET_NAMES[tid] || tid;
+  return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${name}</em></div>`;
 }
 
-function originPvpFilledSlotHtml(tid) {
-  if (!tid) return originPvpMysterySlotHtml(false);
-  const art = catHeroThumb(tid) || catHeroArt(tid) || "";
-  const name = CAT_SHEET_NAMES[tid] || tid;
-  return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}"/>` : ""}<em>${name}</em></div>`;
+function originPvpMysteryClusterHtml(searching) {
+  const label = searching ? "Ищем соперников…" : "Соперники появятся здесь";
+  return `<div class="mf-ox-pvp-mystery${searching ? " is-searching" : ""}" aria-label="${label}">
+    <div class="mf-ox-pvp-mystery__marks"><span>?</span><span>?</span><span>?</span></div>
+    <em>${label}</em>
+  </div>`;
 }
 
 function syncOriginPvpSearchPane() {
@@ -13400,12 +13407,13 @@ function syncOriginPvpSearchPane() {
   const phase = searching ? "searching" : found ? "found" : "idle";
   if (slots.dataset.phase === phase && phase !== "found") return;
   slots.dataset.phase = phase;
+  slots.classList.toggle("is-mystery-pane", !found);
   if (found) {
     const team = state.pvpOpponentTeam || [];
     slots.innerHTML = [0, 1, 2].map((i) => originPvpFilledSlotHtml(team[i])).join("");
     return;
   }
-  slots.innerHTML = [0, 1, 2].map(() => originPvpMysterySlotHtml(searching)).join("");
+  slots.innerHTML = originPvpMysteryClusterHtml(searching);
 }
 
 function schedulePvpLoadAfterFound(delayMs = 1800) {
@@ -13433,9 +13441,7 @@ function syncOriginPvpShell() {
       .map((i) => {
         const tid = squad[i];
         if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
-        const art = catHeroThumb(tid) || catHeroArt(tid) || "";
-        const name = CAT_SHEET_NAMES[tid] || tid;
-        return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}"/>` : ""}<em>${name}</em></div>`;
+        return originPvpFilledSlotHtml(tid);
       })
       .join("");
   }
