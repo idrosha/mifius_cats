@@ -19970,10 +19970,7 @@ function renderPvpFight() {
     activeSide: diff.active | 0,
   });
   const root = $("viewPvpFight");
-  const allyTitle = root?.querySelector(".pv-side.is-ally h2");
-  const foeTitle = root?.querySelector(".pv-side.is-enemy h2");
-  if (allyTitle) allyTitle.textContent = `Отряд «${pvpActiveSquadName()}»`;
-  if (foeTitle) foeTitle.textContent = state.pvpOpponentName || "Свора гладиаторов";
+  // Squad nameplates removed from live PvP sides (Origin fight chrome).
   // D-034: allies L→R = тыл · центр · авангард (tank right, nearest VS). Sim lanes stay 0=front…2=rear.
   // Enemies face left: L→R = авангард · центр · тыл — same as renderPracticeFight.
   // Live seat1: own units are sim side 1 — still paint left as allies (D-061).
