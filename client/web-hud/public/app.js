@@ -545,9 +545,9 @@ const BARN_MATS_SEED = [
   { id: "tool_axe", name: "Топор", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Лесопилка · износ ~7д.", iconSrc: "/barn-icons/tool-axe.png", durability: 7, durabilityMax: 7 },
   { id: "tool_pick", name: "Кирка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рудник / карьер · износ ~7д.", iconSrc: "/barn-icons/tool-pick.png", durability: 7, durabilityMax: 7 },
   { id: "tool_rod", name: "Удочка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рыбная заводя (+ наживка).", iconSrc: "/barn-icons/tool-rod.png", durability: 7, durabilityMax: 7 },
-  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "PvE/PvP: восстановить HP союзнику. Зелёная баночка.", iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "PvE/PvP: +1 энергия (AP) на ход. Золотая баночка.", iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "PvE/PvP: снять 1 дебафф с союзника. Голубая баночка.", iconSrc: "/barn-icons/potion-cleanse.png" },
+  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.png" },
+  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png" },
+  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png" },
   { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png" },
   { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/kb-v3/items/item-1.webp" },
   { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
@@ -19783,12 +19783,14 @@ function pvpUnitCard(u, foe, cleansedIds = []) {
 /** Battle loadout cap — FULL-SPEC §3.4 / §2.5: ≤1 per potionId into a fight (inventory may hold more). */
 const BATTLE_POTION_LOADOUT_CAP = 1;
 
+/** Soft-launch tray potions (D-080) until battle sim ActionPotion is live. */
+const FIGHT_POTION_HEAL_PCT = 0.3;
 const PVP_FIGHT_POT_META = {
   heal: {
     potionId: "potion_heal",
     matId: "potion_heal",
     name: "Зелье жизни",
-    fx: "Восстановление HP (stub)",
+    fx: "Лечит котика с наименьшим HP на 30% max HP",
     qtyIds: ["pvPotHealQty", "pfPotHealQty"],
     btnIds: ["pvPotHeal", "pfPotHeal"],
   },
@@ -19796,7 +19798,7 @@ const PVP_FIGHT_POT_META = {
     potionId: "potion_energy",
     matId: "potion_energy",
     name: "Эликсир энергии",
-    fx: "+1 энергия (AP)",
+    fx: "+1 энергия (доп. удар)",
     qtyIds: ["pvPotEnergyQty", "pfPotEnergyQty"],
     btnIds: ["pvPotEnergy", "pfPotEnergy"],
   },
@@ -19804,7 +19806,7 @@ const PVP_FIGHT_POT_META = {
     potionId: "potion_cleanse",
     matId: "potion_cleanse",
     name: "Отвар очищения",
-    fx: "Снять 1 дебафф",
+    fx: "Снимает 1 дебафф со случайного союзника",
     qtyIds: ["pvPotCleanseQty", "pfPotCleanseQty"],
     btnIds: ["pvPotCleanse", "pfPotCleanse"],
   },
@@ -20070,6 +20072,118 @@ async function runPvpAutoBattleStep() {
   if (state.pvpAutoBattle) queuePvpAutoBattleStep();
 }
 
+function fightPotionMySide(diff = state.battle) {
+  return pvpMySeat() | 0;
+}
+
+function fightPotionAliveAllies(diff = state.battle) {
+  const side = fightPotionMySide(diff);
+  return (diff?.units || []).filter((u) => (u.side | 0) === side && u.alive && (u.hp | 0) > 0);
+}
+
+function unitDebuffEntries(u) {
+  return (u?.statuses || []).filter((s) => {
+    const id = s?.id;
+    if (!id || id === "shield") return false;
+    return statusMetaFor(id).kind === "debuff";
+  });
+}
+
+function refreshHandPlayableAfterEnergy(diff) {
+  const seat = fightPotionMySide(diff);
+  const energy =
+    seat === 0 ? Number(diff.p1?.energy) || 0 : Number(diff.p2?.energy) || 0;
+  const stunned = new Set(
+    (diff.units || [])
+      .filter(
+        (u) =>
+          (u.side | 0) === seat &&
+          u.alive &&
+          (u.statuses || []).some((s) => s.id === "stun" || s.id === "sleep"),
+      )
+      .map((u) => u.id),
+  );
+  for (const c of diff.hand || []) {
+    const cost = Number(c.cost) || 0;
+    const blocked = stunned.has(c.unitId);
+    c.playable = !blocked && cost <= energy && !diff.result && (diff.active | 0) === seat;
+  }
+}
+
+/** D-080 · local potion resolve while sim ActionPotion is Phase-1 rejected. */
+function applyFightPotionEffect(slotKey) {
+  const diff = state.battle;
+  if (!diff) return { ok: false, msg: "Нет боя" };
+  const allies = fightPotionAliveAllies(diff);
+  if (!allies.length) return { ok: false, msg: "Нет живых котиков" };
+  const events = [];
+  if (slotKey === "heal") {
+    // Absolute lowest current HP (same idea as §3.4 lowest_hp).
+    let target = allies[0];
+    for (const u of allies) {
+      if ((u.hp | 0) < (target.hp | 0)) target = u;
+      else if ((u.hp | 0) === (target.hp | 0) && (u.lane | 0) < (target.lane | 0)) target = u;
+    }
+    if ((target.hp | 0) >= (target.maxHp | 0)) {
+      return { ok: false, msg: "Все котики уже полные HP" };
+    }
+    const amount = Math.max(1, Math.round((Number(target.maxHp) || 0) * FIGHT_POTION_HEAL_PCT));
+    const before = target.hp | 0;
+    target.hp = Math.min(target.maxHp | 0, before + amount);
+    const healed = (target.hp | 0) - before;
+    events.push({ kind: "heal", targetId: target.id, amount: healed });
+    const who =
+      catSheetName({ templateId: unitTemplateId(target), catId: target.id }) ||
+      target.name ||
+      "Котик";
+    return {
+      ok: true,
+      events,
+      msg: `${who} +${healed} HP`,
+    };
+  }
+  if (slotKey === "energy") {
+    const seat = fightPotionMySide(diff);
+    const bag = seat === 0 ? (diff.p1 ||= { energy: 0 }) : (diff.p2 ||= { energy: 0 });
+    bag.energy = (Number(bag.energy) || 0) + 1;
+    refreshHandPlayableAfterEnergy(diff);
+    return { ok: true, events, msg: "+1 энергия · можно доп. удар" };
+  }
+  if (slotKey === "cleanse") {
+    const candidates = allies.filter((u) => unitDebuffEntries(u).length > 0);
+    if (!candidates.length) {
+      return { ok: false, msg: "Нет дебаффов на отряде" };
+    }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const debuffs = unitDebuffEntries(pick);
+    const cleared = debuffs[0];
+    let removed = false;
+    pick.statuses = (pick.statuses || []).filter((s) => {
+      if (!removed && s === cleared) {
+        removed = true;
+        return false;
+      }
+      return true;
+    });
+    events.push({
+      kind: "status",
+      statusOp: "clear",
+      targetId: pick.id,
+      status: cleared.id,
+    });
+    const who =
+      catSheetName({ templateId: unitTemplateId(pick), catId: pick.id }) ||
+      pick.name ||
+      "Котик";
+    return {
+      ok: true,
+      events,
+      msg: `${who}: −${statusMetaFor(cleared.id).label || cleared.id}`,
+    };
+  }
+  return { ok: false, msg: "Неизвестная баночка" };
+}
+
 async function usePvpFightPotion(slotKey) {
   const meta = PVP_FIGHT_POT_META[slotKey];
   if (!meta || !state.battle || state.battle.result) return;
@@ -20077,6 +20191,7 @@ async function usePvpFightPotion(slotKey) {
     (state.battle.active | 0) !== pvpMySeat() ||
     state.actionBusy ||
     state.oppThrowPlaying ||
+    state.turnCommitPlaying ||
     state.pvpAutoBattle
   ) {
     return;
@@ -20087,19 +20202,30 @@ async function usePvpFightPotion(slotKey) {
     toast(state.locale === "ru" ? "Баночка пуста" : "Potion empty");
     return;
   }
-  // Phase 1 sim rejects ActionPotion — apply local tray smoke so the HUD tray works.
-  if (meta.matId && !barnMatSpend(meta.matId, 1)) {
-    toast(state.locale === "ru" ? "Нет баночки на складе" : "No potion in warehouse");
+  const applied = applyFightPotionEffect(slotKey);
+  if (!applied.ok) {
+    toast(applied.msg || "Нельзя");
     return;
   }
+  // Inventory sync best-effort — fight tray already capped ≤1/id (D-052).
+  if (meta.matId) barnMatSpend(meta.matId, 1);
   state.pvpFightPots[slotKey] = qty - 1;
+  const diff = state.battle;
+  diff.seq = (Number(diff.seq) || 0) + 1;
+  diff.events = applied.events || [];
   renderPvpFightPots(true);
   toast(
     state.locale === "ru"
-      ? `${meta.name}: ${meta.fx}`
-      : `${meta.name}: ${meta.fx}`,
+      ? `${meta.name}: ${applied.msg}`
+      : `${meta.name}: ${applied.msg}`,
   );
-  log(`pvp potion ${slotKey} → ${state.pvpFightPots[slotKey]} left (HUD stub)`, "pvp");
+  log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${applied.msg}`, "pvp");
+  const fxKey = `${diff.battleId || ""}:${diff.seq}`;
+  renderAll();
+  if (diff.events.length) {
+    state.lastBattleFxKey = fxKey;
+    playCombatEvents(diff);
+  }
 }
 
 function leavePvpFight() {
@@ -25931,6 +26057,30 @@ async function main() {
     );
     return { ok: true, id: u.id, label: unitFatalityLabel(u), dom: fat?.textContent || null };
   };
+  /** QA: prep potion smoke — hurt ally / add stun / refill tray (D-080). */
+  window.mythfelDebugPrepPotions = ({ hp = 10, stun = true } = {}) => {
+    const diff = state.battle;
+    if (!diff) return { ok: false, reason: "no battle" };
+    const allies = fightPotionAliveAllies(diff);
+    if (!allies.length) return { ok: false, reason: "no allies" };
+    const hurt = allies[0];
+    hurt.hp = Math.max(1, Math.min(hp, (hurt.maxHp | 0) - 1));
+    if (stun && allies[1]) {
+      allies[1].statuses = [...(allies[1].statuses || []), { id: "stun", stacks: 1, duration: 1 }];
+    }
+    state.pvpFightPots = { heal: 1, energy: 1, cleanse: 1 };
+    renderPvpFightPots(true);
+    if (state.battleMode === "practice" || state.battleMode === "pve") renderPracticeFight();
+    else if (state.battleMode === "pvp") renderPvpFight();
+    return {
+      ok: true,
+      hurtId: hurt.id,
+      hurtHp: hurt.hp,
+      maxHp: hurt.maxHp,
+      stunned: allies[1]?.id || null,
+    };
+  };
+  window.mythfelDebugUsePotion = (slotKey) => usePvpFightPotion(slotKey);
   bindBattleFxGestureUnlock();
   syncOrientGate();
   window.addEventListener("orientationchange", syncOrientGate);

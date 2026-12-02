@@ -18189,3 +18189,179 @@ html.mf-origin-mobile #viewPvpFight .pv-end-sub {
   font-size: 0.55rem !important;
   color: rgba(58, 39, 18, 0.78) !important;
 }
+
+/* ==========================================================================
+ * Cartoon fight act panel (practice / PvE / PvP / raid) — Origin candy chrome
+ * ========================================================================== */
+.pv-act,
+.pf-cmd.pv-act,
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act,
+html.mf-origin-mobile #viewPracticeFight .pf-cmd,
+html.mf-origin-mobile #viewPvpFight .pv-act {
+  background: linear-gradient(180deg, #fff8e8 0%, #f3e0b8 55%, #e8c98a 100%) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1.05rem !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    0 8px 16px rgba(80, 48, 16, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+  padding: 0.28rem !important;
+  gap: 0.28rem !important;
+  backdrop-filter: none !important;
+}
+.pv-ap,
+html.mf-in-live-fight #viewPracticeFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-origin-mobile #viewPracticeFight .pv-ap,
+html.mf-origin-mobile #viewPvpFight .pv-ap {
+  background: linear-gradient(180deg, #fffdf6, #ffe7b0) !important;
+  border: 2px solid #2f6fd6 !important;
+  border-radius: 0.85rem !important;
+  box-shadow: 0 2px 0 #1d4f9a, inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  color: #1a2740 !important;
+  gap: 0.2rem !important;
+  padding: 0.28rem 0.35rem !important;
+}
+.pv-ap-label,
+html.mf-in-live-fight .pv-ap-label,
+html.mf-origin-mobile .pv-ap-label {
+  color: #2f6fd6 !important;
+  font-family: Rubik, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  font-size: 0.58rem !important;
+}
+.pv-ap-num b,
+html.mf-in-live-fight .pv-ap-num b,
+html.mf-origin-mobile .pv-ap-num b {
+  color: #e67e22 !important;
+  font-size: 1.15rem !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.pv-ap-num em,
+html.mf-in-live-fight .pv-ap-num em,
+html.mf-origin-mobile .pv-ap-num em {
+  color: #7a5a2e !important;
+}
+.pv-ap-pips i {
+  border: 2px solid #c9954a !important;
+  background: #fffaf0 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  width: 0.72rem !important;
+  height: 0.72rem !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.pv-ap-pips i.is-on {
+  background: linear-gradient(180deg, #ffd45a, #e67e22) !important;
+  border-color: #a65f12 !important;
+  box-shadow: 0 0 6px rgba(230, 126, 34, 0.55) !important;
+  color: transparent !important;
+}
+.pv-end,
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end,
+html.mf-origin-mobile #viewPracticeFight .pv-end,
+html.mf-origin-mobile #viewPvpFight .pv-end,
+html.mf-in-live-fight #viewPracticeFight #pfEndTurn,
+html.mf-origin-mobile #viewPracticeFight #pfEndTurn {
+  border: 3px solid #c9954a !important;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd45a 35%, #f0a12a 70%, #e67e22 100%) !important;
+  color: #3a2712 !important;
+  border-radius: 0.95rem !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 12px rgba(166, 95, 18, 0.25) !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55) !important;
+}
+.pv-end-label {
+  font-family: Rubik, Cinzel, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.03em !important;
+}
+.pv-auto,
+html.mf-in-live-fight #viewPracticeFight .pv-auto,
+html.mf-in-live-fight #viewPvpFight .pv-auto,
+html.mf-origin-mobile #viewPracticeFight .pv-auto,
+html.mf-origin-mobile #viewPvpFight .pv-auto {
+  background: linear-gradient(180deg, #fffdf6, #f3e6c8) !important;
+  border: 2px solid #d7a35a !important;
+  border-radius: 0.85rem !important;
+  color: #3a2712 !important;
+  box-shadow: 0 2px 0 #a65f12, inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  font-family: Rubik, sans-serif !important;
+  font-weight: 800 !important;
+}
+.pv-auto-left .material-symbols-outlined,
+.pv-auto-right em {
+  color: #7a5a2e !important;
+}
+.pv-auto-track {
+  background: #e8d7b0 !important;
+  border: 2px solid #c9954a !important;
+}
+.pv-auto-knob {
+  background: #fffaf0 !important;
+  box-shadow: 0 1px 2px rgba(80, 48, 16, 0.35);
+}
+.pv-auto.is-on {
+  background: linear-gradient(180deg, #e8ffe8, #b8efb8) !important;
+  border-color: #3d8f4a !important;
+  color: #1a4a22 !important;
+  box-shadow: 0 2px 0 #2f6a38, inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+.pv-auto.is-on .pv-auto-left .material-symbols-outlined,
+.pv-auto.is-on .pv-auto-right em {
+  color: #2f6a38 !important;
+}
+.pv-auto.is-on .pv-auto-track {
+  background: linear-gradient(180deg, #89d98c, #3d8f4a) !important;
+  border-color: #2f6a38 !important;
+}
+.pv-auto.is-on .pv-auto-knob {
+  background: #fff !important;
+}
+.pv-pot,
+html.mf-in-live-fight .pv-pot,
+html.mf-origin-mobile .pv-pot {
+  border-radius: 0.85rem !important;
+  border: 2px solid #d7a35a !important;
+  background: linear-gradient(180deg, #fffdf6, #f6e7c2) !important;
+  box-shadow: 0 2px 0 #a65f12, inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  min-height: 1.7rem !important;
+}
+.pv-pot img {
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8)) drop-shadow(0 2px 3px rgba(80, 48, 16, 0.35)) !important;
+}
+.pv-pot-qty {
+  top: -0.4rem !important;
+  right: -0.3rem !important;
+  min-width: 1.05rem !important;
+  height: 1.05rem !important;
+  line-height: 1.05rem !important;
+  border: 2px solid #fffaf0 !important;
+  font-size: 0.62rem !important;
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.25) !important;
+}
+.pv-pot.is-heal {
+  border-color: #3d8f4a !important;
+  background: linear-gradient(180deg, #f0fff0, #c8efc8) !important;
+}
+.pv-pot.is-energy {
+  border-color: #e67e22 !important;
+  background: linear-gradient(180deg, #fff8e0, #ffd45a) !important;
+}
+.pv-pot.is-cleanse {
+  border-color: #2f6fd6 !important;
+  background: linear-gradient(180deg, #f0f8ff, #b8dcff) !important;
+}
+.pv-pot.is-empty,
+.pv-pot:disabled {
+  filter: grayscale(0.55) brightness(0.92);
+  opacity: 0.55 !important;
+}

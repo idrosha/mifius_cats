@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-080 · 2026-12-02 · Soft-launch fight potions · heal / cleanse / +AP
+
+- **Status:** Accepted
+- **Area:** battle | hud
+- **SSOT:** docs/FULL-SPEC.md §3.4 · §10
+- **Owner:** Andrew · web-hud
+- **Patches:** `usePvpFightPotion` local resolve; cartoon `.pv-act` chrome; FULL-SPEC §3.4/§10
+
+### Context
+Fight act panel still looked like old dark Stitch chrome. Tray potions only decremented qty + toast — sim rejects `ActionPotion` («Phase 1 slice»). Andrew locked SL effects: green = 30% max HP to lowest-HP ally; blue = clear 1 debuff on random debuffed ally; yellow = +1 AP.
+
+### Decision
+1. Cartoon cream/amber act column shared by practice / PvE / PvP / raid (`.pv-act`).
+2. Soft-launch: apply potion effects on `state.battle` locally (heal/cleanse/energy) with FX events; warehouse spend best-effort; ≤1/id loadout unchanged (D-052).
+3. When battle-sim implements `ActionPotion`, HUD should switch to SubmitAction and drop local mutate.
+
+### Consequences
+Client is temporary SoT for potion outcomes until sim lands. Cleanse with no debuffs does not consume the bottle.
+
 ## D-079 · 2026-12-02 · Compact Origin victory (all modes)
 
 - **Status:** Accepted

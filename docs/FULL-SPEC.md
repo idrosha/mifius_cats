@@ -214,6 +214,7 @@ Unused energy не переносится. Unused cards не переносят�
   - Taunt duration: карты танка должны давать **duration ≥ 2** — тик в конце хода кастера иначе снимает duration=1 до хода врага.
   - **UX атаки в тыл (LOCKED):** когда дроп/добор даёт карту с доступом к дальним/тыловым врагам (`targetRule: backline`, тег `backline` / тыл / rear / support targeting — лучники, маги, ассасины с прыжком/ударом и т.п.), игрок **обязан вытянуть карту из руки и навести её на выбранного героя**; без вытягивания и прицела карта в тыл не играет. Обычные `nearest` удары бьют фронт; строй prefs: танк → боец → стрелок → саппорт. Player wiki: `docs/game-wiki.md` §4.1.
 - **Potions (LOCKED):** loadout pre-match — **≤1 штуки каждого `potionId` в один бой** (хил / энергия / очищение и любой другой battle potion). Склад может хранить больше; в бой берут не больше 1/id. HUD-tray и Create* обязаны капить loadout (`D-052`).
+- **Battle potion effects (LOCKED `D-080`, soft-launch tray):** зелёная жизнь — лечит союзника с **наименьшим текущим HP** на **30% max HP** (ceil/round ≥1); синяя очищение — снимает **1 дебафф** со **случайного** живого союзника, у которого есть дебафф (если ни у кого нет — расход не тратится); жёлтая энергия — **+1 AP** текущему ходу (доп. удар). Пока `ActionPotion` в battle-sim Phase-1 rejected — soft-launch HUD применяет эффекты локально; сервер остаётся SoT после включения sim.
 
 ### §3.5 Статусы MVP
 `ruffle`, `claw_mode`, `mint`, `taunt`, `stealth`, `bleed`, `poison`, `sleep`, `stun`, `weak`, `vuln`, `fragile`, `cleanser`.
@@ -489,14 +490,14 @@ Assets/
 
 | potionId | RU (name_key) |
 |---|---|
-| `potion_life` | Зелье жизни |
+| `potion_life` / HUD `potion_heal` | Зелье жизни |
 | `potion_stone_skin` | Зелье Каменной Шкуры |
 | `potion_spark_claw` | Эликсир Искрящих Когтей |
 | `potion_nine_lives` | Настой Девяти Жизней |
 | `potion_cleanse` | Отвар Очищения |
 | `potion_mint` | Мятный боевой отвар |
 
-Числа эффектов — LiveOps / potion JSON (не хардкод клиента).
+**SL tray trio (D-080):** жизнь / энергия (`potion_energy`) / очищение — эффекты §3.4. Остальные числа каталога — LiveOps / potion JSON.
 
 ---
 
