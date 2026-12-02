@@ -10302,11 +10302,11 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel20"],
   },
   wolves: {
-    // D-076b: prefer solid unique plates (faceleft 512² packs were moth-eaten duplicates).
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel20"],
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout.webp?v=cel20"],
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel20"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel20"],
+    // D-076b + Mythfel cel redraw (dark charcoal, ice gear only — readable on snow).
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel22"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel22"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel22"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22"],
   },
   red_dogs: {
     // Ch3: unique faceleft plates (non-faceleft 512² pack was one shared moth-eaten file).
@@ -12529,19 +12529,21 @@ function ensureOriginPracticeShell() {
     "viewPractice",
     "mfOriginPractice",
     `
-    <div class="mf-ox-world">
+    <div class="mf-ox-world mf-ox-world--practice">
       <header class="mf-ox-banner"><strong>Практика</strong><span id="mfOxPracFill">0 / 3</span></header>
-      <section class="mf-ox-panel mf-ox-vs">
-        <div id="mfOxPracAllies" class="mf-ox-vs__side"></div>
+      <section class="mf-ox-panel mf-ox-vs mf-ox-vs--row">
+        <div id="mfOxPracAllies" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
         <div class="mf-ox-vs__mid"><b>VS</b><em>3v3</em></div>
-        <div id="mfOxPracFoes" class="mf-ox-vs__side"></div>
+        <div id="mfOxPracFoes" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
       </section>
-      <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPracStart">Начать бой</button>
-      <section class="mf-ox-panel">
+      <section class="mf-ox-panel mf-ox-panel--roster">
         <div class="mf-ox-panel__head"><span>Котики</span><span>18 · тап = в отряд</span></div>
         <div id="mfOxPracRoster" class="mf-ox-roster"></div>
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" data-ox-prac="autopick">Авто · танк+боец+саппорт</button>
       </section>
+      <div class="mf-ox-cta-row">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-prac="autopick">Автоподбор</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPracStart">Начать бой</button>
+      </div>
     </div>`,
   );
   if (shell && shell.dataset.bound !== "1") {
@@ -12559,7 +12561,7 @@ function ensureOriginPracticeShell() {
       if (ev.target.closest('[data-ox-prac="autopick"]')) {
         state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
         syncOriginPracticeShell();
-        toast("Авто · Барсик · Рыжик · Мурка");
+        toast("Автоподбор · Барсик · Рыжик · Мурка");
         return;
       }
       const ally = ev.target.closest("#mfOxPracAllies [data-ox-prac-slot]");
@@ -12781,17 +12783,17 @@ function ensureOriginBattlesShell() {
       <header class="mf-ox-banner"><strong>Бои</strong><span>MVP · 3 режима</span></header>
       <div class="mf-ox-modes" id="mfOxModes">
         <button type="button" class="mf-ox-mode" data-ox-mode="practice">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel4" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/practice.webp?v=cel21" decoding="async"/>
           <strong>Практика</strong>
           <em>3 манекена · без энергии</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel4" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel21" decoding="async"/>
           <strong>Mythmir PvE</strong>
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel4" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel21" decoding="async"/>
           <strong>PvP</strong>
           <em>Арена 3v3 · ranked / unranked</em>
         </button>
@@ -12861,12 +12863,12 @@ function ensureOriginHubShell() {
       </section>
       <div class="mf-ox-hub-portals">
         <button type="button" class="mf-ox-mode" data-ox-hub="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel4" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel21" decoding="async"/>
           <strong>PvP Арена</strong>
           <em>Ranked · unranked · дружеский</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-hub="pve">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel4" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pve.webp?v=cel21" decoding="async"/>
           <strong>Mythmir PvE</strong>
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
@@ -12963,8 +12965,21 @@ function syncOriginPveShell() {
   state.pveChapter = ch;
   const chapters = $("mfOxPveChapters");
   if (chapters) {
+    const chapterBossArt = {
+      1: "/stitch-assets/monsters/battle/tank-d.webp?v=cel21",
+      2: "/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22",
+      3: "/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel20",
+      4: "/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel20",
+      5: "/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel20",
+    };
     chapters.innerHTML = [1, 2, 3, 4, 5]
-      .map((n) => `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}" data-ox-pve-ch="${n}"><strong>${n}</strong><em>глава</em></button>`)
+      .map((n) => {
+        const boss = chapterBossArt[n] || "";
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}" data-ox-pve-ch="${n}" title="${(pveChapterData(n).title || ("Глава "+n))}">
+          <span class="mf-ox-chapter__num"><strong>${n}</strong><em>глава</em></span>
+          ${boss ? `<img class="mf-ox-chapter__boss" alt="" src="${boss}" decoding="async"/>` : ""}
+        </button>`;
+      })
       .join("");
   }
   const label = $("mfOxPveChapterLabel");
@@ -12979,19 +12994,26 @@ function syncOriginPveShell() {
     state.selectedStageId = stages[0].id;
   }
   if (nodes) {
-    const nodeArt = {
-      f1: "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp",
-      f2: "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp",
-      f3: "/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp",
-    };
+    const stageKey = ["entrance", "tunnel", "boss"];
+    const data = pveChapterData(ch);
     nodes.innerHTML = stages
       .map((s, i) => {
         const on = state.selectedStageId === s.id;
-        const key = i === 2 ? "f3" : i === 1 ? "f2" : "f1";
-        const art = nodeArt[key];
-        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}" data-ox-pve-node="${s.id}">
-          ${art ? `<img class="mf-ox-node__art" alt="" src="${art}" decoding="async"/>` : ""}
+        const sk = stageKey[i] || "entrance";
+        const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp`;
+        const bossArt =
+          i === 2
+            ? ({
+                1: "/stitch-assets/monsters/battle/tank-d.webp?v=cel21",
+                2: "/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel22",
+                3: "/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel20",
+                4: "/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel20",
+                5: "/stitch-assets/monsters/battle/ghost-pitboss-cutout.webp?v=cel20",
+              }[ch] || "")
+            : "";
+        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 ? " is-boss" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
           <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
+          ${bossArt ? `<img class="mf-ox-node__art" alt="" src="${bossArt}" decoding="async"/>` : `<span class="mf-ox-node__badge">${i + 1}</span>`}
         </button>`;
       })
       .join("");
@@ -13009,18 +13031,22 @@ function ensureOriginPvpShell() {
     "viewPvp",
     "mfOriginPvp",
     `
-    <div class="mf-ox-world">
-      <header class="mf-ox-banner"><strong>PvP Арена</strong><span>3v3 · кросс-плей</span></header>
-      <div id="mfOxPvpModes" class="mf-ox-arena-modes">
-        <button type="button" class="mf-ox-mode" data-ox-pvp-mode="ranked"><strong>Ranked</strong><em>MMR</em></button>
-        <button type="button" class="mf-ox-mode" data-ox-pvp-mode="unranked"><strong>Unranked</strong><em>без рейтинга</em></button>
-        <button type="button" class="mf-ox-mode" data-ox-pvp-mode="friendly"><strong>Дружеский</strong><em>код комнаты</em></button>
+    <div class="mf-ox-world mf-ox-world--pvp">
+      <div class="mf-ox-pvp-hero" aria-hidden="true">
+        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/fight-arenas/pvp.webp?v=ox2" decoding="async"/>
+        <div class="mf-ox-pvp-hero__shade"></div>
+        <div class="mf-ox-pvp-hero__copy"><strong>PvP Арена</strong><em>3v3 · кросс-плей</em></div>
       </div>
-      <section class="mf-ox-panel">
+      <div id="mfOxPvpModes" class="mf-ox-arena-modes">
+        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="ranked"><strong>Ranked</strong><em>MMR</em></button>
+        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="unranked"><strong>Unranked</strong><em>без рейтинга</em></button>
+        <button type="button" class="mf-ox-chip" data-ox-pvp-mode="friendly"><strong>Дружеский</strong><em>код комнаты</em></button>
+      </div>
+      <section class="mf-ox-panel mf-ox-panel--pvp-squad">
         <div class="mf-ox-panel__head"><span>Отряд</span><span id="mfOxPvpFill">0 / 3</span></div>
-        <div id="mfOxPvpSlots" class="mf-ox-slots"></div>
+        <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
       </section>
-      <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPvpSearch">Искать бой</button>
+      <button type="button" class="mf-ox-btn mf-ox-btn--wide mf-ox-btn--pvp" id="mfOxPvpSearch">Искать бой</button>
     </div>`,
   );
   if (shell && shell.dataset.bound !== "1") {
