@@ -16460,8 +16460,8 @@ html.mf-origin-mobile #viewVictoryHall .mf-vic,
 html.mf-origin-mobile #viewPvpVictory .mf-vic {
   display: grid !important;
   grid-template-columns: 1fr !important;
-  grid-template-rows: auto minmax(0, 1fr) auto !important;
-  align-content: stretch !important;
+  grid-template-rows: auto auto auto !important;
+  align-content: center !important;
   justify-items: stretch !important;
   width: 100% !important;
   max-width: none !important;
@@ -16469,6 +16469,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic {
   margin: 0 !important;
   padding: 0.35rem 0.45rem 0.4rem !important;
   box-sizing: border-box !important;
+  gap: 0.35rem !important;
 }
 
 html.mf-origin-mobile #viewPveVictory .mf-vic__head,
@@ -16536,7 +16537,7 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
 html.mf-origin-mobile #viewPveVictory .mf-vic-card,
 html.mf-origin-mobile #viewVictoryHall .mf-vic-card,
 html.mf-origin-mobile #viewPvpVictory .mf-vic-card {
-  height: 100% !important;
-  min-height: 5.6rem !important;
+  height: auto !important;
+  min-height: 5.4rem !important;
   align-content: center !important;
 }
