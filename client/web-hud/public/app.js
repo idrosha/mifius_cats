@@ -13145,7 +13145,7 @@ function syncOriginBattlesShell() {
 }
 
 /** Main hub via «Хранитель» — 2×3 equal tiles (news + portals) (D-073). */
-const ORIGIN_HUB_V = "8";
+const ORIGIN_HUB_V = "9";
 const ORIGIN_HUB_TILES = [
   {
     id: "battles",
@@ -13163,7 +13163,7 @@ const ORIGIN_HUB_TILES = [
     id: "pass",
     title: "Автобой",
     body: "Бонус за боевой пасс",
-    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel2",
+    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
   },
   {
     id: "pvp",
@@ -13181,7 +13181,7 @@ const ORIGIN_HUB_TILES = [
     id: "pass",
     title: "Боевой пасс",
     body: "Магазин · купить elite",
-    art: "/stitch-assets/mode-banners/pass.webp?v=cel6",
+    art: "/stitch-assets/mode-banners/pass.webp?v=cel7",
   },
 ];
 
