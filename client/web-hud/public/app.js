@@ -12195,8 +12195,8 @@ function syncAxieHomeShell(cat) {
   const shell = ensureAxieHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
-  // Lobby: full-body plate (catHeroArt). Battle cutouts crop heads in the stage.
-  const art = catHeroArt(cat.templateId) || catHeroBattleArt(cat.templateId);
+  // Origin home stage: transparent battle cutout (no baked plate / black square).
+  const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
   const el = CAT_ELEMENT_RU[cat.element || m.element] || cat.element || m.element || "—";

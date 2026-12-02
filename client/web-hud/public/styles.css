@@ -1381,23 +1381,26 @@ body.mythfel-login .mythfel-settings-btn {
   object-fit: contain;
   object-position: center bottom;
 }
-/* Origin home stage: facing wrap must keep full-body contain (not 100%×100% cover crop). */
+/* Origin home stage: facing wrap must keep full-body contain (not 100%×100% cover crop).
+ * Parent needs a definite height — height:auto + max-height:% on img overflows thumbs (Andrew). */
 .mf-ax-home__stage > .mf-sprite-face:has(#mfAxHomeArt),
 .mf-ax-home__stage > .mf-sprite-face {
   width: auto;
-  height: auto;
+  height: 100%; /* stage padding-bottom clears nameplate */
   max-width: 72%;
-  max-height: calc(100% - 3.1rem); /* clear absolute nameplate */
-  margin-bottom: 2.9rem;
+  max-height: 100%;
+  margin-bottom: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  align-self: flex-end;
+  align-self: stretch;
+  overflow: hidden;
+  background: transparent !important;
 }
 .mf-ax-home__stage > .mf-sprite-face > #mfAxHomeArt,
 .mf-ax-home__stage > .mf-sprite-face > .mf-ax-home__art {
   width: auto !important;
-  height: auto !important;
+  height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
@@ -12149,9 +12152,10 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   min-height: 0;
   height: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 0.15rem 0.25rem 0.35rem;
+  padding: 0.15rem 0.25rem 3.35rem; /* room for absolute nameplate */
+  overflow: hidden; /* full-body art must not cover thumbs row */
   background:
     radial-gradient(ellipse at 50% 70%, rgba(255, 255, 255, 0.35), transparent 55%),
     linear-gradient(180deg, rgba(143, 211, 240, 0.35) 0%, rgba(183, 228, 166, 0.55) 100%);
@@ -12177,6 +12181,13 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
+}
+/* Beat `.stitch-view img` dark gradient fallback — transparent cutouts need no plate. */
+#viewHome #mfAxHome img,
+#viewHome .mf-ax-home__art,
+#viewHome .mf-ax-thumb img {
+  background: transparent !important;
+  min-height: 0 !important;
 }
 .mf-ax-home__bubbles {
   position: absolute;
@@ -14263,11 +14274,14 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__thumbs {
   flex-wrap: nowrap;
   overflow-x: auto;
   gap: 0.28rem;
+  position: relative;
+  z-index: 4; /* above stage art if anything still overflows */
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage {
   grid-column: 1;
   grid-row: 2 / 4;
   min-height: 0;
+  overflow: hidden;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__parts {
   grid-column: 2;
@@ -14288,12 +14302,13 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__play {
   margin: 0;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__art {
-  max-width: 88%;
+  max-width: 92%;
   max-height: 100%;
 }
 html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
-  max-width: 88%;
+  max-width: 92%;
   max-height: 100%;
+  height: 100%;
 }
 .mf-ax-thumb.is-locked {
   opacity: 0.72;
@@ -14315,14 +14330,16 @@ html.mf-origin-mobile.mf-origin-land .mf-ax-home__stage > .mf-sprite-face {
 .mf-ax-home__banner { display: none !important; } /* name lives on stage nameplate */
 .mf-ax-home__nameplate {
   position: absolute;
-  left: 0.45rem;
-  right: 0.45rem;
-  bottom: 0.35rem;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.4rem;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.05rem;
+  max-width: calc(100% - 1.1rem);
+  box-sizing: border-box;
   padding: 0.28rem 0.65rem;
   border-radius: 999px;
   background: linear-gradient(180deg, #5aa8ff, #2f6fd6);
