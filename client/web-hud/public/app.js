@@ -12801,7 +12801,7 @@ function ensureOriginBattlesShell() {
           <em>Поход 3v3 · узлы Мифмира</em>
         </button>
         <button type="button" class="mf-ox-mode" data-ox-mode="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel23" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
           <strong>PvP</strong>
           <em>Арена 3v3 · ranked / unranked</em>
         </button>
@@ -12871,7 +12871,7 @@ function ensureOriginHubShell() {
       </section>
       <div class="mf-ox-hub-portals">
         <button type="button" class="mf-ox-mode" data-ox-hub="pvp">
-          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel23" decoding="async"/>
+          <img class="mf-ox-mode__art" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
           <strong>PvP Арена</strong>
           <em>Ranked · unranked · дружеский</em>
         </button>
@@ -12971,22 +12971,12 @@ function syncOriginPveShell() {
   if (!shell) return;
   const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
   state.pveChapter = ch;
-  // Same pitboss plates as live fight (MONSTER_BATTLE_BY_FACTION).
-  const chapterBossArt = {
-    1: MONSTER_BATTLE_BY_FACTION.dogs.pitboss[0],
-    2: MONSTER_BATTLE_BY_FACTION.wolves.pitboss[0],
-    3: MONSTER_BATTLE_BY_FACTION.red_dogs.pitboss[0],
-    4: MONSTER_BATTLE_BY_FACTION.zombies.pitboss[0],
-    5: MONSTER_BATTLE_BY_FACTION.ghosts.pitboss[0],
-  };
   const chapters = $("mfOxPveChapters");
   if (chapters) {
     chapters.innerHTML = [1, 2, 3, 4, 5]
       .map((n) => {
-        const boss = chapterBossArt[n] || "";
         return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}" data-ox-pve-ch="${n}" title="${(pveChapterData(n).title || ("Глава "+n))}">
           <span class="mf-ox-chapter__num"><strong>${n}</strong><em>глава</em></span>
-          ${boss ? `<img class="mf-ox-chapter__boss" alt="" src="${boss}" decoding="async"/>` : ""}
         </button>`;
       })
       .join("");
@@ -13010,13 +13000,9 @@ function syncOriginPveShell() {
         const on = state.selectedStageId === s.id;
         const sk = stageKey[i] || "entrance";
         const bg = data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
-        const bossArt =
-          i === 2
-            ? (chapterBossArt[ch] || "")
-            : "";
         return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 ? " is-boss" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
+          <span class="mf-ox-node__badge">${i + 1}</span>
           <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
-          ${bossArt ? `<img class="mf-ox-node__art" alt="" src="${bossArt}" decoding="async"/>` : `<span class="mf-ox-node__badge">${i + 1}</span>`}
         </button>`;
       })
       .join("");
@@ -13028,15 +13014,22 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
+const ORIGIN_PVP_V = "2";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
-  const shell = mountOriginShell(
+  let shell = $("mfOriginPvp");
+  if (shell && shell.dataset.pvpV !== ORIGIN_PVP_V) {
+    shell.remove();
+    shell = null;
+    $("viewPvp")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
     "viewPvp",
     "mfOriginPvp",
     `
     <div class="mf-ox-world mf-ox-world--pvp">
       <div class="mf-ox-pvp-hero" aria-hidden="true">
-        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/fight-arenas/pvp.webp?v=ox2" decoding="async"/>
+        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
         <div class="mf-ox-pvp-hero__shade"></div>
         <div class="mf-ox-pvp-hero__copy"><strong>PvP Арена</strong><em>3v3 · кросс-плей</em></div>
       </div>
@@ -13052,6 +13045,7 @@ function ensureOriginPvpShell() {
       <button type="button" class="mf-ox-btn mf-ox-btn--wide mf-ox-btn--pvp" id="mfOxPvpSearch">Искать бой</button>
     </div>`,
   );
+  if (shell) shell.dataset.pvpV = ORIGIN_PVP_V;
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -16434,10 +16428,8 @@ function victoryHeroCardHtml(card, meta) {
         `<div><span>${s.label}</span><b class="${victoryToneClass(s.tone)}">${s.value}</b></div>`,
     )
     .join("");
-  const face = spriteFaceHtml(
-    `<img alt="${card.name}" class="mf-battle-cutout" src="${card.art}"/>`,
-    { artSrc: card.art, desiredFace: "right" },
-  );
+  // Plain cutout (no spriteFace wrapper) so Origin victory tabs can size full-body art.
+  const face = `<img alt="${card.name}" class="mf-battle-cutout" src="${card.art}" decoding="async"/>`;
   const lane = String(meta?.badge || "")
     .replace(/^СЛОТ:\s*/i, "")
     .split("·")[0]
@@ -17762,7 +17754,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel19";
+const STITCH_ASSET_V = "cel29";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -18546,7 +18538,7 @@ const SCREEN_BG = {
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
   pveVictory: `/stitch-assets/pve-victory/bg.webp?v=${STITCH_ASSET_V}`,
   victoryHall: `/stitch-ref/e608/victory_hall.webp?v=${STITCH_ASSET_V}`,
-  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=ox2`,
+  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=cel29`,
   pvpVictory: `/stitch-assets/pvp-battles/victory-hall.webp?v=${STITCH_ASSET_V}`,
   resultWin: `/stitch-assets/result-win/bg.webp?v=${STITCH_ASSET_V}`,
 };
@@ -20647,7 +20639,7 @@ function pvpRosterEntry(templateId) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel14",
+    art: catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel28",
     bm: hero?.bm || 4500,
   };
 }

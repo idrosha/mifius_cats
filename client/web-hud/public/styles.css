@@ -4561,21 +4561,23 @@ body:has(#viewVictoryHall:not(.hidden)) #app { height: 100dvh !important; max-he
   height: 100% !important;
   max-width: none !important;
   min-height: 0 !important;
-  object-fit: cover !important;
-  object-position: center 18% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
 }
 #viewVictoryHall .vic-squad-btn .material-symbols-outlined {
   font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 20;
 }
 @media (max-width: 900px) {
+  /* Origin mobile keeps 3 narrow full-body tabs; desktop leftover 1-col bust crop removed */
   #viewVictoryHall #vicSlots {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    overflow-y: auto;
-    max-height: 100%;
+    overflow: hidden;
+    max-height: none;
   }
   #viewVictoryHall #vicSlots article {
-    height: 22rem !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin-top: 0 !important;
   }
 }
@@ -14556,31 +14558,59 @@ html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots.mf-ox-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   align-items: stretch;
   align-content: stretch;
+  gap: 0.35rem;
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot {
+  position: relative;
   width: 100%;
   height: 100%;
-  min-height: 0;
-  justify-content: center;
-  padding: 0.45rem 0.35rem;
-  gap: 0.25rem;
+  min-height: 7.5rem;
+  justify-content: flex-end;
+  padding: 0.15rem 0.15rem 1.55rem;
+  gap: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%);
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot img {
-  width: auto;
-  height: clamp(4.5rem, 22vh, 7rem);
-  max-width: 100%;
-  border-radius: 0.65rem;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
   object-fit: contain;
   object-position: center bottom;
   border: 0;
   box-shadow: none;
   background: transparent;
+  transform: scale(1.28);
+  transform-origin: center bottom;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot em,
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+  padding: 0 0.2rem;
+  background: linear-gradient(180deg, transparent, rgba(255, 248, 234, 0.95));
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot em {
-  font-size: 0.78rem;
+  bottom: 0.75rem;
+  font-size: 0.72rem;
 }
 html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot small {
-  font-size: 0.65rem;
+  bottom: 0.1rem;
+  font-size: 0.55rem;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot.is-empty {
+  justify-content: center;
+  padding: 0.45rem;
+}
+html.mf-origin-mobile #mfOriginTeam #mfOxTeamSlots .mf-ox-slot.is-empty em {
+  position: static;
+  background: none;
 }
 html.mf-origin-mobile #mfOriginTeam .mf-ox-team-right .mf-ox-roster {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -15736,7 +15766,7 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-mini img {
   object-fit: contain !important;
   object-position: center bottom !important;
   background: transparent !important;
-  transform: scale(1.28);
+  transform: scale(1.32);
   transform-origin: center bottom;
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-mini--foe img {
@@ -15801,11 +15831,11 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar {
 }
 html.mf-origin-mobile #mfOriginPractice .mf-ox-thumb--avatar img {
   position: absolute !important;
-  inset: 0 !important;
+  inset: 0.12rem 0 0 !important; /* keep crown/ears inside the cell */
   width: 100% !important;
-  height: 100% !important;
+  height: calc(100% - 0.12rem) !important;
   object-fit: cover !important;
-  object-position: center 12% !important;
+  object-position: center top !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -15864,19 +15894,20 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   letter-spacing: 0.03em;
 }
 
-/* PvE chapter tabs: number left, boss avatar right */
+/* PvE chapter tabs: number only (boss thumbs removed) */
 .mf-ox-chapter {
-  flex-direction: row !important;
-  justify-content: space-between !important;
+  flex-direction: column !important;
+  justify-content: center !important;
   align-items: center !important;
-  gap: 0.35rem !important;
-  padding: 0.35rem 0.4rem !important;
-  min-height: 3.4rem !important;
+  gap: 0.1rem !important;
+  padding: 0.4rem 0.35rem !important;
+  min-height: 3.1rem !important;
 }
 .mf-ox-chapter__num {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   line-height: 1.05;
 }
 .mf-ox-chapter__num strong {
@@ -15891,53 +15922,56 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   font-weight: 700;
 }
 .mf-ox-chapter__boss {
-  width: 3.1rem;
-  height: 3.1rem;
-  object-fit: contain;
-  object-position: center bottom;
-  flex: 0 0 auto;
-  background: transparent;
+  display: none !important;
+  width: 0;
+  height: 0;
   image-rendering: auto;
   filter: drop-shadow(0 1px 0 rgba(0,0,0,0.25));
 }
 
-/* PvE nodes: level background plates */
+/* PvE nodes: centered number + level label over BG plate */
 .mf-ox-node {
   position: relative;
   overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+  text-align: center !important;
   background:
-    linear-gradient(90deg, rgba(18, 14, 10, 0.72) 0%, rgba(18, 14, 10, 0.35) 55%, rgba(18, 14, 10, 0.2) 100%),
+    linear-gradient(180deg, rgba(18, 14, 10, 0.55) 0%, rgba(18, 14, 10, 0.45) 100%),
     var(--mf-ox-node-bg, none) center/cover no-repeat !important;
   border-color: rgba(201, 149, 74, 0.75) !important;
   color: #fff8f0 !important;
-  justify-content: space-between !important;
+  padding: 0.55rem 0.4rem !important;
 }
 .mf-ox-node.is-on {
   border-color: #fdba45 !important;
   box-shadow: 0 0 0 2px rgba(253, 186, 69, 0.35) !important;
 }
+.mf-ox-node__txt {
+  align-items: center !important;
+  text-align: center !important;
+  order: 2;
+}
 .mf-ox-node__txt strong {
   color: #fff8f0 !important;
   font-family: Cinzel, Rubik, serif !important;
   text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  font-size: 0.95rem !important;
 }
 .mf-ox-node__txt em {
   color: #d5c4af !important;
   font-family: Rubik, sans-serif !important;
 }
 .mf-ox-node__art {
-  width: 4.6rem !important;
-  height: 4.6rem !important;
-  object-fit: contain !important;
-  object-position: center bottom !important;
-  order: 2;
-  background: transparent !important;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)) !important;
+  display: none !important;
 }
 .mf-ox-node__badge {
-  order: 2;
-  width: 1.8rem;
-  height: 1.8rem;
+  order: 1;
+  width: 2rem;
+  height: 2rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -15947,6 +15981,8 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   font-weight: 900;
   font-family: Rubik, sans-serif;
   flex: 0 0 auto;
+  margin: 0 auto;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.35);
 }
 .mf-ox-node.is-boss .mf-ox-node__txt strong {
   color: #fdba45 !important;
@@ -15955,17 +15991,24 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 /* Axie-like PvP lobby */
 .mf-ox-world--pvp {
   display: grid !important;
-  grid-template-rows: minmax(0, 1.15fr) auto auto auto !important;
-  gap: 0.4rem !important;
+  grid-template-rows: minmax(5.2rem, 0.72fr) auto minmax(0, 1.1fr) auto !important;
+  gap: 0.35rem !important;
   min-height: 0 !important;
 }
 .mf-ox-pvp-hero {
   position: relative;
   border-radius: 1rem;
   overflow: hidden;
-  min-height: 7.5rem;
+  min-height: 5.2rem;
+  max-height: 7.2rem;
   border: 2px solid rgba(201, 149, 74, 0.55);
   box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  z-index: 0;
+}
+.mf-ox-arena-modes {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
 }
 .mf-ox-pvp-hero__bg {
   position: absolute;
@@ -15973,7 +16016,7 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 35%;
 }
 .mf-ox-pvp-hero__shade {
   position: absolute;
@@ -16038,7 +16081,45 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
 }
 .mf-ox-slots--pvp {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  min-height: 0;
+  max-height: 7.2rem;
 }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-panel--pvp-squad {
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  max-height: 6.6rem;
+  justify-content: flex-end;
+  padding: 0.1rem 0.1rem 1.2rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%);
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scale(1.12);
+  transform-origin: center bottom;
+  border: 0;
+  background: transparent;
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em,
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent, rgba(255,248,234,0.95));
+}
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot em { bottom: 0.65rem; }
+html.mf-origin-mobile #mfOriginPvp .mf-ox-slots--pvp .mf-ox-slot small { bottom: 0.05rem; font-size: 0.5rem; }
 .mf-ox-btn--pvp {
   min-height: 2.75rem !important;
   font-family: Cinzel, Rubik, serif !important;
@@ -16095,8 +16176,8 @@ html.mf-origin-mobile #viewPvpVictory.stitch-view:not(.hidden) {
 html.mf-origin-mobile .mf-vic {
   position: relative;
   display: grid !important;
-  grid-template-rows: auto auto auto !important;
-  align-content: center !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-content: stretch !important;
   gap: 0.3rem !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -16148,8 +16229,8 @@ html.mf-origin-mobile .mf-vic__head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.3rem 0.55rem 0.35rem !important;
+  gap: 0.1rem;
+  padding: 0.2rem 0.45rem 0.25rem !important;
   text-align: center;
   flex: 0 0 auto !important;
 }
@@ -16235,25 +16316,32 @@ html.mf-origin-mobile .mf-vic__tab.is-on {
 html.mf-origin-mobile .mf-vic__squad {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 0.3rem !important;
-  align-content: start !important;
+  gap: 0.35rem !important;
+  align-content: stretch !important;
+  align-items: stretch !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 0.3rem !important;
+  padding: 0.25rem 0.15rem !important;
   list-style: none !important;
   overflow: hidden !important;
+  justify-content: center !important;
+  max-width: 22rem !important;
+  width: 100% !important;
+  margin-inline: auto !important;
 }
 html.mf-origin-mobile .mf-vic-card {
   position: relative;
-  display: grid !important;
-  grid-template-columns: 4.4rem minmax(0, 1fr) !important;
-  gap: 0.35rem !important;
-  align-items: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.2rem !important;
+  align-items: stretch !important;
   min-height: 0 !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0.35rem !important;
-  border-radius: 0.55rem !important;
+  height: 100% !important;
+  max-width: 6.6rem !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0.2rem 0.2rem 0.3rem !important;
+  border-radius: 0.65rem !important;
   background: #fffaf0 !important;
   border: 1.5px solid #d7a35a !important;
   box-shadow: none !important;
@@ -16279,12 +16367,13 @@ html.mf-origin-mobile .mf-vic-mvp {
 }
 html.mf-origin-mobile .mf-vic-card__thumb {
   position: relative;
-  width: 4.4rem !important;
-  height: 5.1rem !important;
-  min-height: 5.1rem !important;
-  border-radius: 0.4rem;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 8.5rem !important;
+  border-radius: 0.45rem;
   overflow: hidden;
-  background: rgba(43, 36, 28, 0.06);
+  background: linear-gradient(180deg, #fffaf0 0%, #f0e0c0 100%);
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -16292,15 +16381,19 @@ html.mf-origin-mobile .mf-vic-card__thumb {
 }
 html.mf-origin-mobile .mf-vic-card__thumb img {
   position: absolute !important;
-  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0.95rem !important;
   width: 100% !important;
-  height: 100% !important;
+  height: calc(100% - 0.95rem) !important;
+  max-height: none !important;
   object-fit: contain !important;
   object-position: center bottom !important;
   margin: 0 !important;
-  max-width: none !important;
   min-height: 0 !important;
   filter: none !important;
+  transform: none;
 }
 html.mf-origin-mobile .mf-vic-card__thumb b {
   position: relative;
@@ -16318,11 +16411,18 @@ html.mf-origin-mobile .mf-vic-card__thumb b {
   text-overflow: ellipsis;
 }
 html.mf-origin-mobile .mf-vic-card__body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  /* Art-first victory tabs: stats condensed into nameplate; full-body cutout gets the height */
+  display: none !important;
 }
+html.mf-origin-mobile .mf-vic-card__thumb b {
+  font-size: 0.5rem !important;
+  padding: 0.15rem 0.1rem 0.2rem !important;
+}
+html.mf-origin-mobile .mf-vic-card__top {
+  display: none !important;
+}
+html.mf-origin-mobile .mf-vic-card__stats > div span { font-size: 0.45rem !important; }
+html.mf-origin-mobile .mf-vic-card__stats > div b { font-size: 0.55rem !important; }
 html.mf-origin-mobile .mf-vic-card__top {
   display: flex;
   align-items: center;
@@ -16488,46 +16588,61 @@ html.mf-origin-mobile #viewPvpVictory .col-shade {
 html.mf-origin-mobile #viewPveVictory .pve-vic-art,
 html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb,
 html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
-  flex: none !important;
+  flex: 1 1 auto !important;
 }
 html.mf-origin-mobile #viewPvpVictory ul.mf-vic__squad {
-  margin: 0;
-  padding: 0.35rem;
+  margin: 0 auto;
+  padding: 0.25rem 0.15rem;
 }
 
-/* D-079 specificity: beat Stitch #viewPveVictory card rules */
+/* Victory: narrow full-body hero tabs (beat Stitch ID rules) */
 html.mf-origin-mobile #viewPveVictory .mf-vic-card,
 html.mf-origin-mobile #viewVictoryHall .mf-vic-card,
 html.mf-origin-mobile #viewPvpVictory .mf-vic-card {
-  display: grid !important;
-  grid-template-columns: 4.4rem minmax(0, 1fr) !important;
-  grid-template-rows: auto !important;
-  flex-direction: unset !important;
-  gap: 0.35rem !important;
-  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  gap: 0.2rem !important;
+  height: 100% !important;
+  max-width: 6.6rem !important;
+  width: 100% !important;
   min-height: 0 !important;
-  padding: 0.35rem !important;
+  padding: 0.2rem 0.2rem 0.3rem !important;
+  margin: 0 auto !important;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-art,
-html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb {
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
   position: relative !important;
-  flex: none !important;
-  width: 5.2rem !important;
-  height: 100% !important;
-  min-height: 6rem !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 8.5rem !important;
   max-height: none !important;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-art img,
-html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb img {
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb img,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb img,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb img {
   position: absolute !important;
-  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0.95rem !important;
   width: 100% !important;
-  height: 100% !important;
+  height: calc(100% - 0.95rem) !important;
+  max-height: none !important;
+  margin: 0 !important;
   object-fit: contain !important;
   object-position: center bottom !important;
+  transform: none;
 }
 html.mf-origin-mobile #viewPveVictory .pve-vic-stats,
-html.mf-origin-mobile #viewPveVictory .mf-vic-card__stats {
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__stats,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__stats,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__stats {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
@@ -16538,6 +16653,9 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic__squad {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   height: auto !important;
+  max-width: 22rem !important;
+  width: 100% !important;
+  margin-inline: auto !important;
   align-content: stretch !important;
   align-items: stretch !important;
 }
@@ -16648,4 +16766,52 @@ html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb {
   height: 100% !important;
   min-height: 6rem !important;
   max-height: none !important;
+}
+
+
+/* Victory cutouts: face wrapper must contain full body (beat [data-vic-card] inset:0) */
+html.mf-origin-mobile .mf-vic-card__thumb .mf-sprite-face,
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb .mf-sprite-face,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb .mf-sprite-face,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb .mf-sprite-face {
+  position: absolute !important;
+  inset: 0 0 0.95rem 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+html.mf-origin-mobile .mf-vic-card__thumb .mf-sprite-face > img,
+html.mf-origin-mobile #viewPveVictory .mf-vic-card__thumb .mf-sprite-face > img,
+html.mf-origin-mobile #viewVictoryHall .mf-vic-card__thumb .mf-sprite-face > img,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb .mf-sprite-face > img,
+html.mf-origin-mobile .mf-vic-card__thumb > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: none !important;
+}
+
+html.mf-origin-mobile .mf-vic-card__thumb {
+  aspect-ratio: 3 / 4.6 !important;
+  min-height: 9.5rem !important;
+}
+html.mf-origin-mobile .mf-vic__squad {
+  align-items: stretch !important;
+  min-height: 11rem !important;
+}
+
+/* Origin PvP victory: full-body contain, not Stitch cover bust */
+html.mf-origin-mobile #viewPvpVictory .col-cats img,
+html.mf-origin-mobile #viewPvpVictory .mf-vic-card__thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  margin: 0 !important;
+  transform: none !important;
 }
