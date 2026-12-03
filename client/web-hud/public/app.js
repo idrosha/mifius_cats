@@ -25563,6 +25563,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
       return true;
     }
     navigate(bootTabAfterLogin());
+    syncBgm();
     return true;
   } catch (err) {
     if (err.status === 401 || err.status === 409) {
@@ -25715,6 +25716,55 @@ const DEFAULT_SETTINGS = {
   hideTavernStats: false,
   activeSection: "profile",
 };
+
+/** Looping tavern BGM — КиШ «Будь как дома путник» (musicVol > 0). */
+const BGM_URL = "/audio/bgm-tavern.mp3?v=1";
+let bgmEl = null;
+let bgmUnlockBound = false;
+
+function ensureBgm() {
+  if (!bgmEl) {
+    bgmEl = new Audio(BGM_URL);
+    bgmEl.loop = true;
+    bgmEl.preload = "auto";
+    bgmEl.setAttribute("playsinline", "");
+  }
+  return bgmEl;
+}
+
+function applyBgmVolume() {
+  const el = ensureBgm();
+  const raw = Number(loadSettingsState().musicVol);
+  const vol = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 65)) / 100;
+  el.volume = vol;
+  return vol;
+}
+
+function syncBgm() {
+  const el = ensureBgm();
+  const vol = applyBgmVolume();
+  if (vol <= 0) {
+    el.pause();
+    return;
+  }
+  if (el.paused) {
+    const p = el.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
+}
+
+function armBgmUnlock() {
+  if (bgmUnlockBound) return;
+  bgmUnlockBound = true;
+  const kick = () => {
+    syncBgm();
+    document.removeEventListener("pointerdown", kick, true);
+    document.removeEventListener("keydown", kick, true);
+  };
+  document.addEventListener("pointerdown", kick, true);
+  document.addEventListener("keydown", kick, true);
+  syncBgm();
+}
 
 function loadSettingsState() {
   if (state.settings) return state.settings;
@@ -25976,6 +26026,7 @@ function wireSettings() {
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
       saveSettingsState();
       renderSettings();
+      if (e.target.id === "mfOxSetMusic") syncBgm();
     }
   });
 }
@@ -26364,6 +26415,7 @@ async function main() {
   window.addEventListener("orientationchange", syncOrientGate);
   window.addEventListener("resize", syncOrientGate);
   wireButtons();
+  armBgmUnlock();
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {
