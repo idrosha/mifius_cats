@@ -13351,7 +13351,7 @@ function syncOriginBattlesShell() {
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
-const ORIGIN_HUB_V = "11";
+const ORIGIN_HUB_V = "12";
 const ORIGIN_HUB_TILES = [
   {
     id: "news_dungeons",
@@ -13375,10 +13375,10 @@ const ORIGIN_HUB_TILES = [
     news: true,
   },
   {
-    id: "pvp",
-    title: "PvP Арена",
-    body: "Ranked · unranked · дружеский",
-    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+    id: "pass",
+    title: "Боевой пасс",
+    body: "Магазин · купить elite",
+    art: "/stitch-assets/mode-banners/pass.webp?v=cel8",
   },
   {
     id: "pve",
@@ -13387,10 +13387,10 @@ const ORIGIN_HUB_TILES = [
     art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
   },
   {
-    id: "pass",
-    title: "Боевой пасс",
-    body: "Магазин · купить elite",
-    art: "/stitch-assets/mode-banners/pass.webp?v=cel7",
+    id: "pvp",
+    title: "PvP Арена",
+    body: "Ranked · unranked · дружеский",
+    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
   },
 ];
 
