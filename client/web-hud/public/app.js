@@ -12679,7 +12679,19 @@ function syncOriginTeamShell() {
       const shopTid = typeof deckShopTemplate === "function" ? deckShopTemplate(c.templateId) : c.templateId;
       if (shopTid) byTpl.set(shopTid, c);
     }
-    const pool = HERO_CHEST_POOL.filter((tid) => {
+    // D-087 QA trio: only owned cats. Else D-077 full elven-18 grid (unowned still tappable).
+    const ownedOnly = !!state.profile?.qaStartTrio;
+    const ownedTids = [];
+    if (ownedOnly) {
+      const seen = new Set();
+      for (const c of cats) {
+        const tid = deckShopTemplate(c.templateId) || c.templateId;
+        if (!tid || seen.has(tid)) continue;
+        seen.add(tid);
+        ownedTids.push(tid);
+      }
+    }
+    const pool = (ownedOnly ? ownedTids : HERO_CHEST_POOL).filter((tid) => {
       if (roleFilter === "all") return true;
       const c = byTpl.get(tid);
       const role = c?.role || starterMeta(tid)?.role || "";
@@ -12694,6 +12706,7 @@ function syncOriginTeamShell() {
       const m = starterMeta(tid);
       const role = CAT_ROLE_RU[c?.role || m.role] || "—";
       if (!c) {
+        if (ownedOnly) return "";
         // D-077 should have granted; tap still grants then adds to Состав.
         return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="Добавить в состав">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
@@ -14009,7 +14022,7 @@ function renderHomeRoster(cat) {
     const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
     if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
   }
-  // Origin thumbs: all 18 elven heroes (D-077 owned) — don't collapse to 3 starters.
+  // Origin thumbs: D-077 = full 18 grid; D-087 QA trio = owned only (buy the rest in shop).
   if (axList) {
     const ownedByTpl = new Map();
     for (const c of cats) {
@@ -14018,12 +14031,15 @@ function renderHomeRoster(cat) {
       ownedByTpl.set(c.templateId, c);
     }
     const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
-    axList.innerHTML = HERO_CHEST_POOL.map((tid) => {
-      const owned = ownedByTpl.get(tid);
+    const ownedOnly = !!state.profile?.qaStartTrio;
+    const pool = ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : HERO_CHEST_POOL;
+    axList.innerHTML = pool.map((tid) => {
+      const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
       const art = catHeroThumb(tid) || catHeroArt(tid) || "";
       const name = (owned && catSheetName(owned)) || CAT_SHEET_NAMES[tid] || tid;
       const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
+        if (ownedOnly) return "";
         // Fallback if grant missed — tap still unlocks (not disabled).
         return `<button type="button" class="mf-ax-thumb" data-home-locked="${tid}" title="${name}">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}

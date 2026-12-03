@@ -2389,6 +2389,24 @@ body:not(.mythfel-login) {
   flex-direction: column;
   gap: 0.55rem;
 }
+.mf-login__form[hidden] {
+  display: none !important;
+}
+/* Login gate: no Origin topbar/dock over the desk */
+body.mythfel-login .mf-origin-chrome,
+body.mythfel-login #mfOriginTop,
+body.mythfel-login #mfOriginDock {
+  display: none !important;
+}
+html.mf-origin-mobile body.mythfel-login,
+body.mythfel-login.mf-origin-mobile,
+html.mf-origin-mobile.mythfel-login {
+  --mf-origin-chrome: 0px;
+}
+body.mythfel-login #app,
+html.mf-origin-mobile body.mythfel-login #app {
+  padding-top: 0 !important;
+}
 .mf-login__field {
   display: flex;
   flex-direction: column;
