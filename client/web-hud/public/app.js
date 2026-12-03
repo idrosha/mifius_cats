@@ -12972,7 +12972,7 @@ function syncOriginShopShell() {
 }
 
 /** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
-const ORIGIN_BREED_V = "5";
+const ORIGIN_BREED_V = "7";
 const BREED_TOKEN_COST = 1;
 const BREED_SOON_TIP = "Скоро будет доступно";
 
@@ -12984,23 +12984,14 @@ function breedEnsureSlDemoRanks() {
 
 function oxBreedParentInfoHtml(cat) {
   if (!cat) {
-    return `<em class="mf-ox-breed__rank">Ранг —</em>
-      <p class="mf-ox-breed__gene">Генотип · стихия</p>
-      <ul class="mf-ox-breed__stats"><li>АТК —</li><li>ЗЩ —</li><li>ЖИЗ —</li><li>СК —</li></ul>`;
+    return `<p class="mf-ox-breed__line">Ранг — · Генотип · стихия · АТК — · ЗЩ — · ЖИЗ — · СК —</p>`;
   }
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
   const st = statsForCat(cat) || baseStatsForCat(cat);
   const el = CAT_ELEMENT_RU[catElementOf(cat)] || "—";
   const role = CAT_ROLE_RU[cat.role || starterMeta(cat.templateId)?.role] || "—";
-  return `<em class="mf-ox-breed__rank">Ранг ${prog.rank}</em>
-    <p class="mf-ox-breed__gene">${role} · ${el} · гены ${gene.quality}% · ${gene.status}</p>
-    <ul class="mf-ox-breed__stats">
-      <li>АТК ${formatSheetNum(st.atk)}</li>
-      <li>ЗЩ ${formatSheetNum(st.def)}</li>
-      <li>ЖИЗ ${formatSheetNum(st.hp)}</li>
-      <li>СК ${formatSheetNum(st.spd)}</li>
-    </ul>`;
+  return `<p class="mf-ox-breed__line">Ранг ${prog.rank} · ${role} · ${el} · гены ${gene.quality}% · АТК ${formatSheetNum(st.atk)} · ЗЩ ${formatSheetNum(st.def)} · ЖИЗ ${formatSheetNum(st.hp)} · СК ${formatSheetNum(st.spd)}</p>`;
 }
 
 function ensureOriginBreedingShell() {
@@ -13021,10 +13012,6 @@ function ensureOriginBreedingShell() {
           <strong>Скрещевание</strong>
           <span>2 родителя · ранг 8+ · 1 жетон</span>
         </div>
-        <span class="mf-ox-breed__token" title="Жетон скрещевания">
-          <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
-          <em id="mfOxBreedTokenQty">0</em>
-        </span>
       </header>
       <div class="mf-ox-breed__stage">
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="Выберите котика">
@@ -13033,11 +13020,13 @@ function ensureOriginBreedingShell() {
         </button>
         <aside class="mf-ox-breed__mid" aria-label="О скрещивании">
           <div class="mf-ox-breed__banner">
-            <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
+            <div class="mf-ox-breed__token" title="Жетон скрещевания">
+              <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
+              <em id="mfOxBreedTokenQty">0</em>
+            </div>
             <strong>Из обычных — в мификов</strong>
             <p id="mfOxBreedPairTip">При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.</p>
-            <p class="mf-ox-breed__banner-sub">Два родителя + 1 жетон · малый шанс мифика · N=6 карт</p>
-            <em class="mf-ox-breed__cost">×${BREED_TOKEN_COST} жетон</em>
+            <p class="mf-ox-breed__banner-sub">Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт</p>
           </div>
         </aside>
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="Выберите котика">
