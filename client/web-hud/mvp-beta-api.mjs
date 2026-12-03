@@ -1,7 +1,7 @@
 /**
  * Server-authoritative MVP Beta API (D-066 / FULL-SPEC §1.1, §5, §8.3).
  * Handles:
- *  - Server-side daily limits (Free 3 PvE / 5 PvP · Pass ACTIVE 4 PvE / 10 PvP)
+ *  - Server-side daily limits (Free 6 energy · Pass ACTIVE 10 energy; D-087)
  *  - Shop: direct cat purchase + Battle Pass activation; blocks shop gacha_jar (403)
  *  - Battle Pass progress + completion -> 1 random cat via server RNG (crypto.randomInt)
  *  - Daily quests (UTC daily reset, separate from bowls/tickets)
@@ -22,6 +22,11 @@ import {
   listAllAccounts,
   saveAccountsStore,
 } from "./accounts-dev-api.mjs";
+
+const QA_LOGINS = ["login1", "login2", "login3", "login4"];
+function isQaLogin(login) {
+  return QA_LOGINS.includes(String(login || ""));
+}
 
 const MAX_CAT_RANK = 8;
 const CAT_XP_PER_RANK = 100;
@@ -66,9 +71,9 @@ function loadLiveOps(repoRoot) {
   } catch {
     return {
       limits: {
-        pve_per_day_free: 3,
-        pvp_per_day_free: 5,
-        pve_per_day_pass_mvp: 4,
+        pve_per_day_free: 6,
+        pvp_per_day_free: 6,
+        pve_per_day_pass_mvp: 10,
         pvp_per_day_pass_mvp: 10,
         pass_cat_xp_multiplier: 2,
         ads_enabled: false,
@@ -90,12 +95,12 @@ function capsFor(profile, liveOps, now = Date.now()) {
   const lim = liveOps?.limits || {};
   const mvp = !!liveOps?.feature_flags?.mvp_beta;
   const active = isPassActive(profile, now);
-  const pveFree = Number.isFinite(lim.pve_per_day_free) ? lim.pve_per_day_free : 3;
-  const pvpFree = Number.isFinite(lim.pvp_per_day_free) ? lim.pvp_per_day_free : 5;
+  const pveFree = Number.isFinite(lim.pve_per_day_free) ? lim.pve_per_day_free : 6;
+  const pvpFree = Number.isFinite(lim.pvp_per_day_free) ? lim.pvp_per_day_free : 6;
   if (!active) return { pve: pveFree, pvp: pvpFree };
   if (mvp) {
     return {
-      pve: Number.isFinite(lim.pve_per_day_pass_mvp) ? lim.pve_per_day_pass_mvp : 4,
+      pve: Number.isFinite(lim.pve_per_day_pass_mvp) ? lim.pve_per_day_pass_mvp : 10,
       pvp: Number.isFinite(lim.pvp_per_day_pass_mvp) ? lim.pvp_per_day_pass_mvp : 10,
     };
   }
@@ -393,9 +398,12 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
     if (kind === "pve") {
       if ((acc.profile.bowls || 0) < 1) {
-        return json(429, { ok: false, error: "no_bowls", bowls: 0, bowlsCap: caps.pve }), true;
+        // QA login1–4: instant refill so tests never hard-stop (D-087).
+        if (isQaLogin(acc.login)) acc.profile.bowls = caps.pve;
+        else return json(429, { ok: false, error: "no_bowls", bowls: 0, bowlsCap: caps.pve }), true;
       }
       acc.profile.bowls -= 1;
+      if (isQaLogin(acc.login) && acc.profile.bowls < 1) acc.profile.bowls = caps.pve;
       advanceQuests(acc, liveOps, "pve_battle", 1);
       awardPassXp(acc.profile, 150, 0);
       saveAccountsStore();
@@ -411,9 +419,11 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
     if (kind === "pvp_ranked" || kind === "pvp") {
       if ((acc.profile.pvpTickets || 0) < 1) {
-        return json(429, { ok: false, error: "no_pvp_tickets", pvpTickets: 0, pvpTicketsCap: caps.pvp }), true;
+        if (isQaLogin(acc.login)) acc.profile.pvpTickets = caps.pvp;
+        else return json(429, { ok: false, error: "no_pvp_tickets", pvpTickets: 0, pvpTicketsCap: caps.pvp }), true;
       }
       acc.profile.pvpTickets -= 1;
+      if (isQaLogin(acc.login) && acc.profile.pvpTickets < 1) acc.profile.pvpTickets = caps.pvp;
       advanceQuests(acc, liveOps, "pvp_battle", 1);
       awardPassXp(acc.profile, 200, 0);
       saveAccountsStore();

@@ -43,7 +43,7 @@
 - Бой 3v3 vs бот (Мифмир / PvE) и vs игрок (Дуэли + Арена 4 нед)
 - Последовательные ходы, 4 карты/котик, пассивы глаз/ушей
 - 5 ролей × 6 стихий (контент не обязан покрыть все 30 пар)
-- Миски: 3 PvE / 5 PvP в день; пасс ×2
+- Энергия/день: free **6** · пасс ACTIVE **10** (`D-087`; SL QA refill-on-empty)
 - Боевые зелья: ≤1 каждого вида на бой; на старте каталог SL ×1 (§5.1, §10)
 - Гача + pity 50/80, показ шансов
 - Платный пасс: ×2 лимитов + no-ads + трек наград
@@ -75,7 +75,7 @@
 - Рейтинги + сезоны ~28д + призы победителям (LiveOps; анти-P2W)
 - Реплеи ≤ **10**; чат; настройки; минимальная База знаний; Новости (in-game + TG pin)
 - Магазин: котики + боевой пасс; зелья ≤1/type; daily quests (отдельно от мисок)
-- Пасс: free **3 PvE / 5 PvP**; ACTIVE **4 PvE / 10 PvP** + ×2 cat rank XP + free/premium tracks; **финал пасса → 1 random cat (server RNG)**
+- Пасс: free **6 энергии/день**; ACTIVE **10 энергии/день** + ×2 cat rank XP + free/premium tracks; **финал пасса → 1 random cat (server RNG)** (`D-087`)
 - Soft **Мифиус/MIFOUS** (`fish`) + premium `yarn`; auth device/TG + **email link**
 - Клиенты: Telegram · Web · Android · iOS; кросс-плей один MM-пул; RU+EN
 - Стартовый грант §5.1
@@ -307,16 +307,15 @@ Guild vs guild (клан vs клан). Сторона выставляет **3�
 
 ## §5. Экономика и монетизация
 
-| Источник | Free | Pass (SL / Full) | Pass (**MVP Beta** `D-066`) |
+| Источник | Free | Pass (SL / Full) | Pass (**MVP Beta** `D-087`) |
 |---|---|---|---|
-| PvE/day | 3 | 6 | **4** |
-| PvP/day | 5 | 10 | **10** |
+| Energy/day | **6** | **10** | **10** |
 | Rank XP (коты R1–R8) | 1.0× | **2.0×** | **2.0×** |
 | Ads | rewarded bonuses | hidden | **нет** (MVP и целевой продукт без ads) |
 | Gacha pity (shop jars) | soft50 / hard80 | same | **нет shop-гачи**; финал пасса = 1 random cat |
 
 Pass track (SL/Full): cosmetics, bows, fish, jar keys, **armor boxes by current rank** (гарантии сезона: R1×6 common; green+blue×3; R4+ ×1 each rarity unlocked).  
-**MVP Beta pass track (`D-066` пакет C + финал):** free + premium cosmetics/fish/medals; ACTIVE = лимиты 4/10 + ×2 cat XP; **completion → server RNG random cat** (не `gacha_jar` shop).  
+**MVP Beta pass track (`D-066` пакет C + финал / `D-087` energy):** free + premium cosmetics/fish/medals; ACTIVE = энергия **10/день** + ×2 cat XP; **completion → server RNG random cat** (не `gacha_jar` shop).  
 **Pass ACTIVE perk — автономная ферма (Phase 6 / HUD stub на SL; не MVP):** при активном платном пассе и купленных seeds/consumables на Рынке — фермеры auto-harvest + replant; gather mats → склад алхимика (auto-craft зелий); дровосек/шахтёр/каменотёс auto-gather → кузнец; кузнец может включить auto-craft выбранных предметов. Без ACTIVE пасса тумблеры gated. Сервер авторитетен; клиент не SoT.  
 IAP: yarn packs, pass, slot expand, maybe jar bundles (jars — не MVP).  
 Server validates all purchases.  

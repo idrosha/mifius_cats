@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-087 · 2026-12-03 · Minimal login + QA energy 6/10 + trio starters
+
+- **Status:** Accepted
+- **Area:** hud | economy | process
+- **SSOT:** docs/FULL-SPEC.md §0 / §5 · D-066
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin-minimal `#viewLogin`; QA login1–4 kit v3 = tank/fighter/support + 9999 fish; daily energy free **6** / pass **10**; QA instant refill-on-empty; shop buy → cats/отряд (no auto-18 grant)
+
+### Context
+Andrew: minimal login with cats art; QA accounts start with 3 heroes and buy more; energy 6 without pass / 10 with; never hard-stop tests when energy hits 0.
+
+### Decision
+1. Replace stitch login stage with pastoral Origin card (login/password + register tab).
+2. LiveOps / MVP caps: free energy 6, pass 10 (bowls+tickets share the same daily energy numbers for SL HUD).
+3. QA `qaStartTrio` skips `ensureOriginElvenRosterOwned`; purchased shop cats append to roster + team/home refresh.
+4. QA spend path refills to cap when empty.
+
+### Consequences
+Smoke must re-login QA (kit migrate via `qaKitV=3`). Non-QA still blocked at 0 energy.
+
 ## D-083 · 2026-12-02 · PvP bot MM lanes (tank|fighter · DPS · backline)
 
 - **Status:** Accepted

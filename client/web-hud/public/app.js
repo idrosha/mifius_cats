@@ -2553,8 +2553,8 @@ function renderCurrency() {
   };
   const p = state.profile;
   const mvp = isMvpBeta();
-  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? (mvp ? 4 : 6) : 3);
-  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 5);
+  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? 10 : 6);
+  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 6);
   // Prefer §5.1 grant currencies when profile loaded (soft brand = Мифиус / MIFOUS)
   const gold = p ? p.fish : state.wallet.gold;
   const milk = p ? `${p.bowls}/${bowlsCap}` : state.wallet.milk;
@@ -2584,7 +2584,7 @@ function applyStarterGrant(profile) {
   state.wallet = {
     gold: profile.fish,
     milk: profile.bowls,
-    energy: `${profile.pvpTickets}/5`,
+    energy: `${profile.pvpTickets}/${passActive() ? 10 : 6}`,
     gems: profile.yarn,
   };
   const cats = profile?.cats || [];
@@ -5109,16 +5109,31 @@ function spendBowlStub() {
   return true;
 }
 
+function dailyEnergyCap() {
+  return passActive() ? 10 : 6;
+}
+
+function isQaProfileLogin() {
+  const login = state.profile?.login || state.session?.userId || "";
+  return ["login1", "login2", "login3", "login4"].includes(String(login));
+}
+
 function spendTicketStub() {
   if (state.profile && typeof state.profile.pvpTickets === "number") {
+    const cap = dailyEnergyCap();
     if (state.profile.pvpTickets <= 0) {
-      toast(t("limits.ticket.empty", "Билеты PvP на сегодня кончились (stub)"));
-      return false;
+      if (isQaProfileLogin()) {
+        state.profile.pvpTickets = cap;
+      } else {
+        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась (stub)"));
+        return false;
+      }
     }
     state.profile.pvpTickets -= 1;
-    state.wallet.energy = `${state.profile.pvpTickets}/5`;
+    if (isQaProfileLogin() && state.profile.pvpTickets < 1) state.profile.pvpTickets = cap;
+    state.wallet.energy = `${state.profile.pvpTickets}/${cap}`;
     renderCurrency();
-    toast(`Билет −1 · осталось ${state.profile.pvpTickets} (stub)`);
+    syncOriginTopbar?.();
   }
   return true;
 }
@@ -12576,9 +12591,11 @@ function ensureOriginTeamShell() {
 /**
  * MVP Beta test roster (D-077 / FULL-SPEC §1.1): all 18 shop commons are owned.
  * Client grant only — not economy SoT; shop UI still shows «Куплено».
+ * QA login1–4 with qaStartTrio skip auto-grant — buy heroes in shop (D-087).
  */
 function ensureOriginElvenRosterOwned() {
   if (!state.profile) return;
+  if (state.profile.qaStartTrio) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   for (const tid of HERO_CHEST_POOL) {
     // Exact shop_* only — starter_* twins must not block the 18 commons (D-077).
@@ -12895,6 +12912,8 @@ function ensureOriginShopShell() {
       purchaseShopSku(id, price);
       syncOriginShopShell();
       syncOriginTopbar();
+      if (typeof syncOriginTeamShell === "function") syncOriginTeamShell();
+      if (typeof renderHome === "function") renderHome();
     });
   }
   if (shell) shell.dataset.shopV = ORIGIN_SHOP_V;
@@ -12915,7 +12934,7 @@ function syncOriginShopShell() {
       <div class="mf-ox-offer__ico">🏅</div>
       <div class="mf-ox-offer__body">
         <strong>Боевой пасс</strong>
-        <span>4 PvE / 10 PvP · ×2 XP · финал: кот</span>
+        <span>Энергия 10/день · ×2 XP · финал: кот</span>
       </div>
       ${
         passOwned
@@ -15604,7 +15623,7 @@ function renderMvpPassPanel() {
   const ru = state.locale === "ru";
   const active = passActive();
   const st = state.mvpState;
-  const lim = st?.limits || { bowls: state.profile?.bowls ?? 3, bowlsCap: active ? 4 : 3, pvpTickets: state.profile?.pvpTickets ?? 5, pvpTicketsCap: active ? 10 : 5 };
+  const lim = st?.limits || { bowls: state.profile?.bowls ?? 6, bowlsCap: active ? 10 : 6, pvpTickets: state.profile?.pvpTickets ?? 6, pvpTicketsCap: active ? 10 : 6 };
   const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: 28, finaleReady: false, finaleClaimed: false };
 
   const titleEl = $("mvpPassTitle");
@@ -25605,78 +25624,34 @@ function wireLoginForm() {
       : $("passwordInput")?.value || "";
     stubLogin({ login, password, register });
   };
-  // Stitch inline scripts are stripped at build — restore tab / password UI helpers.
   window.switchTab = (mode) => {
     const loginTab = $("tabLogin");
     const registerTab = $("tabRegister");
     const view = $("viewLogin");
-    const active =
-      "py-2 rounded-lg font-label-lg text-xs font-extrabold transition-all duration-200 bg-gradient-to-b from-amber-500 to-amber-600 text-black shadow-md flex items-center justify-center gap-1.5 uppercase tracking-wide";
-    const idle =
-      "py-2 rounded-lg font-label-lg text-xs font-bold text-amber-200/70 hover:text-amber-100 transition-all duration-200 flex items-center justify-center gap-1.5 uppercase tracking-wide";
-    if (!loginTab || !registerTab) return;
-    if (mode === "register") {
-      registerTab.className = active;
-      loginTab.className = idle;
-      if (view) view.dataset.auth = "register";
-    } else {
-      loginTab.className = active;
-      registerTab.className = idle;
-      if (view) delete view.dataset.auth;
+    const loginForm = $("loginForm");
+    const registerForm = $("registerForm");
+    const isReg = mode === "register";
+    loginTab?.classList.toggle("is-on", !isReg);
+    registerTab?.classList.toggle("is-on", isReg);
+    if (view) {
+      if (isReg) view.dataset.auth = "register";
+      else delete view.dataset.auth;
     }
+    if (loginForm) loginForm.hidden = isReg;
+    if (registerForm) registerForm.hidden = !isReg;
   };
   if (new URLSearchParams(location.search).get("auth") === "register") {
     window.switchTab("register");
+  } else {
+    window.switchTab("login");
   }
-  window.togglePassword = () => {
-    const pass = $("passwordInput");
-    const eyeIcon = $("eyeIcon");
-    if (!pass) return;
-    if (pass.type === "password") {
-      pass.type = "text";
-      if (eyeIcon) eyeIcon.textContent = "visibility_off";
-    } else {
-      pass.type = "password";
-      if (eyeIcon) eyeIcon.textContent = "visibility";
-    }
-  };
-  // Social stubs also free-enter
   const root = $("viewLogin");
-  if (root && root.dataset.stubSocial !== "1") {
-    root.dataset.stubSocial = "1";
+  if (root && root.dataset.loginTabsBound !== "1") {
+    root.dataset.loginTabsBound = "1";
     root.addEventListener("click", (ev) => {
-      const role = ev.target.closest("[data-role]");
-      if (role && root.contains(role)) {
-        root.querySelectorAll("[data-role]").forEach((el) => el.classList.toggle("is-selected", el === role));
-        return;
-      }
-      const guild = ev.target.closest("[data-guild]");
-      if (guild && root.contains(guild)) {
-        root.querySelectorAll("[data-guild]").forEach((el) => el.classList.toggle("is-selected", el === guild));
-        return;
-      }
-      const btn = ev.target.closest("button");
-      if (!btn || btn.id === "submitBtn" || btn.id === "tabLogin" || btn.id === "tabRegister") return;
-      const label = (btn.textContent || "").toLowerCase();
-      const provider = label.includes("telegram")
-        ? "telegram"
-        : label.includes("vk")
-          ? "vk"
-          : label.includes("google")
-            ? "google"
-            : label.includes("steam")
-              ? "steam"
-              : "";
-      if (provider) {
-        ev.preventDefault();
-        const tgInitData = provider === "telegram" ? telegramInitData() : "";
-        if (provider === "telegram" && !tgInitData) {
-          // Opened in a regular browser: Telegram login needs the Mini App.
-          toast(state.locale === "ru" ? "Откройте игру через бота Telegram" : "Open the game via the Telegram bot");
-          return;
-        }
-        stubLogin({ login: `social_${provider}`, password: "", tgInitData });
-      }
+      const tab = ev.target.closest("[data-auth-tab]");
+      if (!tab || !root.contains(tab)) return;
+      window.switchTab(tab.getAttribute("data-auth-tab") || "login");
     });
   }
 }
