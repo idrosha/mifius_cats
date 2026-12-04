@@ -333,6 +333,24 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     return json(200, { ok: true, userId: acc.userId, linkedEmail: email }), true;
   }
 
+  // --- Password change (settings) ---
+  if (u.pathname === "/api/dev/account/password" && req.method === "POST") {
+    const body = await readBody(req);
+    const userId = String(body.userId || "").trim();
+    const login = String(body.login || "").trim();
+    const currentPassword = String(body.currentPassword ?? "");
+    const newPassword = String(body.newPassword ?? "");
+    const acc = getAccountById(userId) || (login ? getAccountById(login) : null);
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (newPassword.length < 4) return json(400, { ok: false, error: "weak_password" }), true;
+    if (String(acc.password) !== currentPassword) {
+      return json(401, { ok: false, error: "bad_password" }), true;
+    }
+    acc.password = newPassword;
+    saveAccountsStore();
+    return json(200, { ok: true, userId: acc.userId }), true;
+  }
+
   // --- Tutorial Complete (§5.1 reward: +50 MIFOUS + 1 potion_life; no jar key in MVP Beta) ---
   if (u.pathname === "/api/dev/account/tutorial/complete" && req.method === "POST") {
     const body = await readBody(req);

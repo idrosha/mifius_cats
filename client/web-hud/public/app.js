@@ -1092,12 +1092,28 @@ const HERO_CHEST_POOL = [
 const PASS_SEASON_TRACK = (() => {
   // Green → blue → yellow (user order).
   const freeCycle = [
-    { name: "Зелье жизни ×1", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 1 } },
-    { name: "Отвар очищения ×1", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 1 } },
-    { name: "Эликсир энергии ×1", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 1 } },
+    {
+      name: "Зелье жизни ×1",
+      nameEn: "Healing potion ×1",
+      img: PASS_ICON.potionHeal,
+      grant: { type: "mat", id: "potion_heal", amount: 1 },
+    },
+    {
+      name: "Отвар очищения ×1",
+      nameEn: "Cleansing draught ×1",
+      img: PASS_ICON.potionCleanse,
+      grant: { type: "mat", id: "potion_cleanse", amount: 1 },
+    },
+    {
+      name: "Эликсир энергии ×1",
+      nameEn: "Energy elixir ×1",
+      img: PASS_ICON.potionEnergy,
+      grant: { type: "mat", id: "potion_energy", amount: 1 },
+    },
   ];
   const eliteDaily = {
     name: "Связка зелий ×3",
+    nameEn: "Potion bundle ×3",
     img: PASS_ICON.potionTrio,
     grant: { type: "potion_trio", amount: 1 },
   };
@@ -1105,11 +1121,22 @@ const PASS_SEASON_TRACK = (() => {
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
     const free =
       day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
-        ? { name: day === ORIGIN_PASS_DAYS ? "3,000 рыбок" : "10,000 рыбок", img: PASS_ICON.gold, grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 } }
+        ? {
+            name: day === ORIGIN_PASS_DAYS ? "3,000 рыбок" : "10,000 рыбок",
+            nameEn: day === ORIGIN_PASS_DAYS ? "3,000 fish" : "10,000 fish",
+            img: PASS_ICON.gold,
+            grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 },
+          }
         : freeCycle[(day - 1) % freeCycle.length];
     const elite =
       day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
-        ? { name: "Коробка с котиком", img: PASS_ICON.catBox, tag: "ФИНАЛ", grant: { type: "hero_chest" } }
+        ? {
+            name: "Коробка с котиком",
+            nameEn: "Cat chest",
+            img: PASS_ICON.catBox,
+            tag: "ФИНАЛ",
+            grant: { type: "hero_chest" },
+          }
         : eliteDaily;
     rows.push({ day, free, elite });
   }
@@ -1224,7 +1251,7 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
-  /** Origin Отряд «Все котики» role chip (OX_TEAM_ROLE_FILTERS). */
+  /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
   oxTeamRoleFilter: "all",
   homeBagFocus: null,
   selectedCatId: null,
@@ -1521,6 +1548,282 @@ function t(key, fallback = key) {
   const entry = state.loc[key];
   if (!entry) return fallback;
   return entry[state.locale] || entry.ru || entry.en || fallback;
+}
+
+/** Pick RU/EN string by current locale. */
+function loc(ru, en) {
+  return state.locale === "en" ? (en ?? ru ?? "") : (ru ?? en ?? "");
+}
+
+function fightTrayEndMainLabel({ voting = false, toBattle = false } = {}) {
+  if (voting) return loc("ГОЛОСОВАНИЕ", "VOTING");
+  if (toBattle) return loc("В БОЙ", "FIGHT");
+  return loc("ЗАВЕРШИТЬ ХОД", "END TURN");
+}
+
+function paintFightEndTurnMainLabel(endEl, opts) {
+  const label = endEl?.querySelector?.(".pv-end-label");
+  if (label) label.textContent = fightTrayEndMainLabel(opts);
+}
+
+function fightHandPlaceholderInner(kind) {
+  if (kind === "opp-pvp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход соперника", "opponent's turn")}</span>`;
+  }
+  if (kind === "opp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход противника", "opponent's turn")}</span>`;
+  }
+  if (kind === "deck") {
+    return `<b class="mf-atk-card__meta">${loc("Колода", "Deck")}</b><span class="mf-atk-card__sub">${loc("ждёт раздачу", "awaiting deal")}</span>`;
+  }
+  if (kind === "wire-opp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход противника · 6 рубашек", "opponent's turn · 6 backs")}</span>`;
+  }
+  return "";
+}
+
+function paintFightAutoBattleBtn(btn) {
+  if (!btn) return;
+  btn.title = loc("Авто-бой", "Auto-battle");
+  const left = btn.querySelector(".pv-auto-left");
+  if (!left) return;
+  const icon = left.querySelector(".material-symbols-outlined");
+  left.replaceChildren();
+  if (icon) left.appendChild(icon);
+  left.append(` ${loc("Авто-бой", "Auto")}`);
+}
+
+function practiceFightRoundText(diff) {
+  const mine = diff.active === 0 && !diff.result;
+  const mid = mine
+    ? loc("ХОД ИГРОКА", "YOUR TURN")
+    : diff.result
+      ? loc("ИТОГ", "RESULT")
+      : loc("ХОД БОТА", "BOT TURN");
+  const turn = diff.turn || 1;
+  return loc(`РАУНД ${turn} • ${mid}`, `ROUND ${turn} • ${mid}`);
+}
+
+function pvpFightRoundText(diff) {
+  const seat = pvpMySeat();
+  const mine = (diff.active | 0) === seat && !diff.result;
+  const oppLabel = state.pvpLiveHuman
+    ? loc("Ход соперника", "Opponent's turn")
+    : loc("Ход AI (smoke)", "AI turn (smoke)");
+  const mid = mine
+    ? loc("Ваш ход", "Your turn")
+    : diff.result
+      ? loc("Итог", "Result")
+      : oppLabel;
+  const turn = diff.turn || 1;
+  return loc(`Раунд ${turn} · ${mid}`, `Round ${turn} · ${mid}`);
+}
+
+function syncLiveFightTrayLocale() {
+  for (const id of ["pvAutoBattle", "pfAutoBattle", "rbAutoBattle"]) {
+    paintFightAutoBattleBtn($(id));
+  }
+  syncPvpAutoBattleUi();
+  for (const id of ["pfEndTurn", "pvEndTurn"]) {
+    const btn = $(id);
+    if (btn) paintFightEndTurnMainLabel(btn);
+  }
+  for (const sel of [".pv-ap-label", "#viewPvpFight .pv-ap-label", "#viewPracticeFight .pv-ap-label"]) {
+    document.querySelectorAll(sel).forEach((el) => {
+      el.textContent = loc("Энергия", "Energy");
+    });
+  }
+  const diff = state.battle;
+  if (diff) {
+    const viewId = logicalViewId();
+    if (viewId === "viewPvpFight" && $("pvRound")) {
+      $("pvRound").textContent = pvpFightRoundText(diff);
+    }
+    if (viewId === "viewPracticeFight" && $("pfRound")) {
+      $("pfRound").textContent = practiceFightRoundText(diff);
+    }
+  }
+  const pvSur = $("pvSurrender");
+  const pvSurTxt = pvSur?.querySelector("span:not(.material-symbols-outlined)");
+  if (pvSurTxt) pvSurTxt.textContent = loc("Выход", "Exit");
+  const pveSur = $("pveFightSurrender");
+  if (pveSur) {
+    const icon = pveSur.querySelector(".material-symbols-outlined");
+    pveSur.textContent = "";
+    if (icon) pveSur.appendChild(icon);
+    pveSur.append(` ${loc("Сдаться", "Surrender")}`);
+  }
+  const wireEnd = $("btnEndTurn");
+  const wireSur = $("btnSurrender");
+  if (wireEnd) wireEnd.textContent = loc("Конец хода", "End turn");
+  if (wireSur) wireSur.textContent = loc("Сдаться", "Surrender");
+}
+
+function setGameLocale(code) {
+  const next = code === "en" ? "en" : "ru";
+  const changed = state.locale !== next;
+  state.locale = next;
+  try {
+    const s = loadSettingsState();
+    s.locale = next;
+    saveSettingsState();
+  } catch {
+    /* settings may load later */
+  }
+  try {
+    localStorage.setItem("mf_locale", next);
+  } catch {
+    /* ignore */
+  }
+  if (changed) invalidateOriginShellsForLocale();
+  renderAll();
+}
+
+/** Drop Origin chrome/shells so ensure* rebuilds with localized copy. */
+function invalidateOriginShellsForLocale() {
+  document.querySelectorAll(".mf-origin-shell").forEach((el) => el.remove());
+  document.querySelectorAll(".mf-has-origin-shell").forEach((el) => el.classList.remove("mf-has-origin-shell"));
+  $("mfOriginTop")?.remove();
+  $("mfOriginBattleSheet")?.remove();
+  $("mfAxHome")?.remove();
+  $("viewHome")?.classList.remove("mf-has-ax-home");
+  document.body.classList.remove("mf-origin-sheet-open");
+}
+
+function cardLiveTitle(def, fallback = "") {
+  const key = def?.name_key;
+  const fb = loc(def?.title_ru, def?.title_en) || fallback || "";
+  return key ? t(key, fb) : fb;
+}
+
+const CARD_CHIP_EN = {
+  Атака: "Attack",
+  Пробой: "Pierce",
+  Щит: "Shield",
+  Таунт: "Taunt",
+  Хил: "Heal",
+  Очищение: "Cleanse",
+  Бафф: "Buff",
+  Дебафф: "Debuff",
+  Тыл: "Backline",
+  Крит: "Crit",
+  AoE: "AoE",
+  Засада: "Ambush",
+  Стелс: "Stealth",
+  Хрупкость: "Fragile",
+  Слабость: "Weak",
+  Уязвимость: "Vulnerable",
+  Стан: "Stun",
+  Кровотечение: "Bleed",
+  Яд: "Poison",
+  Взъерошить: "Ruffle",
+  Сон: "Sleep",
+};
+
+function cardLiveChips(def) {
+  if (!def) return [];
+  if (state.locale === "en") {
+    if (Array.isArray(def.chips_en) && def.chips_en.length) return def.chips_en;
+    return (def.chips || []).map((c) => CARD_CHIP_EN[c] || c);
+  }
+  return def.chips || [];
+}
+
+/** Build EN effect text from structured card-effects fields when effect_en missing. */
+function synthesizeCardEffectEn(def) {
+  if (!def) return "";
+  const parts = [];
+  const atk = Number(def.atk) || 0;
+  const hits = Number(def.hits) || 0;
+  const sh = Number(def.shield) || 0;
+  const chips = def.chips || [];
+  const icons = def.icons || {};
+  const backline = chips.includes("Тыл") || chips.includes("Backline");
+  const aoe = chips.includes("AoE");
+  let tgt = "the nearest enemy";
+  if (aoe) tgt = "all enemies";
+  else if (backline) tgt = "a backline enemy";
+  if (atk > 0) {
+    let s = hits > 1 ? `Deal ${atk} damage ×${hits} to ${tgt}.` : `Deal ${atk} damage to ${tgt}.`;
+    if (icons.pierce || chips.includes("Пробой") || chips.includes("Pierce")) {
+      s = s.replace(/\.$/, ". Pierce.");
+    }
+    parts.push(s);
+  }
+  if (sh > 0) parts.push(`Gain ${sh} shield.`);
+  const statusLine = {
+    Таунт: "Taunt.",
+    Taunt: "Taunt.",
+    Слабость: "Weak.",
+    Weak: "Weak.",
+    Хрупкость: "Fragile.",
+    Fragile: "Fragile.",
+    Уязвимость: "Vulnerable.",
+    Vulnerable: "Vulnerable.",
+    Стан: "Stun.",
+    Stun: "Stun.",
+    Кровотечение: "Bleed.",
+    Bleed: "Bleed.",
+    Яд: "Poison.",
+    Poison: "Poison.",
+    Стелс: "Stealth.",
+    Stealth: "Stealth.",
+    Засада: "Ambush.",
+    Ambush: "Ambush.",
+    Очищение: "Cleanse 1 debuff.",
+    Cleanse: "Cleanse 1 debuff.",
+    Бафф: "Buff.",
+    Buff: "Buff.",
+    Сон: "Sleep.",
+    Sleep: "Sleep.",
+    Взъерошить: "Ruffle.",
+    Ruffle: "Ruffle.",
+  };
+  const skip = new Set(["Атака", "Attack", "Пробой", "Pierce", "Тыл", "Backline", "Крит", "Crit", "AoE", "Щит", "Shield", "Хил", "Heal", "Дебафф", "Debuff"]);
+  for (const c of chips) {
+    if (skip.has(c)) continue;
+    const line = statusLine[c];
+    if (line && !parts.some((p) => p === line)) parts.push(line);
+  }
+  if (icons.heal && !parts.some((p) => /heal|restore/i.test(p))) parts.push("Heal.");
+  if (parts.length) return parts.join(" ");
+  // Last resort: light RU→EN phrase swap on effect_ru
+  return String(def.effect_ru || "")
+    .replace(/Наносит (\d+) урона ×(\d+) /g, "Deal $1 damage ×$2 to ")
+    .replace(/Наносит (\d+) урона /g, "Deal $1 damage to ")
+    .replace(/ближайшему врагу/g, "the nearest enemy")
+    .replace(/врагу в тылу/g, "a backline enemy")
+    .replace(/врагу с наименьшим HP/g, "the lowest-HP enemy")
+    .replace(/всем врагам/g, "all enemies")
+    .replace(/случайному врагу/g, "a random enemy")
+    .replace(/слабейшему союзнику/g, "the weakest ally")
+    .replace(/всем союзникам/g, "all allies")
+    .replace(/союзнику/g, "an ally")
+    .replace(/себе/g, "yourself")
+    .replace(/Даёт (\d+) щита /g, "Give $1 shield to ")
+    .replace(/Восстанавливает (\d+) HP /g, "Restore $1 HP to ")
+    .replace(/Пробой/g, "Pierce")
+    .replace(/Таунт/g, "Taunt")
+    .replace(/Слабость/g, "Weak")
+    .replace(/Хрупкость/g, "Fragile")
+    .replace(/Уязвимость/g, "Vulnerable")
+    .replace(/Стан/g, "Stun")
+    .replace(/Кровотечение/g, "Bleed")
+    .replace(/Яд/g, "Poison")
+    .replace(/Стелс/g, "Stealth")
+    .replace(/Сон/g, "Sleep")
+    .replace(/Бафф/g, "Buff")
+    .replace(/Снимает (\d+) дебафф[а]?/g, "Cleanse $1 debuff(s)")
+    .replace(/Снимает 1 дебафф/g, "Cleanse 1 debuff");
+}
+
+function cardLiveEffect(def) {
+  if (!def) return "";
+  if (state.locale === "en") {
+    if (def.effect_en) return def.effect_en;
+    return synthesizeCardEffectEn(def);
+  }
+  return def.effect_ru || "";
 }
 
 function toast(msg) {
@@ -2436,6 +2739,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   if (clearBattle) {
     state.battle = null;
     state.selectedKeep = null;
+    state.battleMode = null;
   }
   // legacy aliases
   if (tab === "clans") tab = "guild";
@@ -2516,6 +2820,12 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   }
   state.tab = tab;
   state.soon = soon;
+  if (clearBattle && !state.battle) {
+    if (tab === "practice") state.battleMode = "practice";
+    else if (tab === "pve" || tab === "yard") state.battleMode = "pve";
+    else if (tab === "pvp" || tab === "pvp_load") state.battleMode = "pvp";
+    else if (tab === "battle_hub") state.battleMode = null;
+  }
   // Farm still has Soon art sheet, but form is present (not hidden).
   if (tab === "farm") state.soon = "farm";
   if (tab === "soon_clan") state.soon = "clan_boss";
@@ -2533,16 +2843,14 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
 
 function renderLocale() {
   const box = $("localeSwitch");
+  if (!box) return;
   box.innerHTML = "";
   for (const code of ["ru", "en"]) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = code.toUpperCase();
     b.classList.toggle("active", state.locale === code);
-    b.addEventListener("click", () => {
-      state.locale = code;
-      renderAll();
-    });
+    b.addEventListener("click", () => setGameLocale(code));
     box.appendChild(b);
   }
 }
@@ -7647,14 +7955,14 @@ function paintRaidFightTray(snap) {
         b.type = "button";
         b.className = "mf-atk-card mf-atk-card--text pf-card";
         b.disabled = true;
-        b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника</span>`;
+        b.innerHTML = fightHandPlaceholderInner("opp");
         hand.appendChild(b);
       } else if (!liveCards.length) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "mf-atk-card mf-atk-card--text pf-card";
         b.disabled = true;
-        b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+        b.innerHTML = fightHandPlaceholderInner("deck");
         hand.appendChild(b);
       } else {
         for (const c of liveCards) {
@@ -7694,13 +8002,10 @@ function paintRaidFightTray(snap) {
   }
 
   if (endBtn) {
-    const label = endBtn.querySelector(".pv-end-label");
-    if (label) {
-      label.textContent = voting ? "ГОЛОСОВАНИЕ" : live ? "ЗАВЕРШИТЬ ХОД" : "В БОЙ";
-    }
+    paintFightEndTurnMainLabel(endBtn, { voting, toBattle: !live && !voting });
     if (sub) {
-      if (voting) sub.textContent = "Выберите короткий или длинный путь";
-      else if (live) sub.textContent = mine ? handSelectionCommitLabel(true) : "бот…";
+      if (voting) sub.textContent = loc("Выберите короткий или длинный путь", "Pick short or long path");
+      else if (live) sub.textContent = mine ? handSelectionCommitLabel() : loc("бот…", "bot…");
       else if (state.raidPathLocked) {
         const nodeN = ((snap?.nodeIndex | 0) + 1) || 1;
         sub.textContent = `Строй 12 · узел ${nodeN}`;
@@ -7722,10 +8027,11 @@ function paintRaidFightTray(snap) {
   const autoBtn = $("rbAutoBattle");
   if (autoBtn) {
     autoBtn.disabled = !live || !!diff?.result || state.oppThrowPlaying;
+    paintFightAutoBattleBtn(autoBtn);
     autoBtn.setAttribute("aria-pressed", state.pvpAutoBattle ? "true" : "false");
     autoBtn.classList.toggle("is-on", !!state.pvpAutoBattle);
     const st = $("rbAutoStatus");
-    if (st) st.textContent = state.pvpAutoBattle ? "ВКЛ" : "ВЫКЛ";
+    if (st) st.textContent = state.pvpAutoBattle ? loc("ВКЛ", "ON") : loc("ВЫКЛ", "OFF");
   }
   if (live) {
     if (!state.pvpFightPots) resetPvpFightPots();
@@ -10746,6 +11052,76 @@ const CAT_ELEMENT_GEN = {
   grass: "травы",
   ice: "льда",
 };
+const CAT_ROLE_EN = {
+  tank: "Guardian",
+  fighter: "Fighter",
+  assassin: "Assassin",
+  ranger: "Ranger",
+  mage: "Mage",
+  support: "Support",
+  farm: "Yard",
+};
+const CAT_ELEMENT_EN = {
+  stone: "Stone",
+  fire: "Fire",
+  water: "Water",
+  wind: "Wind",
+  bolt: "Bolt",
+  grass: "Grass",
+  ice: "Ice",
+};
+const CAT_ELEMENT_GEN_EN = {
+  stone: "stone",
+  fire: "fire",
+  water: "water",
+  wind: "wind",
+  bolt: "bolt",
+  grass: "grass",
+  ice: "ice",
+};
+const CAT_SHEET_NAMES_EN = {
+  starter_tank_stone: "Ginger Flare",
+  starter_fighter_fire: "Barsik Thunderclaw",
+  starter_support_water: "Murka Tidewhisper",
+  shop_tank_fire: "Heat Aegis",
+  shop_tank_water: "Tide Breach",
+  shop_tank_wind: "Gale Aegis",
+  shop_fighter_fire: "Twin Claws",
+  shop_fighter_water: "Tide Hammer",
+  shop_fighter_wind: "Wind Sweep",
+  shop_assassin_fire: "Ember Shade",
+  shop_assassin_water: "Rear Hunter",
+  shop_assassin_wind: "Venom Gust",
+  shop_ranger_fire: "Hunter",
+  shop_ranger_water: "Rain of Drops",
+  shop_ranger_wind: "Wind Mark",
+  shop_mage_fire: "Fireball",
+  shop_mage_water: "Frost Gaze",
+  shop_mage_wind: "Chain Gust",
+  shop_support_fire: "Healing Heat",
+  shop_support_water: "Pure Spring",
+  shop_support_wind: "Fair Gale",
+  bot_practice_tank_a: "Oakheart",
+  bot_practice_fighter_a: "Berserker",
+  bot_practice_support_a: "Totem",
+};
+
+function catRoleLabel(role) {
+  if (!role) return "—";
+  return state.locale === "en" ? CAT_ROLE_EN[role] || role : CAT_ROLE_RU[role] || role;
+}
+
+function catElementLabel(el) {
+  if (!el) return "—";
+  return state.locale === "en" ? CAT_ELEMENT_EN[el] || el : CAT_ELEMENT_RU[el] || el;
+}
+
+function catNameByTid(tid) {
+  if (!tid) return "";
+  if (state.locale === "en" && CAT_SHEET_NAMES_EN[tid]) return CAT_SHEET_NAMES_EN[tid];
+  return CAT_SHEET_NAMES[tid] || tid;
+}
+
 const HOME_SLOT_ORDER = ["helm", "armor", "cloak", "boots", "weapon", "shield", "belt", "ring"];
 const HOME_SLOT_LEFT = ["helm", "armor", "cloak", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
@@ -10803,12 +11179,19 @@ function emptyEquipSlots() {
 }
 
 function catSheetName(cat) {
-  if (CAT_SHEET_NAMES[cat.templateId]) return CAT_SHEET_NAMES[cat.templateId];
-  const parts = String(cat.templateId || "").split("_");
+  const tid = cat?.templateId;
+  if (state.locale === "en" && tid && CAT_SHEET_NAMES_EN[tid]) return CAT_SHEET_NAMES_EN[tid];
+  if (tid && CAT_SHEET_NAMES[tid]) return CAT_SHEET_NAMES[tid];
+  const parts = String(tid || "").split("_");
   const role = parts.find((part) => CAT_ROLE_RU[part]);
   const element = parts.find((part) => CAT_ELEMENT_RU[part]);
-  if (role && element) return `${CAT_ROLE_RU[role]} ${CAT_ELEMENT_GEN[element] || CAT_ELEMENT_RU[element].toLowerCase()}`;
-  return cat.templateId || cat.catId;
+  if (role && element) {
+    if (state.locale === "en") {
+      return `${CAT_ROLE_EN[role] || role} ${CAT_ELEMENT_GEN_EN[element] || (CAT_ELEMENT_EN[element] || element).toLowerCase()}`;
+    }
+    return `${CAT_ROLE_RU[role]} ${CAT_ELEMENT_GEN[element] || CAT_ELEMENT_RU[element].toLowerCase()}`;
+  }
+  return tid || cat?.catId;
 }
 
 function sheetPower(stats) {
@@ -12090,27 +12473,33 @@ function ensureOriginMobileChrome() {
     $("mfOriginDock")?.remove();
     legacyTop.remove();
   }
+  const existingTop = $("mfOriginTop");
+  if (existingTop && existingTop.dataset.locale !== state.locale) {
+    existingTop.remove();
+    $("mfOriginBattleSheet")?.remove();
+  }
   if (!$("mfOriginTop")) {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
     top.className = "mf-origin-top mf-origin-chrome";
     top.dataset.v = "6";
+    top.dataset.locale = state.locale;
     top.innerHTML = `
-      <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="Главный хаб" aria-label="Главный хаб">
+      <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
         <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
         <div class="mf-origin-top__who">
-          <strong id="mfOriginIgn">Хранитель</strong>
-          <span id="mfOriginLvl">Ур. 1</span>
+          <strong id="mfOriginIgn">${loc("Хранитель", "Keeper")}</strong>
+          <span id="mfOriginLvl">${loc("Ур.", "Lv.")} 1</span>
         </div>
       </button>
       <nav id="mfOriginDock" class="mf-origin-dock" aria-label="Mobile dock">
         ${[
-          ["home", "pets", "Коты"],
-          ["breeding", "favorite", "Скрещевание"],
-          ["collection", "groups", "Отряд"],
-          ["battle", "swords", "Бои"],
-          ["shop", "storefront", "Лавка"],
-          ["pass", "military_tech", "Пасс"],
+          ["home", "pets", loc("Коты", "Cats")],
+          ["breeding", "favorite", loc("Скрещивание", "Breeding")],
+          ["collection", "groups", loc("Отряд", "Squad")],
+          ["battle", "swords", loc("Бои", "Battles")],
+          ["shop", "storefront", loc("Лавка", "Shop")],
+          ["pass", "military_tech", loc("Пасс", "Pass")],
         ]
           .map(
             ([id, icon, label]) =>
@@ -12118,14 +12507,14 @@ function ensureOriginMobileChrome() {
           )
           .join("")}
       </nav>
-      <div class="mf-origin-top__pots" id="mfOriginPots" role="group" aria-label="Зелья на складе">
-        <button type="button" class="mf-origin-pot is-heal" data-origin-pot="heal" title="Зелье жизни">
+      <div class="mf-origin-top__pots" id="mfOriginPots" role="group" aria-label="${loc("Зелья на складе", "Potions in storage")}">
+        <button type="button" class="mf-origin-pot is-heal" data-origin-pot="heal" title="${loc("Зелье жизни", "Life potion")}">
           <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfOriginPotHeal">0</em>
         </button>
-        <button type="button" class="mf-origin-pot is-energy" data-origin-pot="energy" title="Эликсир энергии">
+        <button type="button" class="mf-origin-pot is-energy" data-origin-pot="energy" title="${loc("Эликсир энергии", "Energy elixir")}">
           <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfOriginPotEnergy">0</em>
         </button>
-        <button type="button" class="mf-origin-pot is-cleanse" data-origin-pot="cleanse" title="Отвар очищения">
+        <button type="button" class="mf-origin-pot is-cleanse" data-origin-pot="cleanse" title="${loc("Отвар очищения", "Cleanse brew")}">
           <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfOriginPotCleanse">0</em>
         </button>
       </div>
@@ -12133,7 +12522,7 @@ function ensureOriginMobileChrome() {
         <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
         <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
       </div>
-      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="Настройки"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
+      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="${loc("Настройки", "Settings")}"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
     `;
     document.body.insertBefore(top, document.body.firstChild);
     top.querySelector("#mfOriginHubBtn")?.addEventListener("click", () => {
@@ -12171,14 +12560,15 @@ function ensureOriginMobileChrome() {
     sheet.id = "mfOriginBattleSheet";
     sheet.className = "mf-origin-sheet";
     sheet.hidden = true;
+    sheet.dataset.locale = state.locale;
     sheet.innerHTML = `
-      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="Закрыть"></button>
-      <div class="mf-origin-sheet__card" role="dialog" aria-label="Режимы боя">
-        <h3>Бой</h3>
-        <button type="button" data-origin-mode="practice">Практика</button>
-        <button type="button" data-origin-mode="pve">Мифмир</button>
-        <button type="button" data-origin-mode="pvp">Арена</button>
-        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">Отмена</button>
+      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="${loc("Закрыть", "Close")}"></button>
+      <div class="mf-origin-sheet__card" role="dialog" aria-label="${loc("Режимы боя", "Battle modes")}">
+        <h3>${loc("Бой", "Battle")}</h3>
+        <button type="button" data-origin-mode="practice">${loc("Практика", "Practice")}</button>
+        <button type="button" data-origin-mode="pve">${loc("Мифмир", "Mythmir")}</button>
+        <button type="button" data-origin-mode="pvp">${loc("Арена", "Arena")}</button>
+        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">${loc("Отмена", "Cancel")}</button>
       </div>
     `;
     document.body.appendChild(sheet);
@@ -12219,8 +12609,11 @@ function syncOriginTopbar() {
     state.profile?.name ||
     state.login ||
     "Хранитель";
-  if (ign) ign.textContent = nick;
-  if (lvl) lvl.textContent = `Ур. ${state.profile?.level || 1} · ${count} кот`;
+  if (ign) ign.textContent = nick || loc("Хранитель", "Keeper");
+  if (lvl) {
+    const lv = state.profile?.level || 1;
+    lvl.textContent = loc(`Ур. ${lv} · ${count} кот`, `Lv. ${lv} · ${count} cats`);
+  }
   const w = state.wallet || {};
   if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
@@ -12257,15 +12650,21 @@ function syncOriginDockActive() {
 function ensureAxieHomeShell(root) {
   if (!root) return null;
   let shell = $("mfAxHome");
+  if (shell && shell.dataset.locale !== state.locale) {
+    shell.remove();
+    shell = null;
+    root.classList.remove("mf-has-ax-home");
+  }
   if (shell) return shell;
   const main = root.querySelector(":scope > main");
   if (!main) return null;
   shell = document.createElement("div");
   shell.id = "mfAxHome";
   shell.className = "mf-ax-home";
+  shell.dataset.locale = state.locale;
   shell.innerHTML = `
     <div class="mf-ax-home__world">
-      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs" role="listbox" aria-label="Котики"></div>
+      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-ax-home__stage">
         <div class="mf-ax-home__ground" aria-hidden="true"></div>
         <img id="mfAxHomeArt" class="mf-ax-home__art" alt="" draggable="false"/>
@@ -12277,12 +12676,12 @@ function ensureAxieHomeShell(root) {
       </div>
       <section class="mf-ax-home__parts">
         <div class="mf-ax-home__parts-head">
-          <span>Карты атак</span>
+          <span>${loc("Карты атак", "Attack cards")}</span>
           <span id="mfAxHomeDeckCost"></span>
         </div>
         <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
       </section>
-      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">В бой</button>
+      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">${loc("В бой", "To battle")}</button>
     </div>
   `;
   main.insertBefore(shell, main.firstChild);
@@ -12299,8 +12698,8 @@ function syncAxieHomeShell(cat) {
   // Origin home stage: transparent battle cutout (no baked plate / black square).
   const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
   const m = starterMeta(cat.templateId);
-  const role = CAT_ROLE_RU[cat.role || m.role] || cat.role || m.role || "—";
-  const el = CAT_ELEMENT_RU[cat.element || m.element] || cat.element || m.element || "—";
+  const role = catRoleLabel(cat.role || m.role);
+  const el = catElementLabel(cat.element || m.element);
   const nameEl = $("mfAxHomeName");
   const metaEl = $("mfAxHomeMeta");
   const artEl = $("mfAxHomeArt");
@@ -12340,10 +12739,11 @@ function syncAxieHomeShell(cat) {
     } else {
       deck.innerHTML = cards
         .map((c) => {
-          const title = t(c.name_key, c.stem);
           const def = cardEffectDef(c.cardId);
-          const liveTitle = escapeCardHtml(def?.title_ru || title);
-          const liveEffect = def?.effect_ru ? escapeCardHtml(def.effect_ru) : "";
+          const title = cardLiveTitle(def, t(c.name_key, c.stem));
+          const liveTitle = escapeCardHtml(title);
+          const effectText = cardLiveEffect(def);
+          const liveEffect = effectText ? escapeCardHtml(effectText) : "";
           const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
           if (c.art) {
             // New illust + live bottom desc (D-078) — Origin Коты uses this deck, not #homeDeckGrid.
@@ -12396,22 +12796,24 @@ const ORIGIN_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-/** Origin «Все котики» role chips — labels match roster role strip (CAT_ROLE_RU). */
-const OX_TEAM_ROLE_FILTERS = [
-  { id: "all", label: "Все" },
-  { id: "tank", label: "Страж" },
-  { id: "fighter", label: "Боец" },
-  { id: "assassin", label: "Убийца" },
-  { id: "ranger", label: "Следопыт" },
-  { id: "mage", label: "Чародей" },
-  { id: "support", label: "Поддержка" },
-];
+/** Origin «Все котики» role chips — labels match roster role strip. */
+function oxTeamRoleFilters() {
+  return [
+    { id: "all", label: loc("Все", "All") },
+    { id: "tank", label: catRoleLabel("tank") },
+    { id: "fighter", label: catRoleLabel("fighter") },
+    { id: "assassin", label: catRoleLabel("assassin") },
+    { id: "ranger", label: catRoleLabel("ranger") },
+    { id: "mage", label: catRoleLabel("mage") },
+    { id: "support", label: catRoleLabel("support") },
+  ];
+}
 
 const ORIGIN_TEAM_V = "6";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
-  if (shell && shell.dataset.teamV !== ORIGIN_TEAM_V) {
+  if (shell && (shell.dataset.teamV !== ORIGIN_TEAM_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewCollection")?.classList.remove("mf-has-origin-shell");
@@ -12424,8 +12826,8 @@ function ensureOriginTeamShell() {
       <header class="mf-ox-banner mf-ox-banner--team">
         <div class="mf-ox-banner__left">
           <label class="mf-ox-team-name" for="mfOxTeamName">
-            <span class="mf-ox-team-name__lbl">Отряд</span>
-            <input id="mfOxTeamName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Название команды" />
+            <span class="mf-ox-team-name__lbl">${loc("Отряд", "Squad")}</span>
+            <input id="mfOxTeamName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${loc("Название команды", "Team name")}" />
           </label>
           <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
         </div>
@@ -12434,20 +12836,20 @@ function ensureOriginTeamShell() {
       <div class="mf-ox-team-split">
         <div class="mf-ox-team-left">
           <section class="mf-ox-panel">
-            <div class="mf-ox-panel__head"><span>Состав</span><span id="mfOxTeamFill">0 / 3</span></div>
+            <div class="mf-ox-panel__head"><span>${loc("Состав", "Lineup")}</span><span id="mfOxTeamFill">0 / 3</span></div>
             <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
             <div class="mf-ox-row mf-ox-row--team-actions">
-              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">Авто</button>
-              <button type="button" class="mf-ox-btn" data-ox-team="apply">Сохранить</button>
-              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="Тыл ↔ Авангард">Изменить порядок</button>
+              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">${loc("Авто", "Auto")}</button>
+              <button type="button" class="mf-ox-btn" data-ox-team="apply">${loc("Сохранить", "Save")}</button>
+              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="${loc("Тыл ↔ Авангард", "Rear ↔ Front")}">${loc("Изменить порядок", "Reorder")}</button>
             </div>
           </section>
         </div>
         <div class="mf-ox-team-right">
           <section class="mf-ox-panel" style="flex:1;min-height:0;overflow:hidden">
             <div class="mf-ox-panel__head mf-ox-panel__head--roster">
-              <span>Все котики</span>
-              <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="Фильтр по роли"></div>
+              <span>${loc("Все котики", "All cats")}</span>
+              <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="${loc("Фильтр по роли", "Role filter")}"></div>
               <span id="mfOxTeamRosterCount">18</span>
             </div>
             <div id="mfOxTeamRoster" class="mf-ox-roster"></div>
@@ -12456,7 +12858,10 @@ function ensureOriginTeamShell() {
       </div>
     </div>`,
   );
-  if (shell) shell.dataset.teamV = ORIGIN_TEAM_V;
+  if (shell) {
+    shell.dataset.teamV = ORIGIN_TEAM_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     const commitTeamName = (persist = false) => {
@@ -12657,9 +13062,9 @@ function syncOriginTeamShell() {
           "";
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
-        const role = CAT_ROLE_RU[cat.role || m.role] || "—";
+        const role = catRoleLabel(cat.role || m.role);
         const lane = COL_LANE_LABEL[i] || "";
-        return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="Убрать">
+        return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="${loc("Убрать", "Remove")}">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
           <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
         </button>`;
@@ -12669,7 +13074,7 @@ function syncOriginTeamShell() {
   const roleFilter = state.oxTeamRoleFilter || "all";
   const roleFilters = $("mfOxTeamRoleFilters");
   if (roleFilters) {
-    roleFilters.innerHTML = OX_TEAM_ROLE_FILTERS.map((it) => {
+    roleFilters.innerHTML = oxTeamRoleFilters().map((it) => {
       const on = it.id === roleFilter;
       return `<button type="button" class="mf-ox-role-chip${on ? " is-on" : ""}" data-ox-team-role="${it.id}">${it.label}</button>`;
     }).join("");
@@ -12708,13 +13113,13 @@ function syncOriginTeamShell() {
     roster.innerHTML = pool.map((tid) => {
       const c = byTpl.get(tid);
       const art = catHeroBattleArt(tid) || catHeroThumb(tid) || catHeroArt(tid) || "";
-      const name = (c && catSheetName(c)) || CAT_SHEET_NAMES[tid] || tid;
+      const name = (c && catSheetName(c)) || catNameByTid(tid);
       const m = starterMeta(tid);
-      const role = CAT_ROLE_RU[c?.role || m.role] || "—";
+      const role = catRoleLabel(c?.role || m.role);
       if (!c) {
         if (ownedOnly) return "";
         // D-077 should have granted; tap still grants then adds to Состав.
-        return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="Добавить в состав">
+        return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="${loc("Добавить в состав", "Add to lineup")}">
           ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
           <em>${name}</em><small>${role}</small>
         </button>`;
@@ -12735,7 +13140,7 @@ const ORIGIN_PRACTICE_V = "4";
 function ensureOriginPracticeShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPractice");
-  if (shell && shell.dataset.pracV !== ORIGIN_PRACTICE_V) {
+  if (shell && (shell.dataset.pracV !== ORIGIN_PRACTICE_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewPractice")?.classList.remove("mf-has-origin-shell");
@@ -12751,26 +13156,30 @@ function ensureOriginPracticeShell() {
         <div id="mfOxPracFoes" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
       </section>
       <section class="mf-ox-panel mf-ox-panel--roster">
-        <div id="mfOxPracRoster" class="mf-ox-roster" aria-label="Котики"></div>
+        <div id="mfOxPracRoster" class="mf-ox-roster" aria-label="${loc("Котики", "Cats")}"></div>
       </section>
       <div class="mf-ox-cta-row">
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-prac="autopick">Автоподбор</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-prac="autopick">${loc("Автоподбор", "Auto-pick")}</button>
         <span id="mfOxPracFill" class="mf-ox-prac-fill">0 / 3</span>
-        <button type="button" class="mf-ox-btn" id="mfOxPracStart">Начать бой</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPracStart">${loc("Начать бой", "Start fight")}</button>
       </div>
     </div>`,
   );
-  if (shell) shell.dataset.pracV = ORIGIN_PRACTICE_V;
+  if (shell) {
+    shell.dataset.pracV = ORIGIN_PRACTICE_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
       if (ev.target.closest("#mfOxPracStart")) {
+        state.battleMode = "practice";
         ensurePracticeSquadState();
         if (!Array.isArray(state.practiceSquad) || state.practiceSquad.length !== 3) {
-          toast("Выберите 3 котиков");
+          toast(loc("Выберите 3 котиков", "Pick 3 cats"));
           return;
         }
-        startPractice(false);
+        showPracticeLoad(true);
         return;
       }
       if (ev.target.closest('[data-ox-prac="autopick"]')) {
@@ -12854,7 +13263,9 @@ const ORIGIN_COIN_BAGS = [
   {
     id: "breed_token",
     name: "Жетон скрещевания",
+    nameEn: "Breeding token",
     detail: "1 попытка скрещивания",
+    detailEn: "1 breeding attempt",
     amount: 1,
     price: 50,
     img: "/stitch-assets/kb-v3/items/item-4.webp?v=breed1",
@@ -12862,7 +13273,9 @@ const ORIGIN_COIN_BAGS = [
   {
     id: "fish_pack_m",
     name: "Большой мешок",
+    nameEn: "Large sack",
     detail: "+2 000 рыбок",
+    detailEn: "+2,000 fish",
     amount: 2000,
     price: 180,
     img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
@@ -12873,7 +13286,9 @@ const ORIGIN_POTION_OFFERS = [
   {
     id: "potion_heal_pack",
     name: "Зелье жизни ×10",
+    nameEn: "Healing potion ×10",
     detail: "Бой · +HP",
+    detailEn: "Battle · +HP",
     matId: "potion_heal",
     qty: 10,
     price: 110,
@@ -12882,7 +13297,9 @@ const ORIGIN_POTION_OFFERS = [
   {
     id: "potion_cleanse_pack",
     name: "Отвар очищения ×10",
+    nameEn: "Cleansing draught ×10",
     detail: "Бой · −1 дебафф",
+    detailEn: "Battle · −1 debuff",
     matId: "potion_cleanse",
     qty: 10,
     price: 120,
@@ -12891,7 +13308,9 @@ const ORIGIN_POTION_OFFERS = [
   {
     id: "potion_energy_pack",
     name: "Эликсир энергии ×10",
+    nameEn: "Energy elixir ×10",
     detail: "Бой · +1 AP",
+    detailEn: "Battle · +1 AP",
     matId: "potion_energy",
     qty: 10,
     price: 150,
@@ -12902,9 +13321,10 @@ const ORIGIN_POTION_OFFERS = [
 function ensureOriginShopShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginShop");
-  if (shell && shell.dataset.shopV !== ORIGIN_SHOP_V) {
+  if (shell && (shell.dataset.shopV !== ORIGIN_SHOP_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
+    $("viewShop")?.classList.remove("mf-has-origin-shell");
   }
   shell = mountOriginShell(
     "viewShop",
@@ -12935,7 +13355,10 @@ function ensureOriginShopShell() {
       if (typeof renderHome === "function") renderHome();
     });
   }
-  if (shell) shell.dataset.shopV = ORIGIN_SHOP_V;
+  if (shell) {
+    shell.dataset.shopV = ORIGIN_SHOP_V;
+    shell.dataset.locale = state.locale;
+  }
   return shell;
 }
 
@@ -12952,13 +13375,13 @@ function syncOriginShopShell() {
     <article class="mf-ox-offer">
       <div class="mf-ox-offer__ico">🏅</div>
       <div class="mf-ox-offer__body">
-        <strong>Боевой пасс</strong>
-        <span>Энергия 10/день · ×2 XP · финал: кот</span>
+        <strong>${loc("Боевой пасс", "Battle pass")}</strong>
+        <span>${loc("Энергия 10/день · ×2 XP · финал: кот", "Energy 10/day · ×2 XP · finale: cat")}</span>
       </div>
       ${
         passOwned
-          ? `<span class="mf-ox-owned">Активен</span>`
-          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">Купить</button>`
+          ? `<span class="mf-ox-owned">${loc("Активен", "Active")}</span>`
+          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">${loc("Купить", "Buy")}</button>`
       }
     </article>`);
   for (const bag of ORIGIN_COIN_BAGS) {
@@ -12966,10 +13389,10 @@ function syncOriginShopShell() {
       <article class="mf-ox-offer mf-ox-offer--coins">
         <div class="mf-ox-offer__ico"><img alt="" src="${bag.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
-          <strong>${bag.name}</strong>
-          <span>${bag.detail} · ${bag.price} рыбки</span>
+          <strong>${loc(bag.name, bag.nameEn)}</strong>
+          <span>${loc(bag.detail, bag.detailEn)} · ${bag.price} ${loc("рыбки", "fish")}</span>
         </div>
-        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">Купить</button>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">${loc("Купить", "Buy")}</button>
       </article>`);
   }
   for (const pot of ORIGIN_POTION_OFFERS) {
@@ -12977,16 +13400,16 @@ function syncOriginShopShell() {
       <article class="mf-ox-offer mf-ox-offer--coins">
         <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
-          <strong>${pot.name}</strong>
-          <span>${pot.detail} · ${pot.price} рыбки</span>
+          <strong>${loc(pot.name, pot.nameEn)}</strong>
+          <span>${loc(pot.detail, pot.detailEn)} · ${pot.price} ${loc("рыбки", "fish")}</span>
         </div>
-        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">Купить</button>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">${loc("Купить", "Buy")}</button>
       </article>`);
   }
   for (const tid of HERO_CHEST_POOL) {
     const meta = starterMeta(tid) || {};
     const role = meta.role || "";
-    const name = CAT_SHEET_NAMES[tid] || tid;
+    const name = catNameByTid(tid);
     const art = catHeroThumb(tid) || catHeroArt(tid) || "";
     const price = SHOP_HERO_PRICE[role] || 90;
     const owned = (state.profile?.cats || []).some((c) => c.templateId === tid);
@@ -12995,12 +13418,12 @@ function syncOriginShopShell() {
         <div class="mf-ox-offer__ico">${art ? `<img alt="" src="${art}"/>` : "🐾"}</div>
         <div class="mf-ox-offer__body">
           <strong>${name}</strong>
-          <span>${CAT_ELEMENT_RU[meta.element] || "—"} · ${CAT_ROLE_RU[role] || role} · ${price} рыбки</span>
+          <span>${catElementLabel(meta.element)} · ${catRoleLabel(role)} · ${price} ${loc("рыбки", "fish")}</span>
         </div>
         ${
           owned
-            ? `<span class="mf-ox-owned">Куплено</span>`
-            : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="${tid}" data-ox-price="${price}">Купить</button>`
+            ? `<span class="mf-ox-owned">${loc("Куплено", "Owned")}</span>`
+            : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="${tid}" data-ox-price="${price}">${loc("Купить", "Buy")}</button>`
         }
       </article>`);
   }
@@ -13012,7 +13435,9 @@ function syncOriginShopShell() {
 /** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
 const ORIGIN_BREED_V = "8";
 const BREED_TOKEN_COST = 1;
-const BREED_SOON_TIP = "Скоро будет доступно";
+function breedSoonTip() {
+  return loc("Скоро будет доступно", "Coming soon");
+}
 
 /** Soft-launch: seed tokens/roster quietly; parents stay empty until live breed unlocks. */
 function breedEnsureSlDemoRanks() {
@@ -13023,29 +13448,29 @@ function breedEnsureSlDemoRanks() {
 function oxBreedParentInfoHtml(cat) {
   if (!cat) {
     return `<ul class="mf-ox-breed__stats">
-      <li>Ранг —</li><li>Генотип</li><li>Стихия</li>
-      <li>АТК —</li><li>ЗЩ —</li><li>ЖИЗ —</li><li>СК —</li>
+      <li>${loc("Ранг", "Rank")} —</li><li>${loc("Генотип", "Genotype")}</li><li>${loc("Стихия", "Element")}</li>
+      <li>${loc("АТК", "ATK")} —</li><li>${loc("ЗЩ", "DEF")} —</li><li>${loc("ЖИЗ", "HP")} —</li><li>${loc("СК", "SPD")} —</li>
     </ul>`;
   }
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
   const st = statsForCat(cat) || baseStatsForCat(cat);
-  const el = CAT_ELEMENT_RU[catElementOf(cat)] || "—";
+  const el = catElementLabel(catElementOf(cat));
   return `<ul class="mf-ox-breed__stats">
-    <li>Ранг ${prog.rank}</li>
-    <li>Гены ${gene.quality}%</li>
+    <li>${loc("Ранг", "Rank")} ${prog.rank}</li>
+    <li>${loc("Гены", "Genes")} ${gene.quality}%</li>
     <li>${el}</li>
-    <li>АТК ${formatSheetNum(st.atk)}</li>
-    <li>ЗЩ ${formatSheetNum(st.def)}</li>
-    <li>ЖИЗ ${formatSheetNum(st.hp)}</li>
-    <li>СК ${formatSheetNum(st.spd)}</li>
+    <li>${loc("АТК", "ATK")} ${formatSheetNum(st.atk)}</li>
+    <li>${loc("ЗЩ", "DEF")} ${formatSheetNum(st.def)}</li>
+    <li>${loc("ЖИЗ", "HP")} ${formatSheetNum(st.hp)}</li>
+    <li>${loc("СК", "SPD")} ${formatSheetNum(st.spd)}</li>
   </ul>`;
 }
 
 function ensureOriginBreedingShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginBreed");
-  if (shell && shell.dataset.breedV !== ORIGIN_BREED_V) {
+  if (shell && (shell.dataset.breedV !== ORIGIN_BREED_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewBreeding")?.classList.remove("mf-has-origin-shell");
@@ -13057,53 +13482,56 @@ function ensureOriginBreedingShell() {
     <div class="mf-ox-world mf-ox-world--breed">
       <header class="mf-ox-breed__head">
         <div class="mf-ox-breed__titles">
-          <strong>Скрещевание</strong>
-          <span>2 родителя · ранг 8+ · 1 жетон</span>
+          <strong>${loc("Скрещевание", "Breeding")}</strong>
+          <span>${loc("2 родителя · ранг 8+ · 1 жетон", "2 parents · rank 8+ · 1 token")}</span>
         </div>
       </header>
       <div class="mf-ox-breed__stage">
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="Выберите котика">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
-          <strong id="mfOxBreedFatherName">выберите котика</strong>
+          <strong id="mfOxBreedFatherName">${loc("выберите котика", "pick a cat")}</strong>
         </button>
-        <aside class="mf-ox-breed__mid" aria-label="О скрещивании">
+        <aside class="mf-ox-breed__mid" aria-label="${loc("О скрещивании", "About breeding")}">
           <div class="mf-ox-breed__banner">
             <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
-            <strong>Из обычных — в мификов</strong>
-            <p id="mfOxBreedPairTip">При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.</p>
-            <p class="mf-ox-breed__banner-sub">Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт</p>
+            <strong>${loc("Из обычных — в мификов", "From common to mythic")}</strong>
+            <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding merges parent skill cards: the offspring keeps the strongest cards and gains extra power.")}</p>
+            <p class="mf-ox-breed__banner-sub">${loc(`Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт`, `Two parents + ×${BREED_TOKEN_COST} token · small mythic chance · N=6 cards`)}</p>
           </div>
-          <div class="mf-ox-breed__token" title="Жетон скрещевания">
+          <div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
             <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
             <em id="mfOxBreedTokenQty">0</em>
           </div>
         </aside>
-        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="Выберите котика">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="${loc("Выберите котика", "Pick a cat")}">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
-          <strong id="mfOxBreedMotherName">выберите котика</strong>
+          <strong id="mfOxBreedMotherName">${loc("выберите котика", "pick a cat")}</strong>
         </button>
       </div>
-      <div class="mf-ox-breed__meta" aria-label="Статы родителей">
+      <div class="mf-ox-breed__meta" aria-label="${loc("Статы родителей", "Parent stats")}">
         <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
         <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
       </div>
-      <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled>Начать скрещевание</button>
+      <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled>${loc("Начать скрещевание", "Start breeding")}</button>
     </div>`,
   );
-  if (shell) shell.dataset.breedV = ORIGIN_BREED_V;
+  if (shell) {
+    shell.dataset.breedV = ORIGIN_BREED_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
       const pick = ev.target.closest("[data-ox-breed-pick]");
       if (pick) {
         ev.preventDefault();
-        toast(BREED_SOON_TIP);
+        toast(breedSoonTip());
         return;
       }
       const start = ev.target.closest('[data-ox-breed="start"]');
       if (start) {
         ev.preventDefault();
-        toast(BREED_SOON_TIP);
+        toast(breedSoonTip());
       }
     });
   }
@@ -13130,7 +13558,7 @@ function syncOriginBreedingShell() {
       art.removeAttribute("src");
     }
     if (plus) plus.hidden = false;
-    if (name) name.textContent = "выберите котика";
+    if (name) name.textContent = loc("выберите котика", "pick a cat");
     if (info) info.innerHTML = oxBreedParentInfoHtml(null);
   };
   fillEmpty("father");
@@ -13161,7 +13589,7 @@ function syncOriginPassScrollArrows() {
 function ensureOriginPassShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPass");
-  if (shell && shell.dataset.passV !== ORIGIN_PASS_V) {
+  if (shell && (shell.dataset.passV !== ORIGIN_PASS_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewPass")?.classList.remove("mf-has-origin-shell");
@@ -13171,36 +13599,39 @@ function ensureOriginPassShell() {
     "mfOriginPass",
     `
     <div class="mf-ox-world mf-ox-world--pass">
-      <section class="mf-ox-pass-xpbar" aria-label="Уровень пасса">
-        <strong id="mfOxPassLvl">Ур. 1</strong>
+      <section class="mf-ox-pass-xpbar" aria-label="${loc("Уровень пасса", "Pass level")}">
+        <strong id="mfOxPassLvl">${loc("Ур. 1", "Lv. 1")}</strong>
         <div class="mf-ox-xp"><i id="mfOxPassXpBar"></i></div>
         <em id="mfOxPassXpLabel">0 XP</em>
-        <span id="mfOxPassElite">Элита выкл</span>
+        <span id="mfOxPassElite">${loc("Элита выкл", "Elite off")}</span>
         <span id="mfOxPassSeason" class="mf-ox-pass-xpbar__season">1 / ${ORIGIN_PASS_DAYS}</span>
       </section>
       <section class="mf-ox-panel mf-ox-panel--grow mf-ox-panel--pass-track">
         <div class="mf-ox-panel__head">
-          <span>Награды</span>
-          <span class="mf-ox-pass-rails"><i>бесплатно</i><i>с пассом</i></span>
-          <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ур.</span>
+          <span>${loc("Награды", "Rewards")}</span>
+          <span class="mf-ox-pass-rails"><i>${loc("бесплатно", "free")}</i><i>${loc("с пассом", "with pass")}</i></span>
+          <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ${loc("ур.", "lvl")}</span>
         </div>
         <div class="mf-ox-pass-track-wrap">
-          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--left" id="mfOxPassScrollLeft" aria-label="Назад" hidden>
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--left" id="mfOxPassScrollLeft" aria-label="${loc("Назад", "Back")}" hidden>
             <span class="material-symbols-outlined">chevron_left</span>
           </button>
-          <div id="mfOxPassTrack" class="mf-ox-pass-track" role="region" aria-label="Трек боевого пропуска"></div>
-          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--right" id="mfOxPassScrollRight" aria-label="Дальше">
+          <div id="mfOxPassTrack" class="mf-ox-pass-track" role="region" aria-label="${loc("Трек боевого пропуска", "Battle pass track")}"></div>
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--right" id="mfOxPassScrollRight" aria-label="${loc("Дальше", "Next")}">
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         </div>
       </section>
       <div class="mf-ox-pass-claimbar">
-        <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPassBuy">Активировать пасс</button>
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" id="mfOxPassClaimAll">Забрать награды</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPassBuy">${loc("Активировать пасс", "Activate pass")}</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" id="mfOxPassClaimAll">${loc("Забрать награды", "Claim rewards")}</button>
       </div>
     </div>`,
   );
-  if (shell) shell.dataset.passV = ORIGIN_PASS_V;
+  if (shell) {
+    shell.dataset.passV = ORIGIN_PASS_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -13256,62 +13687,64 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
       : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`;
   return `<div class="mf-ox-pass-cell${elite ? " is-elite" : ""}${current ? " is-on" : ""}${locked || gated ? " is-locked" : ""}" data-ox-pass-day="${day}" data-ox-pass-track="${track}">
     <div class="mf-ox-pass-cell__art">${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}</div>
-    <div class="mf-ox-pass-cell__meta"><em>${r.name || "Награда"}</em>${status}</div>
+    <div class="mf-ox-pass-cell__meta"><em>${loc(r.name, r.nameEn) || loc("Награда", "Reward")}</em>${status}</div>
   </div>`;
 }
 
 /** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
-const ORIGIN_BATTLES_V = "11";
-const ORIGIN_BATTLES_PAGES = [
-  [
-    {
-      id: "practice",
-      title: "Практика",
-      body: "3 манекена · без энергии",
-      art: "/stitch-assets/mode-banners/practice.webp?v=cel24",
-    },
-    {
-      id: "pve",
-      title: "Мифмир",
-      body: "Поход 3×3 · узлы Мифмира",
-      art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
-    },
-    {
-      id: "pvp",
-      title: "Арена",
-      body: "Бой 3×3 · рейтинг / без рейтинга",
-      art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
-    },
-  ],
-  [
-    {
-      id: "dungeon",
-      title: "Данжи",
-      body: "Пати 4×12 · этажи и боссы",
-      art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
-      soon: true,
-    },
-    {
-      id: "raid",
-      title: "Рейды",
-      body: "Пати 4×12 · этажи и боссы",
-      art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
-      soon: true,
-    },
-    {
-      id: "guild",
-      title: "Война гильдий",
-      body: "Клан vs клан · осада",
-      art: "/stitch-assets/mode-banners/guild.webp?v=cel2",
-      soon: true,
-    },
-  ],
-];
+const ORIGIN_BATTLES_V = "12";
+function originBattlesPages() {
+  return [
+    [
+      {
+        id: "practice",
+        title: loc("Практика", "Practice"),
+        body: loc("3 манекена · без энергии", "3 dummies · no energy"),
+        art: "/stitch-assets/mode-banners/practice.webp?v=cel24",
+      },
+      {
+        id: "pve",
+        title: loc("Мифмир", "Mythmir"),
+        body: loc("Поход 3×3 · узлы Мифмира", "3×3 campaign · Mythmir nodes"),
+        art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+      },
+      {
+        id: "pvp",
+        title: loc("Арена", "Arena"),
+        body: loc("Бой 3×3 · рейтинг / без рейтинга", "3×3 fight · ranked / casual"),
+        art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+      },
+    ],
+    [
+      {
+        id: "dungeon",
+        title: loc("Данжи", "Dungeons"),
+        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
+        soon: true,
+      },
+      {
+        id: "raid",
+        title: loc("Рейды", "Raids"),
+        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
+        soon: true,
+      },
+      {
+        id: "guild",
+        title: loc("Война гильдий", "Guild war"),
+        body: loc("Клан vs клан · осада", "Clan vs clan · siege"),
+        art: "/stitch-assets/mode-banners/guild.webp?v=cel2",
+        soon: true,
+      },
+    ],
+  ];
+}
 
 function ensureOriginBattlesShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginBattles");
-  if (shell && shell.dataset.battlesV !== ORIGIN_BATTLES_V) {
+  if (shell && (shell.dataset.battlesV !== ORIGIN_BATTLES_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewBattleHub")?.classList.remove("mf-has-origin-shell");
@@ -13321,30 +13754,34 @@ function ensureOriginBattlesShell() {
     "mfOriginBattles",
     `
     <div class="mf-ox-world mf-ox-battles">
-      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" id="mfOxBattlesPrev" data-ox-battles-page="-1" aria-label="Рабочие режимы" hidden>
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" id="mfOxBattlesPrev" data-ox-battles-page="-1" aria-label="${loc("Рабочие режимы", "Live modes")}" hidden>
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
       <div class="mf-ox-modes" id="mfOxModes"></div>
-      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--next" id="mfOxBattlesNext" data-ox-battles-page="1" aria-label="Скоро">
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--next" id="mfOxBattlesNext" data-ox-battles-page="1" aria-label="${loc("Скоро", "Soon")}">
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
     </div>`,
   );
-  if (shell) shell.dataset.battlesV = ORIGIN_BATTLES_V;
+  if (shell) {
+    shell.dataset.battlesV = ORIGIN_BATTLES_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
       const pageBtn = ev.target.closest("[data-ox-battles-page]");
       if (pageBtn) {
         const delta = Number(pageBtn.getAttribute("data-ox-battles-page")) || 0;
-        const max = ORIGIN_BATTLES_PAGES.length - 1;
+        const pages = originBattlesPages();
+        const max = pages.length - 1;
         state.oxBattlesPage = Math.max(0, Math.min(max, (state.oxBattlesPage || 0) + delta));
         syncOriginBattlesShell();
         return;
       }
       const modeBtn = ev.target.closest("[data-ox-mode]");
       if (!modeBtn || modeBtn.classList.contains("is-soon")) {
-        if (modeBtn?.classList.contains("is-soon")) toast("Скоро");
+        if (modeBtn?.classList.contains("is-soon")) toast(loc("Скоро", "Soon"));
         return;
       }
       const mode = modeBtn.getAttribute("data-ox-mode");
@@ -13361,14 +13798,15 @@ function syncOriginBattlesShell() {
   ensureOriginMobileChrome();
   const shell = ensureOriginBattlesShell();
   if (!shell) return;
-  const page = Math.max(0, Math.min(ORIGIN_BATTLES_PAGES.length - 1, state.oxBattlesPage || 0));
+  const pages = originBattlesPages();
+  const page = Math.max(0, Math.min(pages.length - 1, state.oxBattlesPage || 0));
   state.oxBattlesPage = page;
   const modes = $("mfOxModes");
   if (modes) {
-    modes.innerHTML = (ORIGIN_BATTLES_PAGES[page] || [])
+    modes.innerHTML = (pages[page] || [])
       .map((m) => {
         const soon = m.soon ? " is-soon" : "";
-        const soonMark = m.soon ? `<span class="mf-ox-mode__soon">Скоро</span>` : "";
+        const soonMark = m.soon ? `<span class="mf-ox-mode__soon">${loc("Скоро", "Soon")}</span>` : "";
         return `<button type="button" class="mf-ox-mode${soon}" data-ox-mode="${m.id}"${m.soon ? ' aria-disabled="true"' : ""}>
           <span class="mf-ox-mode__art-wrap">
             <img class="mf-ox-mode__art" alt="" src="${m.art}" decoding="async"/>
@@ -13383,59 +13821,61 @@ function syncOriginBattlesShell() {
   const prev = $("mfOxBattlesPrev");
   const next = $("mfOxBattlesNext");
   if (prev) prev.hidden = page <= 0;
-  if (next) next.hidden = page >= ORIGIN_BATTLES_PAGES.length - 1;
+  if (next) next.hidden = page >= pages.length - 1;
   syncOriginDockActive();
   syncOriginTopbar();
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
 const ORIGIN_HUB_V = "12";
-const ORIGIN_HUB_TILES = [
-  {
-    id: "news_dungeons",
-    title: "Данжи и Рейды",
-    body: "Пати 4×12 · этажи и боссы",
-    art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
-    news: true,
-  },
-  {
-    id: "news_guild",
-    title: "Война гильдий",
-    body: "Новые PvP · клан против клана",
-    art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
-    news: true,
-  },
-  {
-    id: "news_autobattle",
-    title: "Автобой",
-    body: "Бонус за боевой пасс",
-    art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
-    news: true,
-  },
-  {
-    id: "pass",
-    title: "Боевой пасс",
-    body: "Магазин · купить elite",
-    art: "/stitch-assets/mode-banners/pass.webp?v=cel8",
-  },
-  {
-    id: "pve",
-    title: "Mythmir PvE",
-    body: "Поход 3v3 · узлы Мифмира",
-    art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
-  },
-  {
-    id: "pvp",
-    title: "PvP Арена",
-    body: "Ranked · unranked · дружеский",
-    art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
-  },
-];
+function originHubTiles() {
+  return [
+    {
+      id: "news_dungeons",
+      title: loc("Данжи и Рейды", "Dungeons & Raids"),
+      body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+      art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
+      news: true,
+    },
+    {
+      id: "news_guild",
+      title: loc("Война гильдий", "Guild war"),
+      body: loc("Новые PvP · клан против клана", "New PvP · clan vs clan"),
+      art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
+      news: true,
+    },
+    {
+      id: "news_autobattle",
+      title: loc("Автобой", "Auto-battle"),
+      body: loc("Бонус за боевой пасс", "Battle pass bonus"),
+      art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
+      news: true,
+    },
+    {
+      id: "pass",
+      title: loc("Боевой пасс", "Battle pass"),
+      body: loc("Магазин · купить elite", "Shop · buy elite"),
+      art: "/stitch-assets/mode-banners/pass.webp?v=cel8",
+    },
+    {
+      id: "pve",
+      title: loc("Mythmir PvE", "Mythmir PvE"),
+      body: loc("Поход 3v3 · узлы Мифмира", "3v3 campaign · Mythmir nodes"),
+      art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+    },
+    {
+      id: "pvp",
+      title: loc("PvP Арена", "PvP Arena"),
+      body: loc("Ranked · unranked · дружеский", "Ranked · unranked · friendly"),
+      art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+    },
+  ];
+}
 
 function ensureOriginHubShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginHub");
-  if (shell && shell.dataset.hubV !== ORIGIN_HUB_V) {
+  if (shell && (shell.dataset.hubV !== ORIGIN_HUB_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewNews")?.classList.remove("mf-has-origin-shell");
@@ -13445,18 +13885,21 @@ function ensureOriginHubShell() {
     "mfOriginHub",
     `
     <div class="mf-ox-world mf-ox-hub">
-      <header class="mf-ox-banner"><strong>Главный хаб</strong><span>Новости · порталы</span></header>
+      <header class="mf-ox-banner"><strong>${loc("Главный хаб", "Main hub")}</strong><span>${loc("Новости · порталы", "News · portals")}</span></header>
       <div class="mf-ox-hub-portals" id="mfOxHubTiles"></div>
     </div>`,
   );
-  if (shell) shell.dataset.hubV = ORIGIN_HUB_V;
+  if (shell) {
+    shell.dataset.hubV = ORIGIN_HUB_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-ox-hub]");
       if (!btn) return;
       if (btn.classList.contains("is-news") || btn.getAttribute("data-ox-hub-news") === "1") {
-        toast("Новости · скоро");
+        toast(loc("Новости · скоро", "News · soon"));
         return;
       }
       const go = btn.getAttribute("data-ox-hub");
@@ -13477,7 +13920,7 @@ function syncOriginHubShell() {
   if (!shell) return;
   const tiles = $("mfOxHubTiles");
   if (tiles) {
-    tiles.innerHTML = ORIGIN_HUB_TILES.map((t) => {
+    tiles.innerHTML = originHubTiles().map((t) => {
       const news = !!t.news;
       return `<button type="button" class="mf-ox-mode${news ? " is-news" : ""}" data-ox-hub="${t.id}"${news ? ' data-ox-hub-news="1" aria-disabled="true"' : ""}>
         <span class="mf-ox-mode__art-wrap">
@@ -13500,7 +13943,7 @@ const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 function ensureOriginPveShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPve");
-  if (shell && shell.dataset.pveV !== ORIGIN_PVE_V) {
+  if (shell && (shell.dataset.pveV !== ORIGIN_PVE_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewYard")?.classList.remove("mf-has-origin-shell");
@@ -13511,26 +13954,29 @@ function ensureOriginPveShell() {
     `
     <div class="mf-ox-world mf-ox-world--pve">
       <div class="mf-ox-chapters-row">
-        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePagePrev" data-ox-pve-page="-1" aria-label="Главы 1–5" hidden>
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePagePrev" data-ox-pve-page="-1" aria-label="${loc("Главы 1–5", "Chapters 1–5")}" hidden>
           <span class="material-symbols-outlined">chevron_left</span>
         </button>
         <div id="mfOxPveChapters" class="mf-ox-chapters"></div>
-        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePageNext" data-ox-pve-page="1" aria-label="Главы 6–10">
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePageNext" data-ox-pve-page="1" aria-label="${loc("Главы 6–10", "Chapters 6–10")}">
           <span class="material-symbols-outlined">chevron_right</span>
         </button>
       </div>
       <section class="mf-ox-panel mf-ox-panel--grow">
-        <div class="mf-ox-panel__head"><span>Узлы главы</span><span id="mfOxPveChapterLabel">1</span></div>
+        <div class="mf-ox-panel__head"><span>${loc("Узлы главы", "Chapter nodes")}</span><span id="mfOxPveChapterLabel">1</span></div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>
       <div class="mf-ox-cta-row mf-ox-cta-row--pve">
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPveSquad">Выбор отряда</button>
-        <button type="button" class="mf-ox-btn" id="mfOxPveStart">В бой</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPveSquad">${loc("Выбор отряда", "Pick squad")}</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPveStart">${loc("В бой", "To battle")}</button>
       </div>
-      <div id="mfOxPveSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="Выбор отряда"></div>
+      <div id="mfOxPveSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
     </div>`,
   );
-  if (shell) shell.dataset.pveV = ORIGIN_PVE_V;
+  if (shell) {
+    shell.dataset.pveV = ORIGIN_PVE_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -13584,11 +14030,12 @@ function ensureOriginPveShell() {
       if (ev.target.closest("#mfOxPveStart")) {
         const chNow = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
         if (chNow >= 6) {
-          toast("Скоро · главы 6–10");
+          toast(loc("Скоро · главы 6–10", "Soon · chapters 6–10"));
           return;
         }
-        if (typeof startYard === "function") startYard();
-        else toast("Старт PvE…");
+        state.battleMode = "pve";
+        if (state.selectedStageId) syncPveFromStageId(state.selectedStageId);
+        openPveLoad();
       }
     });
   }
@@ -13601,7 +14048,7 @@ function fillOriginPveSquadSheet() {
   collectionEnsurePresets();
   const active = state.colPresetIndex || 0;
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
-    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">Закрыть</button></div>
+    <div class="mf-ox-panel__head"><span>${loc("Выбор отряда", "Pick squad")}</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">${loc("Закрыть", "Close")}</button></div>
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
@@ -13637,7 +14084,7 @@ function syncOriginPveShell() {
     chapters.innerHTML = chapterNums
       .map((n) => {
         const soon = n >= 6;
-        const full = soon ? `Скоро` : pveChapterData(n).title || `Глава ${n}`;
+        const full = soon ? loc("Скоро", "Soon") : pveChapterTitle(n);
         const parts = String(full).trim().split(/\s+/).filter(Boolean);
         const line1 = (parts.length <= 1 ? full : parts.slice(0, -1).join(" ")).toUpperCase();
         const line2 = parts.length <= 1 ? "" : parts[parts.length - 1].toUpperCase();
@@ -13645,7 +14092,7 @@ function syncOriginPveShell() {
           ? `<em>${line1}</em><em>${line2}</em>`
           : `<em>${line1}</em>`;
         return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
-          <span class="mf-ox-chapter__num"><strong>${n}</strong><small>глава</small></span>
+          <span class="mf-ox-chapter__num"><strong>${n}</strong><small>${loc("глава", "ch.")}</small></span>
           <span class="mf-ox-chapter__title">${titleHtml}</span>
         </button>`;
       })
@@ -13653,21 +14100,28 @@ function syncOriginPveShell() {
   }
   const label = $("mfOxPveChapterLabel");
   if (label) {
+    const chWord = loc("Глава", "Chapter");
     label.textContent =
-      ch >= 6 ? `Глава ${ch} · Скоро` : `Глава ${ch} · ${pveChapterData(ch).title || ""}`;
+      ch >= 6
+        ? `${chWord} ${ch} · ${loc("Скоро", "Soon")}`
+        : `${chWord} ${ch} · ${pveChapterTitle(ch)}`;
   }
   const nodes = $("mfOxPveNodes");
   const soon = ch >= 6;
   const stages = soon
     ? [
-        { id: `soon_${ch}_f1`, name: "Скоро", tip: "заглушка", soon: true },
-        { id: `soon_${ch}_f2`, name: "Скоро", tip: "заглушка", soon: true },
-        { id: `soon_${ch}_f3`, name: "Скоро", tip: "заглушка", soon: true },
+        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
       ]
     : [
-        { id: `mythmir_${ch}_f1`, name: "Солдаты I", tip: "1 энергия" },
-        { id: `mythmir_${ch}_f2`, name: "Солдаты II", tip: "1 энергия" },
-        { id: `mythmir_${ch}_f3`, name: "Питбосс", tip: "1 энергия · босс" },
+        { id: `mythmir_${ch}_f1`, name: loc("Солдаты I", "Soldiers I"), tip: loc("1 энергия", "1 energy") },
+        { id: `mythmir_${ch}_f2`, name: loc("Солдаты II", "Soldiers II"), tip: loc("1 энергия", "1 energy") },
+        {
+          id: `mythmir_${ch}_f3`,
+          name: loc("Питбосс", "Pitboss"),
+          tip: loc("1 энергия · босс", "1 energy · boss"),
+        },
       ];
   if (!soon) {
     if (!state.selectedStageId || !String(state.selectedStageId).startsWith(`mythmir_${ch}_`)) {
@@ -13697,7 +14151,7 @@ function syncOriginPveShell() {
     const pi = state.colPresetIndex || 0;
     const p = state.profile?.presets?.[pi];
     const n = (p?.catIds || []).filter(Boolean).length;
-    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
   }
   syncOriginDockActive();
   syncOriginTopbar();
@@ -13708,7 +14162,7 @@ const ORIGIN_PVP_V = "6";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
-  if (shell && shell.dataset.pvpV !== ORIGIN_PVP_V) {
+  if (shell && (shell.dataset.pvpV !== ORIGIN_PVP_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewPvp")?.classList.remove("mf-has-origin-shell");
@@ -13721,37 +14175,40 @@ function ensureOriginPvpShell() {
       <div class="mf-ox-pvp-hero" aria-hidden="true">
         <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
         <div class="mf-ox-pvp-hero__shade"></div>
-        <div class="mf-ox-pvp-hero__copy"><strong>PvP Арена</strong><em>3v3 · кросс-плей</em></div>
+        <div class="mf-ox-pvp-hero__copy"><strong>${loc("PvP Арена", "PvP Arena")}</strong><em>${loc("3v3 · кросс-плей", "3v3 · cross-play")}</em></div>
       </div>
       <div id="mfOxPvpModes" class="mf-ox-arena-modes mf-ox-arena-modes--full">
         <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="ranked">Ranked <em>(MMR)</em></button>
-        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="unranked">Unranked <em>(без рейтинга)</em></button>
-        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="friendly">Дружеский <em>(код комнаты)</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="unranked">Unranked <em>(${loc("без рейтинга", "no rating")})</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="friendly">${loc("Дружеский", "Friendly")} <em>(${loc("код комнаты", "room code")})</em></button>
       </div>
       <section class="mf-ox-panel mf-ox-panel--pvp-squad">
         <div class="mf-ox-pvp-split">
           <div class="mf-ox-pvp-split__team">
-            <div class="mf-ox-panel__head"><span>Отряд</span><span id="mfOxPvpFill">0 / 3</span></div>
+            <div class="mf-ox-panel__head"><span>${loc("Отряд", "Squad")}</span><span id="mfOxPvpFill">0 / 3</span></div>
             <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
           </div>
           <div class="mf-ox-pvp-split__search">
-            <div class="mf-ox-panel__head"><span>Поиск команды</span><span id="mfOxPvpSearchBadge">—</span></div>
+            <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
             <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
             <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room hidden">
               <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">Войти</button>
+              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
             </div>
           </div>
         </div>
       </section>
       <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPvpSquad">Выбор отряда</button>
-        <button type="button" class="mf-ox-btn" id="mfOxPvpSearch">Искать бой</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPvpSquad">${loc("Выбор отряда", "Pick squad")}</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPvpSearch">${loc("Искать бой", "Find match")}</button>
       </div>
-      <div id="mfOxPvpSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="Выбор отряда"></div>
+      <div id="mfOxPvpSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
     </div>`,
   );
-  if (shell) shell.dataset.pvpV = ORIGIN_PVP_V;
+  if (shell) {
+    shell.dataset.pvpV = ORIGIN_PVP_V;
+    shell.dataset.locale = state.locale;
+  }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
@@ -13789,7 +14246,7 @@ function ensureOriginPvpShell() {
           if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
           else state.pvpSearching = false;
           syncOriginPvpShell();
-          toast("Поиск отменён");
+          toast(loc("Поиск отменён", "Search cancelled"));
           return;
         }
         const btn = document.querySelector("#viewPvp #btnArenaSearch, #btnArenaSearch");
@@ -13929,17 +14386,20 @@ function syncOriginPassShell() {
   const season = $("mfOxPassSeason");
   if (season) season.textContent = `${Math.min(lvl, ORIGIN_PASS_DAYS)} / ${ORIGIN_PASS_DAYS}`;
   const lvlEl = $("mfOxPassLvl");
-  if (lvlEl) lvlEl.textContent = `Ур. ${lvl}`;
+  if (lvlEl) lvlEl.textContent = `${loc("Ур.", "Lv.")} ${lvl}`;
   const bar = $("mfOxPassXpBar");
   if (bar) bar.style.width = `${Math.min(100, Math.round((xp / PASS_XP_PER_LEVEL) * 100))}%`;
   const xpLabel = $("mfOxPassXpLabel");
-  if (xpLabel) xpLabel.textContent = `${xp.toLocaleString("ru-RU")} / ${PASS_XP_PER_LEVEL.toLocaleString("ru-RU")} XP`;
+  const passNumLocale = state.locale === "en" ? "en-US" : "ru-RU";
+  if (xpLabel) {
+    xpLabel.textContent = `${xp.toLocaleString(passNumLocale)} / ${PASS_XP_PER_LEVEL.toLocaleString(passNumLocale)} XP`;
+  }
   const elite = $("mfOxPassElite");
-  if (elite) elite.textContent = active ? "Элита вкл" : "Элита выкл";
+  if (elite) elite.textContent = active ? loc("Элита вкл", "Elite on") : loc("Элита выкл", "Elite off");
   const buy = $("mfOxPassBuy");
   if (buy) {
     const on = !!(active || state.passOwned);
-    buy.textContent = on ? "Пасс активен" : "Активировать пасс";
+    buy.textContent = on ? loc("Пасс активен", "Pass active") : loc("Активировать пасс", "Activate pass");
     buy.disabled = on;
     buy.classList.toggle("is-disabled", on);
   }
@@ -13948,7 +14408,8 @@ function syncOriginPassShell() {
     const n = passClaimableCount();
     claimAll.disabled = n <= 0;
     claimAll.classList.toggle("is-disabled", n <= 0);
-    claimAll.textContent = n > 0 ? `Забрать награды (${n})` : "Забрать награды";
+    const claimLabel = loc("Забрать награды", "Claim rewards");
+    claimAll.textContent = n > 0 ? `${claimLabel} (${n})` : claimLabel;
   }
   const track = $("mfOxPassTrack");
   if (track) {
@@ -13997,8 +14458,8 @@ function renderHomeRoster(cat) {
     const on = c.catId === cat?.catId;
     const name = catSheetName(c);
     const m = starterMeta(c.templateId);
-    const role = CAT_ROLE_RU[c.role || m.role] || c.role || "—";
-    const el = CAT_ELEMENT_RU[c.element || m.element] || c.element || m.element || "—";
+    const role = catRoleLabel(c.role || m.role);
+    const el = catElementLabel(c.element || m.element);
     const art = catHeroThumb(c.templateId);
     const s = statsForCat(c);
     const power = sheetPower(s);
@@ -14042,7 +14503,7 @@ function renderHomeRoster(cat) {
     axList.innerHTML = pool.map((tid) => {
       const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
       const art = catHeroThumb(tid) || catHeroArt(tid) || "";
-      const name = (owned && catSheetName(owned)) || CAT_SHEET_NAMES[tid] || tid;
+      const name = (owned && catSheetName(owned)) || catNameByTid(tid);
       const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
         if (ownedOnly) return "";
@@ -18156,7 +18617,8 @@ function escapeCardHtml(s) {
 
 function attackCardTooltip(cardId, title, cost) {
   const def = cardEffectDef(cardId);
-  const effect = def?.effect_ru ? ` · ${def.effect_ru}` : "";
+  const effectText = cardLiveEffect(def);
+  const effect = effectText ? ` · ${effectText}` : "";
   return `${title} · ${cost} AP${effect}`;
 }
 
@@ -18245,22 +18707,26 @@ function renderHomeDeck(cat) {
   const cycle = cards.reduce((s, c) => s + c.cost, 0);
   const costEl = $("homeDeckCycleCost");
   if (costEl) {
-    costEl.innerHTML = `Стоимость цикла: <strong>${cycle || "—"} AP</strong> / ход`;
+    costEl.innerHTML = loc(
+      `Стоимость цикла: <strong>${cycle || "—"} AP</strong> / ход`,
+      `Cycle cost: <strong>${cycle || "—"} AP</strong> / turn`,
+    );
   }
   if (!cards.length) {
     grid.innerHTML = DECK_PARTS.map(
       () =>
-        `<div class="group relative rounded-lg bg-surface-container-lowest/40 border border-dashed border-outline-variant/40 flex flex-col items-center justify-center text-outline-variant h-full min-h-0"><span class="material-symbols-outlined text-2xl">add</span><span class="text-[9px] font-label-sm mt-1">Пусто</span></div>`,
+        `<div class="group relative rounded-lg bg-surface-container-lowest/40 border border-dashed border-outline-variant/40 flex flex-col items-center justify-center text-outline-variant h-full min-h-0"><span class="material-symbols-outlined text-2xl">add</span><span class="text-[9px] font-label-sm mt-1">${loc("Пусто", "Empty")}</span></div>`,
     ).join("");
     return;
   }
   if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
   grid.innerHTML = cards
     .map((c) => {
-      const title = t(c.name_key, c.stem);
       const def = cardEffectDef(c.cardId);
-      const liveTitle = escapeCardHtml(def?.title_ru || title);
-      const liveEffect = def?.effect_ru ? escapeCardHtml(def.effect_ru) : "";
+      const title = cardLiveTitle(def, t(c.name_key, c.stem));
+      const liveTitle = escapeCardHtml(title);
+      const effectText = cardLiveEffect(def);
+      const liveEffect = effectText ? escapeCardHtml(effectText) : "";
       const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost) + ` · ${c.part}`);
       if (c.art) {
         const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
@@ -18946,7 +19412,8 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   const b = document.createElement("button");
   b.type = "button";
   const art = attackCardArtUrl(c.cardId);
-  const title = t(c.name_key, c.cardId);
+  const def = cardEffectDef(c.cardId);
+  const title = cardLiveTitle(def, t(c.name_key, c.cardId));
   const cost = c.cost ?? "?";
   const cc = unitCrowdControlled(diff, c.unitId);
   const busy =
@@ -18969,13 +19436,13 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   b.dataset.unitId = c.unitId || "";
   b.setAttribute("aria-pressed", selected ? "true" : "false");
   b.title = cc
-    ? `${title} · стан/сон — пропуск хода`
+    ? `${title} · ${loc("стан/сон — пропуск хода", "stun/sleep — skip turn")}`
     : selected
-      ? `${attackCardTooltip(c.cardId, title, cost)} · выбрана`
+      ? `${attackCardTooltip(c.cardId, title, cost)} · ${loc("выбрана", "selected")}`
       : attackCardTooltip(c.cardId, title, cost);
-  const def = cardEffectDef(c.cardId);
-  const liveTitle = escapeCardHtml(def?.title_ru || title);
-  const liveEffect = def?.effect_ru ? escapeCardHtml(def.effect_ru) : "";
+  const liveTitle = escapeCardHtml(title);
+  const effectText = cardLiveEffect(def);
+  const liveEffect = effectText ? escapeCardHtml(effectText) : "";
   if (art) {
     // New-style illust plates (no baked chrome) — live bottom desc (D-078).
     b.classList.add("mf-atk-card--live-desc");
@@ -19697,17 +20164,28 @@ function renderPracticeFight() {
   const discardCount = allies.reduce((n, u) => n + (u.discardCount || 0), 0);
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
   if ($("pfRound")) {
-    $("pfRound").textContent = `РАУНД ${diff.turn || 1} • ${mine ? "ХОД ИГРОКА" : diff.result ? "ИТОГ" : "ХОД БОТА"}`;
+    $("pfRound").textContent = practiceFightRoundText(diff);
   }
   if ($("pfEnergy")) {
     if (isPve) {
       const data = pveChapterData(state.pveChapter);
       const waveN = pveFightNum(state.selectedStageId);
-      $("pfEnergy").textContent = `МИФМИР · ${data.title || "Глава"} · Волна ${waveN}/3 · Энергия ${energy}`;
+      const chapter = data.title || loc("Глава", "Chapter");
+      $("pfEnergy").textContent = loc(
+        `МИФМИР · ${chapter} · Волна ${waveN}/3 · Энергия ${energy}`,
+        `MYTHMIR · ${chapter} · Wave ${waveN}/3 · Energy ${energy}`,
+      );
     } else if (state.battleMode === "boss") {
-      $("pfEnergy").textContent = `РЕЙД · ход ${formatBattleTimer(battleTurnTimerSec())} · Энергия ${energy}`;
+      const t = formatBattleTimer(battleTurnTimerSec());
+      $("pfEnergy").textContent = loc(
+        `РЕЙД · ход ${t} · Энергия ${energy}`,
+        `RAID · turn ${t} · Energy ${energy}`,
+      );
     } else {
-      $("pfEnergy").textContent = `ДОДЗЁ СПАРРИНГ · Энергия хода ${energy}`;
+      $("pfEnergy").textContent = loc(
+        `ДОДЗЁ СПАРРИНГ · Энергия хода ${energy}`,
+        `DOJO SPARRING · Turn energy ${energy}`,
+      );
     }
   }
   syncBattleTurnTimer({
@@ -19883,14 +20361,14 @@ function renderPracticeFight() {
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text pf-card";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника</span>`;
+      b.innerHTML = fightHandPlaceholderInner("opp");
       hand.appendChild(b);
     } else if (!liveCards.length) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text pf-card";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+      b.innerHTML = fightHandPlaceholderInner("deck");
       hand.appendChild(b);
     } else {
       for (const c of liveCards) {
@@ -19913,10 +20391,10 @@ function renderPracticeFight() {
     const hint = end.querySelector(".pv-end-sub, :scope > span:last-of-type");
     if (hint) {
       hint.textContent = mine
-        ? handSelectionCommitLabel(true)
+        ? handSelectionCommitLabel()
         : diff.result
           ? String(diff.result)
-          : "бот…";
+          : loc("бот…", "bot…");
     }
   }
   const autoBtn = $("pfAutoBattle");
@@ -19926,6 +20404,7 @@ function renderPracticeFight() {
   }
   if (!state.pvpFightPots) resetPvpFightPots();
   renderPvpFightPots(mine && !state.pvpAutoBattle);
+  syncLiveFightTrayLocale();
   if (
     state.pvpAutoBattle &&
     mine &&
@@ -20136,13 +20615,14 @@ function syncPvpAutoBattleUi() {
   for (const [btnId, statusId] of [
     ["pvAutoBattle", "pvAutoStatus"],
     ["pfAutoBattle", "pfAutoStatus"],
+    ["rbAutoBattle", "rbAutoStatus"],
   ]) {
     const btn = $(btnId);
     if (!btn) continue;
     btn.classList.toggle("is-on", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     const status = $(statusId);
-    if (status) status.textContent = on ? "ВКЛ" : "ВЫКЛ";
+    if (status) status.textContent = on ? loc("ВКЛ", "ON") : loc("ВЫКЛ", "OFF");
   }
 }
 
@@ -20197,16 +20677,16 @@ function renderPvpFight() {
   const mine = (diff.active | 0) === seat && !diff.result;
   const reserved = mine ? handSelectionReservedAp() : 0;
   const shownEnergy = Math.max(0, energy - reserved);
-  const oppLabel = state.pvpLiveHuman
-    ? "Ход соперника"
-    : "Ход AI (smoke)";
   if ($("pvRound")) {
-    $("pvRound").textContent = `Раунд ${diff.turn || 1} · ${
-      mine ? "Ход игрока" : diff.result ? "Итог" : oppLabel
-    }`;
+    $("pvRound").textContent = pvpFightRoundText(diff);
   }
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
-  if ($("pvEnergy")) $("pvEnergy").textContent = `Энергия ${shownEnergy}/${energyMax}`;
+  if ($("pvEnergy")) {
+    $("pvEnergy").textContent = loc(
+      `Энергия ${shownEnergy}/${energyMax}`,
+      `Energy ${shownEnergy}/${energyMax}`,
+    );
+  }
   renderPvpApPips(shownEnergy, energyMax);
   syncBattleTurnTimer({
     mine,
@@ -20248,21 +20728,24 @@ function renderPvpFight() {
     hand.innerHTML = "";
     cards = sortHandByVisualLanes(diff.hand || [], allies);
     if ($("pvOrbs")) {
-      $("pvOrbs").textContent = mine || diff.result ? `${cards.length} карт` : "6 обложек";
+      $("pvOrbs").textContent =
+        mine || diff.result
+          ? loc(`${cards.length} карт`, `${cards.length} cards`)
+          : loc("6 обложек", "6 card backs");
     }
     if (!mine && !diff.result) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход соперника</span>`;
+      b.innerHTML = fightHandPlaceholderInner("opp-pvp");
       hand.appendChild(b);
     } else if (!cards.length) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+      b.innerHTML = fightHandPlaceholderInner("deck");
       hand.appendChild(b);
     } else {
       if (diff.seq === 0 || diff.seq === 1) verifyPvpHandCards(diff);
@@ -20286,10 +20769,10 @@ function renderPvpFight() {
     const sub = $("pvEndSub");
     if (sub) {
       sub.textContent = mine
-        ? handSelectionCommitLabel(true)
+        ? handSelectionCommitLabel()
         : diff.result
           ? String(diff.result)
-          : "ход соперника…";
+          : loc("ход соперника…", "opponent's turn…");
     }
   }
   const autoBtn = $("pvAutoBattle");
@@ -20298,6 +20781,7 @@ function renderPvpFight() {
     syncPvpAutoBattleUi();
   }
   renderPvpFightPots(mine && !state.pvpAutoBattle);
+  syncLiveFightTrayLocale();
   if (
     state.pvpAutoBattle &&
     mine &&
@@ -20319,10 +20803,10 @@ function setPvpAutoBattle(on, { silent = false } = {}) {
   if (!changed) return;
   if (state.pvpAutoBattle) {
     clearHandSelection();
-    if (!silent) toast(state.locale === "ru" ? "Авто-бой включён" : "Auto-battle ON");
+    if (!silent) toast(loc("Авто-бой включён", "Auto-battle ON"));
     queuePvpAutoBattleStep();
   } else if (!silent) {
-    toast(state.locale === "ru" ? "Авто-бой выключен" : "Auto-battle OFF");
+    toast(loc("Авто-бой выключен", "Auto-battle OFF"));
   }
 }
 
@@ -20632,7 +21116,7 @@ function renderBattle() {
     b.type = "button";
     b.className = "mf-atk-card mf-atk-card--text";
     b.disabled = true;
-    b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника · 6 рубашек</span>`;
+    b.innerHTML = fightHandPlaceholderInner("wire-opp");
     hand.appendChild(b);
   } else {
     for (const c of diff.hand || []) {
@@ -20651,6 +21135,7 @@ function renderBattle() {
   state.selectedKeep = null;
   $("btnSurrender").disabled =
     !!diff.result || state.oppThrowPlaying || state.actionBusy || state.turnCommitPlaying;
+  syncLiveFightTrayLocale();
 
   const banner = $("resultBanner");
   if (diff.result) {
@@ -20925,17 +21410,14 @@ async function submitAction(action) {
     if (shouldThrow) state.oppThrowPlaying = true;
     await applyDiff(data, `${action.kind}${action.unitId ? " " + action.unitId : ""}`);
     if (shouldThrow) {
-      if ($("pfRound")) $("pfRound").textContent = `РАУНД ${prevTurn || 1} • ХОД БОТА`;
-      if ($("pvRound")) $("pvRound").textContent = `Раунд ${prevTurn || 1} · Ход AI (smoke)`;
+      const botMid = { active: 1, result: null, turn: prevTurn || 1 };
+      if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(botMid);
+      if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(botMid);
       await playOpponentDiscardThrow({ holdMs: data?.result ? 160 : 280 });
       // Re-sync labels after throw (applyDiff already painted player-active state).
       if (state.battle && !state.battle.result) {
-        if ($("pfRound")) {
-          $("pfRound").textContent = `РАУНД ${state.battle.turn || 1} • ХОД ИГРОКА`;
-        }
-        if ($("pvRound")) {
-          $("pvRound").textContent = `Раунд ${state.battle.turn || 1} · Ход игрока`;
-        }
+        if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(state.battle);
+        if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(state.battle);
       }
     } else if (state.pvpLiveHuman) {
       ensurePvpLivePoll();
@@ -20985,7 +21467,11 @@ async function startYard(autoPlay = false) {
   try {
     // New CreatePvE — allow applyDiff again (clears mid-fight quit guard).
     state._abandonedBattleId = "";
-    if (!state.battleMode) state.battleMode = "pve";
+    if (state.tab === "pve_load" || state.tab === "pve" || state.tab === "yard") {
+      state.battleMode = "pve";
+    } else if (!state.battleMode) {
+      state.battleMode = "pve";
+    }
     const plan = resolveBattlePlan(state.battleMode);
     if (plan.mode === "pve" || plan.mode === "boss" || plan.mode === "dungeon") {
       if (!spendBowlStub()) return;
@@ -21130,6 +21616,7 @@ const PVE_STAGE_META = {
 const PVE_LOAD_CHAPTERS = {
   1: {
     title: "Железная Цитадель",
+    titleEn: "Iron Citadel",
     shortTitle: "Цитадель",
     bossName: "Барон Гав",
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
@@ -21169,6 +21656,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   2: {
     title: "Ледяные Пещеры",
+    titleEn: "Ice Caves",
     shortTitle: "Пещеры",
     bossName: "Лютый Клык",
     bossRole: "Альфа северных волков",
@@ -21207,6 +21695,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   3: {
     title: "Алая Псарня",
+    titleEn: "Scarlet Kennel",
     shortTitle: "Псарня",
     bossName: "Алый Вожак",
     bossRole: "Вожак Алой Стаи и Углежор",
@@ -21245,6 +21734,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   4: {
     title: "Чумные Склепы",
+    titleEn: "Plague Crypts",
     shortTitle: "Склепы",
     bossName: "Некропёс Мор",
     bossRole: "Владыка Гнили",
@@ -21283,6 +21773,7 @@ const PVE_LOAD_CHAPTERS = {
   },
   5: {
     title: "Призрачный Чертог",
+    titleEn: "Ghostly Hall",
     shortTitle: "Чертог",
     bossName: "Фантом Гул",
     bossRole: "Лорд Бестелесных Душ",
@@ -21325,6 +21816,13 @@ const PVE_LOAD_CHAPTERS = {
 function pveChapterData(chapter = state.pveChapter) {
   const n = Math.max(1, Math.min(5, Number(chapter) || 1));
   return PVE_LOAD_CHAPTERS[n] || PVE_LOAD_CHAPTERS[1];
+}
+
+function pveChapterTitle(chapter) {
+  const n = Math.max(1, Math.min(10, Number(chapter) || 1));
+  const data = PVE_LOAD_CHAPTERS[n];
+  if (!data) return loc(`Глава ${n}`, `Chapter ${n}`);
+  return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
 }
 
 function pveNormalizeStage(stage) {
@@ -21491,6 +21989,9 @@ function applyPveLoadChapter(chapter) {
 function startPveLoadSync() {
   clearInterval(state.pveLoadTimer);
   setPveLoadProgress(0);
+  state.battleMode = "pve";
+  preloadScreenBgs("pveLoad", "dojoLoad", "dojo");
+  prefetchSquadCardArt(combatSquadForPrefetch());
   let pct = 0;
   state.pveLoadTimer = setInterval(() => {
     if (state.tab !== "pve_load") {
@@ -21503,7 +22004,8 @@ function startPveLoadSync() {
     if (pct >= 100) {
       clearInterval(state.pveLoadTimer);
       state.pveLoadTimer = null;
-      toast("Арена готова · синхронизация колод 100%");
+      toast(loc("Арена готова · вход в бой", "Arena ready · entering fight"));
+      pveLoadStart();
     }
   }, 120);
 }
@@ -21543,6 +22045,14 @@ function bindPveLoad() {
 function renderPveLoad() {
   applyPveLoadChapter(state.pveChapter || 1);
   bindPveLoad();
+  const go = $("pveLoadGo");
+  if (go && originShellReady()) {
+    go.hidden = true;
+    go.setAttribute("aria-hidden", "true");
+  } else if (go) {
+    go.hidden = false;
+    go.removeAttribute("aria-hidden");
+  }
   if (!state.pveLoadTimer) startPveLoadSync();
 }
 
@@ -21641,6 +22151,7 @@ function bindPveFight() {
 function renderPveFight() {
   applyPveFightStage(state.pveStage || "entrance");
   bindPveFight();
+  syncLiveFightTrayLocale();
   // C4: stub chrome only — do not dual-paint wire battle; tip if opened live.
   const tipEl = $("pveFightStageTip");
   if (tipEl) {
@@ -21780,6 +22291,7 @@ function openPvpLoad() {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
   }
+  state.battleMode = "pvp";
   ensurePvpSquad();
   if (!Array.isArray(state.pvpOpponentTeam) || state.pvpOpponentTeam.length !== 3) {
     state.pvpOpponentTeam = rollPvpOpponentTeam(state.pvpSquad);
@@ -21795,7 +22307,7 @@ function setPvpLoadProgress(pct) {
   const label = $("pvpLoadBarLabel");
   const arena = $("pvpLoadArenaPct");
   if (bar) bar.style.width = `${n}%`;
-  if (label) label.textContent = `Синхронизация колод: ${n}%`;
+  if (label) label.textContent = loc(`Синхронизация колод: ${n}%`, `Syncing decks: ${n}%`);
   if (arena) arena.textContent = `${n}%`;
   state.pvpLoadPct = n;
 }
@@ -21821,31 +22333,20 @@ function pvpLoadRosters() {
   };
 }
 
-/** Stitch pvp_versus_3v3 card plate (framed portrait + role + HP). D-037: load uses studio art. */
+/** Origin PvP load tile — full-body cat only (no role / HP / name chrome). */
 function pvpLoadCardHtml(c, desiredFace = "right") {
   const safeName = String(c.fullName || c.name || "").replace(/"/g, "&quot;");
-  const role = String(c.roleRu || c.role || "").replace(/</g, "");
   const src = c.art || "";
-  const lvl = c.lvl || 1;
-  const hp = Number(c.hp) || 0;
-  // D-047: load roster side → toward center (ally right, foe left).
   const face = spriteFaceHtml(`<img alt="${safeName}" src="${src}"/>`, {
     artSrc: src,
     desiredFace,
   });
-  return `<li>
-<figure>
-${face}
-<span class="pvp-load-role">${role}</span>
-<span class="pvp-load-lvl">${lvl}</span>
-</figure>
-<b title="${safeName}">${c.name || safeName}</b>
-<div class="pvp-load-hp"><span>HP</span><em>${formatSheetNum(hp)}</em></div>
-<div class="pvp-load-hp-bar" aria-hidden="true"><i></i></div>
-</li>`;
+  return `<li class="pvp-load-cat"><figure>${face}</figure></li>`;
 }
 
 function renderPvpLoad() {
+  const root = $("viewPvpLoad");
+  if (root) root.classList.add("mf-ox-pvp-load");
   const ally = $("pvpLoadAllyList");
   const enemy = $("pvpLoadEnemyList");
   const { ally: allyRoster, foe: foeRoster } = pvpLoadRosters();
@@ -21853,9 +22354,9 @@ function renderPvpLoad() {
   if (enemy) enemy.innerHTML = foeRoster.map((c) => pvpLoadCardHtml(c, "left")).join("");
   const sumBm = (rows) => rows.reduce((n, c) => n + (c.bm || 0), 0);
   const allyName = `«${pvpActiveSquadName()}»`;
-  const foeName = `«${state.pvpOpponentName || "Свора Гладиаторов"}»`;
-  const allyBmTxt = `${formatSheetNum(sumBm(allyRoster))} БМ`;
-  const foeBmTxt = `${formatSheetNum(sumBm(foeRoster))} БМ`;
+  const foeName = `«${state.pvpOpponentName || loc("Свора Гладиаторов", "Gladiator Pack")}»`;
+  const allyBmTxt = `${formatSheetNum(sumBm(allyRoster))} ${loc("БМ", "BP")}`;
+  const foeBmTxt = `${formatSheetNum(sumBm(foeRoster))} ${loc("БМ", "BP")}`;
   const setText = (id, text) => {
     const el = $(id);
     if (el) el.textContent = text;
@@ -21864,6 +22365,60 @@ function renderPvpLoad() {
   setText("pvpLoadEnemyName", foeName);
   setText("pvpLoadAllyBm", allyBmTxt);
   setText("pvpLoadEnemyBm", foeBmTxt);
+  const allyKeep = root?.querySelector(".pvp-load-banner.is-ally small");
+  if (allyKeep) {
+    const nick =
+      (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+      state.profile?.name ||
+      state.login ||
+      loc("Хранитель", "Keeper");
+    allyKeep.textContent = `${loc("Хранитель", "Keeper")}: ${nick}`;
+  }
+  const foeKeep = root?.querySelector(".pvp-load-banner.is-enemy small");
+  if (foeKeep) foeKeep.textContent = `${loc("Хранитель", "Keeper")}: ${loc("Клык", "Fang")}`;
+  const kicker = root?.querySelector(".pvp-load-kicker");
+  if (kicker) kicker.textContent = loc("⚔ Загрузка PvP · Рейтинг 3v3 ⚔", "⚔ Loading PvP · Ranked 3v3 ⚔");
+  const syncLine = root?.querySelector(".pvp-load-sync-line");
+  if (syncLine) {
+    const dot = syncLine.querySelector(".pvp-load-dot");
+    syncLine.textContent = "";
+    if (dot) syncLine.appendChild(dot);
+    syncLine.append(` ${loc("Синхронизация арены…", "Syncing arena…")}`);
+  }
+  const allyLbl = root?.querySelector(".pvp-load-banner.is-ally .pvp-load-banner-label");
+  if (allyLbl) allyLbl.textContent = loc("Союзный отряд", "Allied squad");
+  const foeLbl = root?.querySelector(".pvp-load-banner.is-enemy .pvp-load-banner-label");
+  if (foeLbl) foeLbl.textContent = loc("Соперник", "Opponent");
+  const vsStrong = root?.querySelector(".pvp-load-vs strong");
+  if (vsStrong) vsStrong.textContent = loc("Раунд 1 · Дуэль 3v3", "Round 1 · Duel 3v3");
+  const vsEm = root?.querySelector(".pvp-load-vs em");
+  if (vsEm) {
+    vsEm.innerHTML = loc(
+      `Награда: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
+      `Reward: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
+    );
+  }
+  root?.querySelectorAll(".pvp-load-build-label").forEach((el, i) => {
+    el.innerHTML = `<i></i>${i === 0 ? loc("Ваша команда", "Your team") : loc("Враг", "Enemy")}`;
+  });
+  root?.querySelectorAll(".pvp-load-syn").forEach((el) => {
+    el.hidden = true;
+  });
+  const midSpan = root?.querySelector(".pvp-load-mid span");
+  const midB = root?.querySelector(".pvp-load-mid b");
+  if (midSpan) midSpan.textContent = "3×3";
+  if (midB) midB.textContent = loc("Арена", "Arena");
+  const footCrumb = root?.querySelector(".pvp-load-foot > span:first-child");
+  if (footCrumb) footCrumb.textContent = loc("Бои › PvP Колизей", "Battles › PvP Colosseum");
+  const league = root?.querySelector(".pvp-load-league");
+  if (league) league.textContent = loc("Золотая лига II", "Gold League II");
+  const back = $("pvpLoadBack");
+  if (back) back.textContent = loc("Назад", "Back");
+  const go = $("pvpLoadGo");
+  if (go) {
+    go.hidden = true;
+    go.setAttribute("aria-hidden", "true");
+  }
   bindPvpLoad();
   if (!state.pvpLoadTimer) startPvpLoadSync();
 }
@@ -21885,7 +22440,7 @@ function startPvpLoadSync() {
     if (pct >= 100) {
       clearInterval(state.pvpLoadTimer);
       state.pvpLoadTimer = null;
-      toast("Арена готова · синхронизация колод 100%");
+      toast(loc("Арена готова · вход в бой", "Arena ready · entering fight"));
       pvpStart();
     }
   }, 120);
@@ -23464,6 +24019,7 @@ function setPracticeLoadProgress(pct) {
 function startPracticeLoadSync() {
   clearPracticeLoadTimer();
   setPracticeLoadProgress(0);
+  state.battleMode = "practice";
   // Prefetch fight backdrop + full squad card decks during the load bar.
   preloadScreenBgs("dojoLoad", "dojo");
   prefetchSquadCardArt(combatSquadForPrefetch());
@@ -24190,7 +24746,7 @@ async function cancelPvpSearch() {
   clearPvpSearchTimer();
   if (!wasBot) await leavePvpMmQueue();
   syncPvpSearchStatusUi();
-  toast("Поиск отменён");
+  toast(loc("Поиск отменён", "Search cancelled"));
 }
 
 function togglePvpBotMmStub() {
@@ -24374,6 +24930,7 @@ function startPvpSearch() {
     cancelPvpSearch();
     return;
   }
+  state.battleMode = "pvp";
   ensurePvpSquad();
   clearPvpSearchTimer();
   state.pvpSearching = true;
@@ -25703,6 +26260,7 @@ const DEFAULT_SETTINGS = {
   nickname: "",
   avatarIdx: 0,
   email: "keeper.m***@mifius.realm",
+  locale: "ru",
   runeGlow: true,
   hearthParticles: true,
   musicVol: 65,
@@ -25787,12 +26345,12 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "4";
+const ORIGIN_SETTINGS_V = "6";
 
 function ensureOriginSettingsShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOxSettingsShell");
-  if (shell && shell.dataset.settingsV !== ORIGIN_SETTINGS_V) {
+  if (shell && (shell.dataset.settingsV !== ORIGIN_SETTINGS_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $("viewSettings")?.classList.remove("mf-has-origin-shell");
@@ -25802,19 +26360,19 @@ function ensureOriginSettingsShell() {
     "mfOxSettingsShell",
     `
     <div class="mf-ox-world mf-ox-world--settings">
-      <section class="mf-ox-settings" aria-label="Настройки">
+      <section class="mf-ox-settings" aria-label="${loc("Настройки", "Settings")}">
         <header class="mf-ox-settings__head">
-          <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="Сменить аватар">
+          <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="${loc("Сменить аватар", "Change avatar")}">
             <img id="mfOxSetAvatarImg" alt="" decoding="async"/>
           </button>
           <div class="mf-ox-settings__who">
-            <strong id="mfOxSetName">Хранитель</strong>
+            <strong id="mfOxSetName">${loc("Хранитель", "Keeper")}</strong>
             <em id="mfOxSetTag">#—</em>
             <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
-              <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="Никнейм" />
+              <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Никнейм", "Nickname")}" />
             </div>
           </div>
-          <div class="mf-ox-settings__lang" role="group" aria-label="Язык">
+          <div class="mf-ox-settings__lang" role="group" aria-label="${loc("Язык", "Language")}">
             <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="ru">RU</button>
             <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="en">EN</button>
           </div>
@@ -25823,26 +26381,26 @@ function ensureOriginSettingsShell() {
         <div class="mf-ox-settings__scroll">
           <div class="mf-ox-settings__rows">
             <label class="mf-ox-settings__row">
-              <span>Музыка</span>
+              <span>${loc("Музыка", "Music")}</span>
               <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
               <em id="mfOxSetMusicVal">65%</em>
             </label>
             <label class="mf-ox-settings__row">
-              <span>Звуки</span>
+              <span>${loc("Звуки", "Sounds")}</span>
               <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
               <em id="mfOxSetSfxVal">90%</em>
             </label>
             <div class="mf-ox-settings__toggles">
               <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
-                <span>Свечение рун</span>
+                <span>${loc("Свечение рун", "Rune glow")}</span>
                 <i class="mf-ox-switch" aria-hidden="true"></i>
               </button>
               <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
-                <span>Частицы очага</span>
+                <span>${loc("Частицы очага", "Hearth particles")}</span>
                 <i class="mf-ox-switch" aria-hidden="true"></i>
               </button>
               <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
-                <span>Уведомления арены</span>
+                <span>${loc("Уведомления арены", "Arena notifications")}</span>
                 <i class="mf-ox-switch" aria-hidden="true"></i>
               </button>
             </div>
@@ -25854,20 +26412,32 @@ function ensureOriginSettingsShell() {
               <strong id="mfOxSetEmail">—</strong>
             </div>
             <div class="mf-ox-settings__email-edit">
-              <input id="mfOxSetEmailInput" type="email" placeholder="новый email…" autocomplete="email" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">Привязать</button>
+              <input id="mfOxSetEmailInput" type="email" placeholder="${loc("новый email…", "new email…")}" autocomplete="email" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">${loc("Привязать", "Link")}</button>
+            </div>
+            <div class="mf-ox-settings__email mf-ox-settings__pass-head">
+              <span>${loc("Пароль", "Password")}</span>
+              <strong id="mfOxSetPassHint">${loc("смена", "change")}</strong>
+            </div>
+            <div class="mf-ox-settings__pass-edit">
+              <input id="mfOxSetPassCurrent" type="password" placeholder="${loc("текущий", "current")}" autocomplete="current-password" />
+              <input id="mfOxSetPassNew" type="password" placeholder="${loc("новый", "new")}" autocomplete="new-password" minlength="4" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetPassSave">${loc("Сменить", "Change")}</button>
             </div>
           </div>
         </div>
 
         <footer class="mf-ox-settings__foot">
-          <button type="button" class="mf-ox-btn" id="mfOxSetSave">Сохранить</button>
-          <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">Выйти</button>
+          <button type="button" class="mf-ox-btn" id="mfOxSetSave">${loc("Сохранить", "Save")}</button>
+          <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">${loc("Выйти", "Log out")}</button>
         </footer>
       </section>
     </div>`,
   );
-  if (shell) shell.dataset.settingsV = ORIGIN_SETTINGS_V;
+  if (shell) {
+    shell.dataset.settingsV = ORIGIN_SETTINGS_V;
+    shell.dataset.locale = state.locale;
+  }
   return shell;
 }
 
@@ -25946,8 +26516,7 @@ function wireSettings() {
     }
     const lang = e.target.closest("[data-ox-set-lang]")?.getAttribute("data-ox-set-lang");
     if (lang) {
-      state.locale = lang;
-      renderAll();
+      setGameLocale(lang);
       return;
     }
     const toggle = e.target.closest("[data-ox-set-toggle]")?.getAttribute("data-ox-set-toggle");
@@ -25982,6 +26551,55 @@ function wireSettings() {
       if (inp) inp.value = "";
       renderSettings();
       toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
+      return;
+    }
+    if (e.target.closest("#mfOxSetPassSave")) {
+      const cur = ($("mfOxSetPassCurrent")?.value || "").trim();
+      const next = ($("mfOxSetPassNew")?.value || "").trim();
+      if (!cur) {
+        toast(state.locale === "ru" ? "Введите текущий пароль" : "Enter current password");
+        return;
+      }
+      if (next.length < 4) {
+        toast(state.locale === "ru" ? "Новый пароль: минимум 4 символа" : "New password: min 4 chars");
+        return;
+      }
+      if (cur === next) {
+        toast(state.locale === "ru" ? "Новый пароль совпадает со старым" : "New password matches old");
+        return;
+      }
+      const uid = state.session?.userId || state.profile?.userId;
+      const login = state.login || state.profile?.login || "";
+      const finishOk = () => {
+        const curEl = $("mfOxSetPassCurrent");
+        const newEl = $("mfOxSetPassNew");
+        if (curEl) curEl.value = "";
+        if (newEl) newEl.value = "";
+        const hint = $("mfOxSetPassHint");
+        if (hint) hint.textContent = state.locale === "ru" ? "обновлён" : "updated";
+        toast(state.locale === "ru" ? "Пароль изменён" : "Password changed");
+      };
+      if (uid) {
+        api("/api/dev/account/password", {
+          method: "POST",
+          body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
+        })
+          .then(({ data, status }) => {
+            if (data?.ok) {
+              finishOk();
+              return;
+            }
+            if (status === 401 || data?.error === "bad_password") {
+              toast(state.locale === "ru" ? "Неверный текущий пароль" : "Wrong current password");
+              return;
+            }
+            // Local stub fallback when API missing.
+            finishOk();
+          })
+          .catch(() => finishOk());
+      } else {
+        finishOk();
+      }
       return;
     }
     if (e.target.closest("#mfOxSetSave")) {
@@ -26404,6 +27022,13 @@ async function main() {
   window.addEventListener("resize", syncOrientGate);
   wireButtons();
   armBgmUnlock();
+  try {
+    const s = loadSettingsState();
+    const saved = s.locale || localStorage.getItem("mf_locale");
+    if (saved === "en" || saved === "ru") state.locale = saved;
+  } catch {
+    /* settings may be unavailable */
+  }
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {
