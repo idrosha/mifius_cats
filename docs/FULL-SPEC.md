@@ -43,7 +43,7 @@
 - Бой 3v3 vs бот (Мифмир / PvE) и vs игрок (Дуэли + Арена 4 нед)
 - Последовательные ходы, 4 карты/котик, пассивы глаз/ушей
 - 5 ролей × 6 стихий (контент не обязан покрыть все 30 пар)
-- Миски: 3 PvE / 5 PvP в день; пасс ×2
+- Энергия/день: free **6** · пасс ACTIVE **10** (`D-087`; SL QA refill-on-empty)
 - Боевые зелья: ≤1 каждого вида на бой; на старте каталог SL ×1 (§5.1, §10)
 - Гача + pity 50/80, показ шансов
 - Платный пасс: ×2 лимитов + no-ads + трек наград
@@ -75,10 +75,11 @@
 - Рейтинги + сезоны ~28д + призы победителям (LiveOps; анти-P2W)
 - Реплеи ≤ **10**; чат; настройки; минимальная База знаний; Новости (in-game + TG pin)
 - Магазин: котики + боевой пасс; зелья ≤1/type; daily quests (отдельно от мисок)
-- Пасс: free **3 PvE / 5 PvP**; ACTIVE **4 PvE / 10 PvP** + ×2 cat rank XP + free/premium tracks; **финал пасса → 1 random cat (server RNG)**
+- Пасс: free **6 энергии/день**; ACTIVE **10 энергии/день** + ×2 cat rank XP + free/premium tracks; **финал пасса → 1 random cat (server RNG)** (`D-087`)
 - Soft **Мифиус/MIFOUS** (`fish`) + premium `yarn`; auth device/TG + **email link**
 - Клиенты: Telegram · Web · Android · iOS; кросс-плей один MM-пул; RU+EN
 - Стартовый грант §5.1
+- **Тестовый ростер (LOCKED `D-077`):** на время MVP все **18** shop commons (`HERO_CHEST_POOL`) считаются **owned** в HUD (клиентский грант после логина / на Коты·Отряд). Не экономика SoT; снять после беты / серверного inventory.
 
 **MUST NOT (MVP)**
 - Shop-гача / `gacha_jar` / pity UI (финал пасса ≠ shop-банка)
@@ -105,6 +106,7 @@
 Старые A/B kits (`shop_*_a` / `shop_*_b`, stone/bolt/grass…) удалены. LiveOps retune чисел — через change log; cost-2 snapshot в `battle/shop_card_cost_smoke_test.go`.
 
 **Пресет 3v3:** tank + (fighter\|assassin\|ranger\|mage) + support.  
+**PvP bot MM stub (`D-083`):** каждый поиск — новый random 3 из shop commons, unique ids: `(tank|fighter)` · any DPS (`fighter|assassin|ranger|mage`) · `(ranger|mage|support)`. Не SoT награды.  
 **Стартеры:** tank·stone, fighter·fire, support·water (`starter_tank_stone`, `starter_fighter_fire`, `starter_support_water`) — equal decks; shop common — доп. контент.
 
 **Equal decks (fair PvP):** все новые аккаунты получают **один и тот же** фиксированный стартовый кит карт (те же `templateId` → части → карты). Без RNG и без альтернативных стартовых колод. Роли сохраняют свои колоды из content; кит команды идентичен между игроками (§5.1).
@@ -213,6 +215,7 @@ Unused energy не переносится. Unused cards не переносят�
   - Taunt duration: карты танка должны давать **duration ≥ 2** — тик в конце хода кастера иначе снимает duration=1 до хода врага.
   - **UX атаки в тыл (LOCKED):** когда дроп/добор даёт карту с доступом к дальним/тыловым врагам (`targetRule: backline`, тег `backline` / тыл / rear / support targeting — лучники, маги, ассасины с прыжком/ударом и т.п.), игрок **обязан вытянуть карту из руки и навести её на выбранного героя**; без вытягивания и прицела карта в тыл не играет. Обычные `nearest` удары бьют фронт; строй prefs: танк → боец → стрелок → саппорт. Player wiki: `docs/game-wiki.md` §4.1.
 - **Potions (LOCKED):** loadout pre-match — **≤1 штуки каждого `potionId` в один бой** (хил / энергия / очищение и любой другой battle potion). Склад может хранить больше; в бой берут не больше 1/id. HUD-tray и Create* обязаны капить loadout (`D-052`).
+- **Battle potion effects (LOCKED `D-080`, soft-launch tray):** зелёная жизнь — лечит союзника с **наименьшим текущим HP** на **30% max HP** (ceil/round ≥1); синяя очищение — снимает **1 дебафф** со **случайного** живого союзника, у которого есть дебафф (если ни у кого нет — расход не тратится); жёлтая энергия — **+1 AP** текущему ходу (доп. удар). Пока `ActionPotion` в battle-sim Phase-1 rejected — soft-launch HUD применяет эффекты локально; сервер остаётся SoT после включения sim.
 
 ### §3.5 Статусы MVP
 `ruffle`, `claw_mode`, `mint`, `taunt`, `stealth`, `bleed`, `poison`, `sleep`, `stun`, `weak`, `vuln`, `fragile`, `cleanser`.
@@ -290,7 +293,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 | Мифик · карты | Пул = до **12** карт родителей (6+6). Из пула берутся **N=6 сильнейшие** → сет мифика |
 | Сила карты | LiveOps `card_power` (дефолт: `atk + shield`; tie-break `cardId` asc). Не клиент |
 | Мифик · прочее | `rarity: mythic`, `origin: nursery`; роль/стихия/части — серверный resolve Phase 6 (не выдумывать на SL) |
-| SL UI | Экран `breeding` / Soon «Питомник» показывает tip core fantasy; CTA gated («Подними ранг» / «Скоро»). На SL = **HUD stub** (`D-030`): форма + выбор родителей local; без live breed / client roll |
+| SL UI | Экран `breeding` / Origin «Скрещевание»: centered tip (смесь карт + бонусы) + крупные пустые пады «выберите котика» + блоки статов (АТК/ЗЩ/ЖИЗ/СК в ряд) над CTA; pick/start → tip «Скоро будет доступно» (`D-086`, supersedes interactive `D-084` UI). **Жетон** (`breed_token`, Shop) виден в шапке. **Не** Phase 6 SoT / live pick (`D-030`) |
 
 **MUST NOT:** клиент как SoT награды/набора карт мифика; NFT/mint язык; безлимитный free breed.
 
@@ -304,23 +307,22 @@ Guild vs guild (клан vs клан). Сторона выставляет **3�
 
 ## §5. Экономика и монетизация
 
-| Источник | Free | Pass (SL / Full) | Pass (**MVP Beta** `D-066`) |
+| Источник | Free | Pass (SL / Full) | Pass (**MVP Beta** `D-087`) |
 |---|---|---|---|
-| PvE/day | 3 | 6 | **4** |
-| PvP/day | 5 | 10 | **10** |
+| Energy/day | **6** | **10** | **10** |
 | Rank XP (коты R1–R8) | 1.0× | **2.0×** | **2.0×** |
 | Ads | rewarded bonuses | hidden | **нет** (MVP и целевой продукт без ads) |
 | Gacha pity (shop jars) | soft50 / hard80 | same | **нет shop-гачи**; финал пасса = 1 random cat |
 
 Pass track (SL/Full): cosmetics, bows, fish, jar keys, **armor boxes by current rank** (гарантии сезона: R1×6 common; green+blue×3; R4+ ×1 each rarity unlocked).  
-**MVP Beta pass track (`D-066` пакет C + финал):** free + premium cosmetics/fish/medals; ACTIVE = лимиты 4/10 + ×2 cat XP; **completion → server RNG random cat** (не `gacha_jar` shop).  
+**MVP Beta pass track (`D-066` пакет C + финал / `D-087` energy):** free + premium cosmetics/fish/medals; ACTIVE = энергия **10/день** + ×2 cat XP; **completion → server RNG random cat** (не `gacha_jar` shop).  
 **Pass ACTIVE perk — автономная ферма (Phase 6 / HUD stub на SL; не MVP):** при активном платном пассе и купленных seeds/consumables на Рынке — фермеры auto-harvest + replant; gather mats → склад алхимика (auto-craft зелий); дровосек/шахтёр/каменотёс auto-gather → кузнец; кузнец может включить auto-craft выбранных предметов. Без ACTIVE пасса тумблеры gated. Сервер авторитетен; клиент не SoT.  
 IAP: yarn packs, pass, slot expand, maybe jar bundles (jars — не MVP).  
 Server validates all purchases.  
 Soft display name: **Мифиус / MIFOUS** (`fish`). Тикер `$MIFOUS` — reserve only (`D-066`).
 
 **Каналы торговли (не смешивать):**
-- **Shop** — IAP/donate, pass, fish packs, breeding ingredients, **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
+- **Shop** — IAP/donate, pass, fish packs, breeding ingredients (**`breed_token`** на Origin SL вместо small fish bag, `D-082`), **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
 - **Tavern** — молоко на льду = post-fight HP restore; **другие молока** = pre-fight баффы **только PvE + данжи** (не ranked PvP/арена). Зелья крафтеров — не здесь.
 - **Market** — семена, расходные tools (shovel/axe/pick), sell crafted resources, **quick sell** лута по серверной цене без аукциона.
 - **Auction** — player-listed cats / weapons·armor / ingredients **по своей цене** (soft currency only; без денег/крипты).
@@ -488,14 +490,14 @@ Assets/
 
 | potionId | RU (name_key) |
 |---|---|
-| `potion_life` | Зелье жизни |
+| `potion_life` / HUD `potion_heal` | Зелье жизни |
 | `potion_stone_skin` | Зелье Каменной Шкуры |
 | `potion_spark_claw` | Эликсир Искрящих Когтей |
 | `potion_nine_lives` | Настой Девяти Жизней |
 | `potion_cleanse` | Отвар Очищения |
 | `potion_mint` | Мятный боевой отвар |
 
-Числа эффектов — LiveOps / potion JSON (не хардкод клиента).
+**SL tray trio (D-080):** жизнь / энергия (`potion_energy`) / очищение — эффекты §3.4. Остальные числа каталога — LiveOps / potion JSON.
 
 ---
 

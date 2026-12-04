@@ -936,8 +936,8 @@
     "en": "PvP unlocks after 3 Mythmir or practice wins"
   },
   "gate.tip.breeding": {
-    "ru": "Питомник: обычные → мифики (малый шанс). Пока — подними ранг в боях",
-    "en": "Nursery: ordinary → mythics (small chance). For now — rank up in battles"
+    "ru": "Скрещивание: 2 родителя + жетон. Live roll — Этап 2 (сервер SoT · D-030)",
+    "en": "Breeding: 2 parents + token. Live roll — Stage 2 (server SoT · D-030)"
   },
   "tavern.lead_milk": {
     "ru": "Молочный бар: восстанови HP и энергию после боя. Зелья — на рынке у крафтеров.",

@@ -205,20 +205,30 @@ function dmKey(a, b) {
   return [String(a), String(b)].sort().join(":");
 }
 
+/** QA start trio — buy the rest in shop (D-087). */
+const QA_START_TRIO = [
+  { templateId: "shop_tank_fire", role: "tank", element: "fire" },
+  { templateId: "shop_fighter_fire", role: "fighter", element: "fire" },
+  { templateId: "shop_support_water", role: "support", element: "water" },
+];
+const QA_KIT_V = 3;
+
 function buildQaProfile(login) {
   const userId = login;
-  const cats = SHOP_COMMON_COMBAT.map((c, i) => ({
+  const cats = QA_START_TRIO.map((c, i) => ({
     catId: `${userId}_c${i + 1}`,
     templateId: c.templateId,
     role: c.role,
     element: c.element,
     level: 1,
+    xp: 0,
     rarity: "common",
     origin: "shop",
     pendantId: "",
     bowByPart: {},
   }));
-  const presetIds = [cats[0].catId, cats[3].catId, cats[15].catId]; // tank / fighter / support
+  // Visual L→R: support · fighter · tank → sim [tank, fighter, support]
+  const presetIds = [cats[2].catId, cats[1].catId, cats[0].catId];
   return {
     userId,
     login,
@@ -226,18 +236,42 @@ function buildQaProfile(login) {
     yarn: 500,
     scrap: 200,
     medals: 0,
-    bowls: 99,
-    pvpTickets: 5,
+    bowls: 6,
+    pvpTickets: 6,
     jarKey: 0,
     cats,
-    presets: [{ name: "qa", catIds: presetIds }],
+    presets: [{ name: "Стартовый 3v3", catIds: presetIds }],
     potions: BATTLE_POTIONS.map((p) => ({ ...p })),
     equalDecks: true,
     gear: null,
     qaFullKit: true,
-    softLaunchTestRoster: true,
-    shopCommonGranted: SHOP_COMMON_COMBAT.length,
+    qaStartTrio: true,
+    qaKitV: QA_KIT_V,
+    softLaunchTestRoster: false,
+    shopCommonGranted: QA_START_TRIO.length,
+    passActiveUntil: 0,
+    passOwned: false,
+    lastRefillUtcDate: utcDayString(),
   };
+}
+
+/** Migrate stored QA kits to trio + fish/energy without wiping friends. */
+export function refreshQaKitIfNeeded(acc) {
+  if (!acc?.profile || !QA_LOGINS.includes(acc.login)) return acc;
+  const p = acc.profile;
+  if (Number(p.qaKitV) === QA_KIT_V && p.qaStartTrio) {
+    if ((p.fish || 0) < 9999) p.fish = 9999;
+    return ensureMvpFields(acc);
+  }
+  const keepPass = {
+    passActiveUntil: p.passActiveUntil || 0,
+    passOwned: !!p.passOwned,
+    passLevel: p.passLevel || 1,
+    passXp: p.passXp || 0,
+    passClaimed: p.passClaimed || {},
+  };
+  acc.profile = { ...buildQaProfile(acc.login), ...keepPass };
+  return ensureMvpFields(acc);
 }
 
 function ensureQaAccount(login) {
@@ -313,7 +347,7 @@ export function seedQaAccounts() {
   return {
     ok: true,
     seeded: QA_LOGINS.slice(),
-    catsEach: SHOP_COMMON_COMBAT.length,
+    catsEach: QA_START_TRIO.length,
     potions: BATTLE_POTIONS,
     friendsPairs: (QA_LOGINS.length * (QA_LOGINS.length - 1)) / 2,
     friends: Object.fromEntries(
@@ -452,6 +486,7 @@ export async function handleAccountsDevApi(req, res, send) {
       saveStore();
     } else if (acc) {
       ensureMvpFields(acc);
+      if (QA_LOGINS.includes(login)) refreshQaKitIfNeeded(acc);
       if (String(acc.password) !== password && !(login.includes("@") && body?.viaEmailLink)) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
@@ -459,7 +494,7 @@ export async function handleAccountsDevApi(req, res, send) {
       // Auto-heal missing seed
       seedQaAccounts();
       acc = s.accounts[login];
-      ensureMvpFields(acc);
+      refreshQaKitIfNeeded(acc);
       if (String(acc.password) !== password) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
