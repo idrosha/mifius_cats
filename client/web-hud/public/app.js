@@ -1541,7 +1541,8 @@ function totalUnlockWins() {
 }
 
 function pvpUnlocked() {
-  return totalUnlockWins() >= unlockN();
+  // TEMP stub: PvP open immediately (bot MM). Re-enable win gate for soft-launch.
+  return true;
 }
 
 function hideGateTip() {
@@ -2505,7 +2506,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
     tipShown = true;
   }
   if ((tab === "pvp" || tab === "pvp_load") && !pvpUnlocked()) {
-    showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
+    // Win-gate tip disabled while pvpUnlocked() stub returns true.
     tipShown = true;
   }
   if (!tipShown) hideGateTip();
@@ -24397,7 +24398,8 @@ function startPvpSearch() {
     state.pvpTeam1 = null;
     state.pvpTeam2 = null;
     stopPvpLivePoll();
-    const delay = 1200 + Math.floor(Math.random() * 1400);
+    // Instant bot match so PvP is reachable without waiting.
+    const delay = 120;
     state.pvpSearchTimer = setTimeout(() => {
       state.pvpSearchTimer = null;
       stopPvpSearchTick();
@@ -24405,9 +24407,10 @@ function startPvpSearch() {
       state.pvpOpponentTeam = rollPvpOpponentTeam(state.pvpSquad);
       state.pvpOpponentName = pickRandomItem(PVP_FOE_NAMES) || "Свора Гладиаторов";
       syncPvpSearchStatusUi();
+      if (typeof syncOriginPvpShell === "function") syncOriginPvpShell();
       const names = state.pvpOpponentTeam.map((id) => pvpRosterEntry(id).name).join(" · ");
       toast(`Найден отряд: ${names}`);
-      schedulePvpLoadAfterFound(1800);
+      schedulePvpLoadAfterFound(350);
     }, delay);
     return;
   }
