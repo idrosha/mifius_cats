@@ -12213,7 +12213,12 @@ function syncOriginTopbar() {
   const energy = $("mfOriginEnergy");
   const gold = $("mfOriginGold");
   const count = (state.profile?.cats || []).length;
-  if (ign) ign.textContent = "Хранитель";
+  const nick =
+    (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+    state.profile?.name ||
+    state.login ||
+    "Хранитель";
+  if (ign) ign.textContent = nick;
   if (lvl) lvl.textContent = `Ур. ${state.profile?.level || 1} · ${count} кот`;
   const w = state.wallet || {};
   if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
@@ -13138,7 +13143,7 @@ function syncOriginBreedingShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PASS_V = "6";
+const ORIGIN_PASS_V = "8";
 function syncOriginPassScrollArrows() {
   const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");
@@ -13246,7 +13251,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
   const status = claimed
     ? `<span class="mf-ox-owned">✓</span>`
     : canClaim && !gated
-      ? `<button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-ox-pass-claim="${track}" data-ox-pass-day="${day}">Забрать</button>`
+      ? ``
       : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`;
   return `<div class="mf-ox-pass-cell${elite ? " is-elite" : ""}${current ? " is-on" : ""}${locked || gated ? " is-locked" : ""}" data-ox-pass-day="${day}" data-ox-pass-track="${track}">
     <div class="mf-ox-pass-cell__art">${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}</div>
@@ -25779,7 +25784,7 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "2";
+const ORIGIN_SETTINGS_V = "4";
 
 function ensureOriginSettingsShell() {
   if (!originShellReady()) return null;
@@ -25802,9 +25807,8 @@ function ensureOriginSettingsShell() {
           <div class="mf-ox-settings__who">
             <strong id="mfOxSetName">Хранитель</strong>
             <em id="mfOxSetTag">#—</em>
-            <div class="mf-ox-settings__nick" id="mfOxSetNickRow" hidden>
+            <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
               <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="Никнейм" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetNickSave">OK</button>
             </div>
           </div>
           <div class="mf-ox-settings__lang" role="group" aria-label="Язык">
@@ -25825,18 +25829,20 @@ function ensureOriginSettingsShell() {
               <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
               <em id="mfOxSetSfxVal">90%</em>
             </label>
-            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
-              <span>Свечение рун</span>
-              <i class="mf-ox-switch" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
-              <span>Частицы очага</span>
-              <i class="mf-ox-switch" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
-              <span>Уведомления арены</span>
-              <i class="mf-ox-switch" aria-hidden="true"></i>
-            </button>
+            <div class="mf-ox-settings__toggles">
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
+                <span>Свечение рун</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
+                <span>Частицы очага</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
+                <span>Уведомления арены</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
 
           <div class="mf-ox-settings__account">
@@ -25852,8 +25858,7 @@ function ensureOriginSettingsShell() {
         </div>
 
         <footer class="mf-ox-settings__foot">
-          <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxSetNick">Никнейм</button>
-          <button type="button" class="mf-ox-btn" id="mfOxSetDone">Готово</button>
+          <button type="button" class="mf-ox-btn" id="mfOxSetSave">Сохранить</button>
           <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">Выйти</button>
         </footer>
       </section>
@@ -25877,6 +25882,10 @@ function renderSettings() {
   const fallbackName = state.profile?.name || state.login || "Хранитель";
   const nameEl = $("mfOxSetName");
   if (nameEl) nameEl.textContent = s.nickname || fallbackName;
+  const nickInp = $("mfOxSetNickInput");
+  if (nickInp && document.activeElement !== nickInp) {
+    nickInp.value = s.nickname || fallbackName;
+  }
   const tagEl = $("mfOxSetTag");
   if (tagEl) {
     const pid = state.profile?.playerId || state.session?.userId || "";
@@ -25946,34 +25955,6 @@ function wireSettings() {
       renderSettings();
       return;
     }
-    if (e.target.closest("#mfOxSetNick")) {
-      const row = $("mfOxSetNickRow");
-      const inp = $("mfOxSetNickInput");
-      if (!row || !inp) return;
-      const show = row.hasAttribute("hidden");
-      if (show) {
-        row.removeAttribute("hidden");
-        inp.value = $("mfOxSetName")?.textContent || "";
-        inp.focus();
-      } else {
-        row.setAttribute("hidden", "");
-      }
-      return;
-    }
-    if (e.target.closest("#mfOxSetNickSave")) {
-      const val = ($("mfOxSetNickInput")?.value || "").trim();
-      if (!val) {
-        toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
-        return;
-      }
-      const s = loadSettingsState();
-      s.nickname = val;
-      saveSettingsState();
-      $("mfOxSetNickRow")?.setAttribute("hidden", "");
-      renderSettings();
-      toast(state.locale === "ru" ? `Никнейм: ${val}` : `Nickname: ${val}`);
-      return;
-    }
     if (e.target.closest("#mfOxSetEmailSave")) {
       const inp = $("mfOxSetEmailInput");
       const email = (inp?.value || "").trim().toLowerCase();
@@ -26000,9 +25981,22 @@ function wireSettings() {
       toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
       return;
     }
-    if (e.target.closest("#mfOxSetDone")) {
+    if (e.target.closest("#mfOxSetSave")) {
+      const s = loadSettingsState();
+      const nick = ($("mfOxSetNickInput")?.value || "").trim();
+      if (!nick) {
+        toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
+        return;
+      }
+      s.nickname = nick;
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
+      s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
       saveSettingsState();
-      navigate(state.prevTab || "hub");
+      if (state.profile) state.profile.name = nick;
+      syncBgm();
+      renderSettings();
+      syncOriginTopbar();
+      toast(state.locale === "ru" ? "Сохранено" : "Saved");
       return;
     }
     if (e.target.closest("#mfOxSetLogout")) {
