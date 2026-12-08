@@ -76,7 +76,7 @@
 - Реплеи ≤ **10**; чат; настройки; минимальная База знаний; Новости (in-game + TG pin)
 - Магазин: котики + боевой пасс; зелья ≤1/type; daily quests (отдельно от мисок)
 - Пасс: free **6 энергии/день**; ACTIVE **10 энергии/день** + ×2 cat rank XP + free/premium tracks; **финал пасса → 1 random cat (server RNG)** (`D-087`)
-- Soft **Мифиус/MIFOUS** (`fish`) + premium `yarn`; auth device/TG + **email link**
+- Soft **золото** (`fish`) + premium **рыбки** (`yarn` IAP) (`D-089`; бренд Мифиус/MIFOUS reserve); auth device/TG + **email link**
 - Клиенты: Telegram · Web · Android · iOS; кросс-плей один MM-пул; RU+EN
 - Стартовый грант §5.1
 - **Тестовый ростер (LOCKED `D-077`):** на время MVP все **18** shop commons (`HERO_CHEST_POOL`) считаются **owned** в HUD (клиентский грант после логина / на Коты·Отряд). Не экономика SoT; снять после беты / серверного inventory.
@@ -146,8 +146,8 @@
 | `battle_potion` | Расходник в бою ≤1/type |
 | `pendant` | 1 пассив/котик |
 | `bow` | Мод карты части ≤4 |
-| `fish` | Soft currency (game coins; packs в Shop) |
-| `yarn` | Premium (IAP) |
+| `fish` | Soft currency — player-facing **золото** (earn / gold packs в Shop) (`D-089`) |
+| `yarn` | Premium IAP — player-facing **рыбки** (реальные деньги) (`D-089`) |
 | `scrap` | Craft |
 | `medal` / `battle_coin` | Season / PvE·PvP spend в Shop на gear |
 | `ingredient` | Farm/PvE (post-SL основной) |
@@ -317,12 +317,12 @@ Guild vs guild (клан vs клан). Сторона выставляет **3�
 Pass track (SL/Full): cosmetics, bows, fish, jar keys, **armor boxes by current rank** (гарантии сезона: R1×6 common; green+blue×3; R4+ ×1 each rarity unlocked).  
 **MVP Beta pass track (`D-066` пакет C + финал / `D-087` energy):** free + premium cosmetics/fish/medals; ACTIVE = энергия **10/день** + ×2 cat XP; **completion → server RNG random cat** (не `gacha_jar` shop).  
 **Pass ACTIVE perk — автономная ферма (Phase 6 / HUD stub на SL; не MVP):** при активном платном пассе и купленных seeds/consumables на Рынке — фермеры auto-harvest + replant; gather mats → склад алхимика (auto-craft зелий); дровосек/шахтёр/каменотёс auto-gather → кузнец; кузнец может включить auto-craft выбранных предметов. Без ACTIVE пасса тумблеры gated. Сервер авторитетен; клиент не SoT.  
-IAP: yarn packs, pass, slot expand, maybe jar bundles (jars — не MVP).  
+IAP: рыбки packs (`yarn`), pass, slot expand, maybe jar bundles (jars — не MVP).  
 Server validates all purchases.  
-Soft display name: **Мифиус / MIFOUS** (`fish`). Тикер `$MIFOUS` — reserve only (`D-066`).
+Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn` IAP). Тикер `$MIFOUS` — reserve only (`D-066`). Soft-launch Shop prices (`D-089`): commons **100 золота**; potion packs ×10 **100 золота**; pass / `breed_token` / gold sack **1000 рыбок**.
 
 **Каналы торговли (не смешивать):**
-- **Shop** — IAP/donate, pass, fish packs, breeding ingredients (**`breed_token`** на Origin SL вместо small fish bag, `D-082`), **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
+- **Shop** — IAP/donate (рыбки), pass, gold packs (рыбки→золото), breeding ingredients (**`breed_token`** на Origin SL, `D-082`/`D-089`), **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
 - **Tavern** — молоко на льду = post-fight HP restore; **другие молока** = pre-fight баффы **только PvE + данжи** (не ranked PvP/арена). Зелья крафтеров — не здесь.
 - **Market** — семена, расходные tools (shovel/axe/pick), sell crafted resources, **quick sell** лута по серверной цене без аукциона.
 - **Auction** — player-listed cats / weapons·armor / ingredients **по своей цене** (soft currency only; без денег/крипты).
