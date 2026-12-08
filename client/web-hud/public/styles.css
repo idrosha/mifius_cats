@@ -12508,7 +12508,7 @@ html, body {
   color: #2b241c;
 }
 
-/* Active with .mf-origin-mobile (phone / APK ≤1024).
+/* Active with .mf-origin-mobile (D-088: all soft-launch web + APK, not only ≤1024).
    One viewport, no page scroll. Lists (shop/pass) scroll inside. */
 html.mf-origin-mobile #appNav {
   display: none !important;
