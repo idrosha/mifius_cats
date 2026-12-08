@@ -11756,22 +11756,9 @@ html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-tier {
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-energy b {
   color: #2f7a3a !important;
 }
+/* Stitch VS uses background-clip:text — clip + cream skin = empty box. Matchup already names sides. */
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-vs {
-  background: rgba(255, 248, 234, 0.96) !important;
-  border: 3px solid #c9954a !important;
-  border-radius: 999px !important;
-  color: #2b241c !important;
-  -webkit-text-fill-color: #2b241c !important;
-  background-clip: border-box !important;
-  -webkit-background-clip: border-box !important;
-  filter: none !important;
-  text-shadow: none !important;
-  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
-  font-family: Cinzel, Rubik, serif !important;
-  font-size: clamp(1.4rem, 4vh, 2rem) !important;
-  letter-spacing: 0.08em !important;
-  padding: 0.35rem 0.85rem !important;
-  line-height: 1 !important;
+  display: none !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-foot-stitch {
   background: transparent !important;
