@@ -26355,7 +26355,7 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "7";
+const ORIGIN_SETTINGS_V = "8";
 
 function ensureOriginSettingsShell() {
   if (!originShellReady()) return null;
@@ -26390,6 +26390,11 @@ function ensureOriginSettingsShell() {
 
         <div class="mf-ox-settings__scroll">
           <div class="mf-ox-settings__rows">
+            <label class="mf-ox-settings__row">
+              <span>${loc("Музыка", "Music")}</span>
+              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
+              <em id="mfOxSetMusicVal">65%</em>
+            </label>
             <label class="mf-ox-settings__row">
               <span>${loc("Звуки", "Sounds")}</span>
               <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
@@ -26481,9 +26486,13 @@ function renderSettings() {
       (state.locale === "ru" ? "Не привязан" : "Not linked");
   }
 
+  const musicEl = $("mfOxSetMusic");
   const sfxEl = $("mfOxSetSfx");
+  if (musicEl) musicEl.value = String(s.musicVol);
   if (sfxEl) sfxEl.value = String(s.sfxVol);
+  const musicVal = $("mfOxSetMusicVal");
   const sfxVal = $("mfOxSetSfxVal");
+  if (musicVal) musicVal.textContent = `${s.musicVol}%`;
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
 
   shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
@@ -26611,6 +26620,7 @@ function wireSettings() {
         return;
       }
       s.nickname = nick;
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
       saveSettingsState();
       if (state.profile) state.profile.name = nick;
@@ -26625,8 +26635,9 @@ function wireSettings() {
   });
 
   root.addEventListener("input", (e) => {
-    if (e.target?.id === "mfOxSetSfx") {
+    if (e.target?.id === "mfOxSetMusic" || e.target?.id === "mfOxSetSfx") {
       const s = loadSettingsState();
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
       saveSettingsState();
       renderSettings();
