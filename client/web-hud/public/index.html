@@ -42,8 +42,9 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=chrome102" />
+  <link rel="stylesheet" href="/styles.css?v=chrome103" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
+  <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface mythfel-shell">
   <div id="mfBootSplash" role="status" aria-live="polite" aria-busy="true">
@@ -317,7 +318,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <section id="viewLogin" class="stitch-view mythfel-form hidden mf-login-view" data-stitch="login" data-layout="landscape">
 <main class="mf-login">
   <div class="mf-login__stage" aria-hidden="true">
-    <img class="mf-login__cats" alt="" src="/stitch-assets/login-hero-origin-full.jpg?v=cel16" decoding="async" fetchpriority="high"/>
+    <img class="mf-login__cats" alt="" src="/stitch-assets/login-hero-origin-full.webp?v=opt1" decoding="async" fetchpriority="high"/>
   </div>
   <div class="mf-login__panel">
     <header class="mf-login__brand">
@@ -12336,7 +12337,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-  <script type="module" src="/app.js?v=chrome90"></script>
+  <script type="module" src="/app.js?v=chrome91"></script>
 </body>
 </html>
 
