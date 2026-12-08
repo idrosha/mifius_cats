@@ -13859,7 +13859,7 @@ function syncOriginBattlesShell() {
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
-const ORIGIN_HUB_V = "14";
+const ORIGIN_HUB_V = "15";
 function originHubTiles() {
   return [
     {
@@ -13881,15 +13881,15 @@ function originHubTiles() {
       title: loc("Автобой", "Auto-battle"),
       body: loc("Бонус за боевой пасс", "Battle pass bonus"),
       // Distinct heroes (not starter fire trio), attack poses, rear mage → assassin → front tank
-      art: "/stitch-assets/mode-banners/hub-content.webp?v=hub14",
+      art: "/stitch-assets/mode-banners/hub-content.webp?v=hub15",
       news: true,
     },
     {
       id: "pass",
       title: loc("Боевой пасс", "Battle pass"),
       body: loc("Магазин · купить elite", "Shop · buy elite"),
-      // Chest-only (no cats) — hub14
-      art: "/stitch-assets/mode-banners/pass.webp?v=hub14",
+      // Chest-only (no cats) — hub15 recompress
+      art: "/stitch-assets/mode-banners/pass.webp?v=hub15",
     },
     {
       id: "pve",
