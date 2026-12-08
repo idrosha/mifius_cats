@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-089 · 2026-12-08 · Shop currencies: золото (soft) + рыбки (IAP premium)
+
+- **Status:** Accepted
+- **Area:** economy | hud
+- **SSOT:** docs/FULL-SPEC.md §2.5 · §5
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin shop prices/labels; topbar 🐟 yarn; `breed_token` art; FULL-SPEC display names
+
+### Context
+Shop showed soft spends as «рыбки» while premium `yarn` was «пряжа». Andrew: soft = **золото**, premium (real money) = **рыбки**; heroes/potion packs 100 soft; pass / breed token / gold sack 1000 premium.
+
+### Decision
+1. Internal IDs stay `fish` (soft) / `yarn` (premium).
+2. Player-facing RU: soft **золото**, premium **рыбки** (EN: gold / fish).
+3. Soft-launch Shop: commons + potion ×10 = **100 золота**; pass + `breed_token` + gold sack = **1000 рыбок**.
+4. Topbar shows both soft gold and premium fish.
+
+### Consequences
+IAP / yarn packs grant «рыбки». Gold sack spends рыбки → grants soft золото. Wiki/LiveOps prices for older fish/yarn tables may lag until retuned.
+
 ## D-088 · 2026-12-08 · Origin pastoral shell on full web (not only phone)
 
 - **Status:** Accepted

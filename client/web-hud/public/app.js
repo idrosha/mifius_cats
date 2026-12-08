@@ -590,7 +590,7 @@ const BARN_MATS_SEED = [
   { id: "breed_stone_purr", name: "Каменный мур", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/stone.png" },
   { id: "breed_spark_pollen", name: "Искрящая пыльца", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/herbs.png" },
   { id: "breed_tide_scale", name: "Чешуя прилива", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/fish.png" },
-  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082).", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
+  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082 / D-089).", iconSrc: "/stitch-assets/shop-icons/breed-token.webp?v=bt1" },
   { id: "talisman_mythic_luck", name: "Амулет удачи", kind: "breed", rarity: "epic", qty: 0, tag: "Питомник", desc: "+20% mythic при скрещивании.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
   { id: "rename_token", name: "Жетон переименования", kind: "consumable", rarity: "rare", qty: 0, tag: "Утилита", desc: "Сменить имя котика или отряда.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
 ];
@@ -999,23 +999,23 @@ const AUTOFARM_TOGGLES = [
 const PASS_ACTIVE_TIP = "Активируй боевой пасс";
 
 const SHOP_STUB_ROWS = [
-  { id: "iap_yarn", label: "IAP · пряжа / донат", detail: "yarn packs", gated: false },
-  { id: "pass_buy", label: "Боевой пасс (сет + герой)", detail: "гарант сет · финал герой", gated: false },
-  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · nursery", gated: false, matId: "breed_token", buyQty: 1, price: 50, iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
-  { id: "fish_pack_m", label: "Пак рыбок M · 2000", detail: "fish coins", gated: false },
+  { id: "iap_yarn", label: "IAP · рыбки / донат", detail: "premium fish packs", gated: false },
+  { id: "pass_buy", label: "Боевой пасс (сет + герой)", detail: "1000 рыбок · финал герой", gated: false, price: 1000 },
+  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · 1000 рыбок", gated: false, matId: "breed_token", buyQty: 1, price: 1000, iconSrc: "/stitch-assets/shop-icons/breed-token.webp?v=bt1" },
+  { id: "fish_pack_m", label: "Мешок с золотом · +2000", detail: "1000 рыбок → золото", gated: false, price: 1000 },
   { id: "breed_milk_essence", label: "Эссенция молока", detail: "nursery mat · Soon", gated: true },
   { id: "breed_moon_whisker", label: "Лунный ус", detail: "nursery mat · Soon", gated: true },
   { id: "breed_stone_purr", label: "Каменный мур", detail: "nursery mat · Soon", gated: true },
   { id: "breed_spark_pollen", label: "Искрящая пыльца", detail: "nursery mat · Soon", gated: true },
   { id: "breed_tide_scale", label: "Чешуя прилива", detail: "nursery mat · Soon", gated: true },
-  { id: "talisman_mythic_luck", label: "Талисман удачи (+20%)", detail: "IAP yarn · Phase 6", gated: true },
+  { id: "talisman_mythic_luck", label: "Талисман удачи (+20%)", detail: "IAP рыбки · Phase 6", gated: true },
   { id: "armor_grey_plate", label: "PvP броня · grey R1 plate", detail: "PvP shop · Rank 1", gated: false },
   { id: "armor_grey_pendant", label: "PvP кулон · grey R1", detail: "PvP shop · Rank 1", gated: false },
   { id: "pvp_set_green", label: "PvP сет · green R2", detail: "PvP shop · Rank 2", gated: false },
   { id: "battle_coin_gear", label: "PvP gear за battle coins", detail: "medals → PvP shop", gated: true },
-  { id: "potion_heal_pack", label: "Зелье жизни ×10", detail: "бой · +HP · green", gated: false, matId: "potion_heal", buyQty: 10, price: 110, iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy_pack", label: "Эликсир энергии ×10", detail: "бой · +1 AP · gold", gated: false, matId: "potion_energy", buyQty: 10, price: 150, iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse_pack", label: "Отвар очищения ×10", detail: "бой · −1 дебафф · blue", gated: false, matId: "potion_cleanse", buyQty: 10, price: 120, iconSrc: "/barn-icons/potion-cleanse.png" },
+  { id: "potion_heal_pack", label: "Зелье жизни ×10", detail: "бой · +HP · 100 золота", gated: false, matId: "potion_heal", buyQty: 10, price: 100, iconSrc: "/barn-icons/potion-nature.png" },
+  { id: "potion_energy_pack", label: "Эликсир энергии ×10", detail: "бой · +1 AP · 100 золота", gated: false, matId: "potion_energy", buyQty: 10, price: 100, iconSrc: "/barn-icons/potion-energy.png" },
+  { id: "potion_cleanse_pack", label: "Отвар очищения ×10", detail: "бой · −1 дебафф · 100 золота", gated: false, matId: "potion_cleanse", buyQty: 10, price: 100, iconSrc: "/barn-icons/potion-cleanse.png" },
 ];
 
 /** Codex knowledge base — titles/bodies from docs/game-wiki.md where possible. */
@@ -3197,7 +3197,7 @@ function rankUpCat(catId) {
   const cost = catRankUpCost(prog.rank);
   const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
   if (gold < cost) {
-    toast(`Нужно ${cost} рыбок для повышения ранга (сейчас ${gold})`);
+    toast(`Нужно ${cost} золота для повышения ранга (сейчас ${gold})`);
     return false;
   }
   if (state.profile) state.profile.fish = gold - cost;
@@ -8448,14 +8448,23 @@ const SHOP_ARMOR_SET_META = {
   or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png" },
 };
 
+/** Soft-launch shop: all commons 100 золота (D-089). */
 const SHOP_HERO_PRICE = {
-  tank: 80,
-  fighter: 90,
-  assassin: 90,
-  ranger: 85,
-  mage: 92,
-  support: 88,
+  tank: 100,
+  fighter: 100,
+  assassin: 100,
+  ranger: 100,
+  mage: 100,
+  support: 100,
 };
+
+/** Player-facing labels (D-089): soft `fish` → золото; premium `yarn` → рыбки (IAP). */
+function softCurrencyLabel() {
+  return loc("золота", "gold");
+}
+function premiumCurrencyLabel() {
+  return loc("рыбок", "fish");
+}
 
 function yarnBalance() {
   if (state.profile && Number.isFinite(state.profile.yarn)) return Number(state.profile.yarn) || 0;
@@ -8475,7 +8484,7 @@ function spendYarn(amount) {
   if (!cost) return true;
   const have = yarnBalance();
   if (have < cost) {
-    toast(state.locale === "ru" ? `Недостаточно пряжи (нужно ${cost})` : `Need ${cost} yarn`);
+    toast(state.locale === "ru" ? `Недостаточно рыбок (нужно ${cost})` : `Need ${cost} fish`);
     return false;
   }
   const next = have - cost;
@@ -8491,13 +8500,13 @@ function fishBalance() {
   return Number(state.wallet?.gold) || 0;
 }
 
-/** Soft currency spend — player-facing «рыбки» (= profile.fish / wallet.gold). */
+/** Soft currency spend — player-facing «золото» (= profile.fish / wallet.gold · D-089). */
 function spendFish(amount) {
   const cost = Math.max(0, Math.floor(Number(amount) || 0));
   if (!cost) return true;
   const have = fishBalance();
   if (have < cost) {
-    toast(state.locale === "ru" ? `Недостаточно рыбок (нужно ${cost})` : `Need ${cost} fish`);
+    toast(state.locale === "ru" ? `Недостаточно золота (нужно ${cost})` : `Need ${cost} gold`);
     return false;
   }
   const next = have - cost;
@@ -8633,7 +8642,7 @@ function purchaseShopSku(sku, price, card) {
       buyBattlePass();
       return true;
     }
-    if (!spendYarn(cost || 499)) return false;
+    if (!spendYarn(cost || 1000)) return false;
     return buyBattlePass();
   }
   if (id === "pass_levels_5") {
@@ -8679,7 +8688,7 @@ function purchaseShopSku(sku, price, card) {
     return grantShopWeapon(id);
   }
   if (id === "breed_token") {
-    if (!spendFish(cost || 50)) return false;
+    if (!spendYarn(cost || 1000)) return false;
     const mat = barnMatAdd("breed_token", 1);
     syncOriginTopbar();
     toast(
@@ -8719,12 +8728,13 @@ function purchaseShopSku(sku, price, card) {
     return true;
   }
   if (id === "fish_pack_m") {
-    if (!spendFish(cost || 180)) return false;
+    // Premium рыбки → soft золото (D-089)
+    if (!spendYarn(cost || 1000)) return false;
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 2000;
     state.wallet.gold = (state.wallet.gold || 0) + 2000;
     renderCurrency();
     syncOriginTopbar();
-    toast(state.locale === "ru" ? "+2 000 рыбок" : "+2000 fish");
+    toast(state.locale === "ru" ? "+2 000 золота" : "+2000 gold");
     return true;
   }
   {
@@ -8752,7 +8762,7 @@ function purchaseShopSku(sku, price, card) {
     state.wallet.gems = yarnBalance();
     renderCurrency();
     syncShopYarnUi();
-    toast(state.locale === "ru" ? `+${gained} пряжи` : `+${gained} yarn`);
+    toast(state.locale === "ru" ? `+${gained} рыбок` : `+${gained} fish`);
     return true;
   }
   toast(state.locale === "ru" ? `SKU «${id}» пока без выдачи` : `SKU ${id} not wired`);
@@ -8837,12 +8847,12 @@ function shopHeroCardHtml(tid) {
   const el = meta.element || String(tid).split("_")[2] || "";
   const name = CAT_SHEET_NAMES[tid] || tid;
   const art = catHeroThumb(tid) || "";
-  const price = SHOP_HERO_PRICE[role] || 90;
+  const price = SHOP_HERO_PRICE[role] || 100;
   const owned = (state.profile?.cats || []).some((c) => c.templateId === tid);
   const artHtml = art
     ? `<img alt="${name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-200" decoding="async" loading="lazy" src="${art}">`
     : `<span class="material-symbols-outlined text-outline text-[22px] absolute inset-0 m-auto w-fit h-fit">pets</span>`;
-  return `<article class="shop-offer market-cell group bg-surface-container hover:bg-surface-container-high rounded-lg p-1.5 flex flex-col justify-between transition-all duration-150 border border-outline-variant/20 shadow-sm" data-sku="${tid}" data-price="${price}" data-currency="yarn" data-element="${el}">
+  return `<article class="shop-offer market-cell group bg-surface-container hover:bg-surface-container-high rounded-lg p-1.5 flex flex-col justify-between transition-all duration-150 border border-outline-variant/20 shadow-sm" data-sku="${tid}" data-price="${price}" data-currency="fish" data-element="${el}">
 <div class="flex items-center justify-between shrink-0 mb-1">
 <span class="font-label-sm text-[9px] px-1 py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-outline uppercase font-bold tracking-wider">${CAT_ROLE_RU[role] || role}</span>
 <span class="font-label-sm text-[9px] text-primary">${CAT_ELEMENT_RU[el] || el}</span>
@@ -8853,7 +8863,7 @@ function shopHeroCardHtml(tid) {
 <h3 class="font-headline-md text-[11px] text-on-surface truncate font-bold leading-tight">${name}</h3>
 <p class="font-body-sm text-[9px] text-on-surface-variant truncate">${CAT_ELEMENT_RU[el] || el} · ${CAT_ROLE_RU[role] || role}</p>
 <div class="flex items-center gap-1 text-primary-fixed font-bold font-stat-numeral text-[10px] mt-0.5">
-<span class="material-symbols-outlined text-[12px] text-primary-fixed-dim">diamond</span> ${price}
+<span class="material-symbols-outlined text-[12px] text-primary-fixed-dim">paid</span> ${price} ${softCurrencyLabel()}
 </div>
 </div>
 </div>
@@ -12504,7 +12514,7 @@ function ensureOriginMobileChrome() {
 
   // D-073 / D-081 / D-082: one chrome row — hub · even dock grid · potion qty · wallet · settings.
   const legacyTop = $("mfOriginTop");
-  if (legacyTop && legacyTop.dataset.v !== "6") {
+  if (legacyTop && legacyTop.dataset.v !== "7") {
     $("mfOriginDock")?.remove();
     legacyTop.remove();
   }
@@ -12517,7 +12527,7 @@ function ensureOriginMobileChrome() {
     const top = document.createElement("header");
     top.id = "mfOriginTop";
     top.className = "mf-origin-top mf-origin-chrome";
-    top.dataset.v = "6";
+    top.dataset.v = "7";
     top.dataset.locale = state.locale;
     top.innerHTML = `
       <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
@@ -12554,8 +12564,9 @@ function ensureOriginMobileChrome() {
         </button>
       </div>
       <div class="mf-origin-top__wallet">
-        <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
-        <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
+        <span class="mf-origin-pill" id="mfOriginEnergy" title="${loc("Энергия", "Energy")}">⚡ —</span>
+        <span class="mf-origin-pill" id="mfOriginGold" title="${loc("Золото", "Gold")}">🪙 —</span>
+        <span class="mf-origin-pill" id="mfOriginFish" title="${loc("Рыбки (премиум)", "Fish (premium)")}">🐟 —</span>
       </div>
       <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="${loc("Настройки", "Settings")}"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
     `;
@@ -12652,6 +12663,8 @@ function syncOriginTopbar() {
   const w = state.wallet || {};
   if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
+  const fishPill = $("mfOriginFish");
+  if (fishPill) fishPill.textContent = `🐟 ${formatSheetNum(yarnBalance())}`;
   const potHeal = $("mfOriginPotHeal");
   const potEnergy = $("mfOriginPotEnergy");
   const potCleanse = $("mfOriginPotCleanse");
@@ -13290,8 +13303,9 @@ function syncOriginPracticeShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_SHOP_V = "5";
-const ORIGIN_COIN_BAGS = [
+const ORIGIN_SHOP_V = "6";
+/** Premium SKUs (рыбки / yarn IAP) — D-089. */
+const ORIGIN_PREMIUM_OFFERS = [
   {
     id: "breed_token",
     name: "Жетон скрещевания",
@@ -13299,21 +13313,23 @@ const ORIGIN_COIN_BAGS = [
     detail: "1 попытка скрещивания",
     detailEn: "1 breeding attempt",
     amount: 1,
-    price: 50,
-    img: "/stitch-assets/kb-v3/items/item-4.webp?v=breed1",
+    price: 1000,
+    currency: "yarn",
+    img: "/stitch-assets/shop-icons/breed-token.webp?v=bt1",
   },
   {
     id: "fish_pack_m",
-    name: "Большой мешок",
-    nameEn: "Large sack",
-    detail: "+2 000 рыбок",
-    detailEn: "+2,000 fish",
+    name: "Мешок с золотом",
+    nameEn: "Bag of gold",
+    detail: "+2 000 золота",
+    detailEn: "+2,000 gold",
     amount: 2000,
-    price: 180,
+    price: 1000,
+    currency: "yarn",
     img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
   },
 ];
-/** Soft-launch battle potions (§5 shop consumables) — after coin bags. */
+/** Soft-launch battle potions — 100 золота each (D-089). */
 const ORIGIN_POTION_OFFERS = [
   {
     id: "potion_heal_pack",
@@ -13323,7 +13339,8 @@ const ORIGIN_POTION_OFFERS = [
     detailEn: "Battle · +HP",
     matId: "potion_heal",
     qty: 10,
-    price: 110,
+    price: 100,
+    currency: "fish",
     img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
   },
   {
@@ -13334,7 +13351,8 @@ const ORIGIN_POTION_OFFERS = [
     detailEn: "Battle · −1 debuff",
     matId: "potion_cleanse",
     qty: 10,
-    price: 120,
+    price: 100,
+    currency: "fish",
     img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
   },
   {
@@ -13345,10 +13363,13 @@ const ORIGIN_POTION_OFFERS = [
     detailEn: "Battle · +1 AP",
     matId: "potion_energy",
     qty: 10,
-    price: 150,
+    price: 100,
+    currency: "fish",
     img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
   },
 ];
+/** @deprecated alias — Origin premium row used to be coin bags only. */
+const ORIGIN_COIN_BAGS = ORIGIN_PREMIUM_OFFERS;
 
 function ensureOriginShopShell() {
   if (!originShellReady()) return null;
@@ -13373,15 +13394,10 @@ function ensureOriginShopShell() {
       if (!buy) return;
       const id = buy.getAttribute("data-ox-shop-buy");
       const price = Number(buy.getAttribute("data-ox-price") || 0);
-      if (id === "pass_buy") {
-        buyBattlePass().then(() => {
-          syncOriginShopShell();
-          syncOriginPassShell();
-        });
-        return;
-      }
+      // pass_buy / bags / pots / heroes all go through purchaseShopSku (charges currency).
       purchaseShopSku(id, price);
       syncOriginShopShell();
+      if (id === "pass_buy") syncOriginPassShell();
       syncOriginTopbar();
       if (typeof syncOriginTeamShell === "function") syncOriginTeamShell();
       if (typeof renderHome === "function") renderHome();
@@ -13403,26 +13419,27 @@ function syncOriginShopShell() {
   if (!list) return;
   const rows = [];
   const passOwned = !!state.passOwned || passActive();
+  const passPrice = 1000;
   rows.push(`
     <article class="mf-ox-offer">
       <div class="mf-ox-offer__ico">🏅</div>
       <div class="mf-ox-offer__body">
         <strong>${loc("Боевой пасс", "Battle pass")}</strong>
-        <span>${loc("Энергия 10/день · ×2 XP · финал: кот", "Energy 10/day · ×2 XP · finale: cat")}</span>
+        <span>${loc("Энергия 10/день · ×2 XP · финал: кот", "Energy 10/day · ×2 XP · finale: cat")} · ${passPrice} ${premiumCurrencyLabel()}</span>
       </div>
       ${
         passOwned
           ? `<span class="mf-ox-owned">${loc("Активен", "Active")}</span>`
-          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">${loc("Купить", "Buy")}</button>`
+          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="${passPrice}">${loc("Купить", "Buy")}</button>`
       }
     </article>`);
-  for (const bag of ORIGIN_COIN_BAGS) {
+  for (const bag of ORIGIN_PREMIUM_OFFERS) {
     rows.push(`
       <article class="mf-ox-offer mf-ox-offer--coins">
         <div class="mf-ox-offer__ico"><img alt="" src="${bag.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
           <strong>${loc(bag.name, bag.nameEn)}</strong>
-          <span>${loc(bag.detail, bag.detailEn)} · ${bag.price} ${loc("рыбки", "fish")}</span>
+          <span>${loc(bag.detail, bag.detailEn)} · ${bag.price} ${premiumCurrencyLabel()}</span>
         </div>
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">${loc("Купить", "Buy")}</button>
       </article>`);
@@ -13433,7 +13450,7 @@ function syncOriginShopShell() {
         <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
         <div class="mf-ox-offer__body">
           <strong>${loc(pot.name, pot.nameEn)}</strong>
-          <span>${loc(pot.detail, pot.detailEn)} · ${pot.price} ${loc("рыбки", "fish")}</span>
+          <span>${loc(pot.detail, pot.detailEn)} · ${pot.price} ${softCurrencyLabel()}</span>
         </div>
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">${loc("Купить", "Buy")}</button>
       </article>`);
@@ -13443,14 +13460,14 @@ function syncOriginShopShell() {
     const role = meta.role || "";
     const name = catNameByTid(tid);
     const art = catHeroThumb(tid) || catHeroArt(tid) || "";
-    const price = SHOP_HERO_PRICE[role] || 90;
+    const price = SHOP_HERO_PRICE[role] || 100;
     const owned = (state.profile?.cats || []).some((c) => c.templateId === tid);
     rows.push(`
       <article class="mf-ox-offer">
         <div class="mf-ox-offer__ico">${art ? `<img alt="" src="${art}"/>` : "🐾"}</div>
         <div class="mf-ox-offer__body">
           <strong>${name}</strong>
-          <span>${catElementLabel(meta.element)} · ${catRoleLabel(role)} · ${price} ${loc("рыбки", "fish")}</span>
+          <span>${catElementLabel(meta.element)} · ${catRoleLabel(role)} · ${price} ${softCurrencyLabel()}</span>
         </div>
         ${
           owned
@@ -13465,7 +13482,7 @@ function syncOriginShopShell() {
 }
 
 /** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
-const ORIGIN_BREED_V = "8";
+const ORIGIN_BREED_V = "9";
 const BREED_TOKEN_COST = 1;
 function breedSoonTip() {
   return loc("Скоро будет доступно", "Coming soon");
@@ -13531,7 +13548,7 @@ function ensureOriginBreedingShell() {
             <p class="mf-ox-breed__banner-sub">${loc(`Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт`, `Two parents + ×${BREED_TOKEN_COST} token · small mythic chance · N=6 cards`)}</p>
           </div>
           <div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
-            <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
+            <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1" decoding="async"/>
             <em id="mfOxBreedTokenQty">0</em>
           </div>
         </aside>
@@ -14564,10 +14581,10 @@ function renderHome() {
   if (wallet) {
     const w = state.wallet || {};
     wallet.innerHTML = [
-      ["рыбки", w.gold],
+      ["золото", w.gold],
       ["молоко", w.milk],
       ["энергия", w.energy],
-      ["пряжа", w.gems],
+      ["рыбки", w.gems],
     ]
       .map(([label, value]) => `<li><em>${label}</em><b>${formatSheetNum(value)}</b></li>`)
       .join("");
@@ -16441,8 +16458,8 @@ const BREED_MAT_ART = {
   milk: "/barn-icons/milk.webp",
   fish: "/barn-icons/fish.webp",
   "hearth-runes": "/barn-icons/stone.webp",
-  "breed-token": "/stitch-assets/kb-v3/items/item-4.webp",
-  breed_token: "/stitch-assets/kb-v3/items/item-4.webp",
+  "breed-token": "/stitch-assets/shop-icons/breed-token.webp?v=bt1",
+  breed_token: "/stitch-assets/shop-icons/breed-token.webp?v=bt1",
   "synth-potion": "/barn-icons/potions.webp",
 };
 

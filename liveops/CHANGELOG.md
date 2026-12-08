@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-08: Shop SL prices/labels (`D-089`) — soft display **золото** (`fish`), premium **рыбки** (`yarn`); commons + potion×10 = **100** soft; pass / breed_token / gold sack = **1000** premium
 - 2026-12-02: Shop attack-card ATK/shield/heal retune toward ~10 HP typical hit (`content/cards/shop_*.json`; HUD `card-effects.json` regen) — cost-1 **8–12**, cost-2 **12–14**, multi-hit **5×2**; mean ATK ≈10.4 on strike cards (`D-071` / §2.3)
 - 2026-11-27: MVP Beta flag & config (`D-066`/`D-067`) — `feature_flags.mvp_beta=true`, pass limits 4 PvE / 10 PvP (`pve_per_day_pass_mvp=4`, `pvp_per_day_pass_mvp=10`), `pass_cat_xp_multiplier=2`, `ads_enabled=false`, `shop_gacha_enabled=false`, `replays_max=10`, `daily_quests` (3/day), `season.prizes` + soft MMR decay
 - 2026-11-25: Mythmir clear-band (D-060) — ch1 Baron HP 110; ch3 f2 / scarlet short_2 assassin ATK↓ HP↓ + tank shields↓; ch5 f1/f2 ghost HP/ATK/heal↓ so starter AutoPlay clears; golden yard turn 6/36
