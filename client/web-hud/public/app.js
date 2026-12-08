@@ -26223,7 +26223,6 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
       return true;
     }
     navigate(bootTabAfterLogin());
-    syncBgm();
     return true;
   } catch (err) {
     if (err.status === 401 || err.status === 409) {
@@ -26334,55 +26333,6 @@ const DEFAULT_SETTINGS = {
   activeSection: "profile",
 };
 
-/** Looping tavern BGM — КиШ «Будь как дома путник» (musicVol > 0). */
-const BGM_URL = "/audio/bgm-tavern.mp3?v=1";
-let bgmEl = null;
-let bgmUnlockBound = false;
-
-function ensureBgm() {
-  if (!bgmEl) {
-    bgmEl = new Audio(BGM_URL);
-    bgmEl.loop = true;
-    bgmEl.preload = "auto";
-    bgmEl.setAttribute("playsinline", "");
-  }
-  return bgmEl;
-}
-
-function applyBgmVolume() {
-  const el = ensureBgm();
-  const raw = Number(loadSettingsState().musicVol);
-  const vol = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 65)) / 100;
-  el.volume = vol;
-  return vol;
-}
-
-function syncBgm() {
-  const el = ensureBgm();
-  const vol = applyBgmVolume();
-  if (vol <= 0) {
-    el.pause();
-    return;
-  }
-  if (el.paused) {
-    const p = el.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
-  }
-}
-
-function armBgmUnlock() {
-  if (bgmUnlockBound) return;
-  bgmUnlockBound = true;
-  const kick = () => {
-    syncBgm();
-    document.removeEventListener("pointerdown", kick, true);
-    document.removeEventListener("keydown", kick, true);
-  };
-  document.addEventListener("pointerdown", kick, true);
-  document.addEventListener("keydown", kick, true);
-  syncBgm();
-}
-
 function loadSettingsState() {
   if (state.settings) return state.settings;
   let saved = {};
@@ -26405,7 +26355,7 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "6";
+const ORIGIN_SETTINGS_V = "7";
 
 function ensureOriginSettingsShell() {
   if (!originShellReady()) return null;
@@ -26440,11 +26390,6 @@ function ensureOriginSettingsShell() {
 
         <div class="mf-ox-settings__scroll">
           <div class="mf-ox-settings__rows">
-            <label class="mf-ox-settings__row">
-              <span>${loc("Музыка", "Music")}</span>
-              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
-              <em id="mfOxSetMusicVal">65%</em>
-            </label>
             <label class="mf-ox-settings__row">
               <span>${loc("Звуки", "Sounds")}</span>
               <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
@@ -26536,13 +26481,9 @@ function renderSettings() {
       (state.locale === "ru" ? "Не привязан" : "Not linked");
   }
 
-  const musicEl = $("mfOxSetMusic");
   const sfxEl = $("mfOxSetSfx");
-  if (musicEl) musicEl.value = String(s.musicVol);
   if (sfxEl) sfxEl.value = String(s.sfxVol);
-  const musicVal = $("mfOxSetMusicVal");
   const sfxVal = $("mfOxSetSfxVal");
-  if (musicVal) musicVal.textContent = `${s.musicVol}%`;
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
 
   shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
@@ -26670,11 +26611,9 @@ function wireSettings() {
         return;
       }
       s.nickname = nick;
-      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
       saveSettingsState();
       if (state.profile) state.profile.name = nick;
-      syncBgm();
       renderSettings();
       syncOriginTopbar();
       toast(state.locale === "ru" ? "Сохранено" : "Saved");
@@ -26686,13 +26625,11 @@ function wireSettings() {
   });
 
   root.addEventListener("input", (e) => {
-    if (e.target?.id === "mfOxSetMusic" || e.target?.id === "mfOxSetSfx") {
+    if (e.target?.id === "mfOxSetSfx") {
       const s = loadSettingsState();
-      s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
       saveSettingsState();
       renderSettings();
-      if (e.target.id === "mfOxSetMusic") syncBgm();
     }
   });
 }
@@ -27081,7 +27018,6 @@ async function main() {
   window.addEventListener("orientationchange", syncOrientGate);
   window.addEventListener("resize", syncOrientGate);
   wireButtons();
-  armBgmUnlock();
   try {
     const s = loadSettingsState();
     const saved = s.locale || localStorage.getItem("mf_locale");
