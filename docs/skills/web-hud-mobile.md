@@ -11,8 +11,8 @@
 **Брать UI-каркас Axie Infinity Origin mobile целиком:** pastoral фон, верхний resource bar, dock, inventory-detail (баннер имени → крупный герой → круглые thumbs → 2×3 part cards → CTA).  
 **Внутрь** — только арты/имена/карты Mythfel.
 
-Phone/APK chrome: `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*`.  
-`#appNav` / `#appSubTabs` на phone/APK **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
+Soft-launch chrome (`D-088`): `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*` на **web fullscreen + phone/APK**.  
+`#appNav` / `#appSubTabs` **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
 **Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **верхнее меню** (`#mfOriginDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
 Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Origin shells.
@@ -31,9 +31,9 @@ Axie Infinity **mobile UX only**: крупные touch-targets (~44px), без p
 
 | Режим | Куда |
 |---|---|
-| Phone/APK Origin | `html.mf-origin-mobile` (+ `.mf-origin-land`) в конце `styles.css` |
+| Soft-launch web + Phone/APK Origin (`D-088`) | `html.mf-origin-mobile` (+ `.mf-origin-land`) в конце `styles.css` |
 | APK local stub | `html.apk-local` / `body.apk-local` |
-| Десктоп >1024 | legacy Stitch desk; Origin shell off |
+| Legacy Stitch desk | off while `D-088` holds (`wantsAxieHomeShell()` always true) |
 
 Не менять массив `NAV` / `#appNav` / `#appSubTabs` IA (`D-025`), пока Andrew не даст задачу на «отличить меню».
 

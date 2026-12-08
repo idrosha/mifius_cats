@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-088 · 2026-12-08 · Origin pastoral shell on full web (not only phone)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; IA ids unchanged — D-025 / D-067; MVP scope D-066)
+- **Owner:** Andrew · web-hud
+- **Patches:** `wantsAxieHomeShell()` always on; `docs/skills/web-hud-mobile.md`
+
+### Context
+Origin load/victory/shells lived behind `max-width: 1024` / APK (`D-069`/`D-070`). Desktop web still showed Stitch desk, so Andrew could not see the pastoral design fullscreen in the browser.
+
+### Decision
+1. Soft-launch web HUD = **Origin pastoral** on all viewports (same `html.mf-origin-mobile` + land chrome).
+2. Landscape-first + portrait rotate gate stay (`D-070`).
+3. Stitch desk path is not the live soft-launch UI while this holds.
+
+### Consequences
+Phone/APK and desktop browser share one Origin stage. Density still follows Origin land CSS; no second desktop IA.
+
 ## D-087 · 2026-12-03 · Minimal login + QA energy 6/10 + trio starters
 
 - **Status:** Accepted

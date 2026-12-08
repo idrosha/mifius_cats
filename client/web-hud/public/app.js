@@ -12409,14 +12409,9 @@ function renderHomeBag(cat) {
 }
 
 function wantsAxieHomeShell() {
-  if (document.documentElement.classList.contains("apk-local")) return true;
-  if (document.body.classList.contains("apk-local")) return true;
-  try {
-    // D-070: landscape-first. Portrait phone still gets Origin; desk-wide stays Stitch.
-    return matchMedia("(max-width: 1024px)").matches;
-  } catch {
-    return false;
-  }
+  // D-088: Origin pastoral shell is the soft-launch web HUD too (fullscreen desk),
+  // not only phone/APK ≤1024. Stitch desk is off while this stays true.
+  return true;
 }
 
 function syncOriginOrientationClass() {
@@ -18040,6 +18035,7 @@ function bindPveVictory() {
 }
 
 function renderVictoryHall() {
+  ensureOriginMobileChrome();
   const mode = state.battleMode;
   const win = state.lastResult?.result === "p1_win";
   const turn = state.battle?.turn || state.battle?.round || 0;
