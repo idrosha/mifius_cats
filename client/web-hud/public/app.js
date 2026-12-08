@@ -19937,7 +19937,7 @@ const SCREEN_BG = {
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
   pveVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   victoryHall: `/stitch-assets/fight-arenas/practice.webp?v=ox2`,
-  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=cel29`,
+  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=ox3`,
   pvpVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   resultWin: `/stitch-assets/result-win/bg.webp?v=${STITCH_ASSET_V}`,
 };
