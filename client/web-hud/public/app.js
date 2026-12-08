@@ -14153,7 +14153,7 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "6";
+const ORIGIN_PVP_V = "7";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
@@ -14347,13 +14347,12 @@ function syncOriginPvpShell() {
   if (fill) fill.textContent = `${squad.filter(Boolean).length} / 3`;
   const slots = $("mfOxPvpSlots");
   if (slots) {
-    slots.innerHTML = [0, 1, 2]
-      .map((i) => {
-        const tid = squad[i];
-        if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
-        return originPvpFilledSlotHtml(tid);
-      })
-      .join("");
+    // D-034 lobby paint L→R = тыл · центр · авангард. pvpSquad is sim [front…rear].
+    slots.innerHTML = PRACTICE_VISUAL_LANES.map((i) => {
+      const tid = squad[i];
+      if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
+      return originPvpFilledSlotHtml(tid);
+    }).join("");
   }
   const squadBtn = $("mfOxPvpSquad");
   if (squadBtn) {
