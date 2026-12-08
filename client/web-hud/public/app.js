@@ -2616,19 +2616,20 @@ function showView(id) {
     $("viewResult")?.classList.add("hidden");
   }
   // Warm current + next-likely screen art (not every chapter / every pack).
-  if (id === "viewLogin") preloadScreenBgs("login", "yard");
+  if (id === "viewLogin") preloadScreenBgs("login");
+  else if (id === "viewHome" || id === "viewNews") warmOriginCriticalArt();
   else if (id === "viewYard") preloadScreenBgs("yard", "dojoLoad", "dojo");
   else if (id === "viewBossRaid") preloadScreenBgs("raidLoad");
   else if (id === "viewPractice" || id === "viewPracticeLoad") {
     preloadScreenBgs("dojoLoad", "dojo");
     prefetchSquadCardArt(combatSquadForPrefetch());
   } else if (id === "viewPracticeFight") {
-    preloadScreenBgs("dojo", "pveVictory", "victoryHall", "resultWin");
+    preloadScreenBgs("dojo", "victoryHall");
     prefetchSquadCardArt(combatSquadForPrefetch());
-  } else if (id === "viewPvpLoad") preloadScreenBgs("pvpLoad", "pvpLoadTeams", "arenaInterior");
+  } else if (id === "viewPvpLoad") preloadScreenBgs("arenaInterior");
   else if (id === "viewPvpFight") preloadScreenBgs("arenaInterior", "pvpVictory");
   else if (id === "viewPveVictory" || id === "viewVictoryHall" || id === "viewPvpVictory") {
-    preloadScreenBgs("pveVictory", "victoryHall", "pvpVictory", "yard");
+    preloadScreenBgs("victoryHall", "pveVictory");
   } else if (id === "viewResultWin") {
     preloadScreenBgs("resultWin");
   }
@@ -10607,6 +10608,20 @@ function catHeroThumb(templateId) {
     .replace(/\?v=[^&]*/, "?v=cel29");
 }
 
+/** Lobby/list art: thumbs first (~12–25KB) — never pull full battle plates into grids. */
+function catHeroListArt(templateId) {
+  return catHeroThumb(templateId) || catHeroArt(templateId) || catHeroBattleArt(templateId) || "";
+}
+
+function mfImgHtml(src, { lazy = true, high = false, cls = "" } = {}) {
+  if (!src) return "";
+  const bits = [`alt=""`, `src="${src}"`, `decoding="async"`];
+  if (lazy) bits.push(`loading="lazy"`);
+  if (high) bits.push(`fetchpriority="high"`);
+  if (cls) bits.push(`class="${cls}"`);
+  return `<img ${bits.join(" ")}/>`;
+}
+
 /** No-background sprite for live battle boards only (D-037). */
 function catHeroBattleArt(templateId) {
   return CAT_HERO_BATTLE_ART[templateId] || catHeroArt(templateId);
@@ -12706,6 +12721,9 @@ function syncAxieHomeShell(cat) {
   if (artEl && art) {
     artEl.src = art;
     artEl.alt = name;
+    artEl.decoding = "async";
+    artEl.fetchPriority = "high";
+    artEl.loading = "eager";
     applySpriteFacing(artEl, { artSrc: art, desiredFace: "right" });
   }
   const s = statsForCat(cat);
@@ -12804,7 +12822,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "6";
+const ORIGIN_TEAM_V = "7";
 function ensureOriginTeamShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginTeam");
@@ -13048,19 +13066,14 @@ function syncOriginTeamShell() {
           return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
         }
         const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
-        // Cel cutouts (no navy studio plate) — same plates as live fight / Origin home.
-        const art =
-          catHeroBattleArt(tid) ||
-          catHeroBattleArt(cat.templateId) ||
-          catHeroThumb(tid) ||
-          catHeroArt(tid) ||
-          "";
+        // Slot strip: list thumbs (full battle art only on live board / home hero).
+        const art = catHeroListArt(tid) || catHeroListArt(cat.templateId);
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
         const role = catRoleLabel(cat.role || m.role);
         const lane = COL_LANE_LABEL[i] || "";
         return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="${loc("Убрать", "Remove")}">
-          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          ${art ? mfImgHtml(art, { lazy: false }) : `<span>🐾</span>`}
           <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
         </button>`;
       })
@@ -13107,7 +13120,7 @@ function syncOriginTeamShell() {
     if (countEl) countEl.textContent = String(pool.length);
     roster.innerHTML = pool.map((tid) => {
       const c = byTpl.get(tid);
-      const art = catHeroBattleArt(tid) || catHeroThumb(tid) || catHeroArt(tid) || "";
+      const art = catHeroListArt(tid);
       const name = (c && catSheetName(c)) || catNameByTid(tid);
       const m = starterMeta(tid);
       const role = catRoleLabel(c?.role || m.role);
@@ -13115,13 +13128,13 @@ function syncOriginTeamShell() {
         if (ownedOnly) return "";
         // D-077 should have granted; tap still grants then adds to Состав.
         return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="${loc("Добавить в состав", "Add to lineup")}">
-          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          ${art ? mfImgHtml(art) : `<span>🐾</span>`}
           <em>${name}</em><small>${role}</small>
         </button>`;
       }
       const on = active.has(c.catId);
       return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-cat="${c.catId}">
-        ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+        ${art ? mfImgHtml(art) : `<span>🐾</span>`}
         <em>${name}</em><small>${role}</small>
       </button>`;
     }).join("");
@@ -13131,7 +13144,7 @@ function syncOriginTeamShell() {
   syncOriginTopbar();
 }
 
-const ORIGIN_PRACTICE_V = "4";
+const ORIGIN_PRACTICE_V = "5";
 function ensureOriginPracticeShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPractice");
@@ -13224,15 +13237,15 @@ function syncOriginPracticeShell() {
       if (!h) {
         return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
       }
-      const art = catHeroBattleArt(h.templateId) || catHeroArt(h.templateId) || catHeroThumb(h.templateId) || "";
-      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em></button>`;
+      const art = catHeroListArt(h.templateId);
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${h.short}</em></button>`;
     }).join("");
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
     foes.innerHTML = ORIGIN_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
-      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
@@ -13241,11 +13254,10 @@ function syncOriginPracticeShell() {
       const h = practiceHeroByKey(key);
       if (!h) return "";
       const on = squad.includes(h.templateId);
-      // Cel cutouts (no studio black plate) — same as Team / live fight.
-      const art =
-        catHeroBattleArt(h.templateId) || catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      // Roster strip: thumbs only (fight board still uses battle cutouts).
+      const art = catHeroListArt(h.templateId);
       return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
-        ${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+        ${art ? mfImgHtml(art) : ""}<em>${h.short}</em><small>${h.roleRu}</small>
       </button>`;
     }).join("");
   }
@@ -13687,7 +13699,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
 }
 
 /** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
-const ORIGIN_BATTLES_V = "12";
+const ORIGIN_BATTLES_V = "13";
 function originBattlesPages() {
   return [
     [
@@ -13695,19 +13707,19 @@ function originBattlesPages() {
         id: "practice",
         title: loc("Практика", "Practice"),
         body: loc("3 манекена · без энергии", "3 dummies · no energy"),
-        art: "/stitch-assets/mode-banners/practice.webp?v=cel24",
+        art: "/stitch-assets/mode-banners/practice.webp?v=opt1",
       },
       {
         id: "pve",
         title: loc("Мифмир", "Mythmir"),
         body: loc("Поход 3×3 · узлы Мифмира", "3×3 campaign · Mythmir nodes"),
-        art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+        art: "/stitch-assets/mode-banners/pve.webp?v=opt1",
       },
       {
         id: "pvp",
         title: loc("Арена", "Arena"),
         body: loc("Бой 3×3 · рейтинг / без рейтинга", "3×3 fight · ranked / casual"),
-        art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+        art: "/stitch-assets/mode-banners/pvp.webp?v=opt1",
       },
     ],
     [
@@ -13715,21 +13727,21 @@ function originBattlesPages() {
         id: "dungeon",
         title: loc("Данжи", "Dungeons"),
         body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
-        art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
+        art: "/stitch-assets/mode-banners/dungeon.webp?v=opt1",
         soon: true,
       },
       {
         id: "raid",
         title: loc("Рейды", "Raids"),
         body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
-        art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
+        art: "/stitch-assets/mode-banners/raid.webp?v=opt1",
         soon: true,
       },
       {
         id: "guild",
         title: loc("Война гильдий", "Guild war"),
         body: loc("Клан vs клан · осада", "Clan vs clan · siege"),
-        art: "/stitch-assets/mode-banners/guild.webp?v=cel2",
+        art: "/stitch-assets/mode-banners/guild.webp?v=opt1",
         soon: true,
       },
     ],
@@ -13799,12 +13811,12 @@ function syncOriginBattlesShell() {
   const modes = $("mfOxModes");
   if (modes) {
     modes.innerHTML = (pages[page] || [])
-      .map((m) => {
+      .map((m, i) => {
         const soon = m.soon ? " is-soon" : "";
         const soonMark = m.soon ? `<span class="mf-ox-mode__soon">${loc("Скоро", "Soon")}</span>` : "";
         return `<button type="button" class="mf-ox-mode${soon}" data-ox-mode="${m.id}"${m.soon ? ' aria-disabled="true"' : ""}>
           <span class="mf-ox-mode__art-wrap">
-            <img class="mf-ox-mode__art" alt="" src="${m.art}" decoding="async"/>
+            ${mfImgHtml(m.art, { lazy: i > 0, high: i === 0, cls: "mf-ox-mode__art" })}
             ${soonMark}
           </span>
           <strong>${m.title}</strong>
@@ -13822,47 +13834,47 @@ function syncOriginBattlesShell() {
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
-const ORIGIN_HUB_V = "12";
+const ORIGIN_HUB_V = "13";
 function originHubTiles() {
   return [
     {
       id: "news_dungeons",
       title: loc("Данжи и Рейды", "Dungeons & Raids"),
       body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
-      art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
+      art: "/stitch-assets/mode-banners/hub-update.webp?v=opt1",
       news: true,
     },
     {
       id: "news_guild",
       title: loc("Война гильдий", "Guild war"),
       body: loc("Новые PvP · клан против клана", "New PvP · clan vs clan"),
-      art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
+      art: "/stitch-assets/mode-banners/hub-season.webp?v=opt1",
       news: true,
     },
     {
       id: "news_autobattle",
       title: loc("Автобой", "Auto-battle"),
       body: loc("Бонус за боевой пасс", "Battle pass bonus"),
-      art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
+      art: "/stitch-assets/mode-banners/hub-content.webp?v=opt1",
       news: true,
     },
     {
       id: "pass",
       title: loc("Боевой пасс", "Battle pass"),
       body: loc("Магазин · купить elite", "Shop · buy elite"),
-      art: "/stitch-assets/mode-banners/pass.webp?v=cel8",
+      art: "/stitch-assets/mode-banners/pass.webp?v=opt1",
     },
     {
       id: "pve",
       title: loc("Mythmir PvE", "Mythmir PvE"),
       body: loc("Поход 3v3 · узлы Мифмира", "3v3 campaign · Mythmir nodes"),
-      art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+      art: "/stitch-assets/mode-banners/pve.webp?v=opt1",
     },
     {
       id: "pvp",
       title: loc("PvP Арена", "PvP Arena"),
       body: loc("Ranked · unranked · дружеский", "Ranked · unranked · friendly"),
-      art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+      art: "/stitch-assets/mode-banners/pvp.webp?v=opt1",
     },
   ];
 }
@@ -13915,11 +13927,11 @@ function syncOriginHubShell() {
   if (!shell) return;
   const tiles = $("mfOxHubTiles");
   if (tiles) {
-    tiles.innerHTML = originHubTiles().map((t) => {
+    tiles.innerHTML = originHubTiles().map((t, i) => {
       const news = !!t.news;
       return `<button type="button" class="mf-ox-mode${news ? " is-news" : ""}" data-ox-hub="${t.id}"${news ? ' data-ox-hub-news="1" aria-disabled="true"' : ""}>
         <span class="mf-ox-mode__art-wrap">
-          <img class="mf-ox-mode__art" alt="" src="${t.art}" decoding="async"/>
+          ${mfImgHtml(t.art, { lazy: i > 1, high: i === 0, cls: "mf-ox-mode__art" })}
           ${news ? `<span class="mf-ox-mode__news">NEWS</span>` : ""}
         </span>
         <strong>${t.title}</strong>
@@ -14153,7 +14165,7 @@ function syncOriginPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "7";
+const ORIGIN_PVP_V = "8";
 function ensureOriginPvpShell() {
   if (!originShellReady()) return null;
   let shell = $("mfOriginPvp");
@@ -14168,7 +14180,7 @@ function ensureOriginPvpShell() {
     `
     <div class="mf-ox-world mf-ox-world--pvp">
       <div class="mf-ox-pvp-hero" aria-hidden="true">
-        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
+        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=opt1" decoding="async" fetchpriority="high"/>
         <div class="mf-ox-pvp-hero__shade"></div>
         <div class="mf-ox-pvp-hero__copy"><strong>${loc("PvP Арена", "PvP Arena")}</strong><em>${loc("3v3 · кросс-плей", "3v3 · cross-play")}</em></div>
       </div>
@@ -14289,10 +14301,10 @@ function originPvpMysterySlotHtml(searching) {
 
 function originPvpFilledSlotHtml(tid) {
   if (!tid) return originPvpMysterySlotHtml(false);
-  // Full-body plate (not thumbs bust) so tall slots show the whole cat.
-  const art = catHeroArt(tid) || catHeroThumb(tid) || "";
+  // Lobby slots: list thumbs (full plates wait for load/fight).
+  const art = catHeroListArt(tid);
   const name = CAT_SHEET_NAMES[tid] || tid;
-  return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${name}</em></div>`;
+  return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${name}</em></div>`;
 }
 
 function syncOriginPvpSearchPane() {
@@ -14473,9 +14485,9 @@ function renderHomeRoster(cat) {
   const thumbHtml = (c) => {
     const on = c.catId === cat?.catId;
     const name = catSheetName(c);
-    const art = catHeroThumb(c.templateId);
+    const art = catHeroListArt(c.templateId);
     return `<button type="button" data-home-cat="${c.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
-      ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+      ${art ? mfImgHtml(art) : `<span>🐾</span>`}
     </button>`;
   };
   if (list) {
@@ -14494,20 +14506,20 @@ function renderHomeRoster(cat) {
     const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
     const ownedOnly = !!state.profile?.qaStartTrio;
     const pool = ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : HERO_CHEST_POOL;
-    axList.innerHTML = pool.map((tid) => {
+    axList.innerHTML = pool.map((tid, i) => {
       const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
-      const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+      const art = catHeroListArt(tid);
       const name = (owned && catSheetName(owned)) || catNameByTid(tid);
       const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
         if (ownedOnly) return "";
         // Fallback if grant missed — tap still unlocks (not disabled).
         return `<button type="button" class="mf-ax-thumb" data-home-locked="${tid}" title="${name}">
-          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          ${art ? mfImgHtml(art) : `<span>🐾</span>`}
         </button>`;
       }
       return `<button type="button" data-home-cat="${owned.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
-        ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+        ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
       </button>`;
     }).join("");
   }
@@ -19943,6 +19955,30 @@ const SCREEN_BG = {
 
 function preloadScreenBgs(...keys) {
   preloadImages(keys.map((k) => SCREEN_BG[k]).filter(Boolean));
+}
+
+/** After chrome is up: warm only the next likely Origin tiles + owned thumbs (idle). */
+let _originWarmScheduled = false;
+function warmOriginCriticalArt() {
+  if (_originWarmScheduled) return;
+  _originWarmScheduled = true;
+  const run = () => {
+    preloadImages([
+      "/stitch-assets/mode-banners/practice.webp?v=opt1",
+      "/stitch-assets/mode-banners/pve.webp?v=opt1",
+      "/stitch-assets/mode-banners/pvp.webp?v=opt1",
+      SCREEN_BG.dojo,
+      SCREEN_BG.arenaInterior,
+    ]);
+    const owned = (state.profile?.cats || [])
+      .filter((c) => c.role !== "farm")
+      .slice(0, 8)
+      .map((c) => catHeroListArt(c.templateId))
+      .filter(Boolean);
+    preloadImages(owned);
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 1800 });
+  else setTimeout(run, 400);
 }
 
 /** Prefetch N=6 attack plates for each squad template (not only visible hand). */
