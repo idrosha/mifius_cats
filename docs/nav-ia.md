@@ -46,7 +46,9 @@ Atlas (`armor_sets` / `class_sets` / `equip_cards` / `heroes`) — из коде
 | `knowledge` | База знаний | `codex` | _(нет; только MVP-темы)_ |
 | `news` | Новости | `news` (`/news`) | _(нет; Этап 2 / Full roadmap + закреп TG)_ |
 
-Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `breeding`, `trade_hub`, `tavern`, `market`, `auction`, `battle_hub`, `boss_dungeon`, `boss_raid`, `guild_battle`, `guild_hub`, `guild`, `chat_guild`, `rating_dungeon`, `rating_raid`, `rating_guilds`) перенаправляются в `news`.
+Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `trade_hub`, `tavern`, `market`, `auction`, `boss_dungeon`, `boss_raid`, `guild_battle`, `guild_hub`, `guild`, `chat_guild`, `rating_dungeon`, `rating_raid`, `rating_guilds`) перенаправляются в `news`.
+
+**Origin dock exclusions (не `#appNav`):** `battle_hub` (`D-070`), `breeding` (`D-082` · HUD stub §4.4.1 / `D-030`) — открываются с Origin chrome; Full/SL `NAV` primary/subtabs не трогаем.
 
 ## Правила правок IA
 

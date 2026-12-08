@@ -2,11 +2,23 @@
 <html class="dark" lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="shell-type" content="web_standard" />
   <meta name="hud-ui" content="stitch-0268-64d5-e608-4da7-18c7" />
   <meta name="hud-layout" content="landscape-flush" />
   <title>Мифиус — Web HUD (Stitch)</title>
+  <script>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var apk =
+        q.get("apk_local") === "1" ||
+        q.get("apk_local") === "true" ||
+        (location.hostname === "127.0.0.1" && location.port === "18765");
+      if (apk) document.documentElement.classList.add("apk-local");
+    } catch (e) {}
+  })();
+  </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,7 +34,7 @@
 .card-hover-fx { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .card-hover-fx:hover { transform: translateY(-3px) scale(1.015); }
 /* FOUC gate: cover raw wire/nav/grids until HUD boot paints a real form. */
-#mfBootSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:flex-end;padding:1.1rem 1.35rem;box-sizing:border-box;background:#110d0b url("/stitch-assets/boot-splash.webp") center/cover no-repeat;transition:opacity .35s ease}
+#mfBootSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:flex-end;padding:1.1rem 1.35rem;box-sizing:border-box;background:#110d0b url("/stitch-assets/boot-splash.webp?v=cel3") center/cover no-repeat;transition:opacity .35s ease}
 #mfBootSplash[hidden]{display:none!important}
 #mfBootSplash.is-leaving{opacity:0;pointer-events:none}
 .mf-boot-spin{width:1.65rem;height:1.65rem;border-radius:50%;border:2.5px solid rgba(234,225,219,.28);border-top-color:#fdba45;box-shadow:0 0 12px rgba(253,186,69,.35);animation:mf-boot-spin .7s linear infinite}
@@ -30,8 +42,8 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=phoneportrait6" />
-  <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="/styles.css?v=chrome99" />
+  <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface mythfel-shell">
   <div id="mfBootSplash" role="status" aria-live="polite" aria-busy="true">
@@ -302,249 +314,52 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <span class="mythfel-hub-ver">Мифиус v1.4.8 Winter</span>
 </nav>
 </section>
-<section id="viewLogin" class="stitch-view mythfel-form hidden" data-stitch="login" data-layout="landscape">
-<!-- Full Screen Visual Canvas -->
-<main class="relative h-full w-full overflow-hidden flex flex-col justify-between">
-<!-- Background Image Layer: Full bleed 100vw x 100vh with atmospheric tavern vignette -->
-<div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-<img alt="МИФИУС: Мифические Котики в Таверне" class="w-full h-full object-cover object-center scale-[1.01] brightness-[0.92] contrast-[1.06]" data-mf-src="/stitch-assets/login-bg.webp" decoding="async" fetchpriority="high">
-<!-- Rich Cozy Tavern Hearth Vignette -->
-<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/75"></div>
-<div class="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/85"></div>
-<!-- Warm radial fireplace lighting glow -->
-<div class="absolute bottom-0 left-1/4 w-[60vw] h-[50vh] bg-amber-600/10 rounded-full blur-3xl mix-blend-screen pointer-events-none"></div>
-<!-- Subtle Embers (Atmospheric Cozy Particles) -->
-<div class="ember w-1.5 h-1.5 bottom-12 left-[18%]" style="animation: floating-ember 6s infinite ease-in; animation-delay: 0.2s;"></div>
-<div class="ember w-2 h-2 bottom-20 left-[26%]" style="animation: floating-ember 7s infinite ease-in; animation-delay: 2.1s;"></div>
-<div class="ember w-1 h-1 bottom-10 left-[34%]" style="animation: floating-ember 5.5s infinite ease-in; animation-delay: 1.2s;"></div>
-<div class="ember w-1.5 h-1.5 bottom-8 left-[72%]" style="animation: floating-ember 8s infinite ease-in; animation-delay: 3.4s;"></div>
-<div class="ember w-1 h-1 bottom-24 left-[85%]" style="animation: floating-ember 6.5s infinite ease-in; animation-delay: 0.8s;"></div>
-</div>
-<!-- TOP BAR: Realm Server Picker & Audio/Locale Status -->
-<header class="relative z-20 w-full px-3 py-3 flex items-center justify-between backdrop-blur-md bg-[#130f0c]/60 border-b border-amber-500/20 shadow-xl">
-<!-- Left side: Game Icon & Quick Server Selector dropdown -->
-<div class="flex items-center gap-6">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/30 to-amber-950/80 border border-amber-400/50 flex items-center justify-center text-primary shadow-[0_0_15px_rgba(253,186,69,0.35)]">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: &quot;FILL&quot; 1;">shield_with_heart</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title font-black text-sm tracking-[0.2em] text-primary-fixed uppercase drop-shadow-md">МИФИУС</span>
-<span class="text-[11px] font-semibold text-amber-200/70 tracking-wider">TAVERN HEARTH BATTLER</span>
-</div>
-</div>
-<div class="h-6 w-px bg-amber-500/25 hidden md:block"></div>
-<!-- Server Selector: Active realm dropdown -->
-<div class="relative group">
-<button class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#231d18]/90 hover:bg-[#2d241d] border border-amber-500/30 hover:border-amber-400/60 text-on-surface transition-all shadow-md group" id="serverMenuBtn">
-<span class="relative flex h-2.5 w-2.5">
-<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
-</span>
-<span class="font-label-lg text-xs font-bold text-amber-100 flex items-center gap-1.5">
-<span class="">Очаг Мурр-1</span>
-<span class="text-amber-400/80 font-normal">[RU]</span>
-</span>
-<span class="text-[11px] text-amber-300/70 pl-1 font-mono">24ms</span>
-<span class="text-[10px] text-zinc-400">|</span>
-<span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
-<span class="material-symbols-outlined text-xs">group</span> 12.4k
-            </span>
-<span class="material-symbols-outlined text-sm text-amber-400/80 group-hover:translate-y-0.5 transition-transform">expand_more</span>
-</button>
-</div>
-</div>
-<!-- Right side: Season Pill, Audio Tavern Hearth song, Language -->
-<div class="flex items-center gap-3">
-<!-- Season Badge -->
-<div class="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 shadow-inner">
-<span class="material-symbols-outlined text-sm text-primary" style="font-variation-settings: &quot;FILL&quot; 1;">local_fire_department</span>
-<span class="text-xs font-bold font-title tracking-wider uppercase">Сезон I: Золотой Очаг</span>
-</div>
-<!-- Hearth Song Toggle -->
-<button class="px-3 py-1.5 rounded-lg bg-[#231d18]/80 hover:bg-[#2d241d] border border-amber-500/25 text-amber-100 hover:text-white transition-colors flex items-center gap-2 shadow-sm text-xs font-medium" id="soundToggle">
-<span class="material-symbols-outlined text-primary text-base" id="soundIcon" style="font-variation-settings: &quot;FILL&quot; 1;">volume_up</span>
-<span class="hidden sm:inline">Песнь Очага</span>
-</button>
-<!-- Version & Lang -->
-<div class="px-2.5 py-1.5 rounded-lg bg-[#231d18]/80 border border-amber-500/20 text-xs font-semibold text-amber-200/80 flex items-center gap-1">
-<span class="material-symbols-outlined text-sm text-outline">language</span>
-<span class="">RU</span>
-</div>
-</div>
-</header>
-<!-- CENTER BODY: Screen Layout (Hero & Lore Title on Left, Floating Tavern Parchment Card on Right) -->
-<div class="mythfel-login-grid relative z-20 flex-1 w-full">
-<div class="mythfel-login-side">
-<div class="mythfel-login-brand hidden md:flex flex-col text-left select-none">
-<p class="mythfel-login-kicker">СВЯТИЛИЩЕ ЛУКОМОРЬЯ</p>
-<h1 class="text-4xl lg:text-5xl font-black font-title text-transparent bg-clip-text bg-gradient-to-b from-[#fff3d4] via-[#fdba45] to-[#c78010] tracking-wider drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)] leading-tight uppercase">МИФИУС</h1>
-<p class="mythfel-login-sub">МИФИЧЕСКИЕ КОТИКИ</p>
-</div>
-
-</div>
-<div class="mythfel-register-side">
-<div class="mythfel-register-kicker"><span class="material-symbols-outlined text-sm">auto_awesome</span><span>Святилище Лукоморья • Мифические котики</span></div>
-<h2 class="mythfel-register-title">СОЗДАЙ СВОЕГО <span>ХРАНИТЕЛЯ</span> И<br>ПРОБУДИ ДРЕВНИЙ ПРАЙД<br>ВОИТЕЛЕЙ</h2>
-<p class="mythfel-register-lead">Вступи в легендарную таверну, где сплетаются древние рунические карты, отвага хвостатых паладинов и магия первородного очага. Собери непобедимый отряд защитников королевства.</p>
-<div class="mythfel-register-head">
-<span>Стартовые архетипы защитников</span>
-<span class="mythfel-register-hint"><span class="material-symbols-outlined text-sm">info</span>Выберите роль отряда</span>
-</div>
-<div class="mythfel-register-classes">
-<button type="button" class="mythfel-role" data-role="guard">
-<span class="mythfel-role-icon amber"><span class="material-symbols-outlined">shield</span></span>
-<span class="mythfel-role-name">Страж <em>Версия</em></span>
-<span class="mythfel-role-desc">Щит веры, каменная стойкость и непоколебимая оборона очага.</span>
-<span class="mythfel-role-stat amber"><span class="material-symbols-outlined">favorite</span>Выносливость +15</span>
-</button>
-<button type="button" class="mythfel-role is-selected" data-role="mage">
-<span class="mythfel-role-icon rose"><span class="material-symbols-outlined">auto_fix_high</span></span>
-<span class="mythfel-role-name">Чародей <em>Рывок</em></span>
-<span class="mythfel-role-desc">Огненный закал, древние свитки и разрушительные руны.</span>
-<span class="mythfel-role-stat rose"><span class="material-symbols-outlined">bolt</span>Маг. урон +25</span>
-</button>
-<button type="button" class="mythfel-role" data-role="scout">
-<span class="mythfel-role-icon green"><span class="material-symbols-outlined">target</span></span>
-<span class="mythfel-role-name">Следопыт <em>Мурка</em></span>
-<span class="mythfel-role-desc">Двойные когти, критические выпады из засады и высокая скорость.</span>
-<span class="mythfel-role-stat green"><span class="material-symbols-outlined">speed</span>Скорость +12</span>
-</button>
-</div>
-<div class="mythfel-register-reward">
-<span class="mythfel-role-icon amber"><span class="material-symbols-outlined">featured_seasonal_and_gifts</span></span>
-<div>
-<div class="mythfel-reward-title">НАГРАДА НОВОМУ ХРАНИТЕЛЮ <em>Готова к выдаче</em></div>
-<p>Получите 500 Золота Очага + Призыв «Редкого котика-защитника» сразу после завершения ритуала регистрации.</p>
-</div>
-</div>
-</div>
-<div class="mythfel-login-auth">
-<div class="relative border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col">
-<div class="absolute -top-1.5 left-8 right-8 h-1 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent shadow-[0_0_12px_#ffbf3f]"></div>
-<div class="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-amber-500/60 shadow-[0_0_4px_#f59e0b]"></div>
-<div class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-amber-500/60 shadow-[0_0_4px_#f59e0b]"></div>
-<div class="absolute bottom-2.5 left-2.5 w-2 h-2 rounded-full bg-amber-500/60 shadow-[0_0_4px_#f59e0b]"></div>
-<div class="absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full bg-amber-500/60 shadow-[0_0_4px_#f59e0b]"></div>
-<div class="mythfel-auth-tabs grid grid-cols-2 p-1 rounded-xl mb-4">
-<button class="py-2 rounded-lg font-label-lg text-xs font-extrabold transition-all duration-200 bg-gradient-to-b from-amber-500 to-amber-600 text-black shadow-md flex items-center justify-center gap-1.5 uppercase tracking-wide" id="tabLogin" type="button" onclick="switchTab('login')">
-<span class="material-symbols-outlined text-sm" style="font-variation-settings: &quot;FILL&quot; 1;">cottage</span><span>Вход</span>
-</button>
-<button class="py-2 rounded-lg font-label-lg text-xs font-bold text-amber-200/70 hover:text-amber-100 transition-all duration-200 flex items-center justify-center gap-1.5 uppercase tracking-wide" id="tabRegister" type="button" onclick="switchTab('register')">
-<span class="material-symbols-outlined text-sm">history_edu</span><span>Регистрация</span>
-</button>
-</div>
-<div class="mythfel-auth-login">
-<form class="flex flex-col space-y-3.5" id="loginForm" onsubmit="return window.mythfelStubLogin?.(event)">
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90 flex justify-between items-center"><span>Имя Хранителя / Email</span><span class="text-amber-400/70 text-[10px] uppercase font-normal">Свиток</span></label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">ink_pen</span>
-<input id="loginUserInput" class="w-full text-amber-100 placeholder-amber-200/30 text-xs font-semibold pl-10 pr-3 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 focus:outline-none transition-all" placeholder="kotovoi@mythius.ru" required="" type="text" value="local_smoke">
-</div>
-</div>
-<div class="flex flex-col space-y-1">
-<div class="flex justify-between items-center text-[11px] font-bold font-title text-amber-200/90 tracking-wider"><span>Пароль</span><a class="text-[11px] font-normal text-amber-400 hover:text-amber-300 transition-colors" href="#">Забыли пароль?</a></div>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">key</span>
-<input class="w-full text-amber-100 placeholder-amber-200/30 text-xs font-semibold pl-10 pr-9 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 focus:outline-none transition-all" id="passwordInput" placeholder="••••••••••••" required="" type="password">
-<button class="absolute right-2.5 text-amber-400/60 hover:text-amber-300 transition-colors" onclick="togglePassword()" type="button"><span class="material-symbols-outlined text-lg" id="eyeIcon">visibility</span></button>
-</div>
-</div>
-<div class="flex items-center justify-between pt-0.5" id="loginOptions">
-<label class="flex items-center gap-2 cursor-pointer group"><input checked="" class="w-4 h-4 rounded border-amber-500/50 text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-amber-500" type="checkbox"><span class="text-xs text-amber-200/80 group-hover:text-amber-100 transition-colors">Запомнить меня</span></label>
-</div>
-<button class="w-full mt-1 py-3 px-4 rounded-xl bg-gradient-to-b from-[#ffd369] via-[#f7a823] to-[#d6850e] hover:from-[#ffe084] hover:to-[#e2911b] active:scale-[0.98] text-[#341b00] font-title font-extrabold text-sm tracking-wider uppercase shadow-[0_0_24px_rgba(253,186,69,0.55)] border border-amber-200/60 flex items-center justify-center gap-2 transition-all cursor-pointer" id="submitBtn" type="submit">
-<span class="material-symbols-outlined text-lg" style="font-variation-settings: &quot;FILL&quot; 1;">swords</span><span id="btnText">Войти в Таверну</span>
-</button>
-</form>
-</div>
-<div class="mythfel-auth-register">
-<div class="mythfel-register-form-title"><span class="material-symbols-outlined">history_edu</span><span>РЕГИСТРАЦИЯ<br>ХРАНИТЕЛЯ</span></div>
-<p class="mythfel-register-form-lead">Присоединяйся к защитникам таверны и возглавь свой прайд.</p>
-<form class="flex flex-col space-y-2.5" id="registerForm" onsubmit="return window.mythfelStubLogin?.(event)">
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90 flex justify-between items-center"><span>Имя хранителя (никнейм)</span><span class="text-emerald-300/90 text-[10px] font-semibold normal-case">свободно</span></label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">person</span>
-<input id="registerNameInput" class="w-full text-amber-100 placeholder-amber-200/30 text-xs font-semibold pl-10 pr-9 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:outline-none" required="" type="text" value="Барон_Шерстяной">
-<span class="material-symbols-outlined absolute right-2.5 text-emerald-400 text-lg">check_circle</span>
-</div>
-</div>
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90">Электронная почта</label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">mail</span>
-<input id="registerEmailInput" class="w-full text-amber-100 placeholder-amber-200/30 text-xs font-semibold pl-10 pr-3 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:outline-none" required="" type="email" value="guardian@mythius.ru">
-</div>
-</div>
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90 flex justify-between items-center"><span>Пароль</span><span class="text-emerald-300/90 text-[10px] font-semibold normal-case">надёжный</span></label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">key</span>
-<input id="registerPasswordInput" class="w-full text-amber-100 text-xs font-semibold pl-10 pr-9 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:outline-none" required="" type="password" value="mythfel-hearth">
-</div>
-</div>
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90 flex justify-between items-center"><span>Повторите пароль</span><span class="text-emerald-300/90 text-[10px] font-semibold normal-case">пароли совпадают</span></label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-amber-400/60 text-lg pointer-events-none">lock</span>
-<input class="w-full text-amber-100 text-xs font-semibold pl-10 pr-9 py-2.5 rounded-lg border border-amber-500/30 focus:border-amber-400 focus:outline-none" required="" type="password" value="mythfel-hearth">
-<span class="material-symbols-outlined absolute right-2.5 text-emerald-400 text-lg">check_circle</span>
-</div>
-</div>
-<div class="flex flex-col space-y-1">
-<label class="text-[11px] font-bold font-title tracking-wider text-amber-200/90">Стартовый отряд / гильдия</label>
-<div class="mythfel-guilds">
-<button type="button" class="mythfel-guild" data-guild="heavy">Тяжёлая Лапа</button>
-<button type="button" class="mythfel-guild is-selected" data-guild="north">Северная Версия</button>
-<button type="button" class="mythfel-guild" data-guild="moon">Лунная Стая</button>
-</div>
-</div>
-<label class="flex items-start gap-2 text-[11px] text-amber-100/85 leading-snug"><input checked="" class="mt-0.5 accent-amber-500" type="checkbox"><span>Принимаю Кодекс Таверны и соглашение Хранителя (12+)</span></label>
-<label class="flex items-start gap-2 text-[11px] text-amber-100/85 leading-snug"><input checked="" class="mt-0.5 accent-amber-500" type="checkbox"><span>Получать свитки с бонусами, наградами и промокодами на почту</span></label>
-<button class="w-full mt-1 py-3 px-4 rounded-xl bg-gradient-to-b from-[#ffd369] via-[#f7a823] to-[#d6850e] text-[#341b00] font-title font-extrabold text-sm tracking-wider uppercase shadow-[0_0_24px_rgba(253,186,69,0.55)] border border-amber-200/60 flex items-center justify-center gap-2 cursor-pointer" type="submit">
-<span class="material-symbols-outlined text-lg" style="font-variation-settings: &quot;FILL&quot; 1;">swords</span><span>Создать Хранителя и войти</span>
-</button>
-</form>
-</div>
-<div class="mt-3 pt-3 border-t border-amber-500/20">
-<p class="text-[10px] font-title tracking-[0.15em] text-amber-300/60 text-center uppercase mb-2.5">Или войти через гильдию</p>
-<div class="grid grid-cols-4 gap-2">
-<button class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-amber-500/25 hover:border-amber-400/60 text-amber-200/90 transition-all group" title="VK Play" type="button"><span class="material-symbols-outlined text-base text-amber-400">sports_esports</span><span class="text-[10px] font-semibold mt-0.5">VK Play</span></button>
-<button class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-amber-500/25 hover:border-amber-400/60 text-amber-200/90 transition-all group" title="Telegram" type="button"><span class="material-symbols-outlined text-base text-sky-400">send</span><span class="text-[10px] font-semibold mt-0.5">Telegram</span></button>
-<button class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-amber-500/25 hover:border-amber-400/60 text-amber-200/90 transition-all group" title="Google" type="button"><span class="material-symbols-outlined text-base text-rose-400">hub</span><span class="text-[10px] font-semibold mt-0.5">Google</span></button>
-<button class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-amber-500/25 hover:border-amber-400/60 text-amber-200/90 transition-all group" title="Steam" type="button"><span class="material-symbols-outlined text-base text-amber-300">stadia_controller</span><span class="text-[10px] font-semibold mt-0.5">Steam</span></button>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- BOTTOM BAR: Game Status, Badges & Protection -->
-<footer class="relative z-20 w-full px-8 py-3 bg-[#0f0c09]/80 backdrop-blur-md border-t border-amber-500/20 flex items-center justify-between text-xs text-amber-200/60 shadow-2xl">
-<!-- Left: Realm security status -->
-<div class="flex items-center gap-2 text-[11px] text-amber-300/80">
-<span class="material-symbols-outlined text-primary text-sm">verified_user</span>
-<span class="">Святилище защищено рунической печатью Древних Стражей</span>
-</div>
-<!-- Right: Badges required -->
-<div class="flex items-center gap-3">
-<!-- Current game version badge -->
-<span class="px-2 py-0.5 rounded bg-surface-container-high/80 border border-amber-500/25 text-amber-300 font-mono text-[11px]">
-          v1.4.2 Soft-Launch
-        </span>
-<!-- Season Badge small -->
-<span class="hidden sm:inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] font-semibold">
-          Сезон I: Золотой Очаг
-        </span>
-<!-- Age rating badge -->
-<span class="px-2 py-0.5 rounded font-black bg-amber-500/20 border border-amber-400/50 text-amber-400 text-[11px]">
-          12+
-        </span>
-</div>
-</footer>
+<section id="viewLogin" class="stitch-view mythfel-form hidden mf-login-view" data-stitch="login" data-layout="landscape">
+<main class="mf-login">
+  <div class="mf-login__stage" aria-hidden="true">
+    <img class="mf-login__cats" alt="" src="/stitch-assets/login-hero-origin-full.jpg?v=cel16" decoding="async" fetchpriority="high"/>
+  </div>
+  <div class="mf-login__panel">
+    <header class="mf-login__brand">
+      <strong>Мифиус</strong>
+      <span>Мифические котики</span>
+    </header>
+    <div class="mf-login__tabs" role="tablist">
+      <button type="button" class="mf-login__tab is-on" id="tabLogin" data-auth-tab="login">Вход</button>
+      <button type="button" class="mf-login__tab" id="tabRegister" data-auth-tab="register">Регистрация</button>
+    </div>
+    <div class="mf-login__forms">
+      <form class="mf-login__form" id="loginForm" data-auth-form="login" onsubmit="return window.mythfelStubLogin?.(event)">
+        <label class="mf-login__field">
+          <span>Логин</span>
+          <input id="loginUserInput" type="text" autocomplete="username" placeholder="login1" value="login1" required/>
+        </label>
+        <label class="mf-login__field">
+          <span>Пароль</span>
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" value="login1" required/>
+        </label>
+        <button class="mf-login__submit" id="submitBtn" type="submit">
+          <span id="btnText">Войти</span>
+        </button>
+      </form>
+      <form class="mf-login__form" id="registerForm" data-auth-form="register" hidden onsubmit="return window.mythfelStubLogin?.(event)">
+        <label class="mf-login__field">
+          <span>Никнейм</span>
+          <input id="registerNameInput" type="text" autocomplete="nickname" placeholder="Хранитель" required/>
+        </label>
+        <label class="mf-login__field">
+          <span>Email</span>
+          <input id="registerEmailInput" type="email" autocomplete="email" placeholder="you@mail.com" required/>
+        </label>
+        <label class="mf-login__field">
+          <span>Пароль</span>
+          <input id="registerPasswordInput" type="password" autocomplete="new-password" placeholder="••••••••" required/>
+        </label>
+        <button class="mf-login__submit" type="submit">Создать и войти</button>
+      </form>
+    </div>
+  </div>
 </main>
-<!-- Interactive Scripts -->
 </section>
 <section id="viewCollection" class="stitch-view mythfel-form hidden mf-has-tavern-bg" data-stitch="collection" data-layout="landscape">
 <div class="mf-tavern-page-bg" data-mf-bg="/stitch-assets/cat-heroes/bg/tavern-shared-wide.webp?v=opt1" aria-hidden="true"></div>
@@ -2846,7 +2661,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <article class="archetype-card cursor-pointer rounded-lg p-space-sm transition-all duration-200 bg-surface-container-highest shadow-md relative group flex flex-col justify-between" data-id="tank-a" data-template="shop_tank_stone_a" data-role="tank" style="box-shadow: 0 0 12px rgba(217, 155, 38, 0.4);">
 <div class="flex items-start gap-space-sm">
 <div class="w-12 h-12 rounded-lg bg-surface-container-lowest shrink-0 overflow-hidden relative shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Танк A Щит-утёс — каменный щит со львом и булава, руны" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
+<img class="w-full h-full object-cover" data-alt="Танк A Щит-утёс — каменный щит со львом и булава, руны" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9">
 <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center text-[9px] text-on-primary font-bold">1</span>
 </div>
 <div class="flex flex-col min-w-0 flex-1">
@@ -2888,7 +2703,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <article class="archetype-card cursor-pointer rounded-lg p-space-sm transition-all duration-200 bg-surface-container-low hover:bg-surface-container-high shadow flex flex-col justify-between group" data-id="fighter-a" data-template="shop_fighter_fire_a" data-role="fighter">
 <div class="flex items-start gap-space-sm">
 <div class="w-12 h-12 rounded-lg bg-surface-container-lowest shrink-0 overflow-hidden relative shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Боец A Парные когти — парные огненные когти" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1">
+<img class="w-full h-full object-cover" data-alt="Боец A Парные когти — парные огненные когти" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=cel9">
 </div>
 <div class="flex flex-col min-w-0 flex-1">
 <div class="flex items-center justify-between">
@@ -3048,7 +2863,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <article class="archetype-card cursor-pointer rounded-lg p-space-sm transition-all duration-200 bg-surface-container-low hover:bg-surface-container-high shadow flex flex-col justify-between group" data-id="support-a" data-template="shop_support_water_a" data-role="support">
 <div class="flex items-start gap-space-sm">
 <div class="w-12 h-12 rounded-lg bg-surface-container-lowest shrink-0 overflow-hidden relative shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Саппорт A Чистый родник — водный целитель" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1">
+<img class="w-full h-full object-cover" data-alt="Саппорт A Чистый родник — водный целитель" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=cel9">
 </div>
 <div class="flex flex-col min-w-0 flex-1">
 <div class="flex items-center justify-between">
@@ -3093,7 +2908,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="flex flex-col md:flex-row gap-space-md items-stretch">
 <!-- Живописный полноростовой 2D-арт котика -->
 <div class="w-full md:w-56 h-80 rounded-xl bg-surface-container-lowest overflow-hidden relative shadow-inner shrink-0 group">
-<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Танк A Щит-утёс — полноростовой портрет" id="heroInspectorArt" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Танк A Щит-утёс — полноростовой портрет" id="heroInspectorArt" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9">
 <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent"></div>
 <div class="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest/80 backdrop-blur-md">
 <span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
@@ -4150,7 +3965,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
     <div class="flex items-center justify-between gap-2 flex-nowrap w-full border-b border-surface-container-high/40 mb-1.5 pb-1.5"><button type="button" id="btnYardTeamPreset" class="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-gradient-to-r from-primary to-primary-container text-on-primary shadow-md shadow-primary/20 hover:brightness-110 active:translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer transition-all" id="btn-team-preset" aria-haspopup="listbox" aria-expanded="false"><span class="material-symbols-outlined text-[16px]">group</span><span>Выбор команды</span></button><div class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/15 text-primary border border-amber-500/30 whitespace-nowrap shrink-0"><span class="material-symbols-outlined text-secondary text-[16px]">all_inclusive</span><span>Плазма &amp; Пар (+25%)</span></div><button type="button" id="btnYardToFormationPainted" data-hud-action="yard-formation" class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap shrink-0 cursor-pointer border border-primary" id="btn-change-roster"><span class="material-symbols-outlined text-primary text-[16px]">swap_horiz</span><span>Поменять порядок</span></button></div>
 
     <!-- 3 Cat Heroes in Tactical Slots -->
-    <div id="pveYardSquadSlots" class="grid grid-cols-3 gap-3 my-1"><!-- Slot 1: Тыл / Саппорт (Мурка Родник) --><div class="bg-surface-container rounded-xl p-2.5 border border-secondary/40 flex flex-col justify-between hover:border-secondary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-secondary font-bold uppercase tracking-wider">Тыл</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 46</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-secondary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Мурка Родник"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-secondary text-on-secondary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ХИЛ</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Мурка Родник</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>11.1k</span><span class="text-secondary-fixed text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">healing</span>2.1k</span></div></div></div><!-- Slot 2: Центр / Боец (Рыжик Когти) --><div class="bg-surface-container rounded-xl p-2.5 border border-tertiary/40 flex flex-col justify-between hover:border-tertiary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-tertiary font-bold uppercase tracking-wider">Центр</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 48</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-tertiary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Рыжик Когти"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-tertiary text-on-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ДПС</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Рыжик Когти</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>9.6k</span><span class="text-primary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">swords</span>5.8k</span></div></div></div><!-- Slot 3: Авангард / Танк (Барсик Щит) --><div class="bg-surface-container rounded-xl p-2.5 border border-primary/40 flex flex-col justify-between hover:border-primary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-primary font-bold uppercase tracking-wider">Авангард</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 50</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-primary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Барсик Щит"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-primary text-on-primary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ТАНК</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Барсик Щит</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>14.2k</span><span class="text-tertiary-fixed-dim text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">shield</span>4.8k</span></div></div></div></div>
+    <div id="pveYardSquadSlots" class="grid grid-cols-3 gap-3 my-1"><!-- Slot 1: Тыл / Саппорт (Мурка Родник) --><div class="bg-surface-container rounded-xl p-2.5 border border-secondary/40 flex flex-col justify-between hover:border-secondary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-secondary font-bold uppercase tracking-wider">Тыл</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 46</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-secondary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Мурка Родник"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=cel9"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-secondary text-on-secondary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ХИЛ</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Мурка Родник</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>11.1k</span><span class="text-secondary-fixed text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">healing</span>2.1k</span></div></div></div><!-- Slot 2: Центр / Боец (Рыжик Когти) --><div class="bg-surface-container rounded-xl p-2.5 border border-tertiary/40 flex flex-col justify-between hover:border-tertiary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-tertiary font-bold uppercase tracking-wider">Центр</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 48</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-tertiary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Рыжик Когти"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=cel9"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-tertiary text-on-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ДПС</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Рыжик Когти</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>9.6k</span><span class="text-primary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">swords</span>5.8k</span></div></div></div><!-- Slot 3: Авангард / Танк (Барсик Щит) --><div class="bg-surface-container rounded-xl p-2.5 border border-primary/40 flex flex-col justify-between hover:border-primary/60 transition-all shadow-md group relative overflow-hidden"><div class="flex items-center justify-between mb-1.5 z-10 relative"><span class="text-[11px] font-label-sm text-primary font-bold uppercase tracking-wider">Авангард</span><span class="text-[11px] font-stat-numeral text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded">Ур. 50</span></div><!-- Tall Full-Height Hero Visual --><div class="pve-yard-hero-art w-full h-44 rounded-lg overflow-hidden relative bg-surface-container-highest border border-primary/40 shadow-inner flex items-center justify-center"><img class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" alt="Барсик Щит"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9"><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent opacity-80 pointer-events-none"></div><span class="absolute bottom-1.5 left-1.5 bg-primary text-on-primary text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight shadow-sm">ТАНК</span></div><div class="flex flex-col min-w-0 mt-2 z-10 relative"><span class="font-label-md text-[13px] text-on-surface font-bold truncate leading-tight">Барсик Щит</span><div class="flex items-center justify-between gap-1 mt-1.5"><span class="text-secondary text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">favorite</span>14.2k</span><span class="text-tertiary-fixed-dim text-[11px] font-stat-numeral flex items-center gap-0.5 font-bold leading-none"><span class="material-symbols-outlined text-[13px]">shield</span>4.8k</span></div></div></div></div>
 
     <!-- Dropdown under «Выбор команды» — same pattern as dungeon lobby -->
     <div id="pveYardTeamPicker" class="dungeon-team-picker hidden" aria-hidden="true" role="listbox" aria-label="Команды из коллекции">
@@ -4452,210 +4267,116 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div></main>
 </section>
 <section id="viewVictoryHall" class="stitch-view mythfel-form hidden" data-stitch="victory_hall" data-layout="landscape">
-<!-- Training victory hall · Stitch victory-practice · winners fill via renderVictoryHall() -->
-<div class="vic-hall relative w-full h-full min-h-0 overflow-hidden flex flex-col justify-between bg-background">
-<div class="absolute inset-0 bg-cover bg-center pointer-events-none z-0" data-mf-bg="/stitch-ref/e608/victory_hall.webp">
-<div class="absolute inset-0 bg-gradient-to-t from-background via-surface-container-lowest/80 to-background/65"></div>
-<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(17,13,11,0.55)_70%,rgba(17,13,11,0.9)_100%)]"></div>
-</div>
-
-<header class="relative z-20 w-full flex flex-col items-center pt-3 px-4 shrink-0">
-<div class="flex items-center justify-center gap-2 mb-1">
-<span class="material-symbols-outlined text-primary text-[22px]">military_tech</span>
-<div class="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-container-high/90 shadow-md">
-<span class="material-symbols-outlined text-primary-fixed text-[14px]">workspace_premium</span>
-<span class="font-label-sm text-[10px] text-primary uppercase tracking-widest" id="vicKicker">Арена Сэнсэя · Триумф</span>
-</div>
-<span class="material-symbols-outlined text-primary text-[22px]">military_tech</span>
-</div>
-<h1 class="font-headline-xl text-[28px] md:text-[36px] leading-tight font-extrabold text-primary tracking-wide text-center uppercase drop-shadow-[0_4px_16px_rgba(253,186,69,0.45)]" id="vicTitle">Славная победа!</h1>
-<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-1 text-[12px] text-on-surface-variant" id="vicLead">
-<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">sports_kabaddi</span>Спарринг завершён</span>
-<span class="text-outline-variant">•</span>
-<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">timer</span><span id="vicTime">Время боя: —</span></span>
-<span class="text-outline-variant">•</span>
-<span class="flex items-center gap-1 text-on-surface"><span class="material-symbols-outlined text-[14px] text-tertiary">replay</span><span id="vicRounds">Раундов: —</span></span>
-</div>
-<div class="flex items-center gap-1.5 mt-3 p-1 rounded-full bg-surface-container-high/90 shadow-xl" role="tablist" aria-label="Показать отряд">
-<button type="button" class="vic-squad-btn is-on flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-primary text-on-primary shadow-sm transition-all" id="btnVicCats" data-vic-squad="cats">
-<span class="material-symbols-outlined text-[16px]">pets</span>
-<span>Отряд Хранителя (Котики)</span>
-</button>
-<button type="button" class="vic-squad-btn flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-transparent text-on-surface-variant hover:text-on-surface transition-all" id="btnVicDummies" data-vic-squad="dummies">
-<span class="material-symbols-outlined text-[16px]">nature</span>
-<span>Команда Манекенов (Додзё)</span>
-</button>
-</div>
-</header>
-
-<div class="relative z-20 w-full max-w-7xl mx-auto px-3 py-2 flex-1 min-h-0 flex items-center justify-center">
-<div class="w-full grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4 items-end justify-center" id="vicSlots" data-vic-slots="1" aria-live="polite">
-<article class="relative flex flex-col justify-between h-[clamp(14rem,50dvh,32rem)] rounded-xl bg-surface-container-high shadow-xl border border-outline-variant/40 overflow-hidden" data-vic-card="shop_support_water_a">
-<div class="absolute inset-0 z-0"><img alt="Мурка Родник" class="w-full h-full object-cover object-top" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/55 to-surface-container-lowest/20"></div></div>
-<div class="relative z-10 flex items-center justify-between p-3 border-b border-outline-variant/30 bg-surface-container-lowest/55"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface shadow"><span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span><span class="text-[10px] font-bold uppercase tracking-wider">СЛОТ: ТЫЛ · САППОРТ</span></div><div class="px-2.5 py-0.5 rounded-full bg-surface-container-high/90 text-outline text-[12px] font-extrabold">Ур. 47</div></div>
-<div class="relative z-10 flex-1 flex flex-col items-center justify-end p-3 text-center"><h3 class="text-[18px] font-bold text-on-surface">Мурка Родник</h3><p class="text-[12px] text-on-surface-variant">Саппорт A</p></div>
-<div class="relative z-10 p-3 bg-surface-container-lowest/92 border-t border-outline-variant/30"><div class="grid grid-cols-3 gap-1 text-center bg-surface-container/80 rounded-lg p-1.5 text-[10px]"><div><p class="text-outline font-bold">Урон</p><p class="font-extrabold text-[18px]">840</p></div><div class="border-x border-outline-variant/30"><p class="text-secondary font-bold">Лечение</p><p class="font-extrabold text-[18px]">1 680</p></div><div><p class="text-tertiary font-bold">Получено</p><p class="font-extrabold text-[18px]">1 120</p></div></div><div class="flex items-center justify-center py-2 mt-1 rounded bg-surface-container text-outline text-[11px] font-bold"><span class="material-symbols-outlined text-[16px] mr-1">emoji_events</span>Победитель спарринга</div></div>
-</article>
-<article class="relative flex flex-col justify-between h-[clamp(15rem,54dvh,34rem)] -mt-4 z-20 rounded-xl bg-surface-container-high shadow-2xl shadow-primary/20 border border-primary/40 overflow-hidden" data-vic-card="shop_fighter_fire_a" data-mvp="1">
-<div class="absolute inset-0 z-0"><img alt="Рыжик Когти" class="w-full h-full object-cover object-top" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/55 to-surface-container-lowest/20"></div></div>
-<div class="relative z-10 flex items-center justify-between p-3 border-b border-outline-variant/30 bg-surface-container-lowest/55"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-on-primary shadow-lg"><span class="material-symbols-outlined text-[16px]">crown</span><span class="text-[10px] font-bold uppercase tracking-wider">СЛОТ: ЦЕНТР · БОЕЦ (MVP)</span></div><div class="px-2.5 py-0.5 rounded-full bg-surface-container-high/90 text-primary text-[12px] font-extrabold">Ур. 48</div></div>
-<div class="relative z-10 flex-1 flex flex-col items-center justify-end p-3 text-center"><div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/25 text-primary-fixed mb-1"><span class="material-symbols-outlined text-[14px]">workspace_premium</span><span class="text-[10px] font-bold">Золотой MVP</span></div><h3 class="text-[22px] font-bold text-primary">Рыжик Когти</h3><p class="text-[12px] text-on-surface-variant">Боец A</p></div>
-<div class="relative z-10 p-3 bg-surface-container-lowest/92 border-t border-outline-variant/30"><div class="grid grid-cols-3 gap-1 text-center bg-surface-container/80 rounded-lg p-1.5 text-[10px]"><div><p class="text-primary font-bold">Урон</p><p class="font-extrabold text-[18px]">4 160</p></div><div class="border-x border-outline-variant/30"><p class="text-tertiary font-bold">Крит</p><p class="font-extrabold text-[18px]">20%</p></div><div><p class="text-outline font-bold">Опыт</p><p class="font-extrabold text-[18px]">+150</p></div></div><div class="flex items-center justify-center py-2 mt-1 rounded bg-primary-container/20 text-primary text-[11px] font-bold"><span class="material-symbols-outlined text-[16px] mr-1">add_circle</span>MVP боя ×1.5</div></div>
-</article>
-<article class="relative flex flex-col justify-between h-[clamp(14rem,50dvh,32rem)] rounded-xl bg-surface-container-high shadow-xl border border-outline-variant/40 overflow-hidden" data-vic-card="shop_tank_stone_a">
-<div class="absolute inset-0 z-0"><img alt="Барсик Щит-утёс" class="w-full h-full object-cover object-top" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/55 to-surface-container-lowest/20"></div></div>
-<div class="relative z-10 flex items-center justify-between p-3 border-b border-outline-variant/30 bg-surface-container-lowest/55"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface shadow"><span class="material-symbols-outlined text-[16px] text-primary">shield</span><span class="text-[10px] font-bold uppercase tracking-wider">СЛОТ: АВАНГАРД · ТАНК</span></div><div class="px-2.5 py-0.5 rounded-full bg-surface-container-high/90 text-outline text-[12px] font-extrabold">Ур. 50</div></div>
-<div class="relative z-10 flex-1 flex flex-col items-center justify-end p-3 text-center"><h3 class="text-[18px] font-bold text-on-surface">Барсик Щит-утёс</h3><p class="text-[12px] text-on-surface-variant">Танк A</p></div>
-<div class="relative z-10 p-3 bg-surface-container-lowest/92 border-t border-outline-variant/30"><div class="grid grid-cols-3 gap-1 text-center bg-surface-container/80 rounded-lg p-1.5 text-[10px]"><div><p class="text-outline font-bold">Блок</p><p class="font-extrabold text-[18px]">2 080</p></div><div class="border-x border-outline-variant/30"><p class="text-outline font-bold">Урон</p><p class="font-extrabold text-[18px]">720</p></div><div><p class="text-tertiary font-bold">Принято</p><p class="font-extrabold text-[18px]">4 250</p></div></div><div class="flex items-center justify-center py-2 mt-1 rounded bg-surface-container text-outline text-[11px] font-bold"><span class="material-symbols-outlined text-[16px] mr-1">emoji_events</span>Победитель спарринга</div></div>
-</article>
-<!-- runtime: renderVictoryHall() swaps cats/dummies -->
-</div>
-</div>
-
-<footer class="relative z-20 w-full px-4 pb-3 flex flex-col gap-2 items-center shrink-0">
-<div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface-container-high/90 shadow-2xl backdrop-blur-md">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[22px]">card_giftcard</span>
-<span class="text-[14px] font-bold text-on-surface uppercase tracking-wider" id="vicLoot">Награды за спарринг:</span>
-</div>
-<div class="flex flex-wrap items-center gap-4 text-[14px] font-extrabold">
-<div class="flex items-center gap-1.5 text-primary"><span class="material-symbols-outlined text-[22px]">monetization_on</span><span>+5 400</span><span class="text-[12px] font-medium text-on-surface-variant">Золота</span></div>
-<div class="flex items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[22px]">set_meal</span><span>+180</span><span class="text-[12px] font-medium text-on-surface-variant">Рыбки</span></div>
-<div class="flex items-center gap-1.5 text-tertiary"><span class="material-symbols-outlined text-[22px]">radio_button_checked</span><span>+3</span><span class="text-[12px] font-medium text-on-surface-variant">Клубка</span></div>
-<div class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[22px] text-primary-fixed">inventory_2</span><span>1×</span><span class="text-[12px] font-medium text-on-surface-variant">Сундук Додзё</span></div>
-<div class="flex items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[22px]">trending_up</span><span>+35</span><span class="text-[12px] font-medium text-on-surface-variant">Рейтинга</span></div>
-</div>
-</div>
-<div class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3">
-<button type="button" class="w-full sm:w-auto px-6 py-2 rounded-full bg-surface-container-high hover:bg-surface-variant text-on-surface text-[14px] font-bold shadow-md transition-all flex items-center justify-center gap-2" data-win="dojo">
-<span class="material-symbols-outlined text-[18px]">arrow_back</span>
-<span>Вернуться в додзё</span>
-<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-outline text-[10px] font-extrabold">ESC</span>
-</button>
-<div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-<button type="button" class="w-full sm:w-auto px-6 py-2 rounded-full bg-surface-container-high hover:brightness-110 text-primary-fixed text-[14px] font-bold shadow-md transition-all flex items-center justify-center gap-2" data-win="again">
-<span class="material-symbols-outlined text-[18px]">restart_alt</span>
-<span>Повторить бой</span>
-<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-outline text-[10px] font-extrabold">R</span>
-</button>
-<button type="button" class="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary text-[16px] font-bold shadow-2xl hover:scale-[1.02] transition-all flex items-center justify-center gap-2" data-win="hub">
-<span class="material-symbols-outlined text-[22px]">play_arrow</span>
-<span>Следующий бой</span>
-<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/30 text-on-primary text-[10px] font-extrabold">ПРОБЕЛ</span>
-</button>
-</div>
-</div>
-</footer>
-</div>
-</section>
-<section id="viewPveVictory" class="stitch-view mythfel-form hidden" data-stitch="pve_victory" data-layout="landscape">
-<main class="pve-vic mythfel-form-body" data-purpose="pve-victory">
-  <div class="pve-vic-backdrop" aria-hidden="true">
-    <img class="pve-vic-bg" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-victory/bg.webp">
-    <div class="pve-vic-shade"></div>
+<main class="mf-vic mythfel-form-body" data-purpose="practice-victory">
+  <div class="mf-vic__bg" aria-hidden="true">
+    <img alt="" decoding="async" loading="lazy" src="/stitch-assets/victory/hall-cel.webp?v=cel30">
+    <i class="mf-vic__shade"></i>
   </div>
-
-  <header class="pve-vic-head">
-    <div class="pve-vic-badge">
-      <span class="material-symbols-outlined">military_tech</span>
-      <span id="pveVicBadge">ЭКСПЕДИЦИЯ ЗАВЕРШЕНА · 3/3 ВОЛНЫ ЗАЧИЩЕНО</span>
-      <span class="material-symbols-outlined">stars</span>
+  <header class="mf-vic__head">
+    <div class="mf-vic__badge"><span class="material-symbols-outlined">military_tech</span><span id="vicKicker">Арена Сэнсэя · Триумф</span></div>
+    <h1 class="mf-vic__title" id="vicTitle">Славная победа!</h1>
+    <div class="mf-vic__metrics" id="vicLead">
+      <span><span class="material-symbols-outlined">timer</span><b id="vicTime">—</b></span>
+      <span><span class="material-symbols-outlined">sync</span><b id="vicRounds">—</b></span>
     </div>
-    <div class="pve-vic-title-row">
-      <span class="pve-vic-flourish" aria-hidden="true"><span class="material-symbols-outlined">spa</span><i></i></span>
-      <h1 class="pve-vic-title" id="pveVicTitle">СЛАВНАЯ ПОБЕДА!</h1>
-      <span class="pve-vic-flourish is-flip" aria-hidden="true"><i></i><span class="material-symbols-outlined">spa</span></span>
-    </div>
-    <p class="pve-vic-lead" id="pveVicLead">Пит-Босс локации повержен! Ваши герои стяжали славу и сокровища Очага.</p>
-    <div class="pve-vic-metrics">
-      <span><span class="material-symbols-outlined">timer</span> <b id="pveVicTime">03:42</b></span>
-      <i aria-hidden="true">·</i>
-      <span><span class="material-symbols-outlined">sync</span> <b id="pveVicRounds">5 Раундов</b></span>
-      <i aria-hidden="true">·</i>
-      <span class="is-ok"><span class="material-symbols-outlined">favorite</span> <b id="pveVicLosses">0 Потерь</b></span>
-      <i aria-hidden="true">·</i>
-      <span class="is-mvp"><span class="material-symbols-outlined">workspace_premium</span> <b id="pveVicMvp">MVP: Слот #1</b></span>
+    <div class="mf-vic__tabs" role="tablist" aria-label="Показать отряд">
+      <button type="button" class="mf-vic__tab is-on" id="btnVicCats" data-vic-squad="cats">Котики</button>
+      <button type="button" class="mf-vic__tab" id="btnVicDummies" data-vic-squad="dummies">Манекены</button>
     </div>
   </header>
-
-  <div class="pve-vic-squad" id="pveVicSlots">
-    <article class="pve-vic-card" data-role="support">
-      <div class="pve-vic-card-top">
-        <div><span class="pve-vic-slot">СЛОТ #3</span> <strong>ТЫЛ / ПОДДЕРЖКА</strong></div>
-        <em class="is-heal">Хил</em>
-      </div>
-      <div class="pve-vic-art">
-        <img alt="Мурка" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1">
-        <b id="pveVicName3">Мурка Родник</b>
-      </div>
-      <div class="pve-vic-stats">
-        <div><span>УРОН</span><b id="pveVicDmg3">1,240</b></div>
-        <div><span>ЩИТЫ</span><b id="pveVicShd3">850</b></div>
-        <div class="is-accent"><span>ЛЕЧЕНИЕ</span><b id="pveVicHeal3">3,420</b></div>
-      </div>
-      <div class="pve-vic-xp"><span>+850 XP</span><em>Ур. 18 → 19</em><i style="--xp:74%"></i></div>
-    </article>
-
-    <article class="pve-vic-card is-dps" data-role="dps">
-      <div class="pve-vic-card-top">
-        <div><span class="pve-vic-slot">СЛОТ #2</span> <strong>ЦЕНТР / ШТУРМОВИК</strong></div>
-        <em class="is-dps">Крит DPS</em>
-      </div>
-      <div class="pve-vic-art">
-        <img alt="Рыжик" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1">
-        <b id="pveVicName2">Рыжик Когти</b>
-      </div>
-      <div class="pve-vic-stats">
-        <div class="is-accent"><span>УРОН</span><b id="pveVicDmg2">14,860</b></div>
-        <div><span>ЩИТЫ</span><b id="pveVicShd2">320</b></div>
-        <div><span>ЛЕЧЕНИЕ</span><b id="pveVicHeal2">0</b></div>
-      </div>
-      <div class="pve-vic-xp is-dps"><span>+850 XP</span><em>Ур. 20 (MAX)</em><i style="--xp:100%"></i></div>
-    </article>
-
-    <article class="pve-vic-card is-mvp" data-role="tank">
-      <div class="pve-vic-mvp-tag"><span class="material-symbols-outlined">military_tech</span> MVP БОЯ</div>
-      <div class="pve-vic-card-top">
-        <div><span class="pve-vic-slot">СЛОТ #1</span> <strong>АВАНГАРД / ТАНК</strong></div>
-        <em class="is-tank">Таунт</em>
-      </div>
-      <div class="pve-vic-art">
-        <img alt="Барсик" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
-        <b id="pveVicName1">Барсик Щит</b>
-      </div>
-      <div class="pve-vic-stats">
-        <div><span>УРОН</span><b id="pveVicDmg1">3,110</b></div>
-        <div class="is-accent"><span>ЩИТЫ</span><b id="pveVicShd1">9,640</b></div>
-        <div><span>ЛЕЧЕНИЕ</span><b id="pveVicHeal1">410</b></div>
-      </div>
-      <div class="pve-vic-xp"><span>+850 XP</span><em>Ур. 17 → 18</em><i style="--xp:48%"></i></div>
-    </article>
-  </div>
-
-  <footer class="pve-vic-foot">
-    <div class="pve-vic-loot">
-      <div>
-        <div class="pve-vic-loot-label">Добыча экспедиции</div>
-        <div class="pve-vic-currencies">
-          <span class="is-gold"><span class="material-symbols-outlined">monetization_on</span><b id="pveVicGold">+2,400</b></span>
-          <span class="is-gem"><span class="material-symbols-outlined">all_inclusive</span><b id="pveVicGems">+480</b></span>
-          <span class="is-dust"><span class="material-symbols-outlined">auto_awesome</span><b id="pveVicDust">+1,200</b></span>
-        </div>
-      </div>
-      <div>
-        <div class="pve-vic-loot-label">Предметы и свитки</div>
-        <div class="pve-vic-items">
-          <span class="material-symbols-outlined" title="Ларец">package_2</span>
-          <span class="material-symbols-outlined" title="Руда">diamond</span><small>15</small>
-          <span class="material-symbols-outlined" title="Родник">water_drop</span><small>25</small>
-          <span class="material-symbols-outlined" title="Свиток">history_edu</span><small>1</small>
-        </div>
+  <div class="mf-vic__squad" id="vicSlots" data-vic-slots="1" aria-live="polite"></div>
+  <footer class="mf-vic__foot">
+    <div class="mf-vic__loot">
+      <span class="mf-vic__loot-label" id="vicLoot">Награды за спарринг</span>
+      <div class="mf-vic__currencies">
+        <span class="is-gold"><span class="material-symbols-outlined">monetization_on</span><b>+5 400</b></span>
+        <span class="is-gem"><span class="material-symbols-outlined">set_meal</span><b>+180</b></span>
+        <span class="is-dust"><span class="material-symbols-outlined">radio_button_checked</span><b>+3</b></span>
       </div>
     </div>
-    <div class="pve-vic-actions">
-      <button type="button" class="pve-vic-btn" id="pveVicAgain"><span class="material-symbols-outlined">replay</span> <span>[R] ПОВТОРИТЬ</span></button>
-      <button type="button" class="pve-vic-btn" id="pveVicHub"><span class="material-symbols-outlined">meeting_room</span> <span>[ESC] В ХАБ</span></button>
-      <button type="button" class="pve-vic-next" id="pveVicNext">СЛЕДУЮЩИЙ УРОВЕНЬ <kbd>[ПРОБЕЛ]</kbd> <span class="material-symbols-outlined">arrow_forward</span></button>
+    <div class="mf-vic__actions">
+      <button type="button" class="mf-vic__btn" data-win="dojo"><span class="material-symbols-outlined">arrow_back</span> В додзё</button>
+      <button type="button" class="mf-vic__btn" data-win="again"><span class="material-symbols-outlined">replay</span> Повторить</button>
+      <button type="button" class="mf-vic__btn is-primary" data-win="hub">Следующий бой <span class="material-symbols-outlined">play_arrow</span></button>
+    </div>
+  </footer>
+</main>
+</section>
+<section id="viewPveVictory" class="stitch-view mythfel-form hidden" data-stitch="pve_victory" data-layout="landscape">
+<main class="mf-vic pve-vic mythfel-form-body" data-purpose="pve-victory">
+  <div class="mf-vic__bg pve-vic-backdrop" aria-hidden="true">
+    <img class="pve-vic-bg" alt="" decoding="async" loading="lazy" src="/stitch-assets/victory/hall-cel.webp?v=cel30">
+    <i class="mf-vic__shade pve-vic-shade"></i>
+  </div>
+  <header class="mf-vic__head pve-vic-head">
+    <div class="mf-vic__badge pve-vic-badge">
+      <span class="material-symbols-outlined">military_tech</span>
+      <span id="pveVicBadge">ЭКСПЕДИЦИЯ ЗАВЕРШЕНА · 3/3 ВОЛНЫ</span>
+    </div>
+    <h1 class="mf-vic__title pve-vic-title" id="pveVicTitle">СЛАВНАЯ ПОБЕДА!</h1>
+    <p class="mf-vic__lead pve-vic-lead" id="pveVicLead">Пит-Босс локации повержен!</p>
+    <div class="mf-vic__metrics pve-vic-metrics">
+      <span><span class="material-symbols-outlined">timer</span><b id="pveVicTime">03:42</b></span>
+      <span><span class="material-symbols-outlined">sync</span><b id="pveVicRounds">5</b></span>
+      <span class="is-ok"><span class="material-symbols-outlined">favorite</span><b id="pveVicLosses">0</b></span>
+      <span class="is-mvp"><span class="material-symbols-outlined">workspace_premium</span><b id="pveVicMvp">MVP #1</b></span>
+    </div>
+  </header>
+  <div class="mf-vic__squad pve-vic-squad" id="pveVicSlots">
+    <article class="mf-vic-card pve-vic-card" data-role="support">
+      <div class="mf-vic-card__thumb pve-vic-art"><img alt="Мурка" decoding="async" loading="lazy" src="/stitch-assets/cat-heroes/battle/support-water.webp?v=cel14"><b id="pveVicName3">Мурка</b></div>
+      <div class="mf-vic-card__body">
+        <div class="mf-vic-card__top pve-vic-card-top"><span class="pve-vic-slot">#3</span><strong>ТЫЛ</strong><em class="is-heal">Хил</em></div>
+        <div class="mf-vic-card__stats pve-vic-stats">
+          <div><span>УРОН</span><b id="pveVicDmg3">1,240</b></div>
+          <div><span>ЩИТЫ</span><b id="pveVicShd3">850</b></div>
+          <div class="is-accent"><span>ХИЛ</span><b id="pveVicHeal3">3,420</b></div>
+        </div>
+      </div>
+    </article>
+    <article class="mf-vic-card pve-vic-card is-dps" data-role="dps">
+      <div class="mf-vic-card__thumb pve-vic-art"><img alt="Рыжик" decoding="async" loading="lazy" src="/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel14"><b id="pveVicName2">Рыжик</b></div>
+      <div class="mf-vic-card__body">
+        <div class="mf-vic-card__top pve-vic-card-top"><span class="pve-vic-slot">#2</span><strong>ЦЕНТР</strong><em class="is-dps">DPS</em></div>
+        <div class="mf-vic-card__stats pve-vic-stats">
+          <div class="is-accent"><span>УРОН</span><b id="pveVicDmg2">14,860</b></div>
+          <div><span>ЩИТЫ</span><b id="pveVicShd2">320</b></div>
+          <div><span>ХИЛ</span><b id="pveVicHeal2">0</b></div>
+        </div>
+      </div>
+    </article>
+    <article class="mf-vic-card pve-vic-card is-mvp" data-role="tank">
+      <div class="mf-vic-mvp">MVP</div>
+      <div class="mf-vic-card__thumb pve-vic-art"><img alt="Барсик" decoding="async" loading="lazy" src="/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel14"><b id="pveVicName1">Барсик</b></div>
+      <div class="mf-vic-card__body">
+        <div class="mf-vic-card__top pve-vic-card-top"><span class="pve-vic-slot">#1</span><strong>АВАНГАРД</strong><em class="is-tank">Танк</em></div>
+        <div class="mf-vic-card__stats pve-vic-stats">
+          <div><span>УРОН</span><b id="pveVicDmg1">3,110</b></div>
+          <div class="is-accent"><span>ЩИТЫ</span><b id="pveVicShd1">9,640</b></div>
+          <div><span>ХИЛ</span><b id="pveVicHeal1">410</b></div>
+        </div>
+      </div>
+    </article>
+  </div>
+  <footer class="mf-vic__foot pve-vic-foot">
+    <div class="mf-vic__loot pve-vic-loot">
+      <span class="mf-vic__loot-label">Добыча</span>
+      <div class="mf-vic__currencies pve-vic-currencies">
+        <span class="is-gold"><span class="material-symbols-outlined">monetization_on</span><b id="pveVicGold">+2,400</b></span>
+        <span class="is-gem"><span class="material-symbols-outlined">all_inclusive</span><b id="pveVicGems">+480</b></span>
+        <span class="is-dust"><span class="material-symbols-outlined">auto_awesome</span><b id="pveVicDust">+1,200</b></span>
+      </div>
+      <div class="mf-vic__items pve-vic-items" aria-hidden="true">
+        <span class="material-symbols-outlined">package_2</span>
+        <span class="material-symbols-outlined">diamond</span>
+        <span class="material-symbols-outlined">water_drop</span>
+        <span class="material-symbols-outlined">history_edu</span>
+      </div>
+    </div>
+    <div class="mf-vic__actions pve-vic-actions">
+      <button type="button" class="mf-vic__btn pve-vic-btn" id="pveVicAgain"><span class="material-symbols-outlined">replay</span> Повторить</button>
+      <button type="button" class="mf-vic__btn pve-vic-btn" id="pveVicHub"><span class="material-symbols-outlined">meeting_room</span> В хаб</button>
+      <button type="button" class="mf-vic__btn is-primary pve-vic-next" id="pveVicNext">Дальше <span class="material-symbols-outlined">arrow_forward</span></button>
     </div>
   </footer>
 </main>
@@ -5345,7 +5066,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="relative bg-surface-container/95 rounded-xl p-1.5 shadow-md flex flex-col justify-between h-32 hover:scale-[1.02] transition-transform cursor-pointer group">
 <div class="absolute -top-1 -left-1 px-1.5 py-0.2 rounded-full bg-surface-container-highest text-primary font-label-sm text-[9px] uppercase font-bold z-10">Маг Льда</div>
 <div class="relative w-full h-16 rounded-lg bg-surface-container-lowest overflow-hidden flex items-end justify-center">
-<img alt="Фростия Лёд" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1">
+<img alt="Фростия Лёд" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=cel9">
 <div class="absolute top-1 right-1 px-1 rounded bg-surface-container-highest text-primary font-label-sm text-[8px] leading-tight">Замедление</div>
 </div>
 <div class="flex flex-col mt-1">
@@ -5363,7 +5084,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="relative bg-surface-container/95 rounded-xl p-1.5 shadow-md flex flex-col justify-between h-32 hover:scale-[1.02] transition-transform cursor-pointer group">
 <div class="absolute -top-1 -left-1 px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary font-label-sm text-[9px] uppercase font-bold z-10">Снайпер</div>
 <div class="relative w-full h-16 rounded-lg bg-surface-container-lowest overflow-hidden flex items-end justify-center">
-<img alt="Лео Град Стрел" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
+<img alt="Лео Град Стрел" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9">
 <div class="absolute top-1 right-1 px-1 rounded bg-primary-container text-on-primary font-label-sm text-[8px] leading-tight">Крит +25%</div>
 </div>
 <div class="flex flex-col mt-1">
@@ -5407,7 +5128,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="relative bg-surface-container/95 rounded-xl p-1.5 shadow-md flex flex-col justify-between h-32 hover:scale-[1.02] transition-transform cursor-pointer group">
 <div class="absolute -top-1 -left-1 px-1.5 py-0.2 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-[9px] uppercase font-bold z-10">Тяжеловес</div>
 <div class="relative w-full h-16 rounded-lg bg-surface-container-lowest overflow-hidden flex items-end justify-center">
-<img alt="Гром Двуручник" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1">
+<img alt="Гром Двуручник" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"  decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=cel9">
 <div class="absolute top-1 right-1 px-1 rounded bg-primary-container text-on-primary font-label-sm text-[8px] leading-tight">Пробой</div>
 </div>
 <div class="flex flex-col mt-1">
@@ -5659,7 +5380,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 
 <div class="relative flex-1 min-h-0 rounded-xl overflow-hidden border border-outline-variant/40 shadow-2xl flex flex-col">
-<img class="absolute inset-0 w-full h-full object-cover" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-load-arena.webp?v=opt1">
+<img class="absolute inset-0 w-full h-full object-cover" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-load-arena.webp?v=cel29">
 <!-- Clear middle so «Идёт поиск» sits on the art, not a muddy veil -->
 <div class="absolute inset-0 arena-search-veil pointer-events-none" aria-hidden="true"></div>
 
@@ -5824,11 +5545,11 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <section id="viewPveLoad" class="stitch-view mythfel-form hidden" data-stitch="pve_load" data-layout="landscape">
 <main class="pve-load mythfel-form-body" data-purpose="pve-campaign-load" data-purpose-route="pve-load">
   <div class="pve-load-backdrop" id="pveLoadBackdrop" data-purpose="hero-background-crossfader" aria-hidden="true">
-    <img class="pve-load-bg is-active" data-chapter="1" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-1-iron.webp">
-    <img class="pve-load-bg" data-chapter="2" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-2-frost.webp">
-    <img class="pve-load-bg" data-chapter="3" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-3-crimson-load.webp">
-    <img class="pve-load-bg" data-chapter="4" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-4-plague-load.webp">
-    <img class="pve-load-bg" data-chapter="5" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-5-spectral-load.webp">
+    <img class="pve-load-bg is-active" data-chapter="1" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-1-iron.webp?v=cel6">
+    <img class="pve-load-bg" data-chapter="2" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-2-frost.webp?v=cel6">
+    <img class="pve-load-bg" data-chapter="3" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-3-crimson-load.webp?v=cel6">
+    <img class="pve-load-bg" data-chapter="4" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-4-plague-load.webp?v=cel6">
+    <img class="pve-load-bg" data-chapter="5" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pve-load/chapter-5-spectral-load.webp?v=cel6">
     <div class="pve-load-vignette pve-load-vignette--radial"></div>
     <div class="pve-load-vignette pve-load-vignette--linear"></div>
   </div>
@@ -6011,7 +5732,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
      Stitch etalon pvp_versus_3v3 / pvp-load.png: cinematic stage + bottom card roster (D-037 framed portraits). -->
 <main class="pvp-load mythfel-form-body" data-purpose="pvp-load" data-purpose-route="pvp-load">
 <div class="pvp-load-stage">
-<img class="pvp-load-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/load-bg.webp">
+<img class="pvp-load-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/load-bg.webp?v=cel29">
 <div class="pvp-load-shade"></div>
 <header class="pvp-load-head">
 <p class="pvp-load-kicker">⚔ Загрузка PvP боя · Рейтинговая дуэль 3v3 ⚔</p>
@@ -6039,7 +5760,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 </div>
 <div class="pvp-load-teams">
-<img class="pvp-load-teams-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/teams-bg.webp">
+<img class="pvp-load-teams-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/teams-bg.webp?v=cel29">
 <div class="pvp-load-teams-shade" aria-hidden="true"></div>
 <section class="pvp-load-team is-ally" id="pvpLoadAlly">
 <header>
@@ -6068,40 +5789,40 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <span id="pvpLoadBarLabel">Синхронизация колод: 0%</span>
 <div class="pvp-load-bar"><i id="pvpLoadBar" style="width:0%"></i></div>
 </div>
-<button type="button" class="pvp-load-go" id="pvpLoadGo">В бой</button>
+<button type="button" class="pvp-load-go" id="pvpLoadGo" hidden aria-hidden="true">В бой</button>
 <button type="button" class="pvp-load-back" id="pvpLoadBack">Назад</button>
 </footer>
 </main>
 </section>
-<section id="viewPvpFight" class="stitch-view mythfel-form hidden" data-stitch="pvp_fight" data-layout="landscape">
+<section id="viewPvpFight" class="stitch-view mythfel-form hidden mf-axie-board" data-stitch="pvp_fight" data-layout="landscape">
 <!-- Immersive PvP 3v3 fight · Stitch pvp_3v3 · live units/hand via renderPvpFight -->
 <main class="pv-fight mythfel-form-body" data-purpose="pvp-fight">
-<img class="pv-bg" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/fight-bg.webp">
+<img class="pv-bg" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/fight-arenas/pvp.webp?v=cel29">
 <div class="pv-shade" aria-hidden="true"></div>
 <div class="pv-ui">
 <header class="pv-top">
-<div class="pv-top-left">
-<span class="pv-live-dot" aria-hidden="true"></span>
-<div class="pv-top-copy">
-<p id="pvRound">Раунд 1 · Ход игрока</p>
-<p id="pvEnergy">Энергия 0</p>
+<div class="pf-top-left">
+<div class="pf-round-line">
+<span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
+<span class="pf-round-line__txt" id="pvRound">Раунд 1 · Ход игрока</span>
+<span class="pf-round-line__timer">
+<span class="material-symbols-outlined" aria-hidden="true">timer</span>
+<span id="pvTimer">0:30</span>
+</span>
 </div>
 </div>
-<div class="pv-clash" aria-hidden="true"><b>Ближний стык</b><span>Дистанция боя</span></div>
-<div class="pv-timer-wrap" title="Таймер хода">
-<span class="pv-timer-label">Ход</span>
-<span id="pvTimer" class="pv-timer">0:30</span>
-</div>
-<button type="button" id="pvSurrender">Сдаться</button>
+<p class="pf-top-meta" id="pvEnergy">Энергия 0</p>
+<button type="button" class="pf-exit" id="pvSurrender">
+<span class="material-symbols-outlined" aria-hidden="true">logout</span>
+<span>Выход</span>
+</button>
 </header>
 <div class="pv-field">
 <section class="pv-side is-ally">
-<h2>Отряд Мурр-Оплота</h2>
 <ul class="pv-units" id="pvAllies"></ul>
 </section>
 <div class="pv-vs" aria-hidden="true"><span>VS</span></div>
 <section class="pv-side is-enemy">
-<h2>Свора гладиаторов</h2>
 <ul class="pv-units pv-foes" id="pvEnemies"></ul>
 </section>
 </div>
@@ -6121,13 +5842,13 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <span class="pv-auto-right"><em id="pvAutoStatus">ВЫКЛ</em><i class="pv-auto-track" id="pvAutoTrack"><i class="pv-auto-knob"></i></i></span>
 </button>
 <div class="pv-pots" id="pvPots" role="group" aria-label="Зелья в бою · ≤1 / potionId">
-<button type="button" class="pv-pot is-heal" data-pv-pot="heal" id="pvPotHeal" title="Зелье жизни · ≤1 в бою">
+<button type="button" class="pv-pot is-heal" data-pv-pot="heal" id="pvPotHeal" title="Зелье жизни · 30% max HP самому раненому · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-nature.webp"><span class="pv-pot-qty" id="pvPotHealQty">1</span>
 </button>
-<button type="button" class="pv-pot is-energy" data-pv-pot="energy" id="pvPotEnergy" title="Эликсир энергии · ≤1 в бою">
+<button type="button" class="pv-pot is-energy" data-pv-pot="energy" id="pvPotEnergy" title="Эликсир энергии · +1 AP · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-energy.webp"><span class="pv-pot-qty" id="pvPotEnergyQty">1</span>
 </button>
-<button type="button" class="pv-pot is-cleanse" data-pv-pot="cleanse" id="pvPotCleanse" title="Отвар очищения · ≤1 в бою">
+<button type="button" class="pv-pot is-cleanse" data-pv-pot="cleanse" id="pvPotCleanse" title="Отвар очищения · −1 дебафф со случайного · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-cleanse.webp"><span class="pv-pot-qty" id="pvPotCleanseQty">1</span>
 </button>
 </div>
@@ -6138,76 +5859,31 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </main>
 </section>
 <section id="viewPvpVictory" class="stitch-view mythfel-form hidden" data-stitch="pvp_victory" data-layout="landscape">
-<!-- PvP coliseum victory · Stitch victory tavern · CTAs via data-col -->
-<main class="col-win mythfel-form-body" data-purpose="pvp-victory">
-<img class="col-bg" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/victory-hall.webp">
-<div class="col-shade"></div>
-<div class="col-ui">
-<header class="col-top">
-<p class="col-kicker"><span>Сезонный рейтинговый матч · Золотая лига II</span><span id="colStreak">Серия: 1 победа</span></p>
-<h1>Славная победа в Колизее!</h1>
-<p id="colLead">Арена рукоплещет отряду Хранителя. Все три мифических кота выстояли.</p>
-</header>
-<ul class="col-cats">
-<li>
-<span class="col-chip is-fire">Огонь · ДПС</span>
-<figure><img alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp"></figure>
-<div>
-<b>Рыжик Вспышкохвост</b>
-<small>Мастер Пламенный Клинок</small>
-<div class="col-stats"><p><em>Нанес урон</em><strong>3 950</strong></p><p><em>Серия комбо</em><strong>x4 Комбо</strong></p></div>
-</div>
-</li>
-<li class="is-mvp">
-<span class="col-badge">MVP матча</span>
-<span class="col-chip is-storm">Камень · Танк-лидер</span>
-<figure><img alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/thumbs/tank-fire.webp" width="96" height="96"></figure>
-<div>
-<b>Барсик Щит-утёс</b>
-<small>Титанический Щит Колизея</small>
-<div class="col-stats"><p><em>Урон за серию</em><strong>4 620</strong></p><p><em>Поглощено</em><strong>1 600 Щита</strong></p></div>
-</div>
-</li>
-<li>
-<span class="col-chip is-water">Вода · Хил</span>
-<figure><img alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp"></figure>
-<div>
-<b>Мурка Каплегривка</b>
-<small>Оракул Приливов</small>
-<div class="col-stats"><p><em>Исцеление</em><strong>1 480 HP</strong></p><p><em>Потерь</em><strong>0 Павших</strong></p></div>
-</div>
-</li>
-</ul>
-<footer class="col-foot">
-<section class="col-panel">
-<div class="col-panel-head"><span>Оценка мастерства</span><b>S-ранг</b></div>
-<p>Синергия «Плазма и Пар» · бонус серийного урона на арене</p>
-<p class="col-dps">Средний DPS отряда <strong>2 940 DPS</strong></p>
-<div class="col-bar" aria-hidden="true"><i></i></div>
-<small>Эффективность линии · 98%</small>
-</section>
-<section class="col-panel">
-<div class="col-panel-head"><span>PvP награды в очки</span><b>+28 PTS</b><em>stub</em></div>
-<ul class="col-loot">
-<li><b>Жетон</b></li>
-<li><b>+450 EXP</b></li>
-<li><b>PvP Сундук</b></li>
-<li><b>PvP Руны</b></li>
-</ul>
-<small>Числа наград — сервер / stub, не SoT клиента</small>
-</section>
-<section class="col-panel col-next">
-<span>Следующие действия</span>
-<button type="button" class="col-go" data-col="again">Следующий бой <small>пробел</small></button>
-<div>
-<button type="button" data-col="lobby">ESC · В лобби</button>
-<button type="button" data-col="log">Лог боя</button>
-</div>
-<small>Энергия на следующий бой: stub</small>
-</section>
-</footer>
-<p class="col-keys"><span>ESC Лобби</span><span>Пробел В бой</span><span>R Карты</span></p>
-</div>
+<main class="mf-vic col-win mythfel-form-body" data-purpose="pvp-victory">
+  <div class="mf-vic__bg" aria-hidden="true">
+    <img class="col-bg" alt="" decoding="async" loading="lazy" src="/stitch-assets/victory/hall-cel.webp?v=cel30">
+    <i class="mf-vic__shade"></i>
+  </div>
+  <header class="mf-vic__head">
+    <div class="mf-vic__badge"><span class="material-symbols-outlined">swords</span><span id="colStreak">Серия: 1 победа</span></div>
+    <h1 class="mf-vic__title" id="colTitle">Славная победа в Колизее!</h1>
+    <p class="mf-vic__lead" id="colLead">Арена рукоплещет отряду Хранителя.</p>
+  </header>
+  <ul class="mf-vic__squad col-cats" id="colVicSlots"></ul>
+  <footer class="mf-vic__foot">
+    <div class="mf-vic__loot">
+      <span class="mf-vic__loot-label">PvP награды <em>stub</em></span>
+      <div class="mf-vic__currencies">
+        <span class="is-gold"><span class="material-symbols-outlined">military_tech</span><b>+28 PTS</b></span>
+        <span class="is-dust"><span class="material-symbols-outlined">inventory_2</span><b>Сундук</b></span>
+      </div>
+    </div>
+    <div class="mf-vic__actions">
+      <button type="button" class="mf-vic__btn" data-col="lobby">В лобби</button>
+      <button type="button" class="mf-vic__btn" data-col="log">Лог</button>
+      <button type="button" class="mf-vic__btn is-primary" data-col="again">Следующий бой</button>
+    </div>
+  </footer>
 </main>
 </section>
 <section id="viewGuildBattle" class="stitch-view mythfel-form hidden" data-stitch="guild_battle" data-layout="landscape">
@@ -6342,12 +6018,12 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="flex flex-col gap-1 min-h-0 overflow-y-auto">
 <p class="text-[9px] text-secondary font-bold uppercase tracking-wide px-0.5">Лапка Очага</p>
 <div class="rounded-md bg-[#1a1613] border border-secondary/40 px-2 py-1.5 flex items-center gap-2 text-[10px]">
-<img alt="" class="w-7 h-7 rounded-full object-cover object-top border border-secondary/40" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
+<img alt="" class="w-7 h-7 rounded-full object-cover object-top border border-secondary/40" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9">
 <span class="flex-1 truncate font-bold">Вы · Барсик</span>
 <span class="text-secondary font-bold">готов</span>
 </div>
 <div class="rounded-md bg-[#1a1613] border border-secondary/40 px-2 py-1.5 flex items-center gap-2 text-[10px]">
-<img alt="" class="w-7 h-7 rounded-full object-cover object-top border border-secondary/40" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1">
+<img alt="" class="w-7 h-7 rounded-full object-cover object-top border border-secondary/40" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=cel9">
 <span class="flex-1 truncate font-bold">Рыжик</span>
 <span class="text-secondary font-bold">готов</span>
 </div>
@@ -6583,7 +6259,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="grid grid-cols-3 gap-2 p-1 overflow-y-auto flex-1 min-h-0 my-1 content-start">
 <div class="relative bg-[#1a1613] rounded-lg border border-outline-variant/40 hover:border-primary transition-all overflow-hidden flex flex-col shadow-md group cursor-pointer h-36" data-hero="barsik" tabindex="0">
 <div class="absolute inset-0 z-0">
-<img alt="Барсик Щит" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=opt1">
+<img alt="Барсик Щит" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/tank-fire.webp?v=cel9">
 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
 </div>
 <div class="relative z-10 flex items-center justify-between p-1">
@@ -6617,7 +6293,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 <div class="relative bg-[#1a1613] rounded-lg border border-outline-variant/40 hover:border-tertiary transition-all overflow-hidden flex flex-col shadow-md group cursor-pointer h-36" data-hero="ryzhik" tabindex="0">
 <div class="absolute inset-0 z-0">
-<img alt="Рыжик Когти" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=opt1">
+<img alt="Рыжик Когти" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/fighter-fire.webp?v=cel9">
 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
 </div>
 <div class="relative z-10 flex items-center justify-between p-1">
@@ -6753,7 +6429,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 <div class="relative bg-[#1a1613] rounded-lg border border-outline-variant/40 hover:border-secondary transition-all overflow-hidden flex flex-col shadow-md group cursor-pointer h-36" data-hero="murka" tabindex="0">
 <div class="absolute inset-0 z-0">
-<img alt="Мурка Родник" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=opt1">
+<img alt="Мурка Родник" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" decoding="async" loading="lazy" data-mf-src="/stitch-assets/cat-heroes/support-water.webp?v=cel9">
 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
 </div>
 <div class="relative z-10 flex items-center justify-between p-1">
@@ -6817,7 +6493,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="col-span-12 lg:col-span-8 flex flex-col h-full gap-2 min-h-0">
 <!-- Matchup stage: allies vs dummy cards -->
 <div class="relative h-[250px] rounded-xl overflow-hidden bg-surface-container-lowest shadow-2xl flex flex-col justify-between p-2.5 flex-shrink-0 border border-outline-variant/30" role="region" aria-label="Симулятор спарринга 3v3">
-<div class="absolute inset-0 bg-cover bg-center" data-mf-bg="/stitch-ref/e608/arena_dojo.webp"></div>
+<div class="absolute inset-0 bg-cover bg-center" data-mf-bg="/stitch-assets/fight-arenas/practice.webp?v=ox2"></div>
 <div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30"></div>
 <div class="relative z-10 flex items-center justify-between bg-surface-container-lowest/85 backdrop-blur-md px-3 py-1 rounded-lg border border-outline-variant/30">
 <div class="flex items-center gap-2">
@@ -6999,70 +6675,36 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 </div>
 </section>
-<section id="viewPracticeFight" class="stitch-view mythfel-form hidden" data-stitch="practice_fight" data-layout="landscape">
+<section id="viewPracticeFight" class="stitch-view mythfel-form hidden mf-axie-board" data-stitch="practice_fight" data-layout="landscape">
 <!-- Immersive dojo fight: no site header/footer; exit via #pfBack only -->
 <main class="w-full h-full min-h-0 bg-surface">
 <div class="pf-stage flex flex-col w-full relative select-none overflow-hidden">
 
-<div class="w-full bg-surface-container-lowest/90 backdrop-blur-md px-space-lg py-2 z-30 shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
-<div class="max-w-[1720px] mx-auto flex items-center justify-between gap-space-lg">
-<div class="flex items-center gap-space-lg min-w-0">
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
-<span class="font-headline-md text-label-lg text-primary uppercase tracking-wider">ОТРЯД МУРР-ОПЛОТА</span>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">shield</span>
-Синергия: Защитная Стая (+15% брони)
+<!-- Arena -->
+<div class="pf-arena relative w-full flex-1 min-h-[200px] flex items-center justify-between px-space-lg lg:px-8 max-w-[1720px] mx-auto overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center pointer-events-none" data-mf-bg="/stitch-assets/fight-arenas/practice.webp?v=ox2"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/80 pointer-events-none"></div>
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface-container-lowest/40 to-surface pointer-events-none"></div>
+
+<div class="pf-top absolute top-0 left-0 right-0 z-30 px-space-lg py-1.5 pointer-events-none">
+<div class="pf-top-inner max-w-[1720px] mx-auto pointer-events-auto">
+<div class="pf-top-left">
+<div class="pf-round-line">
+<span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
+<span class="pf-round-line__txt" id="pfRound">РАУНД 2 • ХОД ИГРОКА</span>
+<span class="pf-round-line__timer">
+<span class="material-symbols-outlined" aria-hidden="true">timer</span>
+<span id="battle-timer">1:00</span>
 </span>
 </div>
-<div class="hidden xl:flex items-center gap-1.5 bg-surface-container-high px-space-sm py-1 rounded-xl">
-<span class="font-label-sm text-label-sm text-outline uppercase mr-1">Инициатива:</span>
-<div class="relative w-8 h-8 rounded-lg bg-primary-container p-0.5 shadow-[0_0_10px_rgba(253,186,69,0.5)]">
-<img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/dc459e94ceed.webp">
-<span class="absolute -top-1 -left-1 w-3.5 h-3.5 bg-primary text-on-primary font-stat-numeral text-label-sm rounded-full flex items-center justify-center">1</span>
 </div>
-<div class="w-7 h-7 rounded-lg bg-surface-container-lowest p-0.5 opacity-90"><img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/f453fafbcca9.webp"></div>
-<div class="w-7 h-7 rounded-lg bg-surface-container-lowest p-0.5 opacity-80"><img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/ad3ff067b5c8.webp"></div>
-<div class="w-7 h-7 rounded-lg bg-surface-container-lowest p-0.5 opacity-70"><img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/1d2f0cbd8163.webp"></div>
-<div class="w-7 h-7 rounded-lg bg-surface-container-lowest p-0.5 opacity-60"><img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/1d599d6caac3.webp"></div>
-<div class="w-7 h-7 rounded-lg bg-surface-container-lowest p-0.5 opacity-50"><img alt="" class="w-full h-full object-cover rounded-md" decoding="async" loading="lazy" data-mf-src="/stitch-assets/1e530f02b8b5.webp"></div>
-</div>
-</div>
-<div class="flex flex-col items-center">
-<div class="flex items-center gap-space-sm bg-surface-container-high px-space-lg py-1 rounded-full shadow-inner">
-<span class="material-symbols-outlined text-primary text-[18px]">swords</span>
-<span class="font-headline-md text-label-lg text-on-surface uppercase tracking-wide" id="pfRound">РАУНД 2 • ХОД ИГРОКА</span>
-<div class="flex items-center gap-1 bg-surface-container-lowest px-2 py-0.5 rounded-full">
-<span class="material-symbols-outlined text-primary text-[14px]">timer</span>
-<span class="font-stat-numeral text-label-md text-primary" id="battle-timer">1:00</span>
-</div>
-</div>
-<div class="flex items-center gap-1.5 mt-1">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-<span class="font-label-sm text-label-sm text-secondary tracking-wide uppercase" id="pfEnergy">ДОДЗЁ СПАРРИНГ: Без расхода энергии котиков</span>
-</div>
-</div>
-<div class="flex items-center gap-space-md min-w-0">
-<div class="flex flex-col text-right hidden lg:flex">
-<span class="font-headline-md text-label-lg text-tertiary uppercase tracking-wider">КОМАНДА МАНЕКЕНОВ</span>
-<span class="font-body-sm text-body-sm text-outline-variant">Угроза: Уровень 44 • Тренировочные идолы</span>
-</div>
-<!-- Exit only — no site menu / speed chrome -->
-<button id="pfBack" class="px-3 py-1.5 rounded-xl bg-error-container text-on-error-container font-label-sm text-label-sm font-bold uppercase tracking-wide hover:brightness-110 transition flex items-center gap-1.5 shadow" title="Выход из боя (ESC)" type="button">
-<span class="material-symbols-outlined text-[18px]">logout</span>
+<p class="pf-top-meta" id="pfEnergy">ДОДЗЁ СПАРРИНГ · Энергия хода</p>
+<button id="pfBack" class="pf-exit" title="Выход из боя (ESC)" type="button">
+<span class="material-symbols-outlined" aria-hidden="true">logout</span>
 <span>Выход</span>
 </button>
 </div>
 </div>
-</div>
-
-<!-- Arena -->
-<div class="pf-arena relative w-full flex-1 min-h-[200px] flex items-center justify-between px-space-lg lg:px-8 max-w-[1720px] mx-auto overflow-hidden">
-<div class="absolute inset-0 bg-cover bg-center pointer-events-none" data-mf-bg="/stitch-ref/e608/arena_dojo.webp"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/80 pointer-events-none"></div>
-<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface-container-lowest/40 to-surface pointer-events-none"></div>
 
 <div class="relative z-10 flex items-end gap-3 lg:gap-4" id="pfAllies">
 <!-- Murka -->
@@ -7175,7 +6817,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 
 <!-- Bottom console: left command + 6-card hand (cards fill console height, 2:3) -->
-<div class="pf-console w-full bg-surface-container-lowest relative z-30 px-space-md lg:px-6 py-2 shadow-[0_-8px_32px_rgba(0,0,0,0.85)] shrink-0">
+<div class="pf-console w-full relative z-30 px-space-md lg:px-6 py-2 shrink-0">
 <div class="pf-console-row max-w-[1720px] mx-auto flex flex-row items-center justify-start gap-space-md">
 <div class="mf-attack-hand relative z-10 min-w-0 items-center justify-start overflow-x-auto" id="pfHand" data-pf-hand-static="1" style="--mf-hand-h:16.75rem">
 <div class="mf-hand-slot relative shrink-0"><div class="mf-hand-face shadow-2xl border border-outline-variant/30"><img alt="" class="block" decoding="async" loading="lazy" data-mf-src="/stitch-assets/attack-cards/fighter-fire/attack_shop_fighter_fire_muzzle.webp"></div></div>
@@ -7202,13 +6844,13 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <span class="pv-auto-right"><em id="pfAutoStatus">ВЫКЛ</em><i class="pv-auto-track"><i class="pv-auto-knob"></i></i></span>
 </button>
 <div class="pv-pots" id="pfPots" role="group" aria-label="Зелья в бою · ≤1 / potionId">
-<button type="button" class="pv-pot is-heal" data-pf-pot="heal" id="pfPotHeal" title="Зелье жизни · ≤1 в бою">
+<button type="button" class="pv-pot is-heal" data-pf-pot="heal" id="pfPotHeal" title="Зелье жизни · 30% max HP самому раненому · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-nature.webp"><span class="pv-pot-qty" id="pfPotHealQty">1</span>
 </button>
-<button type="button" class="pv-pot is-energy" data-pf-pot="energy" id="pfPotEnergy" title="Эликсир энергии · ≤1 в бою">
+<button type="button" class="pv-pot is-energy" data-pf-pot="energy" id="pfPotEnergy" title="Эликсир энергии · +1 AP · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-energy.webp"><span class="pv-pot-qty" id="pfPotEnergyQty">1</span>
 </button>
-<button type="button" class="pv-pot is-cleanse" data-pf-pot="cleanse" id="pfPotCleanse" title="Отвар очищения · ≤1 в бою">
+<button type="button" class="pv-pot is-cleanse" data-pf-pot="cleanse" id="pfPotCleanse" title="Отвар очищения · −1 дебафф со случайного · ≤1 в бою">
 <img alt="" decoding="async" loading="lazy" data-mf-src="/barn-icons/potion-cleanse.webp"><span class="pv-pot-qty" id="pfPotCleanseQty">1</span>
 </button>
 </div>
@@ -12694,7 +12336,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-  <script type="module" src="/app.js?v=phoneportrait1"></script>
+  <script type="module" src="/app.js?v=chrome86"></script>
 </body>
 </html>
 

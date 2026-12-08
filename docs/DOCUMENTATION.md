@@ -15,6 +15,9 @@
 | Роли агентов / анти-waste | `docs/AGENTS.md` | orchestrator |
 | Как запускать | `ЗАПУСК.md` | — |
 | UI IA / nav | `docs/nav-ia.md`, stitch docs | `web-hud` / `stitch` |
+| Phone / APK HUD density | `docs/skills/web-hud-mobile.md` (`D-068`) | `web-hud` |
+| Mobile Axie-shell + cel MVP art | `docs/skills/web-hud-mobile.md` + `docs/skills/art-cel-mvp.md` (`D-069`) | `web-hud` / `art` |
+| Kickoff: полный редизайн MVP с нуля по Origin | `docs/prompts/mvp-axie-origin-redesign.md` (`D-069`) | orchestrator / `web-hud` / `art` |
 
 Конфликт: **FULL-SPEC > wiki > код-комменты**. Код не SSOT.
 

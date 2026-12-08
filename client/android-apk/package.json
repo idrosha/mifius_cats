@@ -1,0 +1,20 @@
+{
+  "name": "mythfel-android-apk",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mythfel / Мифиус — Capacitor WebView APK shell over live WEB_APP_URL",
+  "scripts": {
+    "sync": "node scripts/write-config.mjs && npx cap sync android",
+    "build:apk": "node scripts/build-apk.mjs",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/status-bar": "^7.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "playwright": "^1.65.1"
+  }
+}

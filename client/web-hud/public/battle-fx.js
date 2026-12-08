@@ -917,7 +917,11 @@ export function decorateBattleUnitIdle(card, unit, laneIndex = 0) {
   img.classList.remove("mf-sprite-crisp", "mf-fx-stealth", "mf-fx-dead-settle");
   img.style.removeProperty("animation");
   card.dataset.unitId = unit.id || "";
-  card.dataset.role = unit.role || "";
+  // D-048 / D-085: pitboss shares tank silhouette well with cats.
+  const role = String(unit.role || "").toLowerCase();
+  const tid = String(unit.templateId || unit.id || "");
+  card.dataset.role =
+    role === "pitboss" || tid.includes("pitboss") ? "tank" : role || card.dataset.role || "fighter";
   card.dataset.element = unit.element || "";
   if (typeof unit.lane === "number") card.dataset.lane = String(unit.lane);
   if (!unit.alive) {

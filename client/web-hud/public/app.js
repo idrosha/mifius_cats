@@ -545,9 +545,9 @@ const BARN_MATS_SEED = [
   { id: "tool_axe", name: "Топор", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Лесопилка · износ ~7д.", iconSrc: "/barn-icons/tool-axe.png", durability: 7, durabilityMax: 7 },
   { id: "tool_pick", name: "Кирка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рудник / карьер · износ ~7д.", iconSrc: "/barn-icons/tool-pick.png", durability: 7, durabilityMax: 7 },
   { id: "tool_rod", name: "Удочка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рыбная заводя (+ наживка).", iconSrc: "/barn-icons/tool-rod.png", durability: 7, durabilityMax: 7 },
-  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "PvE/PvP: восстановить HP союзнику. Зелёная баночка.", iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "PvE/PvP: +1 энергия (AP) на ход. Золотая баночка.", iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "PvE/PvP: снять 1 дебафф с союзника. Голубая баночка.", iconSrc: "/barn-icons/potion-cleanse.png" },
+  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.png" },
+  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png" },
+  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png" },
   { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png" },
   { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/kb-v3/items/item-1.webp" },
   { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
@@ -562,6 +562,7 @@ const BARN_MATS_SEED = [
   { id: "breed_stone_purr", name: "Каменный мур", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/stone.png" },
   { id: "breed_spark_pollen", name: "Искрящая пыльца", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/herbs.png" },
   { id: "breed_tide_scale", name: "Чешуя прилива", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/fish.png" },
+  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082).", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
   { id: "talisman_mythic_luck", name: "Амулет удачи", kind: "breed", rarity: "epic", qty: 0, tag: "Питомник", desc: "+20% mythic при скрещивании.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
   { id: "rename_token", name: "Жетон переименования", kind: "consumable", rarity: "rare", qty: 0, tag: "Утилита", desc: "Сменить имя котика или отряда.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
 ];
@@ -972,7 +973,7 @@ const PASS_ACTIVE_TIP = "Активируй боевой пасс";
 const SHOP_STUB_ROWS = [
   { id: "iap_yarn", label: "IAP · пряжа / донат", detail: "yarn packs", gated: false },
   { id: "pass_buy", label: "Боевой пасс (сет + герой)", detail: "гарант сет · финал герой", gated: false },
-  { id: "fish_pack_s", label: "Пак рыбок S · 500", detail: "fish coins", gated: false },
+  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · nursery", gated: false, matId: "breed_token", buyQty: 1, price: 50, iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
   { id: "fish_pack_m", label: "Пак рыбок M · 2000", detail: "fish coins", gated: false },
   { id: "breed_milk_essence", label: "Эссенция молока", detail: "nursery mat · Soon", gated: true },
   { id: "breed_moon_whisker", label: "Лунный ус", detail: "nursery mat · Soon", gated: true },
@@ -984,9 +985,9 @@ const SHOP_STUB_ROWS = [
   { id: "armor_grey_pendant", label: "PvP кулон · grey R1", detail: "PvP shop · Rank 1", gated: false },
   { id: "pvp_set_green", label: "PvP сет · green R2", detail: "PvP shop · Rank 2", gated: false },
   { id: "battle_coin_gear", label: "PvP gear за battle coins", detail: "medals → PvP shop", gated: true },
-  { id: "potion_heal_pack", label: "Зелье жизни ×3", detail: "бой · +HP · green", gated: false, matId: "potion_heal", buyQty: 3, price: 110, iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy_pack", label: "Эликсир энергии ×3", detail: "бой · +1 AP · gold", gated: false, matId: "potion_energy", buyQty: 3, price: 150, iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse_pack", label: "Отвар очищения ×3", detail: "бой · −1 дебафф · blue", gated: false, matId: "potion_cleanse", buyQty: 3, price: 120, iconSrc: "/barn-icons/potion-cleanse.png" },
+  { id: "potion_heal_pack", label: "Зелье жизни ×10", detail: "бой · +HP · green", gated: false, matId: "potion_heal", buyQty: 10, price: 110, iconSrc: "/barn-icons/potion-nature.png" },
+  { id: "potion_energy_pack", label: "Эликсир энергии ×10", detail: "бой · +1 AP · gold", gated: false, matId: "potion_energy", buyQty: 10, price: 150, iconSrc: "/barn-icons/potion-energy.png" },
+  { id: "potion_cleanse_pack", label: "Отвар очищения ×10", detail: "бой · −1 дебафф · blue", gated: false, matId: "potion_cleanse", buyQty: 10, price: 120, iconSrc: "/barn-icons/potion-cleanse.png" },
 ];
 
 /** Codex knowledge base — titles/bodies from docs/game-wiki.md where possible. */
@@ -1001,40 +1002,47 @@ const PASS_REWARDS = [
 ];
 
 const PASS_SEASON_DAYS = 30;
+/** Soft-launch Origin pass strip — 15 columns (finale at 15). */
+const ORIGIN_PASS_DAYS = 15;
 const PASS_XP_PER_LEVEL = 3000;
 const PASS_ICON = {
-  gold: "/stitch-ref/pass-hearth/icon-1.webp",
+  gold: "/stitch-assets/pass-icons/gold.webp",
   fish: "/barn-icons/fish.webp",
   herbs: "/barn-icons/herbs.webp",
   veggies: "/barn-icons/veggies.webp",
   fruit: "/barn-icons/fruit.webp",
-  milk: "/stitch-assets/tavern/milk-on-ice.webp",
+  milk: "/barn-icons/milk.webp",
   potions: "/barn-icons/potions.webp",
-  potionHeal: "/barn-icons/potion-nature.webp",
-  potionEnergy: "/barn-icons/potion-energy.webp",
-  potionCleanse: "/barn-icons/potion-cleanse.webp",
+  potionHeal: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
+  potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
+  potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
+  potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp?v=cut4",
+  potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp?v=cut4",
+  potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp?v=cut4",
+  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp?v=cut4",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
+  catBox: "/stitch-assets/pass-icons/cat-box.webp",
   seeds: "/barn-icons/seeds.webp",
   wood: "/barn-icons/wood.webp",
   iron: "/barn-icons/iron.webp",
   stone: "/barn-icons/stone.webp",
-  scroll: "/stitch-assets/hero-icons/deck_1.webp",
-  tome: "/stitch-assets/hero-icons/deck_3.webp",
-  amulet: "/stitch-assets/hero-icons/slot_amulet.webp",
+  scroll: "/barn-icons/seal-paw.webp",
+  tome: "/barn-icons/seal-warehouse.webp",
+  amulet: "/barn-icons/ring.webp",
   collar: "/barn-icons/collar.webp",
-  cloak: "/stitch-assets/kb-v3/items/item-1.webp",
-  belt: "/stitch-assets/kb-v3/items/item-2.webp",
-  helm: "/stitch-assets/kb-v3/items/item-3.webp",
-  boots: "/stitch-assets/kb-v3/items/item-4.webp",
-  panzer: "/stitch-assets/kb-v3/items/item-5.webp",
-  gloves: "/stitch-assets/kb-v3/items/item-6.webp",
-  dragonSet: "/stitch-assets/kb-v3/armor/r6-dragon.webp",
-  sunBars: "/stitch-assets/monsters/battle/solar-lion-fighter-cutout.webp",
-  freeBox: "/stitch-ref/pass-hearth/icon-2.png",
-  rune: "/stitch-assets/kb-v3/items/item-2.webp",
-  set: "/gear-sets/thumbs/green-armor.png",
-  weapon: "/gear-sets/thumbs/green-armor.png",
+  cloak: "/barn-icons/chest.webp",
+  belt: "/barn-icons/collar.webp",
+  helm: "/barn-icons/helmet.webp",
+  boots: "/barn-icons/boots.webp",
+  panzer: "/barn-icons/guard.webp",
+  gloves: "/barn-icons/dagger.webp",
+  dragonSet: "/barn-icons/guard.webp",
+  sunBars: "/stitch-assets/pass-icons/cat-box.webp",
+  freeBox: "/barn-icons/chest.webp",
+  rune: "/barn-icons/seal-paw.webp",
+  set: "/barn-icons/guard.webp",
+  weapon: "/barn-icons/dagger.webp",
 };
 
 /** Low-chance PvE gear / rune tables — gear is the CP key for dungeons / raids / sieges. */
@@ -1080,67 +1088,57 @@ const HERO_CHEST_POOL = [
   "shop_support_wind",
 ];
 
-/** Season III «Лапы Судьбы» — 30 дней, free + elite tracks. */
+/** Soft-launch pass: free = 1 jar/day (G→B→Y), elite = RGB trio/day; finales at 15. */
 const PASS_SEASON_TRACK = (() => {
-  const freePool = [
-    { name: "500 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 500 } },
-    { name: "Рыбка ×50", img: PASS_ICON.fish, grant: { type: "fish", amount: 50 } },
-    { name: "Мята ×8", img: PASS_ICON.herbs, grant: { type: "mat", id: "herbs", amount: 8 } },
-    { name: "Корм ×30", img: PASS_ICON.veggies, grant: { type: "mat", id: "veggies", amount: 30 } },
-    { name: "Семена ×20", img: PASS_ICON.seeds, grant: { type: "mat", id: "seeds", amount: 20 } },
-    { name: "Рыбка ×100", img: PASS_ICON.fish, grant: { type: "fish", amount: 100 } },
-    { name: "1,000 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 1000 } },
-    { name: "Фрукты ×25", img: PASS_ICON.fruit, grant: { type: "mat", id: "fruit", amount: 25 } },
-    { name: "Дуб ×40", img: PASS_ICON.wood, grant: { type: "mat", id: "wood", amount: 40 } },
-    { name: "Руда ×15", img: PASS_ICON.iron, grant: { type: "mat", id: "iron", amount: 15 } },
-  ];
-  const elitePool = [
-    { name: "Сливки ×3", img: PASS_ICON.milk, grant: { type: "mat", id: "milk", amount: 3 } },
-    { name: "Осколок руны ×2", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_shard", amount: 2 } },
-    { name: "Астрал-Амулет", img: PASS_ICON.amulet, grant: { type: "fish", amount: 200 } },
-    { name: "Зелье жизни ×2", img: PASS_ICON.potionHeal, grant: { type: "mat", id: "potion_heal", amount: 2 } },
-    { name: "Эликсир энергии ×2", img: PASS_ICON.potionEnergy, grant: { type: "mat", id: "potion_energy", amount: 2 } },
-    { name: "Отвар очищения ×2", img: PASS_ICON.potionCleanse, grant: { type: "mat", id: "potion_cleanse", amount: 2 } },
-    { name: "Руна Метки", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_mark", amount: 1 } },
-    { name: "Сундук Лапы", img: PASS_ICON.chest, grant: { type: "mat", id: "rune_shard", amount: 3 } },
-    { name: "Ошейник Удачи", img: PASS_ICON.collar, grant: { type: "fish", amount: 250 } },
-    { name: "Фолиант Опыта", img: PASS_ICON.tome, grant: { type: "pass_xp", amount: 1500 } },
-  ];
-  const specialElite = {
-    1: {
-      name: "Руны точки ×3",
-      img: PASS_ICON.rune,
-      tag: "СТАРТ",
-      grant: { type: "mat", id: "rune_shard", amount: 3 },
+  // Green → blue → yellow (user order).
+  const freeCycle = [
+    {
+      name: "Зелье жизни ×1",
+      nameEn: "Healing potion ×1",
+      img: PASS_ICON.potionHeal,
+      grant: { type: "mat", id: "potion_heal", amount: 1 },
     },
-    10: { name: "Багровый Плащ", img: PASS_ICON.cloak, tag: "ЭПИК", grant: { type: "pve_piece", set: "blue", slot: "cloak" } },
-    15: { name: "Пояс Дракона", img: PASS_ICON.belt, tag: "ЭПИК", grant: { type: "pve_piece", set: "yellow", slot: "belt" } },
-    20: { name: "Шлем Архипса", img: PASS_ICON.helm, tag: "ЭПИК", grant: { type: "pve_piece", set: "purple", slot: "helm" } },
-    24: { name: "Сапоги Когтя", img: PASS_ICON.boots, tag: "ЭПИК", grant: { type: "pve_piece", set: "purple", slot: "boots" } },
-    25: { name: "Гребень руны ×2", img: PASS_ICON.rune, tag: "РУНЫ", grant: { type: "mat", id: "rune_crest", amount: 2 } },
-    28: { name: "Панцирь Дракона", img: PASS_ICON.panzer, tag: "МИФИК", grant: { type: "pve_piece", set: "red", slot: "armor" } },
-    30: {
-      name: "Сундук Героя +1",
-      img: PASS_ICON.sunBars,
-      tag: "ФИНАЛ",
-      grant: { type: "hero_chest" },
+    {
+      name: "Отвар очищения ×1",
+      nameEn: "Cleansing draught ×1",
+      img: PASS_ICON.potionCleanse,
+      grant: { type: "mat", id: "potion_cleanse", amount: 1 },
     },
-  };
-  const specialFree = {
-    5: { name: "Осколок руны ×1", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_shard", amount: 1 } },
-    10: { name: "2,500 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 2500 } },
-    15: { name: "Руна Метки", img: PASS_ICON.rune, grant: { type: "mat", id: "rune_mark", amount: 1 } },
-    20: { name: "Фолиант Опыта", img: PASS_ICON.tome, grant: { type: "pass_xp", amount: 1500 } },
-    28: { name: "5,000 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 5000 } },
-    30: { name: "10,000 Золота", img: PASS_ICON.gold, grant: { type: "fish", amount: 10000 } },
+    {
+      name: "Эликсир энергии ×1",
+      nameEn: "Energy elixir ×1",
+      img: PASS_ICON.potionEnergy,
+      grant: { type: "mat", id: "potion_energy", amount: 1 },
+    },
+  ];
+  const eliteDaily = {
+    name: "Связка зелий ×3",
+    nameEn: "Potion bundle ×3",
+    img: PASS_ICON.potionTrio,
+    grant: { type: "potion_trio", amount: 1 },
   };
   const rows = [];
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
-    rows.push({
-      day,
-      free: specialFree[day] || freePool[(day - 1) % freePool.length],
-      elite: specialElite[day] || elitePool[(day - 1) % elitePool.length],
-    });
+    const free =
+      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
+        ? {
+            name: day === ORIGIN_PASS_DAYS ? "3,000 рыбок" : "10,000 рыбок",
+            nameEn: day === ORIGIN_PASS_DAYS ? "3,000 fish" : "10,000 fish",
+            img: PASS_ICON.gold,
+            grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 },
+          }
+        : freeCycle[(day - 1) % freeCycle.length];
+    const elite =
+      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
+        ? {
+            name: "Коробка с котиком",
+            nameEn: "Cat chest",
+            img: PASS_ICON.catBox,
+            tag: "ФИНАЛ",
+            grant: { type: "hero_chest" },
+          }
+        : eliteDaily;
+    rows.push({ day, free, elite });
   }
   return rows;
 })();
@@ -1253,6 +1251,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
+  /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
+  oxTeamRoleFilter: "all",
   homeBagFocus: null,
   selectedCatId: null,
   /** Farm zones: farmer hired + crop cycle (local stub). */
@@ -1323,6 +1323,7 @@ const state = {
   pvpStarting: false,
   /** PvE campaign (MF-151): chapter 1–5, stage entrance|tunnel|boss. */
   pveChapter: 1,
+  pveChapterPage: 0,
   pveStage: "entrance",
   pveLoadPct: 0,
   pveLoadTimer: null,
@@ -1549,6 +1550,282 @@ function t(key, fallback = key) {
   return entry[state.locale] || entry.ru || entry.en || fallback;
 }
 
+/** Pick RU/EN string by current locale. */
+function loc(ru, en) {
+  return state.locale === "en" ? (en ?? ru ?? "") : (ru ?? en ?? "");
+}
+
+function fightTrayEndMainLabel({ voting = false, toBattle = false } = {}) {
+  if (voting) return loc("ГОЛОСОВАНИЕ", "VOTING");
+  if (toBattle) return loc("В БОЙ", "FIGHT");
+  return loc("ЗАВЕРШИТЬ ХОД", "END TURN");
+}
+
+function paintFightEndTurnMainLabel(endEl, opts) {
+  const label = endEl?.querySelector?.(".pv-end-label");
+  if (label) label.textContent = fightTrayEndMainLabel(opts);
+}
+
+function fightHandPlaceholderInner(kind) {
+  if (kind === "opp-pvp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход соперника", "opponent's turn")}</span>`;
+  }
+  if (kind === "opp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход противника", "opponent's turn")}</span>`;
+  }
+  if (kind === "deck") {
+    return `<b class="mf-atk-card__meta">${loc("Колода", "Deck")}</b><span class="mf-atk-card__sub">${loc("ждёт раздачу", "awaiting deal")}</span>`;
+  }
+  if (kind === "wire-opp") {
+    return `<b class="mf-atk-card__meta">${loc("Обложка", "Card back")}</b><span class="mf-atk-card__sub">${loc("ход противника · 6 рубашек", "opponent's turn · 6 backs")}</span>`;
+  }
+  return "";
+}
+
+function paintFightAutoBattleBtn(btn) {
+  if (!btn) return;
+  btn.title = loc("Авто-бой", "Auto-battle");
+  const left = btn.querySelector(".pv-auto-left");
+  if (!left) return;
+  const icon = left.querySelector(".material-symbols-outlined");
+  left.replaceChildren();
+  if (icon) left.appendChild(icon);
+  left.append(` ${loc("Авто-бой", "Auto")}`);
+}
+
+function practiceFightRoundText(diff) {
+  const mine = diff.active === 0 && !diff.result;
+  const mid = mine
+    ? loc("ХОД ИГРОКА", "YOUR TURN")
+    : diff.result
+      ? loc("ИТОГ", "RESULT")
+      : loc("ХОД БОТА", "BOT TURN");
+  const turn = diff.turn || 1;
+  return loc(`РАУНД ${turn} • ${mid}`, `ROUND ${turn} • ${mid}`);
+}
+
+function pvpFightRoundText(diff) {
+  const seat = pvpMySeat();
+  const mine = (diff.active | 0) === seat && !diff.result;
+  const oppLabel = state.pvpLiveHuman
+    ? loc("Ход соперника", "Opponent's turn")
+    : loc("Ход AI (smoke)", "AI turn (smoke)");
+  const mid = mine
+    ? loc("Ваш ход", "Your turn")
+    : diff.result
+      ? loc("Итог", "Result")
+      : oppLabel;
+  const turn = diff.turn || 1;
+  return loc(`Раунд ${turn} · ${mid}`, `Round ${turn} · ${mid}`);
+}
+
+function syncLiveFightTrayLocale() {
+  for (const id of ["pvAutoBattle", "pfAutoBattle", "rbAutoBattle"]) {
+    paintFightAutoBattleBtn($(id));
+  }
+  syncPvpAutoBattleUi();
+  for (const id of ["pfEndTurn", "pvEndTurn"]) {
+    const btn = $(id);
+    if (btn) paintFightEndTurnMainLabel(btn);
+  }
+  for (const sel of [".pv-ap-label", "#viewPvpFight .pv-ap-label", "#viewPracticeFight .pv-ap-label"]) {
+    document.querySelectorAll(sel).forEach((el) => {
+      el.textContent = loc("Энергия", "Energy");
+    });
+  }
+  const diff = state.battle;
+  if (diff) {
+    const viewId = logicalViewId();
+    if (viewId === "viewPvpFight" && $("pvRound")) {
+      $("pvRound").textContent = pvpFightRoundText(diff);
+    }
+    if (viewId === "viewPracticeFight" && $("pfRound")) {
+      $("pfRound").textContent = practiceFightRoundText(diff);
+    }
+  }
+  const pvSur = $("pvSurrender");
+  const pvSurTxt = pvSur?.querySelector("span:not(.material-symbols-outlined)");
+  if (pvSurTxt) pvSurTxt.textContent = loc("Выход", "Exit");
+  const pveSur = $("pveFightSurrender");
+  if (pveSur) {
+    const icon = pveSur.querySelector(".material-symbols-outlined");
+    pveSur.textContent = "";
+    if (icon) pveSur.appendChild(icon);
+    pveSur.append(` ${loc("Сдаться", "Surrender")}`);
+  }
+  const wireEnd = $("btnEndTurn");
+  const wireSur = $("btnSurrender");
+  if (wireEnd) wireEnd.textContent = loc("Конец хода", "End turn");
+  if (wireSur) wireSur.textContent = loc("Сдаться", "Surrender");
+}
+
+function setGameLocale(code) {
+  const next = code === "en" ? "en" : "ru";
+  const changed = state.locale !== next;
+  state.locale = next;
+  try {
+    const s = loadSettingsState();
+    s.locale = next;
+    saveSettingsState();
+  } catch {
+    /* settings may load later */
+  }
+  try {
+    localStorage.setItem("mf_locale", next);
+  } catch {
+    /* ignore */
+  }
+  if (changed) invalidateOriginShellsForLocale();
+  renderAll();
+}
+
+/** Drop Origin chrome/shells so ensure* rebuilds with localized copy. */
+function invalidateOriginShellsForLocale() {
+  document.querySelectorAll(".mf-origin-shell").forEach((el) => el.remove());
+  document.querySelectorAll(".mf-has-origin-shell").forEach((el) => el.classList.remove("mf-has-origin-shell"));
+  $("mfOriginTop")?.remove();
+  $("mfOriginBattleSheet")?.remove();
+  $("mfAxHome")?.remove();
+  $("viewHome")?.classList.remove("mf-has-ax-home");
+  document.body.classList.remove("mf-origin-sheet-open");
+}
+
+function cardLiveTitle(def, fallback = "") {
+  const key = def?.name_key;
+  const fb = loc(def?.title_ru, def?.title_en) || fallback || "";
+  return key ? t(key, fb) : fb;
+}
+
+const CARD_CHIP_EN = {
+  Атака: "Attack",
+  Пробой: "Pierce",
+  Щит: "Shield",
+  Таунт: "Taunt",
+  Хил: "Heal",
+  Очищение: "Cleanse",
+  Бафф: "Buff",
+  Дебафф: "Debuff",
+  Тыл: "Backline",
+  Крит: "Crit",
+  AoE: "AoE",
+  Засада: "Ambush",
+  Стелс: "Stealth",
+  Хрупкость: "Fragile",
+  Слабость: "Weak",
+  Уязвимость: "Vulnerable",
+  Стан: "Stun",
+  Кровотечение: "Bleed",
+  Яд: "Poison",
+  Взъерошить: "Ruffle",
+  Сон: "Sleep",
+};
+
+function cardLiveChips(def) {
+  if (!def) return [];
+  if (state.locale === "en") {
+    if (Array.isArray(def.chips_en) && def.chips_en.length) return def.chips_en;
+    return (def.chips || []).map((c) => CARD_CHIP_EN[c] || c);
+  }
+  return def.chips || [];
+}
+
+/** Build EN effect text from structured card-effects fields when effect_en missing. */
+function synthesizeCardEffectEn(def) {
+  if (!def) return "";
+  const parts = [];
+  const atk = Number(def.atk) || 0;
+  const hits = Number(def.hits) || 0;
+  const sh = Number(def.shield) || 0;
+  const chips = def.chips || [];
+  const icons = def.icons || {};
+  const backline = chips.includes("Тыл") || chips.includes("Backline");
+  const aoe = chips.includes("AoE");
+  let tgt = "the nearest enemy";
+  if (aoe) tgt = "all enemies";
+  else if (backline) tgt = "a backline enemy";
+  if (atk > 0) {
+    let s = hits > 1 ? `Deal ${atk} damage ×${hits} to ${tgt}.` : `Deal ${atk} damage to ${tgt}.`;
+    if (icons.pierce || chips.includes("Пробой") || chips.includes("Pierce")) {
+      s = s.replace(/\.$/, ". Pierce.");
+    }
+    parts.push(s);
+  }
+  if (sh > 0) parts.push(`Gain ${sh} shield.`);
+  const statusLine = {
+    Таунт: "Taunt.",
+    Taunt: "Taunt.",
+    Слабость: "Weak.",
+    Weak: "Weak.",
+    Хрупкость: "Fragile.",
+    Fragile: "Fragile.",
+    Уязвимость: "Vulnerable.",
+    Vulnerable: "Vulnerable.",
+    Стан: "Stun.",
+    Stun: "Stun.",
+    Кровотечение: "Bleed.",
+    Bleed: "Bleed.",
+    Яд: "Poison.",
+    Poison: "Poison.",
+    Стелс: "Stealth.",
+    Stealth: "Stealth.",
+    Засада: "Ambush.",
+    Ambush: "Ambush.",
+    Очищение: "Cleanse 1 debuff.",
+    Cleanse: "Cleanse 1 debuff.",
+    Бафф: "Buff.",
+    Buff: "Buff.",
+    Сон: "Sleep.",
+    Sleep: "Sleep.",
+    Взъерошить: "Ruffle.",
+    Ruffle: "Ruffle.",
+  };
+  const skip = new Set(["Атака", "Attack", "Пробой", "Pierce", "Тыл", "Backline", "Крит", "Crit", "AoE", "Щит", "Shield", "Хил", "Heal", "Дебафф", "Debuff"]);
+  for (const c of chips) {
+    if (skip.has(c)) continue;
+    const line = statusLine[c];
+    if (line && !parts.some((p) => p === line)) parts.push(line);
+  }
+  if (icons.heal && !parts.some((p) => /heal|restore/i.test(p))) parts.push("Heal.");
+  if (parts.length) return parts.join(" ");
+  // Last resort: light RU→EN phrase swap on effect_ru
+  return String(def.effect_ru || "")
+    .replace(/Наносит (\d+) урона ×(\d+) /g, "Deal $1 damage ×$2 to ")
+    .replace(/Наносит (\d+) урона /g, "Deal $1 damage to ")
+    .replace(/ближайшему врагу/g, "the nearest enemy")
+    .replace(/врагу в тылу/g, "a backline enemy")
+    .replace(/врагу с наименьшим HP/g, "the lowest-HP enemy")
+    .replace(/всем врагам/g, "all enemies")
+    .replace(/случайному врагу/g, "a random enemy")
+    .replace(/слабейшему союзнику/g, "the weakest ally")
+    .replace(/всем союзникам/g, "all allies")
+    .replace(/союзнику/g, "an ally")
+    .replace(/себе/g, "yourself")
+    .replace(/Даёт (\d+) щита /g, "Give $1 shield to ")
+    .replace(/Восстанавливает (\d+) HP /g, "Restore $1 HP to ")
+    .replace(/Пробой/g, "Pierce")
+    .replace(/Таунт/g, "Taunt")
+    .replace(/Слабость/g, "Weak")
+    .replace(/Хрупкость/g, "Fragile")
+    .replace(/Уязвимость/g, "Vulnerable")
+    .replace(/Стан/g, "Stun")
+    .replace(/Кровотечение/g, "Bleed")
+    .replace(/Яд/g, "Poison")
+    .replace(/Стелс/g, "Stealth")
+    .replace(/Сон/g, "Sleep")
+    .replace(/Бафф/g, "Buff")
+    .replace(/Снимает (\d+) дебафф[а]?/g, "Cleanse $1 debuff(s)")
+    .replace(/Снимает 1 дебафф/g, "Cleanse 1 debuff");
+}
+
+function cardLiveEffect(def) {
+  if (!def) return "";
+  if (state.locale === "en") {
+    if (def.effect_en) return def.effect_en;
+    return synthesizeCardEffectEn(def);
+  }
+  return def.effect_ru || "";
+}
+
 function toast(msg) {
   const el = $("toast");
   el.textContent = msg;
@@ -1567,7 +1844,8 @@ function totalUnlockWins() {
 }
 
 function pvpUnlocked() {
-  return totalUnlockWins() >= unlockN();
+  // TEMP stub: PvP open immediately (bot MM). Re-enable win gate for soft-launch.
+  return true;
 }
 
 function hideGateTip() {
@@ -1857,7 +2135,7 @@ async function api(path, opts = {}) {
     return _apiInflight.get(path);
   }
   const run = (async () => {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       ...opts,
       headers: {
         Accept: "application/json",
@@ -1898,7 +2176,7 @@ async function loadLoc() {
 
 async function bootLiveOps() {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const { data, headers } = await api(`/api/liveops/v1/liveops.json`, {
       headers: { "X-Client-Region": CLIENT_REGION },
@@ -1911,6 +2189,14 @@ async function bootLiveOps() {
       sig: headers.get("X-LiveOps-Signature") || "",
       alg: headers.get("X-LiveOps-Signature-Alg") || "",
     };
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    // Packaged fixture — HUD boots even if apkhost is still down.
+    const data = await fetchApkStubJson("liveops.json");
+    state.liveOps = data;
+    syncMvpBetaBodyClass();
+    state.liveOpsMeta = { version: data?.version || "apk-stub", sig: "stub", alg: "" };
+    console.warn("bootLiveOps fallback apk-stub", err?.message || err);
   } finally {
     clearTimeout(timer);
   }
@@ -1946,12 +2232,12 @@ const MVP_HIDDEN_TABS = new Set([
   "farm",
   "craft",
   "gear",
-  "breeding",
+  // breeding unlocked for Origin dock «Скрещевание» (D-082) — HUD stub §4.4.1 / D-030
   "trade_hub",
   "tavern",
   "market",
   "auction",
-  "battle_hub",
+  // battle_hub unlocked for Origin «Бои» modes (D-070) — practice · Mythmir PvE · PvP
   "boss_dungeon",
   "boss_raid",
   "raid_battle",
@@ -2053,7 +2339,12 @@ async function syncMvpStateFromServer() {
     if (!data?.ok) return null;
     state.mvpState = data;
     if (data.profile) {
+      // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+      const keepPresets = state.profile?.presets;
+      const keepAutopicked = state._colAutopicked;
       state.profile = { ...(state.profile || {}), ...data.profile };
+      if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+      if (keepAutopicked) state._colAutopicked = keepAutopicked;
       state.passOwned = !!data.pass?.owned;
       state.passActiveStub = !!data.pass?.active;
       state.passLevel = Number(data.pass?.level || state.passLevel || 1);
@@ -2078,8 +2369,9 @@ function passActive() {
     const ts = typeof until === "number" ? until : Date.parse(until);
     if (Number.isFinite(ts) && ts > Date.now()) return true;
   }
-  if (state.mvpState?.pass) return !!state.mvpState.pass.active;
+  // Local Activate stub wins over a stale mvpState.pass.active=false (D-081).
   if (state.passActiveStub) return true;
+  if (state.mvpState?.pass) return !!state.mvpState.pass.active;
   return false;
 }
 
@@ -2294,6 +2586,10 @@ function showView(id) {
     skipCombatFx();
   }
   lastShownViewId = id;
+  // D-074: Origin chrome off during live fight — full-bleed Axie board.
+  const liveFight = BATTLE_VIEW_IDS.has(id);
+  document.documentElement.classList.toggle("mf-in-live-fight", liveFight);
+  document.body?.classList?.toggle("mf-in-live-fight", liveFight);
   // #app > section: hide EVERY direct child section, including wireframe pads
   // (section.wf-block with empty id). Filtering to [id^=view] left those pads
   // visible and blanked Training/hubs after #137 (same symptom class as #135).
@@ -2443,6 +2739,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   if (clearBattle) {
     state.battle = null;
     state.selectedKeep = null;
+    state.battleMode = null;
   }
   // legacy aliases
   if (tab === "clans") tab = "guild";
@@ -2505,19 +2802,15 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   const navTab = findNavTabMeta(tab)?.tab || TABS.find((x) => x.id === tab);
   let tipShown = false;
   if (tab === "breeding") {
-    showGateTip(
-      t(
-        "gate.tip.breeding",
-        "Питомник: обычные → мифики (малый шанс). Пока — подними ранг в боях",
-      ),
-    );
+    // Origin Soon veil carries the message; skip floating tip spam.
     tipShown = true;
+    hideGateTip();
   } else if (navTab?.gated && tab !== "pvp") {
     showGateTip();
     tipShown = true;
   }
   if ((tab === "pvp" || tab === "pvp_load") && !pvpUnlocked()) {
-    showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
+    // Win-gate tip disabled while pvpUnlocked() stub returns true.
     tipShown = true;
   }
   if (!tipShown) hideGateTip();
@@ -2527,6 +2820,12 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   }
   state.tab = tab;
   state.soon = soon;
+  if (clearBattle && !state.battle) {
+    if (tab === "practice") state.battleMode = "practice";
+    else if (tab === "pve" || tab === "yard") state.battleMode = "pve";
+    else if (tab === "pvp" || tab === "pvp_load") state.battleMode = "pvp";
+    else if (tab === "battle_hub") state.battleMode = null;
+  }
   // Farm still has Soon art sheet, but form is present (not hidden).
   if (tab === "farm") state.soon = "farm";
   if (tab === "soon_clan") state.soon = "clan_boss";
@@ -2544,16 +2843,14 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
 
 function renderLocale() {
   const box = $("localeSwitch");
+  if (!box) return;
   box.innerHTML = "";
   for (const code of ["ru", "en"]) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = code.toUpperCase();
     b.classList.toggle("active", state.locale === code);
-    b.addEventListener("click", () => {
-      state.locale = code;
-      renderAll();
-    });
+    b.addEventListener("click", () => setGameLocale(code));
     box.appendChild(b);
   }
 }
@@ -2565,8 +2862,8 @@ function renderCurrency() {
   };
   const p = state.profile;
   const mvp = isMvpBeta();
-  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? (mvp ? 4 : 6) : 3);
-  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 5);
+  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? 10 : 6);
+  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 6);
   // Prefer §5.1 grant currencies when profile loaded (soft brand = Мифиус / MIFOUS)
   const gold = p ? p.fish : state.wallet.gold;
   const milk = p ? `${p.bowls}/${bowlsCap}` : state.wallet.milk;
@@ -2596,7 +2893,7 @@ function applyStarterGrant(profile) {
   state.wallet = {
     gold: profile.fish,
     milk: profile.bowls,
-    energy: `${profile.pvpTickets}/5`,
+    energy: `${profile.pvpTickets}/${passActive() ? 10 : 6}`,
     gems: profile.yarn,
   };
   const cats = profile?.cats || [];
@@ -2631,6 +2928,10 @@ function applyStarterGrant(profile) {
       };
     }
   }
+  // Grant ships only presets[0]. Restore local 4-squad edits (D-054); seed after elven roster when possible.
+  if (typeof ensureOriginElvenRosterOwned === "function") ensureOriginElvenRosterOwned();
+  if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+  if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
 }
 
 /**
@@ -2877,7 +3178,7 @@ function rankUpCat(catId) {
   toast(
     `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
   );
-  renderTopbar();
+  syncOriginTopbar();
   renderHome();
   renderBreeding();
   return true;
@@ -3263,6 +3564,13 @@ function applyPassGrant(grant) {
     barnMatAdd(grant.id, grant.amount || 1);
     return;
   }
+  if (grant.type === "potion_trio") {
+    const n = Math.max(1, Number(grant.amount) || 1);
+    barnMatAdd("potion_heal", n);
+    barnMatAdd("potion_cleanse", n);
+    barnMatAdd("potion_energy", n);
+    return;
+  }
   if (grant.type === "pass_xp") {
     state.passXp = (state.passXp || 0) + (grant.amount || 0);
     while (state.passXp >= PASS_XP_PER_LEVEL && state.passLevel < PASS_SEASON_DAYS) {
@@ -3287,7 +3595,11 @@ function applyPassGrant(grant) {
 
 async function buyBattlePass() {
   const uid = state.session?.userId || state.profile?.userId;
-  if (isMvpBeta() && uid) {
+  const originSl =
+    document.documentElement.classList.contains("mf-origin-mobile") ||
+    document.documentElement.classList.contains("apk-local");
+  // Prefer local stub on Origin/APK so Activate always works offline; still try MVP API when available.
+  if (!originSl && isMvpBeta() && uid) {
     try {
       const { data } = await api("/api/dev/shop/buy-pass", {
         method: "POST",
@@ -3295,37 +3607,46 @@ async function buyBattlePass() {
       });
       if (data?.ok) {
         await syncMvpStateFromServer();
+        state.passOwned = true;
+        state.passActiveStub = true;
+        persistPassStub();
         toast(
           state.locale === "ru"
-            ? "Боевой пасс активирован · лимиты 4 PvE / 10 PvP · ×2 XP котам · финал: случайный кот"
-            : "Battle Pass ACTIVE · limits 4 PvE / 10 PvP · 2× Cat XP · Finale: random cat",
+            ? "Боевой пасс активирован · элита открыта · заберите награды"
+            : "Battle Pass ACTIVE · claim elite rewards",
         );
         renderPass();
         renderShop();
+        syncOriginTopbar();
         return true;
       }
     } catch (err) {
-      toast(err?.message || "Не удалось активировать пасс");
+      toast(err?.message || "Не удалось активировать пасс · включаю локально");
     }
   }
-  if (state.passOwned && state.passSetGranted) {
-    state.passActiveStub = true;
-    toast("Боевой пасс уже куплен · элита ACTIVE");
+  if (state.passOwned && passActive()) {
+    toast("Боевой пасс уже активен · элита открыта");
     persistPassStub();
     renderPass();
+    syncOriginTopbar();
     return true;
   }
   state.passOwned = true;
   state.passActiveStub = true;
+  // Soft-launch: unlock free track days so Claim All can fill fight potions (elite already catch-up).
+  ensurePassClaimState();
+  state.passLevel = Math.max(state.passLevel || 1, ORIGIN_PASS_DAYS);
+  state.passXp = 0;
   if (!state.passSetGranted) grantPassGuaranteedSet();
   persistPassStub();
   toast(
-    isMvpBeta()
-      ? "Боевой пасс активирован · 4 PvE / 10 PvP · ×2 XP котам"
-      : "Боевой пасс куплен · ×2 XP · сет на котика · финал: Герой",
+    state.locale === "ru"
+      ? "Пасс активен · элита + свободный трек открыты · жмите «Забрать награды»"
+      : "Pass ACTIVE · claim all rewards for fight potions",
   );
   renderPass();
   renderShop();
+  syncOriginTopbar();
   if (!$("viewGear")?.classList.contains("hidden")) renderBarn();
   if (!$("viewHome")?.classList.contains("hidden")) renderHome();
   return true;
@@ -3601,6 +3922,10 @@ function renderTabs() {
 
   fillNav($("appTabs"), $("appSubTabs"), activeGroup, battleActive, "active");
   $("btnSettings")?.classList.toggle("active", state.tab === "settings");
+  if (typeof ensureOriginMobileChrome === "function") {
+    ensureOriginMobileChrome();
+    syncOriginDockActive();
+  }
 }
 
 function starterMeta(id) {
@@ -4284,7 +4609,7 @@ function renderDungeonTeamPicker() {
         if (!c) return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -4398,7 +4723,7 @@ function renderDungeonSquadStrip() {
     const role = c && typeof homeCatRole === "function" ? homeCatRole(c) : "";
     const art = c
       ? (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-        `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`
+        `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
     const lvl = c?.level != null ? c.level : "—";
@@ -5093,16 +5418,31 @@ function spendBowlStub() {
   return true;
 }
 
+function dailyEnergyCap() {
+  return passActive() ? 10 : 6;
+}
+
+function isQaProfileLogin() {
+  const login = state.profile?.login || state.session?.userId || "";
+  return ["login1", "login2", "login3", "login4"].includes(String(login));
+}
+
 function spendTicketStub() {
   if (state.profile && typeof state.profile.pvpTickets === "number") {
+    const cap = dailyEnergyCap();
     if (state.profile.pvpTickets <= 0) {
-      toast(t("limits.ticket.empty", "Билеты PvP на сегодня кончились (stub)"));
-      return false;
+      if (isQaProfileLogin()) {
+        state.profile.pvpTickets = cap;
+      } else {
+        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась (stub)"));
+        return false;
+      }
     }
     state.profile.pvpTickets -= 1;
-    state.wallet.energy = `${state.profile.pvpTickets}/5`;
+    if (isQaProfileLogin() && state.profile.pvpTickets < 1) state.profile.pvpTickets = cap;
+    state.wallet.energy = `${state.profile.pvpTickets}/${cap}`;
     renderCurrency();
-    toast(`Билет −1 · осталось ${state.profile.pvpTickets} (stub)`);
+    syncOriginTopbar?.();
   }
   return true;
 }
@@ -5495,6 +5835,11 @@ function renderPveYardChapter() {
 }
 
 function renderYard() {
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginPveShell();
+    return;
+  }
   const eyebrow = $("yardEyebrow");
   const title = $("yardTitle");
   const lead = $("yardLead");
@@ -5506,6 +5851,7 @@ function renderYard() {
   renderUnlockProgress();
   renderPveYardChapter();
   renderPveYardSquad();
+  syncOriginDockActive();
   const banner = $("tutorialBanner");
   if (!banner) return;
   if (state.tutorial) {
@@ -5583,7 +5929,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c" : "";
+    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -5663,7 +6009,7 @@ function renderPveYardTeamPicker() {
         }
         const art =
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c`;
+          `/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29`;
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -6424,7 +6770,7 @@ function formationDisplayForTemplate(tid, fallbackName) {
   const art =
     (typeof catHeroArt === "function" && catHeroArt(tid)) ||
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel29`;
   return {
     name: hero?.short || fallbackName || tid,
     role,
@@ -7292,7 +7638,7 @@ function raidBattleRoleBadge(s) {
 function raidBattleCatArt(tid) {
   if (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[tid]) return CAT_HERO_BATTLE_ART[tid];
   if (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) return CAT_HERO_ART[tid];
-  return "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c";
+  return "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29";
 }
 
 /** Stitch legion-12 battle board: columns L→R = тыл → даль → штурм → авангард. */
@@ -7609,14 +7955,14 @@ function paintRaidFightTray(snap) {
         b.type = "button";
         b.className = "mf-atk-card mf-atk-card--text pf-card";
         b.disabled = true;
-        b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника</span>`;
+        b.innerHTML = fightHandPlaceholderInner("opp");
         hand.appendChild(b);
       } else if (!liveCards.length) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "mf-atk-card mf-atk-card--text pf-card";
         b.disabled = true;
-        b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+        b.innerHTML = fightHandPlaceholderInner("deck");
         hand.appendChild(b);
       } else {
         for (const c of liveCards) {
@@ -7656,13 +8002,10 @@ function paintRaidFightTray(snap) {
   }
 
   if (endBtn) {
-    const label = endBtn.querySelector(".pv-end-label");
-    if (label) {
-      label.textContent = voting ? "ГОЛОСОВАНИЕ" : live ? "ЗАВЕРШИТЬ ХОД" : "В БОЙ";
-    }
+    paintFightEndTurnMainLabel(endBtn, { voting, toBattle: !live && !voting });
     if (sub) {
-      if (voting) sub.textContent = "Выберите короткий или длинный путь";
-      else if (live) sub.textContent = mine ? handSelectionCommitLabel(true) : "бот…";
+      if (voting) sub.textContent = loc("Выберите короткий или длинный путь", "Pick short or long path");
+      else if (live) sub.textContent = mine ? handSelectionCommitLabel() : loc("бот…", "bot…");
       else if (state.raidPathLocked) {
         const nodeN = ((snap?.nodeIndex | 0) + 1) || 1;
         sub.textContent = `Строй 12 · узел ${nodeN}`;
@@ -7684,10 +8027,11 @@ function paintRaidFightTray(snap) {
   const autoBtn = $("rbAutoBattle");
   if (autoBtn) {
     autoBtn.disabled = !live || !!diff?.result || state.oppThrowPlaying;
+    paintFightAutoBattleBtn(autoBtn);
     autoBtn.setAttribute("aria-pressed", state.pvpAutoBattle ? "true" : "false");
     autoBtn.classList.toggle("is-on", !!state.pvpAutoBattle);
     const st = $("rbAutoStatus");
-    if (st) st.textContent = state.pvpAutoBattle ? "ВКЛ" : "ВЫКЛ";
+    if (st) st.textContent = state.pvpAutoBattle ? loc("ВКЛ", "ON") : loc("ВЫКЛ", "OFF");
   }
   if (live) {
     if (!state.pvpFightPots) resetPvpFightPots();
@@ -7738,7 +8082,7 @@ function renderRaidFormationEditor() {
   const v = validateRaidComposition();
   const artFor = (tid) =>
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c`;
+    `/stitch-assets/cat-heroes/tank-fire.webp?v=cel29`;
   lanes.innerHTML = "";
   const tip = document.createElement("p");
   tip.className = "meta formation-tip";
@@ -8116,25 +8460,47 @@ function spendYarn(amount) {
   return true;
 }
 
-function grantShopHero(templateId) {
+function fishBalance() {
+  if (state.profile && Number.isFinite(state.profile.fish)) return Number(state.profile.fish) || 0;
+  return Number(state.wallet?.gold) || 0;
+}
+
+/** Soft currency spend — player-facing «рыбки» (= profile.fish / wallet.gold). */
+function spendFish(amount) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!cost) return true;
+  const have = fishBalance();
+  if (have < cost) {
+    toast(state.locale === "ru" ? `Недостаточно рыбок (нужно ${cost})` : `Need ${cost} fish`);
+    return false;
+  }
+  const next = have - cost;
+  if (state.profile) state.profile.fish = next;
+  if (state.wallet) state.wallet.gold = next;
+  renderCurrency();
+  syncOriginTopbar();
+  return true;
+}
+
+function grantShopHero(templateId, { silent = false } = {}) {
   if (!state.profile) {
-    toast(state.locale === "ru" ? "Нет профиля" : "No profile");
+    if (!silent) toast(state.locale === "ru" ? "Нет профиля" : "No profile");
     return false;
   }
   if (!HERO_CHEST_POOL.includes(templateId)) {
-    toast(state.locale === "ru" ? "Неизвестный герой" : "Unknown hero");
+    if (!silent) toast(state.locale === "ru" ? "Неизвестный герой" : "Unknown hero");
     return false;
   }
   const owned = (state.profile.cats || []).some((c) => c.templateId === templateId);
   if (owned) {
-    toast(state.locale === "ru" ? "Герой уже куплен" : "Hero already owned");
+    if (!silent) toast(state.locale === "ru" ? "Герой уже куплен" : "Hero already owned");
     return false;
   }
   const parts = String(templateId).split("_");
   const role = parts[1] || "fighter";
   const element = parts[2] || "fire";
   const cat = {
-    catId: `${state.profile.userId || "local"}_shop_${Date.now().toString(36)}`,
+    catId: `${state.profile.userId || "local"}_shop_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     templateId,
     role,
     element,
@@ -8144,17 +8510,20 @@ function grantShopHero(templateId) {
     pendantId: "",
     bowByPart: {},
   };
+  if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   state.profile.cats.push(cat);
   const mapPve = equipMapForLane("pve");
   const mapPvp = equipMapForLane("pvp");
   mapPve[cat.catId] = emptyEquipSlots();
   mapPvp[cat.catId] = emptyEquipSlots();
   syncEquippedAlias();
-  toast(
-    state.locale === "ru"
-      ? `Куплено: ${catSheetName(cat)} (${CAT_ROLE_RU[role] || role})`
-      : `Bought: ${catSheetName(cat)}`,
-  );
+  if (!silent) {
+    toast(
+      state.locale === "ru"
+        ? `Куплено: ${catSheetName(cat)} (${CAT_ROLE_RU[role] || role})`
+        : `Bought: ${catSheetName(cat)}`,
+    );
+  }
   return true;
 }
 
@@ -8254,7 +8623,7 @@ function purchaseShopSku(sku, price, card) {
       toast(state.locale === "ru" ? "Герой уже куплен" : "Already owned");
       return false;
     }
-    if (!spendYarn(cost)) return false;
+    if (!spendFish(cost)) return false;
     const uid = state.session?.userId || state.profile?.userId;
     if (isMvpBeta() && uid) {
       api("/api/dev/shop/buy-cat", {
@@ -8283,7 +8652,18 @@ function purchaseShopSku(sku, price, card) {
     if (!spendYarn(cost)) return false;
     return grantShopWeapon(id);
   }
-  if (id === "talisman_mythic_luck" || id.startsWith("breed_")) {
+  if (id === "breed_token") {
+    if (!spendFish(cost || 50)) return false;
+    const mat = barnMatAdd("breed_token", 1);
+    syncOriginTopbar();
+    toast(
+      state.locale === "ru"
+        ? `Жетон скрещевания · на складе ${mat?.qty || 1}`
+        : `Breed token · warehouse ${mat?.qty || 1}`,
+    );
+    return true;
+  }
+  if (id === "talisman_mythic_luck" || (id.startsWith("breed_") && id !== "breed_token")) {
     if (!spendYarn(cost)) return false;
     return grantShopMatBySku(id, 1);
   }
@@ -8312,21 +8692,27 @@ function purchaseShopSku(sku, price, card) {
     toast(state.locale === "ru" ? "Энергия восстановлена" : "Energy refilled");
     return true;
   }
-  if (id === "fish_pack_s") {
-    if (!spendYarn(cost || 50)) return false;
-    if (state.profile) state.profile.fish = (state.profile.fish || 0) + 500;
-    state.wallet.gold = (state.wallet.gold || 0) + 500;
-    renderCurrency();
-    toast(state.locale === "ru" ? "+500 рыбок" : "+500 fish");
-    return true;
-  }
   if (id === "fish_pack_m") {
-    if (!spendYarn(cost || 180)) return false;
+    if (!spendFish(cost || 180)) return false;
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 2000;
     state.wallet.gold = (state.wallet.gold || 0) + 2000;
     renderCurrency();
-    toast(state.locale === "ru" ? "+2000 рыбок" : "+2000 fish");
+    syncOriginTopbar();
+    toast(state.locale === "ru" ? "+2 000 рыбок" : "+2000 fish");
     return true;
+  }
+  {
+    const pot = ORIGIN_POTION_OFFERS.find((p) => p.id === id);
+    if (pot) {
+      if (!spendFish(cost || pot.price)) return false;
+      const mat = barnMatAdd(pot.matId, pot.qty);
+      toast(
+        state.locale === "ru"
+          ? `Куплено: ${pot.name}${mat ? ` · на складе ${mat.qty}` : ""}`
+          : `Bought: ${pot.name}`,
+      );
+      return true;
+    }
   }
   if (id === "rename_token") {
     if (!spendYarn(cost || 25)) return false;
@@ -8638,6 +9024,11 @@ function bindShopCatalogOnce() {
 }
 
 function renderShop() {
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginShopShell();
+    return;
+  }
   const eyebrow = $("shopEyebrow");
   if (eyebrow) eyebrow.textContent = t("hub.tab.shop");
   const lead = $("shopLead");
@@ -8656,6 +9047,7 @@ function renderShop() {
   const curCat = $("viewShop")?.dataset.shopCat || defaultShopCat;
   const blockedMvpCats = new Set(["breed", "armor", "chests", "weapons"]);
   setShopCategory(isMvpBeta() && blockedMvpCats.has(curCat) ? "heroes" : curCat);
+  syncOriginDockActive();
   const passCard = $("viewShop")?.querySelector('[data-sku="pass_buy"]');
   if (passCard && state.passOwned) {
     for (const btn of passCard.querySelectorAll(".shop-cart-add, .shop-buy-btn")) {
@@ -10093,70 +10485,70 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
-  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=gear18c",
-  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=gear18c",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
-  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=gear18c",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=gear18c",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=gear18c",
-  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.webp?v=gear18c",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.webp?v=gear18c",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.webp?v=gear18c",
-  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.webp?v=gear18c",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.webp?v=gear18c",
-  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=gear18c",
-  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=gear18c",
-  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=gear18c",
-  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=gear18c",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
-  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=gear18c",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=gear18c",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=gear18c",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29",
+  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.webp?v=cel29",
+  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.webp?v=cel29",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.webp?v=cel29",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.webp?v=cel29",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.webp?v=cel29",
+  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.webp?v=cel29",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.webp?v=cel29",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.webp?v=cel29",
+  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.webp?v=cel29",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.webp?v=cel29",
+  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.webp?v=cel29",
+  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.webp?v=cel29",
+  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.webp?v=cel29",
+  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.webp?v=cel29",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel29",
+  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.webp?v=cel29",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-fire.webp?v=cel29",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.webp?v=cel29",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
-  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=rgba3",
-  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=rgba3",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
-  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=rgba3",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=rgba3",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=rgba3",
-  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.webp?v=rgba3",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.webp?v=rgba3",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.webp?v=rgba3",
-  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.webp?v=rgba3",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.webp?v=rgba3",
-  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=rgba3",
-  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=rgba3",
-  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=rgba3",
-  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=rgba3",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
-  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=rgba3",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=rgba3",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=rgba3",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=rgba3",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel29",
+  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.webp?v=cel29",
+  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.webp?v=cel29",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
+  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.webp?v=cel29",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.webp?v=cel29",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.webp?v=cel29",
+  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.webp?v=cel29",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.webp?v=cel29",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.webp?v=cel29",
+  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.webp?v=cel29",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.webp?v=cel29",
+  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.webp?v=cel29",
+  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.webp?v=cel29",
+  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.webp?v=cel29",
+  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.webp?v=cel29",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel29",
+  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.webp?v=cel29",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-fire.webp?v=cel29",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.webp?v=cel29",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
-  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
-  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
-  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
+  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
+  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
 };
 
 /** Lobby JPG + battle WebP fallbacks when primary cutout 404s. */
 const PRACTICE_DUMMY_ART_FALLBACKS = {
   bot_practice_tank_a: [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
     "/stitch-assets/dojo/dummy-oak-knight.webp",
   ],
   bot_practice_fighter_a: [
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
     "/stitch-assets/dojo/dummy-straw-berserk.webp",
   ],
   bot_practice_support_a: [
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=dummyfix1",
+    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
     "/stitch-assets/dojo/dummy-stone-totem.webp",
   ],
 };
@@ -10209,7 +10601,10 @@ function catHeroArt(templateId) {
 function catHeroThumb(templateId) {
   const full = catHeroArt(templateId);
   if (!full) return null;
-  return full.replace("/cat-heroes/", "/cat-heroes/thumbs/");
+  // thumbs/ regenerated from cel plates — bust stale tavern icons
+  return full
+    .replace("/cat-heroes/", "/cat-heroes/thumbs/")
+    .replace(/\?v=[^&]*/, "?v=cel29");
 }
 
 /** No-background sprite for live battle boards only (D-037). */
@@ -10257,49 +10652,43 @@ const MONSTER_BATTLE_BY_ROLE = {
  */
 const MONSTER_BATTLE_BY_FACTION = {
   dogs: {
-    // *-faceleft = flopped toward cats (board-right faces left). Native-left originals unchanged.
-    tank: ["/stitch-assets/monsters/battle/tank-b-faceleft.webp?v=faceleft2"],
-    // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — that dual-axe red plate
-    // is the ch3 red-dog look (Andrew: ch1 showed «красный пёс»).
-    fighter: ["/stitch-assets/monsters/battle/fighter-h-faceleft.webp?v=faceleft3"],
-    // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2 Ледяные Пещеры).
-    ranger: ["/stitch-assets/monsters/battle/ranger-a-faceleft.webp?v=faceleft2"],
-    // No dog support in PvE roster (Andrew plan).
-    pitboss: ["/stitch-assets/monsters/battle/tank-d-faceleft.webp?v=faceleft2"],
+    // Ch1 iron dogs — cel2 cutouts authored face LEFT (D-047).
+    tank: ["/stitch-assets/monsters/battle/tank-b.webp?v=cel2"],
+    // Grey dual-club fighter-h (обычный пёс). Do NOT use fighter-b — ch3 scarlet look.
+    fighter: ["/stitch-assets/monsters/battle/fighter-h.webp?v=cel2"],
+    // Ch1 dog archers: grey canine only. Never ranger-b (frost wolf = ch2).
+    ranger: ["/stitch-assets/monsters/battle/ranger-a.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/tank-d.webp?v=cel2"],
   },
   wolves: {
-    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=faceleft2"],
-    // Andrew: no separate «Волк-клык»; ice archer cutout is Волк-лучник (ranger only).
-    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=faceleft2"],
-    // Original already faces left; faceleft rebake faced right.
-    support: ["/stitch-assets/monsters/battle/wolf-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout.webp?v=faceleft2"],
+    // Ch2 ice wolves — cel2 bright cartoon, face LEFT (D-085).
+    tank: ["/stitch-assets/monsters/battle/wolf-tank-cutout-faceleft.webp?v=cel2"],
+    ranger: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/wolf-fighter-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/wolf-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/wolf-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   red_dogs: {
-    // Ch3: all four use left-facing authored files (no faceleft for tank/fighter — rebakes faced wrong).
-    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout.webp?v=faceleft3"],
-    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout.webp?v=faceleft3"],
-    // Andrew: drop Алый убийца; Пёс-искромёт art = assassin role.
-    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout.webp?v=faceleft2"],
+    // Ch3 scarlet kennel — cel2 crimson armor / fire blades, face LEFT.
+    tank: ["/stitch-assets/monsters/battle/redd-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/redd-fighter-cutout-faceleft.webp?v=cel2"],
+    assassin: ["/stitch-assets/monsters/battle/redd-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/redd-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   zombies: {
-    // Ch4: butcher fighter + poison assassin; pitboss original (faceleft rebake faced wrong).
-    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2"],
-    fighter: [
-      "/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=faceleft2",
-      "/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=faceleft2",
-    ],
-    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout.webp?v=faceleft3"],
+    // Ch4 plague undead — cel2 toxic green, face LEFT.
+    tank: ["/stitch-assets/monsters/battle/zombie-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/zombie-fighter-cutout-faceleft.webp?v=cel2"],
+    assassin: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/zombie-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   ghosts: {
-    // Ch5: shield+flail / scimitar cape / shaman staff; banner-sword pitboss.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=faceleft2"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=faceleft2"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=faceleft2"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=faceleft2"],
+    // Ch5 spectral cyan — cel2 cutouts face LEFT.
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel2"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel2"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel2"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -10399,11 +10788,11 @@ function hashPickArt(key, pool) {
 
 /** Coop-dungeon boss cutout aliases (unique stage ids → named files). */
 const DUNGEON_BOSS_BATTLE_ART = {
-  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=dung1"],
-  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=dung1"],
+  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=df1"],
+  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=df1"],
   dungeon_whisper: [
-    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=dung1",
-    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=dung1",
+    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=df1",
+    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=df1",
   ],
 };
 
@@ -10451,13 +10840,23 @@ function battleUnitArt(unit) {
  * Flip via `.mf-sprite-face.is-flipped` only when native art ≠ desired.
  * New assets: add slug to *_NATIVE_FACE_LEFT only if the file is authored facing left.
  */
-/** Authored-left cat battle/portrait slugs. Default native = RIGHT. */
+/**
+ * Authored-left cat battle/portrait slugs. Default native = RIGHT.
+ * Locked (D-076): ally column must face RIGHT — list only files whose opaque-mass bias is left
+ * so applySpriteFacing flips them toward the enemy. Do not list native-right tanks / ranger-fire / etc.
+ */
 const CAT_NATIVE_FACE_LEFT = new Set([
-  "tank-a", // shield on viewer's left → looks left
+  "tank-a", // legacy shield plate
   "fighter-b", // tiger plate, three-quarter left
+  // Elven-18 cel10 remakes authored facing RIGHT — do not list (D-047 ally face-right)
 ]);
+/**
+ * Practice dummy battle cutouts (cut2) are authored facing LEFT (lobby shows them unflipped).
+ * List so board-right foes keep face-left toward allies — empty set wrongly flipped them away.
+ */
 const DUMMY_NATIVE_FACE_LEFT = new Set([
   "dummy-oak-knight",
+  "dummy-straw-berserk",
   "dummy-stone-totem",
 ]);
 /**
@@ -10466,7 +10865,7 @@ const DUMMY_NATIVE_FACE_LEFT = new Set([
  * (flopped right-authored files) — all listed so CSS does not flip them away from center.
  */
 const MONSTER_NATIVE_FACE_LEFT = new Set([
-  // Originals already facing left
+  // Originals / raid / dungeon already facing left
   "assassin-b",
   "fighter-a",
   "fighter-f",
@@ -10474,11 +10873,6 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "support-a",
   "wolf-support-cutout",
   "wolf-pitboss-cutout",
-  "redd-fighter-cutout",
-  "redd-tank-cutout",
-  "redd-support-cutout",
-  "redd-pitboss-cutout",
-  "zombie-pitboss-cutout",
   "dungeon-scarlet-boss-cutout",
   "dungeon-scarlet-boss-cutout-faceleft",
   "dungeon-howl-boss-cutout",
@@ -10486,7 +10880,6 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-whisper-boss-cutout",
   "dungeon-whisper-boss-cutout-faceleft",
   "dungeon-whisper-echo-boss-cutout-faceleft",
-  // Raid cutouts (authored left / three-quarter left · 2026-11-22)
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -10499,17 +10892,40 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "kitsune-tank-cutout",
   "kitsune-fighter-cutout",
   "kitsune-support-cutout",
-  // Flopped rebakes (*-faceleft.webp)
-  "tank-b-faceleft",
-  "tank-d-faceleft",
-  "fighter-h-faceleft",
-  "ranger-a-faceleft",
+  // Ch2 wolves (untouched plates)
   "wolf-fighter-cutout-faceleft",
   "wolf-tank-cutout-faceleft",
-  "assassin-a-faceleft",
-  "zombie-fighter-cutout-faceleft",
+  "wolf-support-cutout-faceleft",
+  "wolf-pitboss-cutout-faceleft",
+  // Cel remakes ch1/3/4/5 — authored facing LEFT toward cats (D-047)
+  "tank-b",
+  "tank-b-faceleft",
+  "fighter-h",
+  "fighter-h-faceleft",
+  "ranger-a",
+  "ranger-a-faceleft",
+  "tank-d",
+  "tank-d-faceleft",
+  "redd-fighter-cutout",
+  "redd-tank-cutout",
+  "redd-support-cutout",
+  "redd-pitboss-cutout",
+  "redd-tank-cutout-faceleft",
+  "redd-fighter-cutout-faceleft",
+  "redd-support-cutout-faceleft",
+  "redd-pitboss-cutout-faceleft",
+  "zombie-tank-cutout",
+  "zombie-fighter-cutout",
+  "zombie-support-cutout",
+  "zombie-pitboss-cutout",
   "zombie-tank-cutout-faceleft",
+  "zombie-fighter-cutout-faceleft",
   "zombie-support-cutout-faceleft",
+  "zombie-pitboss-cutout-faceleft",
+  "ghost-tank-cutout",
+  "ghost-fighter-cutout",
+  "ghost-support-cutout",
+  "ghost-pitboss-cutout",
   "ghost-tank-cutout-faceleft",
   "ghost-fighter-cutout-faceleft",
   "ghost-support-cutout-faceleft",
@@ -10636,6 +11052,76 @@ const CAT_ELEMENT_GEN = {
   grass: "травы",
   ice: "льда",
 };
+const CAT_ROLE_EN = {
+  tank: "Guardian",
+  fighter: "Fighter",
+  assassin: "Assassin",
+  ranger: "Ranger",
+  mage: "Mage",
+  support: "Support",
+  farm: "Yard",
+};
+const CAT_ELEMENT_EN = {
+  stone: "Stone",
+  fire: "Fire",
+  water: "Water",
+  wind: "Wind",
+  bolt: "Bolt",
+  grass: "Grass",
+  ice: "Ice",
+};
+const CAT_ELEMENT_GEN_EN = {
+  stone: "stone",
+  fire: "fire",
+  water: "water",
+  wind: "wind",
+  bolt: "bolt",
+  grass: "grass",
+  ice: "ice",
+};
+const CAT_SHEET_NAMES_EN = {
+  starter_tank_stone: "Ginger Flare",
+  starter_fighter_fire: "Barsik Thunderclaw",
+  starter_support_water: "Murka Tidewhisper",
+  shop_tank_fire: "Heat Aegis",
+  shop_tank_water: "Tide Breach",
+  shop_tank_wind: "Gale Aegis",
+  shop_fighter_fire: "Twin Claws",
+  shop_fighter_water: "Tide Hammer",
+  shop_fighter_wind: "Wind Sweep",
+  shop_assassin_fire: "Ember Shade",
+  shop_assassin_water: "Rear Hunter",
+  shop_assassin_wind: "Venom Gust",
+  shop_ranger_fire: "Hunter",
+  shop_ranger_water: "Rain of Drops",
+  shop_ranger_wind: "Wind Mark",
+  shop_mage_fire: "Fireball",
+  shop_mage_water: "Frost Gaze",
+  shop_mage_wind: "Chain Gust",
+  shop_support_fire: "Healing Heat",
+  shop_support_water: "Pure Spring",
+  shop_support_wind: "Fair Gale",
+  bot_practice_tank_a: "Oakheart",
+  bot_practice_fighter_a: "Berserker",
+  bot_practice_support_a: "Totem",
+};
+
+function catRoleLabel(role) {
+  if (!role) return "—";
+  return state.locale === "en" ? CAT_ROLE_EN[role] || role : CAT_ROLE_RU[role] || role;
+}
+
+function catElementLabel(el) {
+  if (!el) return "—";
+  return state.locale === "en" ? CAT_ELEMENT_EN[el] || el : CAT_ELEMENT_RU[el] || el;
+}
+
+function catNameByTid(tid) {
+  if (!tid) return "";
+  if (state.locale === "en" && CAT_SHEET_NAMES_EN[tid]) return CAT_SHEET_NAMES_EN[tid];
+  return CAT_SHEET_NAMES[tid] || tid;
+}
+
 const HOME_SLOT_ORDER = ["helm", "armor", "cloak", "boots", "weapon", "shield", "belt", "ring"];
 const HOME_SLOT_LEFT = ["helm", "armor", "cloak", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
@@ -10693,12 +11179,19 @@ function emptyEquipSlots() {
 }
 
 function catSheetName(cat) {
-  if (CAT_SHEET_NAMES[cat.templateId]) return CAT_SHEET_NAMES[cat.templateId];
-  const parts = String(cat.templateId || "").split("_");
+  const tid = cat?.templateId;
+  if (state.locale === "en" && tid && CAT_SHEET_NAMES_EN[tid]) return CAT_SHEET_NAMES_EN[tid];
+  if (tid && CAT_SHEET_NAMES[tid]) return CAT_SHEET_NAMES[tid];
+  const parts = String(tid || "").split("_");
   const role = parts.find((part) => CAT_ROLE_RU[part]);
   const element = parts.find((part) => CAT_ELEMENT_RU[part]);
-  if (role && element) return `${CAT_ROLE_RU[role]} ${CAT_ELEMENT_GEN[element] || CAT_ELEMENT_RU[element].toLowerCase()}`;
-  return cat.templateId || cat.catId;
+  if (role && element) {
+    if (state.locale === "en") {
+      return `${CAT_ROLE_EN[role] || role} ${CAT_ELEMENT_GEN_EN[element] || (CAT_ELEMENT_EN[element] || element).toLowerCase()}`;
+    }
+    return `${CAT_ROLE_RU[role]} ${CAT_ELEMENT_GEN[element] || CAT_ELEMENT_RU[element].toLowerCase()}`;
+  }
+  return tid || cat?.catId;
 }
 
 function sheetPower(stats) {
@@ -11750,6 +12243,17 @@ function bindHomeEquipClicks() {
   if (!root || root.dataset.equipBound === "1") return;
   root.dataset.equipBound = "1";
   root.addEventListener("click", (event) => {
+    const lockedPick = event.target.closest("[data-home-locked]");
+    if (lockedPick && root.contains(lockedPick)) {
+      const tid = lockedPick.getAttribute("data-home-locked");
+      ensureOriginElvenRosterOwned();
+      const owned =
+        (state.profile?.cats || []).find((c) => c.templateId === tid) ||
+        (state.profile?.cats || []).find((c) => deckShopTemplate(c.templateId) === tid);
+      if (owned) state.selectedCatId = owned.catId;
+      renderHome();
+      return;
+    }
     const catPick = event.target.closest("[data-home-cat]");
     if (catPick && root.contains(catPick)) {
       state.selectedCatId = catPick.getAttribute("data-home-cat");
@@ -11761,6 +12265,7 @@ function bindHomeEquipClicks() {
       state.homeRoleFilter = roleFilter.getAttribute("data-home-role-filter") || "all";
       root.querySelectorAll("[data-home-role-filter]").forEach((btn) => {
         const on = btn.getAttribute("data-home-role-filter") === state.homeRoleFilter;
+        btn.classList.toggle("is-on", on);
         btn.classList.toggle("bg-primary", on);
         btn.classList.toggle("text-on-primary", on);
         btn.classList.toggle("font-black", on);
@@ -11903,26 +12408,2062 @@ function renderHomeBag(cat) {
   }
 }
 
-function renderHomeRoster(cat) {
-  const list = $("homeRoster");
-  if (!list) return;
-  const cats = homeRosterCats();
-  const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
-  if (!cats.length) {
-    list.innerHTML = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев — войдите / grant starter</div>`;
+function wantsAxieHomeShell() {
+  if (document.documentElement.classList.contains("apk-local")) return true;
+  if (document.body.classList.contains("apk-local")) return true;
+  try {
+    // D-070: landscape-first. Portrait phone still gets Origin; desk-wide stays Stitch.
+    return matchMedia("(max-width: 1024px)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function syncOriginOrientationClass() {
+  let land = false;
+  try {
+    land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
+  } catch {
+    land = window.innerWidth > window.innerHeight;
+  }
+  document.documentElement.classList.toggle("mf-origin-land", land);
+  document.body?.classList?.toggle("mf-origin-land", land);
+}
+
+/** Origin-like phone chrome (D-069/D-070): top bar + dock — landscape-first, not Mythfel Stitch nav. */
+function ensureOriginMobileChrome() {
+  const on = wantsAxieHomeShell();
+  document.documentElement.classList.toggle("mf-origin-mobile", on);
+  document.body?.classList?.toggle("mf-origin-mobile", on);
+  if (!on) {
+    document.documentElement.classList.remove("mf-origin-land");
+    document.body?.classList?.remove("mf-origin-land");
+    syncOrientGate();
     return;
   }
-  list.innerHTML = shown
-    .map((c) => {
-      const on = c.catId === cat?.catId;
-      const name = catSheetName(c);
-      const m = starterMeta(c.templateId);
-      const role = CAT_ROLE_RU[c.role || m.role] || c.role || "—";
-      const el = CAT_ELEMENT_RU[c.element || m.element] || c.element || m.element || "—";
-      const art = catHeroThumb(c.templateId);
-      const s = statsForCat(c);
-      const power = sheetPower(s);
-      return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
+  syncOriginOrientationClass();
+  syncOrientGate();
+  if (!window.__mfOriginOrientBound) {
+    window.__mfOriginOrientBound = true;
+    const bump = () => {
+      if (!wantsAxieHomeShell()) return;
+      syncOriginOrientationClass();
+      syncOrientGate();
+      // Re-sync visible Origin shells after rotate.
+      const tab = String(state.tab || "");
+      if (tab === "home") renderHome();
+      else if (tab === "collection") renderCollection();
+      else if (tab === "shop") renderShop();
+      else if (tab === "pass") renderPass();
+      else if (tab === "practice") renderPracticeSquad();
+      else if (tab === "battle_hub" || tab === "yard" || tab === "pve" || tab === "pvp") {
+        if (typeof syncOriginBattlesShell === "function") syncOriginBattlesShell();
+      }
+    };
+    window.addEventListener("orientationchange", () => setTimeout(bump, 120));
+    window.addEventListener("resize", () => {
+      clearTimeout(window.__mfOriginOrientT);
+      window.__mfOriginOrientT = setTimeout(bump, 160);
+    });
+  }
+
+  // D-073 / D-081 / D-082: one chrome row — hub · even dock grid · potion qty · wallet · settings.
+  const legacyTop = $("mfOriginTop");
+  if (legacyTop && legacyTop.dataset.v !== "6") {
+    $("mfOriginDock")?.remove();
+    legacyTop.remove();
+  }
+  const existingTop = $("mfOriginTop");
+  if (existingTop && existingTop.dataset.locale !== state.locale) {
+    existingTop.remove();
+    $("mfOriginBattleSheet")?.remove();
+  }
+  if (!$("mfOriginTop")) {
+    const top = document.createElement("header");
+    top.id = "mfOriginTop";
+    top.className = "mf-origin-top mf-origin-chrome";
+    top.dataset.v = "6";
+    top.dataset.locale = state.locale;
+    top.innerHTML = `
+      <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
+        <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
+        <div class="mf-origin-top__who">
+          <strong id="mfOriginIgn">${loc("Хранитель", "Keeper")}</strong>
+          <span id="mfOriginLvl">${loc("Ур.", "Lv.")} 1</span>
+        </div>
+      </button>
+      <nav id="mfOriginDock" class="mf-origin-dock" aria-label="Mobile dock">
+        ${[
+          ["home", "pets", loc("Коты", "Cats")],
+          ["breeding", "favorite", loc("Скрещивание", "Breeding")],
+          ["collection", "groups", loc("Отряд", "Squad")],
+          ["battle", "swords", loc("Бои", "Battles")],
+          ["shop", "storefront", loc("Лавка", "Shop")],
+          ["pass", "military_tech", loc("Пасс", "Pass")],
+        ]
+          .map(
+            ([id, icon, label]) =>
+              `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
+          )
+          .join("")}
+      </nav>
+      <div class="mf-origin-top__pots" id="mfOriginPots" role="group" aria-label="${loc("Зелья на складе", "Potions in storage")}">
+        <button type="button" class="mf-origin-pot is-heal" data-origin-pot="heal" title="${loc("Зелье жизни", "Life potion")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfOriginPotHeal">0</em>
+        </button>
+        <button type="button" class="mf-origin-pot is-energy" data-origin-pot="energy" title="${loc("Эликсир энергии", "Energy elixir")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfOriginPotEnergy">0</em>
+        </button>
+        <button type="button" class="mf-origin-pot is-cleanse" data-origin-pot="cleanse" title="${loc("Отвар очищения", "Cleanse brew")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfOriginPotCleanse">0</em>
+        </button>
+      </div>
+      <div class="mf-origin-top__wallet">
+        <span class="mf-origin-pill" id="mfOriginEnergy">⚡ —</span>
+        <span class="mf-origin-pill" id="mfOriginGold">🪙 —</span>
+      </div>
+      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="${loc("Настройки", "Settings")}"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
+    `;
+    document.body.insertBefore(top, document.body.firstChild);
+    top.querySelector("#mfOriginHubBtn")?.addEventListener("click", () => {
+      toggleOriginBattleSheet(false);
+      navigate("news", { primary: "news" });
+      syncOriginDockActive();
+    });
+    top.querySelector("#mfOriginSettings")?.addEventListener("click", () => {
+      $("btnSettings")?.click();
+    });
+    top.querySelector("#mfOriginDock")?.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-origin-nav]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-origin-nav");
+      toggleOriginBattleSheet(false);
+      if (id === "home") navigate("home", { primary: "character" });
+      else if (id === "breeding") navigate("breeding", { primary: "character" });
+      else if (id === "collection") navigate("collection", { primary: "character" });
+      else if (id === "battle") navigate("battle_hub", { primary: "combat" });
+      else if (id === "shop") navigate("shop", { primary: "trade" });
+      else if (id === "pass") navigate("pass", { primary: "pass" });
+      syncOriginDockActive();
+    });
+    top.querySelector("#mfOriginPots")?.addEventListener("click", (ev) => {
+      if (!ev.target.closest("[data-origin-pot]")) return;
+      toggleOriginBattleSheet(false);
+      navigate("pass", { primary: "pass" });
+      syncOriginDockActive();
+    });
+  }
+
+  // Keep sheet markup for «В бой» shortcut, but primary path is Бои page (D-070).
+  if (!$("mfOriginBattleSheet")) {
+    const sheet = document.createElement("div");
+    sheet.id = "mfOriginBattleSheet";
+    sheet.className = "mf-origin-sheet";
+    sheet.hidden = true;
+    sheet.dataset.locale = state.locale;
+    sheet.innerHTML = `
+      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="${loc("Закрыть", "Close")}"></button>
+      <div class="mf-origin-sheet__card" role="dialog" aria-label="${loc("Режимы боя", "Battle modes")}">
+        <h3>${loc("Бой", "Battle")}</h3>
+        <button type="button" data-origin-mode="practice">${loc("Практика", "Practice")}</button>
+        <button type="button" data-origin-mode="pve">${loc("Мифмир", "Mythmir")}</button>
+        <button type="button" data-origin-mode="pvp">${loc("Арена", "Arena")}</button>
+        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">${loc("Отмена", "Cancel")}</button>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-origin-sheet-close]")) {
+        toggleOriginBattleSheet(false);
+        return;
+      }
+      const mode = ev.target.closest("[data-origin-mode]")?.getAttribute("data-origin-mode");
+      if (!mode) return;
+      toggleOriginBattleSheet(false);
+      if (mode === "practice") navigate("practice", { primary: "combat" });
+      else if (mode === "pve") navigate("pve", { primary: "combat" });
+      else if (mode === "pvp") navigate("pvp", { primary: "combat" });
+      syncOriginDockActive();
+    });
+  }
+
+  syncOriginTopbar();
+  syncOriginDockActive();
+}
+
+function toggleOriginBattleSheet(open) {
+  const sheet = $("mfOriginBattleSheet");
+  if (!sheet) return;
+  sheet.hidden = !open;
+  document.body.classList.toggle("mf-origin-sheet-open", !!open);
+}
+
+function syncOriginTopbar() {
+  const ign = $("mfOriginIgn");
+  const lvl = $("mfOriginLvl");
+  const energy = $("mfOriginEnergy");
+  const gold = $("mfOriginGold");
+  const count = (state.profile?.cats || []).length;
+  const nick =
+    (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+    state.profile?.name ||
+    state.login ||
+    "Хранитель";
+  if (ign) ign.textContent = nick || loc("Хранитель", "Keeper");
+  if (lvl) {
+    const lv = state.profile?.level || 1;
+    lvl.textContent = loc(`Ур. ${lv} · ${count} кот`, `Lv. ${lv} · ${count} cats`);
+  }
+  const w = state.wallet || {};
+  if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+  if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
+  const potHeal = $("mfOriginPotHeal");
+  const potEnergy = $("mfOriginPotEnergy");
+  const potCleanse = $("mfOriginPotCleanse");
+  if (potHeal) potHeal.textContent = String(barnMatQty("potion_heal") || 0);
+  if (potEnergy) potEnergy.textContent = String(barnMatQty("potion_energy") || 0);
+  if (potCleanse) potCleanse.textContent = String(barnMatQty("potion_cleanse") || 0);
+}
+
+function syncOriginDockActive() {
+  const tab = String(state.tab || "");
+  const map = {
+    home: "home",
+    breeding: "breeding",
+    collection: "collection",
+    shop: "shop",
+    pass: "pass",
+    practice: "battle",
+    pve: "battle",
+    pvp: "battle",
+    battle_hub: "battle",
+    yard: "battle",
+    news: "", // hub via «Хранитель» — no dock highlight
+  };
+  const active = map[tab] || "";
+  document.querySelectorAll("#mfOriginDock [data-origin-nav]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-origin-nav") === active);
+  });
+}
+
+/** Origin inventory-detail Home (D-069). Legacy Stitch desk stays for desktop only. */
+function ensureAxieHomeShell(root) {
+  if (!root) return null;
+  let shell = $("mfAxHome");
+  if (shell && shell.dataset.locale !== state.locale) {
+    shell.remove();
+    shell = null;
+    root.classList.remove("mf-has-ax-home");
+  }
+  if (shell) return shell;
+  const main = root.querySelector(":scope > main");
+  if (!main) return null;
+  shell = document.createElement("div");
+  shell.id = "mfAxHome";
+  shell.className = "mf-ax-home";
+  shell.dataset.locale = state.locale;
+  shell.innerHTML = `
+    <div class="mf-ax-home__world">
+      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
+      <div class="mf-ax-home__stage">
+        <div class="mf-ax-home__ground" aria-hidden="true"></div>
+        <img id="mfAxHomeArt" class="mf-ax-home__art" alt="" draggable="false"/>
+        <div id="mfAxHomeStats" class="mf-ax-home__bubbles"></div>
+        <div class="mf-ax-home__nameplate">
+          <strong id="mfAxHomeName"></strong>
+          <span id="mfAxHomeMeta"></span>
+        </div>
+      </div>
+      <section class="mf-ax-home__parts">
+        <div class="mf-ax-home__parts-head">
+          <span>${loc("Карты атак", "Attack cards")}</span>
+          <span id="mfAxHomeDeckCost"></span>
+        </div>
+        <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
+      </section>
+      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">${loc("В бой", "To battle")}</button>
+    </div>
+  `;
+  main.insertBefore(shell, main.firstChild);
+  root.classList.add("mf-has-ax-home");
+  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => navigate("battle_hub", { primary: "combat" }));
+  return shell;
+}
+
+function syncAxieHomeShell(cat) {
+  ensureOriginMobileChrome();
+  const shell = ensureAxieHomeShell($("viewHome"));
+  if (!shell || !cat) return;
+  const name = catSheetName(cat);
+  // Origin home stage: transparent battle cutout (no baked plate / black square).
+  const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
+  const m = starterMeta(cat.templateId);
+  const role = catRoleLabel(cat.role || m.role);
+  const el = catElementLabel(cat.element || m.element);
+  const nameEl = $("mfAxHomeName");
+  const metaEl = $("mfAxHomeMeta");
+  const artEl = $("mfAxHomeArt");
+  if (nameEl) nameEl.textContent = `${name} — ${el} • ${role}`;
+  if (metaEl) {
+    metaEl.textContent = "";
+    metaEl.hidden = true;
+  }
+  if (artEl && art) {
+    artEl.src = art;
+    artEl.alt = name;
+    applySpriteFacing(artEl, { artSrc: art, desiredFace: "right" });
+  }
+  const s = statsForCat(cat);
+  const statsEl = $("mfAxHomeStats");
+  if (statsEl) {
+    statsEl.innerHTML = [
+      ["АТК", s.atk, "atk"],
+      ["HP", s.hp, "hp"],
+      ["ЗАЩ", s.def, "def"],
+      ["СКР", s.spd, "spd"],
+    ]
+      .map(([k, v, cls]) => `<span class="mf-ax-bubble mf-ax-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
+      .join("");
+  }
+  const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat.templateId) : [];
+  const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
+  const costEl = $("mfAxHomeDeckCost");
+  if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
+  const deck = $("mfAxHomeDeck");
+  if (deck) {
+    if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
+    if (!cards.length) {
+      deck.innerHTML = Array.from({ length: 6 })
+        .map(() => `<div class="mf-ax-card is-empty">+</div>`)
+        .join("");
+    } else {
+      deck.innerHTML = cards
+        .map((c) => {
+          const def = cardEffectDef(c.cardId);
+          const title = cardLiveTitle(def, t(c.name_key, c.stem));
+          const liveTitle = escapeCardHtml(title);
+          const effectText = cardLiveEffect(def);
+          const liveEffect = effectText ? escapeCardHtml(effectText) : "";
+          const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
+          if (c.art) {
+            // New illust + live bottom desc (D-078) — Origin Коты uses this deck, not #homeDeckGrid.
+            return `<div class="mf-ax-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+              liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+            }</div></div>`;
+          }
+          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
+            liveEffect ? `<em>${liveEffect}</em>` : ""
+          }</div>`;
+        })
+        .join("");
+    }
+  }
+  syncOriginTopbar();
+}
+
+/** Origin Phase-1: replace Stitch guts with pastoral shells (D-069). Paint-over was not enough. */
+function mountOriginShell(viewId, shellId, html) {
+  const root = $(viewId);
+  if (!root) return null;
+  let shell = $(shellId);
+  if (shell) return shell;
+  const main = root.querySelector(":scope > main") || root;
+  shell = document.createElement("div");
+  shell.id = shellId;
+  shell.className = "mf-origin-shell";
+  shell.innerHTML = html;
+  main.insertBefore(shell, main.firstChild);
+  root.classList.add("mf-has-origin-shell");
+  return shell;
+}
+
+function originShellReady() {
+  return document.documentElement.classList.contains("mf-origin-mobile");
+}
+
+/** All 18 elven shop commons — same order as dojo (defined later as DOJO_ROSTER_KEYS). */
+const ORIGIN_PRACTICE_KEYS = [
+  "barsik", "titan", "vortex",
+  "ryzhik", "grom", "gale",
+  "shadow", "bagheera", "venom",
+  "lynx", "leo", "squall",
+  "ignius", "frostia", "storm",
+  "ember", "murka", "aurelia",
+];
+const ORIGIN_PRACTICE_DUMMIES = [
+  { tid: "bot_practice_tank_a", name: "Дубовый", role: "Танк", hp: "100k" },
+  { tid: "bot_practice_fighter_a", name: "Берсерк", role: "Боец", hp: "50k" },
+  { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
+];
+
+/** Origin «Все котики» role chips — labels match roster role strip. */
+function oxTeamRoleFilters() {
+  return [
+    { id: "all", label: loc("Все", "All") },
+    { id: "tank", label: catRoleLabel("tank") },
+    { id: "fighter", label: catRoleLabel("fighter") },
+    { id: "assassin", label: catRoleLabel("assassin") },
+    { id: "ranger", label: catRoleLabel("ranger") },
+    { id: "mage", label: catRoleLabel("mage") },
+    { id: "support", label: catRoleLabel("support") },
+  ];
+}
+
+const ORIGIN_TEAM_V = "6";
+function ensureOriginTeamShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginTeam");
+  if (shell && (shell.dataset.teamV !== ORIGIN_TEAM_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewCollection")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewCollection",
+    "mfOriginTeam",
+    `
+    <div class="mf-ox-world">
+      <header class="mf-ox-banner mf-ox-banner--team">
+        <div class="mf-ox-banner__left">
+          <label class="mf-ox-team-name" for="mfOxTeamName">
+            <span class="mf-ox-team-name__lbl">${loc("Отряд", "Squad")}</span>
+            <input id="mfOxTeamName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${loc("Название команды", "Team name")}" />
+          </label>
+          <div id="mfOxTeamPresets" class="mf-ox-presets"></div>
+        </div>
+        <span id="mfOxTeamMeta">3 / 24</span>
+      </header>
+      <div class="mf-ox-team-split">
+        <div class="mf-ox-team-left">
+          <section class="mf-ox-panel">
+            <div class="mf-ox-panel__head"><span>${loc("Состав", "Lineup")}</span><span id="mfOxTeamFill">0 / 3</span></div>
+            <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
+            <div class="mf-ox-row mf-ox-row--team-actions">
+              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">${loc("Авто", "Auto")}</button>
+              <button type="button" class="mf-ox-btn" data-ox-team="apply">${loc("Сохранить", "Save")}</button>
+              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="${loc("Тыл ↔ Авангард", "Rear ↔ Front")}">${loc("Изменить порядок", "Reorder")}</button>
+            </div>
+          </section>
+        </div>
+        <div class="mf-ox-team-right">
+          <section class="mf-ox-panel" style="flex:1;min-height:0;overflow:hidden">
+            <div class="mf-ox-panel__head mf-ox-panel__head--roster">
+              <span>${loc("Все котики", "All cats")}</span>
+              <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="${loc("Фильтр по роли", "Role filter")}"></div>
+              <span id="mfOxTeamRosterCount">18</span>
+            </div>
+            <div id="mfOxTeamRoster" class="mf-ox-roster"></div>
+          </section>
+        </div>
+      </div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.teamV = ORIGIN_TEAM_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    const commitTeamName = (persist = false) => {
+      collectionEnsurePresets();
+      const pi = state.colPresetIndex || 0;
+      const inp = $("mfOxTeamName");
+      const raw = String(inp?.value || "").trim().slice(0, 24);
+      const name = raw || COL_SQUAD_NAMES[pi] || `Команда ${pi + 1}`;
+      if (state.profile?.presets?.[pi]) state.profile.presets[pi].name = name;
+      if (inp && raw !== name) inp.value = name;
+      const presets = $("mfOxTeamPresets");
+      if (presets) {
+        const p = state.profile?.presets?.[pi] || { name, catIds: [] };
+        const n = (p.catIds || []).filter(Boolean).length;
+        const chip = presets.querySelector(`[data-ox-preset="${pi}"]`);
+        if (chip) chip.textContent = `${name} · ${n}/3`;
+      }
+      if (persist) persistCollectionStub();
+    };
+    shell.addEventListener("input", (ev) => {
+      if (ev.target?.id === "mfOxTeamName") commitTeamName(false);
+    });
+    shell.addEventListener("change", (ev) => {
+      if (ev.target?.id === "mfOxTeamName") commitTeamName(true);
+    });
+    shell.addEventListener("keydown", (ev) => {
+      if (ev.target?.id === "mfOxTeamName" && ev.key === "Enter") {
+        ev.preventDefault();
+        commitTeamName(true);
+        ev.target.blur();
+      }
+    });
+    shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxTeamName") || ev.target.closest(".mf-ox-team-name")) return;
+      const act = ev.target.closest("[data-ox-team]")?.getAttribute("data-ox-team");
+      if (act === "autopick") {
+        const roster = collectionRosterCats();
+        collectionEnsurePresets();
+        const idx = state.colPresetIndex || 0;
+        // Prefer cats not already used in other squads when roster is large enough.
+        const used = new Set();
+        for (let p = 0; p < COL_SQUADS; p++) {
+          if (p === idx) continue;
+          for (const id of state.profile.presets[p]?.catIds || []) if (id) used.add(id);
+        }
+        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used);
+        collectionMarkAutopicked(idx);
+        persistCollectionStub();
+        syncOriginTeamShell();
+        toast(`Авто · ${state.profile.presets[idx]?.name || COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
+        return;
+      }
+      if (act === "apply") {
+        persistCollectionStub();
+        toast("Отряды сохранены");
+        return;
+      }
+      if (act === "reorder") {
+        const { slots } = collectionActiveSquadSlots();
+        // D-034 visual: [0]=тыл · [2]=авангард (танк) — swap ends.
+        const tmp = slots[0];
+        slots[0] = slots[2];
+        slots[2] = tmp;
+        persistCollectionStub();
+        syncOriginTeamShell();
+        toast("Тыл ↔ Авангард");
+        return;
+      }
+      const roleChip = ev.target.closest("[data-ox-team-role]");
+      if (roleChip) {
+        state.oxTeamRoleFilter = roleChip.getAttribute("data-ox-team-role") || "all";
+        syncOriginTeamShell();
+        return;
+      }
+      const preset = ev.target.closest("[data-ox-preset]");
+      if (preset) {
+        const pi = Number(preset.getAttribute("data-ox-preset"));
+        if (pi >= 0 && pi < COL_SQUADS) {
+          state.colPresetIndex = pi;
+          persistCollectionStub();
+        }
+        syncOriginTeamShell();
+        return;
+      }
+      const slot = ev.target.closest("[data-ox-slot]");
+      if (slot) {
+        const i = Number(slot.getAttribute("data-ox-slot"));
+        const pi = state.colPresetIndex || 0;
+        state.oxTeamFocusSlot = i;
+        const occupied = slot.getAttribute("data-ox-slot-cat");
+        if (occupied) {
+          collectionClearSlot(pi, i);
+          syncOriginTeamShell();
+          toast("Слот очищен");
+        }
+        return;
+      }
+      const catBtn = ev.target.closest("[data-ox-cat], [data-ox-tid]");
+      if (catBtn) {
+        let catId = catBtn.getAttribute("data-ox-cat");
+        const tid = catBtn.getAttribute("data-ox-tid");
+        // Soft-launch: locked elven-18 tap grants that shop hero, then adds to Состав.
+        if (!catId && tid) {
+          if (typeof grantShopHero === "function") grantShopHero(tid, { silent: true });
+          const owned =
+            (state.profile?.cats || []).find((c) => c.templateId === tid) ||
+            (state.profile?.cats || []).find((c) => deckShopTemplate(c.templateId) === tid);
+          catId = owned?.catId || "";
+        }
+        if (!catId) return;
+        const cat = collectionCatById(catId);
+        const name = catSheetName(cat || {});
+        const { pi } = collectionActiveSquadSlots();
+        const squadName =
+          state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || "отряд";
+        const result = collectionToggleCatInActive(catId);
+        if (result === "full") {
+          syncOriginTeamShell();
+          toast("Отряд полон · тапни слот слева, чтобы очистить");
+        } else if (result === "removed") {
+          syncOriginTeamShell();
+          toast(`${name} убран`);
+        } else if (result === "replaced") {
+          syncOriginTeamShell();
+          toast(`${name} ↔ ${squadName}`);
+        } else if (result === "added") {
+          syncOriginTeamShell();
+          toast(`${name} → ${squadName}`);
+        } else if (result === "missing") {
+          toast("Котик недоступен");
+        }
+      }
+    });
+  }
+  return shell;
+}
+
+/**
+ * MVP Beta test roster (D-077 / FULL-SPEC §1.1): all 18 shop commons are owned.
+ * Client grant only — not economy SoT; shop UI still shows «Куплено».
+ * QA login1–4 with qaStartTrio skip auto-grant — buy heroes in shop (D-087).
+ */
+function ensureOriginElvenRosterOwned() {
+  if (!state.profile) return;
+  if (state.profile.qaStartTrio) return;
+  if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
+  for (const tid of HERO_CHEST_POOL) {
+    // Exact shop_* only — starter_* twins must not block the 18 commons (D-077).
+    const have = state.profile.cats.some((c) => c.templateId === tid);
+    if (!have) grantShopHero(tid, { silent: true });
+  }
+}
+
+function syncOriginTeamShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginTeamShell();
+  if (!shell) return;
+  ensureOriginElvenRosterOwned();
+  collectionEnsurePresets();
+  const cats = collectionRosterCats();
+  const cap = state.collectionStub?.slotCap || 24;
+  const meta = $("mfOxTeamMeta");
+  if (meta) meta.textContent = `${cats.length} / ${cap}`;
+  const { pi, slots } = collectionActiveSquadSlots();
+  const nameIn = $("mfOxTeamName");
+  if (nameIn && document.activeElement !== nameIn) {
+    const p = state.profile?.presets?.[pi];
+    nameIn.value = p?.name || COL_SQUAD_NAMES[pi] || "";
+  }
+  const presets = $("mfOxTeamPresets");
+  if (presets) {
+    presets.innerHTML = Array.from({ length: COL_SQUADS }, (_, i) => {
+      const p = state.profile?.presets?.[i] || { name: COL_SQUAD_NAMES[i], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = pi === i;
+      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${p.name || COL_SQUAD_NAMES[i]} · ${n}/3</button>`;
+    }).join("");
+  }
+  const fill = $("mfOxTeamFill");
+  if (fill) fill.textContent = `${slots.filter(Boolean).length} / 3`;
+  const slotHost = $("mfOxTeamSlots");
+  if (slotHost) {
+    slotHost.innerHTML = [0, 1, 2]
+      .map((i) => {
+        const id = slots[i];
+        const cat = collectionCatById(id);
+        if (!cat) {
+          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
+        }
+        const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
+        // Cel cutouts (no navy studio plate) — same plates as live fight / Origin home.
+        const art =
+          catHeroBattleArt(tid) ||
+          catHeroBattleArt(cat.templateId) ||
+          catHeroThumb(tid) ||
+          catHeroArt(tid) ||
+          "";
+        const name = catSheetName(cat);
+        const m = starterMeta(tid || cat.templateId);
+        const role = catRoleLabel(cat.role || m.role);
+        const lane = COL_LANE_LABEL[i] || "";
+        return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="${loc("Убрать", "Remove")}">
+          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
+        </button>`;
+      })
+      .join("");
+  }
+  const roleFilter = state.oxTeamRoleFilter || "all";
+  const roleFilters = $("mfOxTeamRoleFilters");
+  if (roleFilters) {
+    roleFilters.innerHTML = oxTeamRoleFilters().map((it) => {
+      const on = it.id === roleFilter;
+      return `<button type="button" class="mf-ox-role-chip${on ? " is-on" : ""}" data-ox-team-role="${it.id}">${it.label}</button>`;
+    }).join("");
+  }
+  const roster = $("mfOxTeamRoster");
+  if (roster) {
+    const active = new Set(slots.filter(Boolean));
+    // Starters are combat twins of shop_* — index both so elven-18 grid unlocks owned cats.
+    const byTpl = new Map();
+    for (const c of cats) {
+      if (!c?.templateId) continue;
+      byTpl.set(c.templateId, c);
+      const shopTid = typeof deckShopTemplate === "function" ? deckShopTemplate(c.templateId) : c.templateId;
+      if (shopTid) byTpl.set(shopTid, c);
+    }
+    // D-087 QA trio: only owned cats. Else D-077 full elven-18 grid (unowned still tappable).
+    const ownedOnly = !!state.profile?.qaStartTrio;
+    const ownedTids = [];
+    if (ownedOnly) {
+      const seen = new Set();
+      for (const c of cats) {
+        const tid = deckShopTemplate(c.templateId) || c.templateId;
+        if (!tid || seen.has(tid)) continue;
+        seen.add(tid);
+        ownedTids.push(tid);
+      }
+    }
+    const pool = (ownedOnly ? ownedTids : HERO_CHEST_POOL).filter((tid) => {
+      if (roleFilter === "all") return true;
+      const c = byTpl.get(tid);
+      const role = c?.role || starterMeta(tid)?.role || "";
+      return role === roleFilter;
+    });
+    const countEl = $("mfOxTeamRosterCount");
+    if (countEl) countEl.textContent = String(pool.length);
+    roster.innerHTML = pool.map((tid) => {
+      const c = byTpl.get(tid);
+      const art = catHeroBattleArt(tid) || catHeroThumb(tid) || catHeroArt(tid) || "";
+      const name = (c && catSheetName(c)) || catNameByTid(tid);
+      const m = starterMeta(tid);
+      const role = catRoleLabel(c?.role || m.role);
+      if (!c) {
+        if (ownedOnly) return "";
+        // D-077 should have granted; tap still grants then adds to Состав.
+        return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="${loc("Добавить в состав", "Add to lineup")}">
+          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+          <em>${name}</em><small>${role}</small>
+        </button>`;
+      }
+      const on = active.has(c.catId);
+      return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-cat="${c.catId}">
+        ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+        <em>${name}</em><small>${role}</small>
+      </button>`;
+    }).join("");
+  }
+  // Cel10 elven-18 authored face-right — no applySpriteFacing wrap (collapses slot thumbs).
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+const ORIGIN_PRACTICE_V = "4";
+function ensureOriginPracticeShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginPractice");
+  if (shell && (shell.dataset.pracV !== ORIGIN_PRACTICE_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewPractice")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewPractice",
+    "mfOriginPractice",
+    `
+    <div class="mf-ox-world mf-ox-world--practice">
+      <section class="mf-ox-panel mf-ox-vs mf-ox-vs--row">
+        <div id="mfOxPracAllies" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
+        <div class="mf-ox-vs__mid"><b>VS</b><em>3v3</em></div>
+        <div id="mfOxPracFoes" class="mf-ox-vs__side mf-ox-vs__side--row"></div>
+      </section>
+      <section class="mf-ox-panel mf-ox-panel--roster">
+        <div id="mfOxPracRoster" class="mf-ox-roster" aria-label="${loc("Котики", "Cats")}"></div>
+      </section>
+      <div class="mf-ox-cta-row">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-prac="autopick">${loc("Автоподбор", "Auto-pick")}</button>
+        <span id="mfOxPracFill" class="mf-ox-prac-fill">0 / 3</span>
+        <button type="button" class="mf-ox-btn" id="mfOxPracStart">${loc("Начать бой", "Start fight")}</button>
+      </div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.pracV = ORIGIN_PRACTICE_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxPracStart")) {
+        state.battleMode = "practice";
+        ensurePracticeSquadState();
+        if (!Array.isArray(state.practiceSquad) || state.practiceSquad.length !== 3) {
+          toast(loc("Выберите 3 котиков", "Pick 3 cats"));
+          return;
+        }
+        showPracticeLoad(true);
+        return;
+      }
+      if (ev.target.closest('[data-ox-prac="autopick"]')) {
+        state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+        syncOriginPracticeShell();
+        toast("Автоподбор · Барсик · Рыжик · Мурка");
+        return;
+      }
+      const ally = ev.target.closest("#mfOxPracAllies [data-ox-prac-slot]");
+      if (ally) {
+        const tid = ally.getAttribute("data-ox-prac-slot");
+        if (tid) removePracticeHero(tid);
+        return;
+      }
+      const hero = ev.target.closest("[data-ox-prac-hero]");
+      if (hero) {
+        const key = hero.getAttribute("data-ox-prac-hero");
+        const h = practiceHeroByKey(key);
+        if (h && state.practiceSquad.includes(h.templateId)) removePracticeHero(h.templateId);
+        else addPracticeHero(key);
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginPracticeShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPracticeShell();
+  if (!shell) return;
+  ensurePracticeSquadState();
+  const squad = state.practiceSquad || [];
+  const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
+  const fill = $("mfOxPracFill");
+  if (fill) fill.textContent = `${heroes.length} / 3`;
+  const start = $("mfOxPracStart");
+  if (start) {
+    const ready = heroes.length === 3;
+    start.disabled = !ready;
+    start.classList.toggle("is-disabled", !ready);
+  }
+  const allies = $("mfOxPracAllies");
+  if (allies) {
+    allies.innerHTML = PRACTICE_VISUAL_LANES.map((laneIdx) => {
+      const h = heroes[laneIdx];
+      if (!h) {
+        return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
+      }
+      const art = catHeroBattleArt(h.templateId) || catHeroArt(h.templateId) || catHeroThumb(h.templateId) || "";
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em></button>`;
+    }).join("");
+  }
+  const foes = $("mfOxPracFoes");
+  if (foes) {
+    foes.innerHTML = ORIGIN_PRACTICE_DUMMIES.map((d) => {
+      const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
+    }).join("");
+  }
+  const roster = $("mfOxPracRoster");
+  if (roster) {
+    roster.innerHTML = ORIGIN_PRACTICE_KEYS.map((key) => {
+      const h = practiceHeroByKey(key);
+      if (!h) return "";
+      const on = squad.includes(h.templateId);
+      // Cel cutouts (no studio black plate) — same as Team / live fight.
+      const art =
+        catHeroBattleArt(h.templateId) || catHeroThumb(h.templateId) || catHeroArt(h.templateId) || "";
+      return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
+        ${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+      </button>`;
+    }).join("");
+  }
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+const ORIGIN_SHOP_V = "5";
+const ORIGIN_COIN_BAGS = [
+  {
+    id: "breed_token",
+    name: "Жетон скрещевания",
+    nameEn: "Breeding token",
+    detail: "1 попытка скрещивания",
+    detailEn: "1 breeding attempt",
+    amount: 1,
+    price: 50,
+    img: "/stitch-assets/kb-v3/items/item-4.webp?v=breed1",
+  },
+  {
+    id: "fish_pack_m",
+    name: "Большой мешок",
+    nameEn: "Large sack",
+    detail: "+2 000 рыбок",
+    detailEn: "+2,000 fish",
+    amount: 2000,
+    price: 180,
+    img: "/stitch-assets/shop-icons/coin-bag-l.webp?v=bag1",
+  },
+];
+/** Soft-launch battle potions (§5 shop consumables) — after coin bags. */
+const ORIGIN_POTION_OFFERS = [
+  {
+    id: "potion_heal_pack",
+    name: "Зелье жизни ×10",
+    nameEn: "Healing potion ×10",
+    detail: "Бой · +HP",
+    detailEn: "Battle · +HP",
+    matId: "potion_heal",
+    qty: 10,
+    price: 110,
+    img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
+  },
+  {
+    id: "potion_cleanse_pack",
+    name: "Отвар очищения ×10",
+    nameEn: "Cleansing draught ×10",
+    detail: "Бой · −1 дебафф",
+    detailEn: "Battle · −1 debuff",
+    matId: "potion_cleanse",
+    qty: 10,
+    price: 120,
+    img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
+  },
+  {
+    id: "potion_energy_pack",
+    name: "Эликсир энергии ×10",
+    nameEn: "Energy elixir ×10",
+    detail: "Бой · +1 AP",
+    detailEn: "Battle · +1 AP",
+    matId: "potion_energy",
+    qty: 10,
+    price: 150,
+    img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
+  },
+];
+
+function ensureOriginShopShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginShop");
+  if (shell && (shell.dataset.shopV !== ORIGIN_SHOP_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewShop")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewShop",
+    "mfOriginShop",
+    `
+    <div class="mf-ox-world">
+      <div id="mfOxShopList" class="mf-ox-shop-list"></div>
+    </div>`,
+  );
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const buy = ev.target.closest("[data-ox-shop-buy]");
+      if (!buy) return;
+      const id = buy.getAttribute("data-ox-shop-buy");
+      const price = Number(buy.getAttribute("data-ox-price") || 0);
+      if (id === "pass_buy") {
+        buyBattlePass().then(() => {
+          syncOriginShopShell();
+          syncOriginPassShell();
+        });
+        return;
+      }
+      purchaseShopSku(id, price);
+      syncOriginShopShell();
+      syncOriginTopbar();
+      if (typeof syncOriginTeamShell === "function") syncOriginTeamShell();
+      if (typeof renderHome === "function") renderHome();
+    });
+  }
+  if (shell) {
+    shell.dataset.shopV = ORIGIN_SHOP_V;
+    shell.dataset.locale = state.locale;
+  }
+  return shell;
+}
+
+function syncOriginShopShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginShopShell();
+  if (!shell) return;
+  const list = $("mfOxShopList");
+  if (!list) return;
+  const rows = [];
+  const passOwned = !!state.passOwned || passActive();
+  rows.push(`
+    <article class="mf-ox-offer">
+      <div class="mf-ox-offer__ico">🏅</div>
+      <div class="mf-ox-offer__body">
+        <strong>${loc("Боевой пасс", "Battle pass")}</strong>
+        <span>${loc("Энергия 10/день · ×2 XP · финал: кот", "Energy 10/day · ×2 XP · finale: cat")}</span>
+      </div>
+      ${
+        passOwned
+          ? `<span class="mf-ox-owned">${loc("Активен", "Active")}</span>`
+          : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="pass_buy" data-ox-price="0">${loc("Купить", "Buy")}</button>`
+      }
+    </article>`);
+  for (const bag of ORIGIN_COIN_BAGS) {
+    rows.push(`
+      <article class="mf-ox-offer mf-ox-offer--coins">
+        <div class="mf-ox-offer__ico"><img alt="" src="${bag.img}" decoding="async"/></div>
+        <div class="mf-ox-offer__body">
+          <strong>${loc(bag.name, bag.nameEn)}</strong>
+          <span>${loc(bag.detail, bag.detailEn)} · ${bag.price} ${loc("рыбки", "fish")}</span>
+        </div>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">${loc("Купить", "Buy")}</button>
+      </article>`);
+  }
+  for (const pot of ORIGIN_POTION_OFFERS) {
+    rows.push(`
+      <article class="mf-ox-offer mf-ox-offer--coins">
+        <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
+        <div class="mf-ox-offer__body">
+          <strong>${loc(pot.name, pot.nameEn)}</strong>
+          <span>${loc(pot.detail, pot.detailEn)} · ${pot.price} ${loc("рыбки", "fish")}</span>
+        </div>
+        <button type="button" class="mf-ox-btn" data-ox-shop-buy="${pot.id}" data-ox-price="${pot.price}">${loc("Купить", "Buy")}</button>
+      </article>`);
+  }
+  for (const tid of HERO_CHEST_POOL) {
+    const meta = starterMeta(tid) || {};
+    const role = meta.role || "";
+    const name = catNameByTid(tid);
+    const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+    const price = SHOP_HERO_PRICE[role] || 90;
+    const owned = (state.profile?.cats || []).some((c) => c.templateId === tid);
+    rows.push(`
+      <article class="mf-ox-offer">
+        <div class="mf-ox-offer__ico">${art ? `<img alt="" src="${art}"/>` : "🐾"}</div>
+        <div class="mf-ox-offer__body">
+          <strong>${name}</strong>
+          <span>${catElementLabel(meta.element)} · ${catRoleLabel(role)} · ${price} ${loc("рыбки", "fish")}</span>
+        </div>
+        ${
+          owned
+            ? `<span class="mf-ox-owned">${loc("Куплено", "Owned")}</span>`
+            : `<button type="button" class="mf-ox-btn" data-ox-shop-buy="${tid}" data-ox-price="${price}">${loc("Купить", "Buy")}</button>`
+        }
+      </article>`);
+  }
+  list.innerHTML = rows.join("");
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
+const ORIGIN_BREED_V = "8";
+const BREED_TOKEN_COST = 1;
+function breedSoonTip() {
+  return loc("Скоро будет доступно", "Coming soon");
+}
+
+/** Soft-launch: seed tokens/roster quietly; parents stay empty until live breed unlocks. */
+function breedEnsureSlDemoRanks() {
+  ensureOriginElvenRosterOwned();
+  if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
+}
+
+function oxBreedParentInfoHtml(cat) {
+  if (!cat) {
+    return `<ul class="mf-ox-breed__stats">
+      <li>${loc("Ранг", "Rank")} —</li><li>${loc("Генотип", "Genotype")}</li><li>${loc("Стихия", "Element")}</li>
+      <li>${loc("АТК", "ATK")} —</li><li>${loc("ЗЩ", "DEF")} —</li><li>${loc("ЖИЗ", "HP")} —</li><li>${loc("СК", "SPD")} —</li>
+    </ul>`;
+  }
+  const prog = getCatProg(cat);
+  const gene = catGeneInfo(cat);
+  const st = statsForCat(cat) || baseStatsForCat(cat);
+  const el = catElementLabel(catElementOf(cat));
+  return `<ul class="mf-ox-breed__stats">
+    <li>${loc("Ранг", "Rank")} ${prog.rank}</li>
+    <li>${loc("Гены", "Genes")} ${gene.quality}%</li>
+    <li>${el}</li>
+    <li>${loc("АТК", "ATK")} ${formatSheetNum(st.atk)}</li>
+    <li>${loc("ЗЩ", "DEF")} ${formatSheetNum(st.def)}</li>
+    <li>${loc("ЖИЗ", "HP")} ${formatSheetNum(st.hp)}</li>
+    <li>${loc("СК", "SPD")} ${formatSheetNum(st.spd)}</li>
+  </ul>`;
+}
+
+function ensureOriginBreedingShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginBreed");
+  if (shell && (shell.dataset.breedV !== ORIGIN_BREED_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewBreeding")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewBreeding",
+    "mfOriginBreed",
+    `
+    <div class="mf-ox-world mf-ox-world--breed">
+      <header class="mf-ox-breed__head">
+        <div class="mf-ox-breed__titles">
+          <strong>${loc("Скрещевание", "Breeding")}</strong>
+          <span>${loc("2 родителя · ранг 8+ · 1 жетон", "2 parents · rank 8+ · 1 token")}</span>
+        </div>
+      </header>
+      <div class="mf-ox-breed__stage">
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
+          <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
+          <strong id="mfOxBreedFatherName">${loc("выберите котика", "pick a cat")}</strong>
+        </button>
+        <aside class="mf-ox-breed__mid" aria-label="${loc("О скрещивании", "About breeding")}">
+          <div class="mf-ox-breed__banner">
+            <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
+            <strong>${loc("Из обычных — в мификов", "From common to mythic")}</strong>
+            <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding merges parent skill cards: the offspring keeps the strongest cards and gains extra power.")}</p>
+            <p class="mf-ox-breed__banner-sub">${loc(`Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт`, `Two parents + ×${BREED_TOKEN_COST} token · small mythic chance · N=6 cards`)}</p>
+          </div>
+          <div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
+            <img alt="" src="/stitch-assets/kb-v3/items/item-4.webp?v=breed1" decoding="async"/>
+            <em id="mfOxBreedTokenQty">0</em>
+          </div>
+        </aside>
+        <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="${loc("Выберите котика", "Pick a cat")}">
+          <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
+          <strong id="mfOxBreedMotherName">${loc("выберите котика", "pick a cat")}</strong>
+        </button>
+      </div>
+      <div class="mf-ox-breed__meta" aria-label="${loc("Статы родителей", "Parent stats")}">
+        <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
+        <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
+      </div>
+      <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled>${loc("Начать скрещевание", "Start breeding")}</button>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.breedV = ORIGIN_BREED_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const pick = ev.target.closest("[data-ox-breed-pick]");
+      if (pick) {
+        ev.preventDefault();
+        toast(breedSoonTip());
+        return;
+      }
+      const start = ev.target.closest('[data-ox-breed="start"]');
+      if (start) {
+        ev.preventDefault();
+        toast(breedSoonTip());
+      }
+    });
+  }
+  return shell;
+}
+
+function syncOriginBreedingShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginBreedingShell();
+  if (!shell) return;
+  bindNursery();
+  breedEnsureSlDemoRanks();
+  // D-086: keep pads empty — clear any leftover demo parents.
+  state.breedFatherId = null;
+  state.breedMotherId = null;
+  const fillEmpty = (side) => {
+    const art = $(side === "father" ? "mfOxBreedFatherArt" : "mfOxBreedMotherArt");
+    const plus = $(side === "father" ? "mfOxBreedFatherPlus" : "mfOxBreedMotherPlus");
+    const name = $(side === "father" ? "mfOxBreedFatherName" : "mfOxBreedMotherName");
+    const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
+    if (art) {
+      art.hidden = true;
+      art.removeAttribute("src");
+    }
+    if (plus) plus.hidden = false;
+    if (name) name.textContent = loc("выберите котика", "pick a cat");
+    if (info) info.innerHTML = oxBreedParentInfoHtml(null);
+  };
+  fillEmpty("father");
+  fillEmpty("mother");
+  const startBtn = shell.querySelector('[data-ox-breed="start"]');
+  if (startBtn) startBtn.disabled = true;
+  const qtyEl = $("mfOxBreedTokenQty");
+  if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
+  hideGateTip();
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+const ORIGIN_PASS_V = "8";
+function syncOriginPassScrollArrows() {
+  const track = $("mfOxPassTrack");
+  const left = $("mfOxPassScrollLeft");
+  const right = $("mfOxPassScrollRight") || $("mfOxPassScroll");
+  if (!track) return;
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  const x = track.scrollLeft;
+  // Snap/spacers can leave a few px residual; treat near-edges as edges.
+  const eps = 12;
+  if (left) left.hidden = x <= eps;
+  if (right) right.hidden = max - x <= eps || max <= eps;
+}
+
+function ensureOriginPassShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginPass");
+  if (shell && (shell.dataset.passV !== ORIGIN_PASS_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewPass")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewPass",
+    "mfOriginPass",
+    `
+    <div class="mf-ox-world mf-ox-world--pass">
+      <section class="mf-ox-pass-xpbar" aria-label="${loc("Уровень пасса", "Pass level")}">
+        <strong id="mfOxPassLvl">${loc("Ур. 1", "Lv. 1")}</strong>
+        <div class="mf-ox-xp"><i id="mfOxPassXpBar"></i></div>
+        <em id="mfOxPassXpLabel">0 XP</em>
+        <span id="mfOxPassElite">${loc("Элита выкл", "Elite off")}</span>
+        <span id="mfOxPassSeason" class="mf-ox-pass-xpbar__season">1 / ${ORIGIN_PASS_DAYS}</span>
+      </section>
+      <section class="mf-ox-panel mf-ox-panel--grow mf-ox-panel--pass-track">
+        <div class="mf-ox-panel__head">
+          <span>${loc("Награды", "Rewards")}</span>
+          <span class="mf-ox-pass-rails"><i>${loc("бесплатно", "free")}</i><i>${loc("с пассом", "with pass")}</i></span>
+          <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ${loc("ур.", "lvl")}</span>
+        </div>
+        <div class="mf-ox-pass-track-wrap">
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--left" id="mfOxPassScrollLeft" aria-label="${loc("Назад", "Back")}" hidden>
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <div id="mfOxPassTrack" class="mf-ox-pass-track" role="region" aria-label="${loc("Трек боевого пропуска", "Battle pass track")}"></div>
+          <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--right" id="mfOxPassScrollRight" aria-label="${loc("Дальше", "Next")}">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
+      </section>
+      <div class="mf-ox-pass-claimbar">
+        <button type="button" class="mf-ox-btn mf-ox-btn--wide" id="mfOxPassBuy">${loc("Активировать пасс", "Activate pass")}</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber mf-ox-btn--wide" id="mfOxPassClaimAll">${loc("Забрать награды", "Claim rewards")}</button>
+      </div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.passV = ORIGIN_PASS_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      if (ev.target.closest("#mfOxPassBuy")) {
+        buyBattlePass().then(() => syncOriginPassShell());
+        return;
+      }
+      if (ev.target.closest("#mfOxPassClaimAll")) {
+        if (typeof passClaimAllAvailable === "function") passClaimAllAvailable();
+        syncOriginPassShell();
+        return;
+      }
+      const track = $("mfOxPassTrack");
+      const step = () => Math.max(220, (track?.clientWidth || 0) * 0.7);
+      if (ev.target.closest("#mfOxPassScrollRight") || ev.target.closest("#mfOxPassScroll")) {
+        track?.scrollBy({ left: step(), behavior: "smooth" });
+        return;
+      }
+      if (ev.target.closest("#mfOxPassScrollLeft")) {
+        track?.scrollBy({ left: -step(), behavior: "smooth" });
+        return;
+      }
+      const claim = ev.target.closest("[data-ox-pass-claim]");
+      if (claim) {
+        const kind = claim.getAttribute("data-ox-pass-claim");
+        const day = Number(claim.getAttribute("data-ox-pass-day"));
+        if (kind && day) {
+          passClaimReward(kind, day);
+          syncOriginPassShell();
+        }
+      }
+    });
+    const track = () => $("mfOxPassTrack");
+    const bindScroll = () => {
+      const el = track();
+      if (!el || el.dataset.arrowBound === "1") return;
+      el.dataset.arrowBound = "1";
+      el.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+    };
+    bindScroll();
+  }
+  return shell;
+}
+
+function originPassCellHtml(track, day, reward, { current, locked, claimed, canClaim, needsElite }) {
+  const r = reward || {};
+  const elite = track === "elite";
+  const gated = !!needsElite;
+  const status = claimed
+    ? `<span class="mf-ox-owned">✓</span>`
+    : canClaim && !gated
+      ? ``
+      : `<span class="mf-ox-lock">${gated ? "★" : "🔒"}</span>`;
+  return `<div class="mf-ox-pass-cell${elite ? " is-elite" : ""}${current ? " is-on" : ""}${locked || gated ? " is-locked" : ""}" data-ox-pass-day="${day}" data-ox-pass-track="${track}">
+    <div class="mf-ox-pass-cell__art">${r.img ? `<img alt="" src="${r.img}" decoding="async"/>` : `<span class="mf-ox-pass-cell__ico">🎁</span>`}</div>
+    <div class="mf-ox-pass-cell__meta"><em>${loc(r.name, r.nameEn) || loc("Награда", "Reward")}</em>${status}</div>
+  </div>`;
+}
+
+/** Origin «Бои» hub — live page + Soon page (dungeon/raid/guild) (D-070). */
+const ORIGIN_BATTLES_V = "12";
+function originBattlesPages() {
+  return [
+    [
+      {
+        id: "practice",
+        title: loc("Практика", "Practice"),
+        body: loc("3 манекена · без энергии", "3 dummies · no energy"),
+        art: "/stitch-assets/mode-banners/practice.webp?v=cel24",
+      },
+      {
+        id: "pve",
+        title: loc("Мифмир", "Mythmir"),
+        body: loc("Поход 3×3 · узлы Мифмира", "3×3 campaign · Mythmir nodes"),
+        art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+      },
+      {
+        id: "pvp",
+        title: loc("Арена", "Arena"),
+        body: loc("Бой 3×3 · рейтинг / без рейтинга", "3×3 fight · ranked / casual"),
+        art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+      },
+    ],
+    [
+      {
+        id: "dungeon",
+        title: loc("Данжи", "Dungeons"),
+        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        art: "/stitch-assets/mode-banners/dungeon.webp?v=cel2",
+        soon: true,
+      },
+      {
+        id: "raid",
+        title: loc("Рейды", "Raids"),
+        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        art: "/stitch-assets/mode-banners/raid.webp?v=cel2",
+        soon: true,
+      },
+      {
+        id: "guild",
+        title: loc("Война гильдий", "Guild war"),
+        body: loc("Клан vs клан · осада", "Clan vs clan · siege"),
+        art: "/stitch-assets/mode-banners/guild.webp?v=cel2",
+        soon: true,
+      },
+    ],
+  ];
+}
+
+function ensureOriginBattlesShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginBattles");
+  if (shell && (shell.dataset.battlesV !== ORIGIN_BATTLES_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewBattleHub")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewBattleHub",
+    "mfOriginBattles",
+    `
+    <div class="mf-ox-world mf-ox-battles">
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" id="mfOxBattlesPrev" data-ox-battles-page="-1" aria-label="${loc("Рабочие режимы", "Live modes")}" hidden>
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <div class="mf-ox-modes" id="mfOxModes"></div>
+      <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--next" id="mfOxBattlesNext" data-ox-battles-page="1" aria-label="${loc("Скоро", "Soon")}">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.battlesV = ORIGIN_BATTLES_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const pageBtn = ev.target.closest("[data-ox-battles-page]");
+      if (pageBtn) {
+        const delta = Number(pageBtn.getAttribute("data-ox-battles-page")) || 0;
+        const pages = originBattlesPages();
+        const max = pages.length - 1;
+        state.oxBattlesPage = Math.max(0, Math.min(max, (state.oxBattlesPage || 0) + delta));
+        syncOriginBattlesShell();
+        return;
+      }
+      const modeBtn = ev.target.closest("[data-ox-mode]");
+      if (!modeBtn || modeBtn.classList.contains("is-soon")) {
+        if (modeBtn?.classList.contains("is-soon")) toast(loc("Скоро", "Soon"));
+        return;
+      }
+      const mode = modeBtn.getAttribute("data-ox-mode");
+      if (mode === "practice") navigate("practice", { primary: "combat" });
+      else if (mode === "pve") navigate("pve", { primary: "combat" });
+      else if (mode === "pvp") navigate("pvp", { primary: "combat" });
+    });
+  }
+  return shell;
+}
+
+function syncOriginBattlesShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginBattlesShell();
+  if (!shell) return;
+  const pages = originBattlesPages();
+  const page = Math.max(0, Math.min(pages.length - 1, state.oxBattlesPage || 0));
+  state.oxBattlesPage = page;
+  const modes = $("mfOxModes");
+  if (modes) {
+    modes.innerHTML = (pages[page] || [])
+      .map((m) => {
+        const soon = m.soon ? " is-soon" : "";
+        const soonMark = m.soon ? `<span class="mf-ox-mode__soon">${loc("Скоро", "Soon")}</span>` : "";
+        return `<button type="button" class="mf-ox-mode${soon}" data-ox-mode="${m.id}"${m.soon ? ' aria-disabled="true"' : ""}>
+          <span class="mf-ox-mode__art-wrap">
+            <img class="mf-ox-mode__art" alt="" src="${m.art}" decoding="async"/>
+            ${soonMark}
+          </span>
+          <strong>${m.title}</strong>
+          <em>${m.body}</em>
+        </button>`;
+      })
+      .join("");
+  }
+  const prev = $("mfOxBattlesPrev");
+  const next = $("mfOxBattlesNext");
+  if (prev) prev.hidden = page <= 0;
+  if (next) next.hidden = page >= pages.length - 1;
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Main hub via «Хранитель» — news row + portal row (D-073). */
+const ORIGIN_HUB_V = "12";
+function originHubTiles() {
+  return [
+    {
+      id: "news_dungeons",
+      title: loc("Данжи и Рейды", "Dungeons & Raids"),
+      body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+      art: "/stitch-assets/mode-banners/hub-update.webp?v=cel2",
+      news: true,
+    },
+    {
+      id: "news_guild",
+      title: loc("Война гильдий", "Guild war"),
+      body: loc("Новые PvP · клан против клана", "New PvP · clan vs clan"),
+      art: "/stitch-assets/mode-banners/hub-season.webp?v=cel2",
+      news: true,
+    },
+    {
+      id: "news_autobattle",
+      title: loc("Автобой", "Auto-battle"),
+      body: loc("Бонус за боевой пасс", "Battle pass bonus"),
+      art: "/stitch-assets/mode-banners/hub-content.webp?v=cel3",
+      news: true,
+    },
+    {
+      id: "pass",
+      title: loc("Боевой пасс", "Battle pass"),
+      body: loc("Магазин · купить elite", "Shop · buy elite"),
+      art: "/stitch-assets/mode-banners/pass.webp?v=cel8",
+    },
+    {
+      id: "pve",
+      title: loc("Mythmir PvE", "Mythmir PvE"),
+      body: loc("Поход 3v3 · узлы Мифмира", "3v3 campaign · Mythmir nodes"),
+      art: "/stitch-assets/mode-banners/pve.webp?v=cel23",
+    },
+    {
+      id: "pvp",
+      title: loc("PvP Арена", "PvP Arena"),
+      body: loc("Ranked · unranked · дружеский", "Ranked · unranked · friendly"),
+      art: "/stitch-assets/mode-banners/pvp.webp?v=cel29",
+    },
+  ];
+}
+
+function ensureOriginHubShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginHub");
+  if (shell && (shell.dataset.hubV !== ORIGIN_HUB_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewNews")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewNews",
+    "mfOriginHub",
+    `
+    <div class="mf-ox-world mf-ox-hub">
+      <header class="mf-ox-banner"><strong>${loc("Главный хаб", "Main hub")}</strong><span>${loc("Новости · порталы", "News · portals")}</span></header>
+      <div class="mf-ox-hub-portals" id="mfOxHubTiles"></div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.hubV = ORIGIN_HUB_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-ox-hub]");
+      if (!btn) return;
+      if (btn.classList.contains("is-news") || btn.getAttribute("data-ox-hub-news") === "1") {
+        toast(loc("Новости · скоро", "News · soon"));
+        return;
+      }
+      const go = btn.getAttribute("data-ox-hub");
+      if (go === "pve") navigate("pve", { primary: "combat" });
+      else if (go === "pvp") navigate("pvp", { primary: "combat" });
+      else if (go === "pass") navigate("pass", { primary: "pass" });
+      else if (go === "battles") navigate("battle_hub", { primary: "combat" });
+      else if (go === "home") navigate("home", { primary: "character" });
+    });
+  }
+  return shell;
+}
+
+function syncOriginHubShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginHubShell();
+  if (!shell) return;
+  const tiles = $("mfOxHubTiles");
+  if (tiles) {
+    tiles.innerHTML = originHubTiles().map((t) => {
+      const news = !!t.news;
+      return `<button type="button" class="mf-ox-mode${news ? " is-news" : ""}" data-ox-hub="${t.id}"${news ? ' data-ox-hub-news="1" aria-disabled="true"' : ""}>
+        <span class="mf-ox-mode__art-wrap">
+          <img class="mf-ox-mode__art" alt="" src="${t.art}" decoding="async"/>
+          ${news ? `<span class="mf-ox-mode__news">NEWS</span>` : ""}
+        </span>
+        <strong>${t.title}</strong>
+        <em>${t.body}</em>
+      </button>`;
+    }).join("");
+  }
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
+const ORIGIN_PVE_V = "5";
+const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
+
+function ensureOriginPveShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginPve");
+  if (shell && (shell.dataset.pveV !== ORIGIN_PVE_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewYard")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewYard",
+    "mfOriginPve",
+    `
+    <div class="mf-ox-world mf-ox-world--pve">
+      <div class="mf-ox-chapters-row">
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePagePrev" data-ox-pve-page="-1" aria-label="${loc("Главы 1–5", "Chapters 1–5")}" hidden>
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <div id="mfOxPveChapters" class="mf-ox-chapters"></div>
+        <button type="button" class="mf-ox-chapter-arrow" id="mfOxPvePageNext" data-ox-pve-page="1" aria-label="${loc("Главы 6–10", "Chapters 6–10")}">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+      <section class="mf-ox-panel mf-ox-panel--grow">
+        <div class="mf-ox-panel__head"><span>${loc("Узлы главы", "Chapter nodes")}</span><span id="mfOxPveChapterLabel">1</span></div>
+        <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
+      </section>
+      <div class="mf-ox-cta-row mf-ox-cta-row--pve">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPveSquad">${loc("Выбор отряда", "Pick squad")}</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPveStart">${loc("В бой", "To battle")}</button>
+      </div>
+      <div id="mfOxPveSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.pveV = ORIGIN_PVE_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const pageBtn = ev.target.closest("[data-ox-pve-page]");
+      if (pageBtn) {
+        const delta = Number(pageBtn.getAttribute("data-ox-pve-page")) || 0;
+        const page = Math.max(0, Math.min(1, (Number(state.pveChapterPage) || 0) + delta));
+        state.pveChapterPage = page;
+        // Jump to first chapter of the page when paging.
+        state.pveChapter = page === 0 ? 1 : 6;
+        syncOriginPveShell();
+        return;
+      }
+      const ch = ev.target.closest("[data-ox-pve-ch]");
+      if (ch) {
+        state.pveChapter = Number(ch.getAttribute("data-ox-pve-ch")) || 1;
+        state.pveChapterPage = state.pveChapter >= 6 ? 1 : 0;
+        syncOriginPveShell();
+        return;
+      }
+      const node = ev.target.closest("[data-ox-pve-node]");
+      if (node) {
+        if (node.classList.contains("is-soon")) {
+          toast("Скоро · главы 6–10");
+          return;
+        }
+        state.selectedStageId = node.getAttribute("data-ox-pve-node") || state.selectedStageId;
+        syncOriginPveShell();
+        return;
+      }
+      if (ev.target.closest("#mfOxPveSquad")) {
+        const sheet = $("mfOxPveSquadSheet");
+        if (sheet) {
+          const open = sheet.classList.toggle("hidden") === false;
+          if (open) fillOriginPveSquadSheet();
+        }
+        return;
+      }
+      const pick = ev.target.closest("[data-ox-pve-squad]");
+      if (pick) {
+        const pi = Number(pick.getAttribute("data-ox-pve-squad"));
+        if (pi >= 0 && pi < COL_SQUADS) {
+          state.colPresetIndex = pi;
+          collectionEnsurePresets();
+          toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
+        }
+        $("mfOxPveSquadSheet")?.classList.add("hidden");
+        syncOriginPveShell();
+        return;
+      }
+      if (ev.target.closest("#mfOxPveStart")) {
+        const chNow = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
+        if (chNow >= 6) {
+          toast(loc("Скоро · главы 6–10", "Soon · chapters 6–10"));
+          return;
+        }
+        state.battleMode = "pve";
+        if (state.selectedStageId) syncPveFromStageId(state.selectedStageId);
+        openPveLoad();
+      }
+    });
+  }
+  return shell;
+}
+
+function fillOriginPveSquadSheet() {
+  const sheet = $("mfOxPveSquadSheet");
+  if (!sheet) return;
+  collectionEnsurePresets();
+  const active = state.colPresetIndex || 0;
+  sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
+    <div class="mf-ox-panel__head"><span>${loc("Выбор отряда", "Pick squad")}</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">${loc("Закрыть", "Close")}</button></div>
+    <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = active === pi;
+      return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pve-squad="${pi}">
+        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+      </button>`;
+    }).join("")}</div>
+  </div>`;
+  sheet.querySelector("[data-ox-pve-squad-close]")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    sheet.classList.add("hidden");
+  });
+}
+
+function syncOriginPveShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPveShell();
+  if (!shell) return;
+  const ch = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
+  state.pveChapter = ch;
+  // Page follows selected chapter; pager buttons set both page + chapter.
+  const pageNow = ch >= 6 ? 1 : 0;
+  state.pveChapterPage = pageNow;
+  const chapterNums = pageNow === 0 ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+  const prev = $("mfOxPvePagePrev");
+  const next = $("mfOxPvePageNext");
+  if (prev) prev.hidden = pageNow === 0;
+  if (next) next.hidden = pageNow === 1;
+  const chapters = $("mfOxPveChapters");
+  if (chapters) {
+    chapters.innerHTML = chapterNums
+      .map((n) => {
+        const soon = n >= 6;
+        const full = soon ? loc("Скоро", "Soon") : pveChapterTitle(n);
+        const parts = String(full).trim().split(/\s+/).filter(Boolean);
+        const line1 = (parts.length <= 1 ? full : parts.slice(0, -1).join(" ")).toUpperCase();
+        const line2 = parts.length <= 1 ? "" : parts[parts.length - 1].toUpperCase();
+        const titleHtml = line2
+          ? `<em>${line1}</em><em>${line2}</em>`
+          : `<em>${line1}</em>`;
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
+          <span class="mf-ox-chapter__num"><strong>${n}</strong><small>${loc("глава", "ch.")}</small></span>
+          <span class="mf-ox-chapter__title">${titleHtml}</span>
+        </button>`;
+      })
+      .join("");
+  }
+  const label = $("mfOxPveChapterLabel");
+  if (label) {
+    const chWord = loc("Глава", "Chapter");
+    label.textContent =
+      ch >= 6
+        ? `${chWord} ${ch} · ${loc("Скоро", "Soon")}`
+        : `${chWord} ${ch} · ${pveChapterTitle(ch)}`;
+  }
+  const nodes = $("mfOxPveNodes");
+  const soon = ch >= 6;
+  const stages = soon
+    ? [
+        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+      ]
+    : [
+        { id: `mythmir_${ch}_f1`, name: loc("Солдаты I", "Soldiers I"), tip: loc("1 энергия", "1 energy") },
+        { id: `mythmir_${ch}_f2`, name: loc("Солдаты II", "Soldiers II"), tip: loc("1 энергия", "1 energy") },
+        {
+          id: `mythmir_${ch}_f3`,
+          name: loc("Питбосс", "Pitboss"),
+          tip: loc("1 энергия · босс", "1 energy · boss"),
+        },
+      ];
+  if (!soon) {
+    if (!state.selectedStageId || !String(state.selectedStageId).startsWith(`mythmir_${ch}_`)) {
+      state.selectedStageId = stages[0].id;
+    }
+  }
+  if (nodes) {
+    const stageKey = ["entrance", "tunnel", "boss"];
+    const data = soon ? null : pveChapterData(ch);
+    nodes.innerHTML = stages
+      .map((s, i) => {
+        const on = !soon && state.selectedStageId === s.id;
+        const sk = stageKey[i] || "entrance";
+        const bg = soon
+          ? PVE_SOON_NODE_BG
+          : data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
+        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 && !soon ? " is-boss" : ""}${soon ? " is-soon" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
+          <span class="mf-ox-node__badge">${i + 1}</span>
+          <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
+        </button>`;
+      })
+      .join("");
+  }
+  const squadBtn = $("mfOxPveSquad");
+  if (squadBtn) {
+    collectionEnsurePresets();
+    const pi = state.colPresetIndex || 0;
+    const p = state.profile?.presets?.[pi];
+    const n = (p?.catIds || []).filter(Boolean).length;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
+  }
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+/** Origin PvP arena lobby (D-072). */
+const ORIGIN_PVP_V = "6";
+function ensureOriginPvpShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOriginPvp");
+  if (shell && (shell.dataset.pvpV !== ORIGIN_PVP_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewPvp")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewPvp",
+    "mfOriginPvp",
+    `
+    <div class="mf-ox-world mf-ox-world--pvp">
+      <div class="mf-ox-pvp-hero" aria-hidden="true">
+        <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/pvp.webp?v=cel29" decoding="async"/>
+        <div class="mf-ox-pvp-hero__shade"></div>
+        <div class="mf-ox-pvp-hero__copy"><strong>${loc("PvP Арена", "PvP Arena")}</strong><em>${loc("3v3 · кросс-плей", "3v3 · cross-play")}</em></div>
+      </div>
+      <div id="mfOxPvpModes" class="mf-ox-arena-modes mf-ox-arena-modes--full">
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="ranked">Ranked <em>(MMR)</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="unranked">Unranked <em>(${loc("без рейтинга", "no rating")})</em></button>
+        <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-pvp-mode="friendly">${loc("Дружеский", "Friendly")} <em>(${loc("код комнаты", "room code")})</em></button>
+      </div>
+      <section class="mf-ox-panel mf-ox-panel--pvp-squad">
+        <div class="mf-ox-pvp-split">
+          <div class="mf-ox-pvp-split__team">
+            <div class="mf-ox-panel__head"><span>${loc("Отряд", "Squad")}</span><span id="mfOxPvpFill">0 / 3</span></div>
+            <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
+          </div>
+          <div class="mf-ox-pvp-split__search">
+            <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
+            <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
+            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room hidden">
+              <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" id="mfOxPvpSquad">${loc("Выбор отряда", "Pick squad")}</button>
+        <button type="button" class="mf-ox-btn" id="mfOxPvpSearch">${loc("Искать бой", "Find match")}</button>
+      </div>
+      <div id="mfOxPvpSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.pvpV = ORIGIN_PVP_V;
+    shell.dataset.locale = state.locale;
+  }
+  if (shell && shell.dataset.bound !== "1") {
+    shell.dataset.bound = "1";
+    shell.addEventListener("click", (ev) => {
+      const mode = ev.target.closest("[data-ox-pvp-mode]")?.getAttribute("data-ox-pvp-mode");
+      if (mode) {
+        state.pvpArenaMode = mode;
+        syncOriginPvpShell();
+        return;
+      }
+      if (ev.target.closest("#mfOxPvpSquad")) {
+        const sheet = $("mfOxPvpSquadSheet");
+        if (sheet) {
+          const open = sheet.classList.toggle("hidden") === false;
+          if (open) fillOriginPvpSquadSheet();
+        }
+        return;
+      }
+      const pick = ev.target.closest("[data-ox-pvp-squad]");
+      if (pick) {
+        const pi = Number(pick.getAttribute("data-ox-pvp-squad"));
+        if (applyPvpArenaSquad(pi)) {
+          state.colPresetIndex = pi;
+          toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
+        }
+        $("mfOxPvpSquadSheet")?.classList.add("hidden");
+        syncOriginPvpShell();
+        return;
+      }
+      if (ev.target.closest("[data-ox-pvp-squad-close]")) {
+        $("mfOxPvpSquadSheet")?.classList.add("hidden");
+        return;
+      }
+      if (ev.target.closest("#mfOxPvpSearch")) {
+        if (state.pvpSearching) {
+          if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
+          else state.pvpSearching = false;
+          syncOriginPvpShell();
+          toast(loc("Поиск отменён", "Search cancelled"));
+          return;
+        }
+        const btn = document.querySelector("#viewPvp #btnArenaSearch, #btnArenaSearch");
+        if (btn) btn.click();
+        else if (typeof startPvpSearch === "function") startPvpSearch();
+        else toast("Поиск PvP…");
+        window.setTimeout(() => syncOriginPvpShell(), 120);
+        return;
+      }
+      if (ev.target.closest("[data-ox-pvp-room-join]")) {
+        const input = $("mfOxPvpRoomCode");
+        const code = String(input?.value || "").trim();
+        if (!code) {
+          toast("Введите код комнаты");
+          return;
+        }
+        toast(`Комната ${code} · stub`);
+      }
+    });
+  }
+  return shell;
+}
+
+function fillOriginPvpSquadSheet() {
+  const sheet = $("mfOxPvpSquadSheet");
+  if (!sheet) return;
+  collectionEnsurePresets();
+  const active = pvpArenaPresetIndex();
+  sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
+    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pvp-squad-close="1">Закрыть</button></div>
+    <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = active === pi;
+      return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pvp-squad="${pi}">
+        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+      </button>`;
+    }).join("")}</div>
+  </div>`;
+}
+
+function originPvpMysterySlotHtml(searching) {
+  return `<div class="mf-ox-slot is-empty is-mystery${searching ? " is-searching" : ""}"><span>?</span><em>${searching ? "…" : "—"}</em></div>`;
+}
+
+function originPvpFilledSlotHtml(tid) {
+  if (!tid) return originPvpMysterySlotHtml(false);
+  // Full-body plate (not thumbs bust) so tall slots show the whole cat.
+  const art = catHeroArt(tid) || catHeroThumb(tid) || "";
+  const name = CAT_SHEET_NAMES[tid] || tid;
+  return `<div class="mf-ox-slot">${art ? `<img alt="" src="${art}" decoding="async"/>` : ""}<em>${name}</em></div>`;
+}
+
+function syncOriginPvpSearchPane() {
+  const slots = $("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane");
+  const badge = $("mfOxPvpSearchBadge");
+  const room = $("mfOxPvpRoomRow");
+  if (!slots) return;
+  const mode = state.pvpArenaMode || "ranked";
+  const searching = !!state.pvpSearching;
+  const found = Array.isArray(state.pvpOpponentTeam) && state.pvpOpponentTeam.length === 3;
+  if (badge) {
+    if (searching) {
+      const elapsed = Date.now() - (state.pvpSearchStartedAt || Date.now());
+      badge.textContent = formatPvpSearchElapsed(elapsed);
+    } else if (found) {
+      badge.textContent = "найдено";
+    } else {
+      badge.textContent = mode === "friendly" ? "комната" : "ожидание";
+    }
+  }
+  if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
+  const phase = searching ? "searching" : found ? "found" : "idle";
+  if (slots.dataset.phase === phase && phase !== "found") return;
+  slots.dataset.phase = phase;
+  slots.classList.remove("is-mystery-pane");
+  if (found) {
+    const team = state.pvpOpponentTeam || [];
+    slots.innerHTML = [0, 1, 2].map((i) => originPvpFilledSlotHtml(team[i])).join("");
+    return;
+  }
+  slots.innerHTML = [0, 1, 2].map(() => originPvpMysterySlotHtml(searching)).join("");
+}
+
+function schedulePvpLoadAfterFound(delayMs = 1800) {
+  window.setTimeout(() => {
+    if (typeof openPvpLoad === "function") openPvpLoad();
+  }, delayMs);
+}
+
+function syncOriginPvpShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPvpShell();
+  if (!shell) return;
+  ensurePvpSquad();
+  const mode = state.pvpArenaMode || "ranked";
+  shell.querySelectorAll("[data-ox-pvp-mode]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-ox-pvp-mode") === mode);
+  });
+  const squad = state.pvpSquad || [];
+  const fill = $("mfOxPvpFill");
+  if (fill) fill.textContent = `${squad.filter(Boolean).length} / 3`;
+  const slots = $("mfOxPvpSlots");
+  if (slots) {
+    slots.innerHTML = [0, 1, 2]
+      .map((i) => {
+        const tid = squad[i];
+        if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
+        return originPvpFilledSlotHtml(tid);
+      })
+      .join("");
+  }
+  const squadBtn = $("mfOxPvpSquad");
+  if (squadBtn) {
+    const pi = pvpArenaPresetIndex();
+    const p = state.profile?.presets?.[pi];
+    const n = (p?.catIds || []).filter(Boolean).length;
+    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
+  }
+  const searchBtn = $("mfOxPvpSearch");
+  if (searchBtn) searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  syncOriginPvpSearchPane();
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+function syncOriginPassShell() {
+  if (!originShellReady()) return;
+  ensureOriginMobileChrome();
+  const shell = ensureOriginPassShell();
+  if (!shell) return;
+  ensurePassClaimState();
+  const lvl = state.passLevel || 1;
+  const xp = state.passXp || 0;
+  const active = passActive();
+  const season = $("mfOxPassSeason");
+  if (season) season.textContent = `${Math.min(lvl, ORIGIN_PASS_DAYS)} / ${ORIGIN_PASS_DAYS}`;
+  const lvlEl = $("mfOxPassLvl");
+  if (lvlEl) lvlEl.textContent = `${loc("Ур.", "Lv.")} ${lvl}`;
+  const bar = $("mfOxPassXpBar");
+  if (bar) bar.style.width = `${Math.min(100, Math.round((xp / PASS_XP_PER_LEVEL) * 100))}%`;
+  const xpLabel = $("mfOxPassXpLabel");
+  const passNumLocale = state.locale === "en" ? "en-US" : "ru-RU";
+  if (xpLabel) {
+    xpLabel.textContent = `${xp.toLocaleString(passNumLocale)} / ${PASS_XP_PER_LEVEL.toLocaleString(passNumLocale)} XP`;
+  }
+  const elite = $("mfOxPassElite");
+  if (elite) elite.textContent = active ? loc("Элита вкл", "Elite on") : loc("Элита выкл", "Elite off");
+  const buy = $("mfOxPassBuy");
+  if (buy) {
+    const on = !!(active || state.passOwned);
+    buy.textContent = on ? loc("Пасс активен", "Pass active") : loc("Активировать пасс", "Activate pass");
+    buy.disabled = on;
+    buy.classList.toggle("is-disabled", on);
+  }
+  const claimAll = $("mfOxPassClaimAll");
+  if (claimAll) {
+    const n = passClaimableCount();
+    claimAll.disabled = n <= 0;
+    claimAll.classList.toggle("is-disabled", n <= 0);
+    const claimLabel = loc("Забрать награды", "Claim rewards");
+    claimAll.textContent = n > 0 ? `${claimLabel} (${n})` : claimLabel;
+  }
+  const track = $("mfOxPassTrack");
+  if (track) {
+    const rows = PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS);
+    track.innerHTML = rows
+      .map((row) => {
+        const current = row.day === lvl;
+        const freeClaimed = passRewardClaimed("free", row.day);
+        const eliteClaimed = passRewardClaimed("elite", row.day);
+        const freeCan = passCanClaim("free", row.day);
+        const eliteCan = passCanClaim("elite", row.day);
+        const freeLocked = !freeClaimed && !freeCan;
+        const eliteLocked = !eliteClaimed && !eliteCan;
+        const needsElite = !active && !eliteClaimed;
+        return `<div class="mf-ox-pass-col${current ? " is-on" : ""}${row.day === ORIGIN_PASS_DAYS ? " is-finale" : ""}" data-ox-pass-col="${row.day}">
+          ${originPassCellHtml("free", row.day, row.free, { current, locked: freeLocked, claimed: freeClaimed, canClaim: freeCan, needsElite: false })}
+          <b class="mf-ox-pass-col__day">${row.day}</b>
+          ${originPassCellHtml("elite", row.day, row.elite, { current, locked: eliteLocked, claimed: eliteClaimed, canClaim: eliteCan, needsElite })}
+        </div>`;
+      })
+      .join("");
+  }
+  const trackEl = $("mfOxPassTrack");
+  if (trackEl) {
+    if (trackEl.dataset.arrowBound !== "1") {
+      trackEl.dataset.arrowBound = "1";
+      trackEl.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+    }
+    // Rebuild resets intent to start; keep arrows honest after layout.
+    trackEl.scrollLeft = 0;
+    window.requestAnimationFrame(() => syncOriginPassScrollArrows());
+  }
+  syncOriginPassScrollArrows();
+  syncOriginDockActive();
+  syncOriginTopbar();
+}
+
+function renderHomeRoster(cat) {
+  const list = $("homeRoster");
+  const axList = $("mfAxHomeRoster");
+  ensureOriginElvenRosterOwned(); // D-077 MVP: all 18 available
+  const cats = homeRosterCats();
+  const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
+  const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев</div>`;
+  const deskHtml = (c) => {
+    const on = c.catId === cat?.catId;
+    const name = catSheetName(c);
+    const m = starterMeta(c.templateId);
+    const role = catRoleLabel(c.role || m.role);
+    const el = catElementLabel(c.element || m.element);
+    const art = catHeroThumb(c.templateId);
+    const s = statsForCat(c);
+    const power = sheetPower(s);
+    return `<button type="button" data-home-cat="${c.catId}" class="home-roster-row p-2 rounded-xl flex items-center gap-2 shrink-0 text-left border transition-colors ${on ? "bg-surface-container-highest border-primary/50 shadow" : "bg-surface-container-lowest/40 border-outline-variant/40 hover:border-primary/40"}">
         ${art ? `<img alt="" src="${art}" class="home-roster-avatar w-12 h-12 object-contain object-top rounded bg-surface-container-lowest shrink-0"/>` : `<span class="material-symbols-outlined text-primary">pets</span>`}
         <span class="home-roster-meta flex flex-col min-w-0 flex-1 gap-0.5">
           <span class="font-label-sm text-label-sm text-on-surface truncate font-bold">${name}</span>
@@ -11934,21 +14475,61 @@ function renderHomeRoster(cat) {
           </span>
         </span>
       </button>`;
-    })
-    .join("");
-  const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
-  if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
+  };
+  const thumbHtml = (c) => {
+    const on = c.catId === cat?.catId;
+    const name = catSheetName(c);
+    const art = catHeroThumb(c.templateId);
+    return `<button type="button" data-home-cat="${c.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+      ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+    </button>`;
+  };
+  if (list) {
+    list.innerHTML = !cats.length ? emptyHtml : shown.map(deskHtml).join("");
+    const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
+    if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
+  }
+  // Origin thumbs: D-077 = full 18 grid; D-087 QA trio = owned only (buy the rest in shop).
+  if (axList) {
+    const ownedByTpl = new Map();
+    for (const c of cats) {
+      const tid = deckShopTemplate(c.templateId);
+      if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
+      ownedByTpl.set(c.templateId, c);
+    }
+    const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
+    const ownedOnly = !!state.profile?.qaStartTrio;
+    const pool = ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : HERO_CHEST_POOL;
+    axList.innerHTML = pool.map((tid) => {
+      const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
+      const art = catHeroThumb(tid) || catHeroArt(tid) || "";
+      const name = (owned && catSheetName(owned)) || catNameByTid(tid);
+      const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
+      if (!owned) {
+        if (ownedOnly) return "";
+        // Fallback if grant missed — tap still unlocks (not disabled).
+        return `<button type="button" class="mf-ax-thumb" data-home-locked="${tid}" title="${name}">
+          ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+        </button>`;
+      }
+      return `<button type="button" data-home-cat="${owned.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+        ${art ? `<img alt="" src="${art}"/>` : `<span>🐾</span>`}
+      </button>`;
+    }).join("");
+  }
 }
 
 function renderHome() {
   const root = $("viewHome");
   if (!root) return;
+  ensureOriginMobileChrome();
   ensureHomeDom(root);
+  ensureAxieHomeShell(root);
   const wallet = $("homeWallet");
   if (wallet) {
     const w = state.wallet || {};
     wallet.innerHTML = [
-      ["золото", w.gold],
+      ["рыбки", w.gold],
       ["молоко", w.milk],
       ["энергия", w.energy],
       ["пряжа", w.gems],
@@ -12016,6 +14597,7 @@ function renderHome() {
   renderHomeDeck(cat);
   syncHomeEquipDom(cat.catId);
   syncHomeSheetStats(cat);
+  if (wantsAxieHomeShell()) syncAxieHomeShell(cat);
 }
 
 /** Push combat-scale ATK/HP/DEF/SPD (+ gear) into the Stitch home sheet. */
@@ -13166,11 +15748,26 @@ function passRewardClaimed(track, day) {
   return !!state.passClaimed[track]?.[day];
 }
 
+function passFreeFinaleReady() {
+  ensurePassClaimState();
+  for (let d = 1; d < ORIGIN_PASS_DAYS; d++) {
+    if (!passRewardClaimed("free", d)) return false;
+  }
+  return true;
+}
+
 function passCanClaim(track, day) {
   ensurePassClaimState();
-  if (day > state.passLevel) return false;
   if (passRewardClaimed(track, day)) return false;
-  if (track === "elite" && !passActive()) return false;
+  if (track === "elite") {
+    if (!passActive()) return false;
+    // Paid catch-up: any soft-launch day is claimable with an active pass.
+    if (day > ORIGIN_PASS_DAYS && day > state.passLevel) return false;
+    if (day <= ORIGIN_PASS_DAYS) return true;
+    return day <= state.passLevel;
+  }
+  if (day > state.passLevel) return false;
+  if (track === "free" && day === ORIGIN_PASS_DAYS && !passFreeFinaleReady()) return false;
   return true;
 }
 
@@ -13178,12 +15775,21 @@ function passClaimReward(track, day, { silent = false } = {}) {
   ensurePassClaimState();
   const row = PASS_SEASON_TRACK.find((r) => r.day === day);
   if (!row) return false;
-  if (day > state.passLevel) {
+  if (track === "elite") {
+    if (!passActive()) {
+      if (!silent) showPassGateTip();
+      return false;
+    }
+    if (day > ORIGIN_PASS_DAYS && day > state.passLevel) {
+      if (!silent) toast(`День ${day} ещё закрыт`);
+      return false;
+    }
+  } else if (day > state.passLevel) {
     if (!silent) toast(`День ${day} ещё закрыт`);
     return false;
   }
-  if (track === "elite" && !passActive()) {
-    if (!silent) showPassGateTip();
+  if (track === "free" && day === ORIGIN_PASS_DAYS && !passFreeFinaleReady()) {
+    if (!silent) toast("Сначала заберите бесплатные награды за дни 1–14");
     return false;
   }
   if (passRewardClaimed(track, day)) {
@@ -13204,22 +15810,37 @@ function passClaimReward(track, day, { silent = false } = {}) {
   return true;
 }
 
+function passClaimableCount() {
+  ensurePassClaimState();
+  let n = 0;
+  for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
+    if (passCanClaim("free", row.day)) n += 1;
+    if (passCanClaim("elite", row.day)) n += 1;
+  }
+  return n;
+}
+
 function passClaimAllAvailable() {
   let n = 0;
-  for (const row of PASS_SEASON_TRACK) {
+  for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
     if (passCanClaim("free", row.day) && passClaimReward("free", row.day, { silent: true })) n += 1;
     if (passCanClaim("elite", row.day) && passClaimReward("elite", row.day, { silent: true })) n += 1;
   }
+  persistPassStub();
   if (n === 0) {
     toast(
       passActive()
         ? "Нет доступных наград"
-        : "Свободный трек пуст · элита требует боевой пасс",
+        : "Сначала активируйте пасс · элита откроет связки зелий",
     );
   } else {
-    toast(`Получено наград: ${n}`);
+    const h = barnMatQty("potion_heal");
+    const e = barnMatQty("potion_energy");
+    const c = barnMatQty("potion_cleanse");
+    toast(`Получено наград: ${n} · зелья ${h}/${e}/${c} (жизнь/энергия/очищение)`);
   }
   renderPass();
+  syncOriginTopbar();
 }
 
 function passBuyLevels(count = 5) {
@@ -13402,8 +16023,14 @@ function centerPassTrackOnCurrent() {
 }
 
 function renderPass() {
+  ensureOriginMobileChrome();
   ensurePassClaimState();
+  if (originShellReady()) {
+    syncOriginPassShell();
+    return;
+  }
   bindPassInteractions();
+  syncOriginDockActive();
 
   // Painted Stitch form has no wireframe hosts — skip when absent.
   const eyebrow = $("passEyebrow");
@@ -13479,7 +16106,7 @@ function renderMvpPassPanel() {
   const ru = state.locale === "ru";
   const active = passActive();
   const st = state.mvpState;
-  const lim = st?.limits || { bowls: state.profile?.bowls ?? 3, bowlsCap: active ? 4 : 3, pvpTickets: state.profile?.pvpTickets ?? 5, pvpTicketsCap: active ? 10 : 5 };
+  const lim = st?.limits || { bowls: state.profile?.bowls ?? 6, bowlsCap: active ? 10 : 6, pvpTickets: state.profile?.pvpTickets ?? 6, pvpTicketsCap: active ? 10 : 6 };
   const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: 28, finaleReady: false, finaleClaimed: false };
 
   const titleEl = $("mvpPassTitle");
@@ -13641,6 +16268,11 @@ const NEWS_TG_PIN_EN = `🐾 MYTHFEL — MVP BETA IS LIVE!
 Farm & autofarm · Mythic Nursery/Breeding · Guilds & Clan Boss · Co-op Dungeons & 12-Hero Raids · Tavern, Market & Auction · Steam/PC · Extended Codex.`;
 
 function renderNews() {
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginHubShell();
+    return;
+  }
   const host = $("newsRoot");
   if (!host) return;
   const ru = state.locale === "ru";
@@ -13759,7 +16391,7 @@ function breedingGateTip() {
   showGateTip(
     t(
       "gate.tip.breeding",
-      "Питомник: обычные → мифики (малый шанс). Пока — подними ранг в боях",
+      "Скрещивание: 2 родителя + жетон. Live roll — Этап 2 (сервер SoT · D-030)",
     ),
   );
 }
@@ -13775,6 +16407,7 @@ const BREED_MAT_ART = {
   fish: "/barn-icons/fish.webp",
   "hearth-runes": "/barn-icons/stone.webp",
   "breed-token": "/stitch-assets/kb-v3/items/item-4.webp",
+  breed_token: "/stitch-assets/kb-v3/items/item-4.webp",
   "synth-potion": "/barn-icons/potions.webp",
 };
 
@@ -13806,11 +16439,21 @@ function breedEnsureParents() {
     state.breedFatherId = cats[0].catId;
   }
   if (!state.breedMotherId || !breedCatById(state.breedMotherId)) {
-    state.breedMotherId = (cats[1] || cats[0]).catId;
+    state.breedMotherId = cats.find((c) => c.catId !== state.breedFatherId)?.catId || cats[0].catId;
   }
   if (state.breedFatherId === state.breedMotherId && cats.length > 1) {
     state.breedMotherId =
       cats.find((c) => c.catId !== state.breedFatherId)?.catId || state.breedMotherId;
+  }
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  if (!father || !mother) return;
+  const ev = evaluateBreedingPair(father, mother);
+  // Rank-8 demo: retarget mate to same element when cross-element blocks start.
+  if (!ev.canBreed && /Разные стихии|9 ранг/.test(ev.reason || "")) {
+    const fEl = catElementOf(father);
+    const same = cats.find((c) => c.catId !== father.catId && catElementOf(c) === fEl);
+    if (same) state.breedMotherId = same.catId;
   }
 }
 
@@ -13827,7 +16470,8 @@ function breedGeneRow(icon, label, value, tone = "text-primary") {
 function catElementOf(cat) {
   if (!cat) return "";
   const m = starterMeta(cat.templateId);
-  return cat.element || m.element || "";
+  // Template element wins — profile may carry stale starter_stone on shop_tank_fire.
+  return m.element || cat.element || "";
 }
 
 function evaluateBreedingPair(father, mother) {
@@ -13921,7 +16565,7 @@ function breedSyncTimers() {
   if (changed) persistCatProgression();
 }
 
-function breedStartRitual() {
+function breedStartRitual({ spendBreedToken = false } = {}) {
   loadCatProgression();
   breedSyncTimers();
   const father = breedCatById(state.breedFatherId);
@@ -13936,6 +16580,10 @@ function breedStartRitual() {
     toast("Нет свободных гнёзд в инкубаторе");
     return;
   }
+  if (spendBreedToken && barnMatQty("breed_token") < BREED_TOKEN_COST) {
+    toast(state.locale === "ru" ? "Нужен жетон скрещевания (лавка)" : "Need a breed token");
+    return;
+  }
   const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
   if (gold < ev.costGold) {
     toast(`Нужно ${ev.costGold} рыбок для ритуала (сейчас ${gold})`);
@@ -13943,6 +16591,7 @@ function breedStartRitual() {
   }
   if (state.profile) state.profile.fish = gold - ev.costGold;
   if (state.wallet) state.wallet.gold = gold - ev.costGold;
+  if (spendBreedToken) barnMatSpend("breed_token", BREED_TOKEN_COST);
   const fProg = getCatProg(father);
   const mProg = getCatProg(mother);
   const durMs = 30_000;
@@ -13968,7 +16617,7 @@ function breedStartRitual() {
   };
   persistCatProgression();
   toast(`Ритуал начат! Шанс успеха: ${ev.successChance}% · созревание 30с`);
-  renderTopbar();
+  syncOriginTopbar();
   renderBreeding();
 }
 
@@ -13988,7 +16637,7 @@ function breedBoostSlot(slotId) {
   if (slot.egg) slot.egg.endsAt = Date.now();
   persistCatProgression();
   toast("Инкубация завершена! Можно забрать котёнка.");
-  renderTopbar();
+  syncOriginTopbar();
   renderBreeding();
 }
 
@@ -14067,7 +16716,7 @@ function breedUnlockSlot(slotId) {
   slot.status = "empty";
   persistCatProgression();
   toast("Новое гнездо инкубатора открыто!");
-  renderTopbar();
+  syncOriginTopbar();
   renderBreeding();
 }
 
@@ -14151,6 +16800,8 @@ function breedOpenPicker(slot) {
   const root = $("viewBreeding");
   if (!root) return;
   breedClosePicker();
+  ensureOriginElvenRosterOwned();
+  breedEnsureSlDemoRanks();
   state.breedPickSlot = slot;
   const cats = homeRosterCats();
   const panel = document.createElement("div");
@@ -14159,11 +16810,11 @@ function breedOpenPicker(slot) {
   panel.innerHTML = `
     <div class="breed-parent-picker__card">
       <header>
-        <strong>${slot === "father" ? "Отец" : "Мать"}</strong>
+        <strong>${slot === "father" ? "Родитель 1" : "Родитель 2"} · ${cats.length}/18</strong>
         <button type="button" data-breed-pick-close aria-label="Закрыть">close</button>
       </header>
-      <p>8+ ранг: одна стихия · 9+ ранг: разные стихии · чистые гены повышают шанс</p>
-      <ul>
+      <p>Любой из 18 котов · ранг 8+ · гены и статы ниже портрета</p>
+      <ul class="breed-parent-picker__grid">
         ${cats
           .map((c) => {
             const on =
@@ -14174,7 +16825,11 @@ function breedOpenPicker(slot) {
             const prog = getCatProg(c);
             const gene = catGeneInfo(c);
             const el = CAT_ELEMENT_RU[catElementOf(c)] || "—";
-            return `<li><button type="button" data-breed-pick="${c.catId}" ${disabled ? "disabled" : ""} class="${on ? "is-on" : ""}">${catSheetName(c)} · Ранг ${prog.rank} · ${el} · Гены ${gene.quality}%</button></li>`;
+            const src = catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
+            return `<li><button type="button" data-breed-pick="${c.catId}" ${disabled ? "disabled" : ""} class="${on ? "is-on" : ""}">
+              ${src ? `<img alt="" src="${src}" decoding="async" loading="lazy"/>` : `<span class="breed-parent-picker__ph">+</span>`}
+              <span class="breed-parent-picker__meta"><b>${catSheetName(c)}</b><em>Ранг ${prog.rank} · ${el} · ${gene.quality}%</em></span>
+            </button></li>`;
           })
           .join("")}
       </ul>
@@ -14243,6 +16898,11 @@ function bindNursery() {
 function renderBreeding() {
   const host = $("viewBreeding");
   if (!host) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginBreedingShell();
+    return;
+  }
   host.querySelector("[data-breeding-shell]")?.remove();
   bindNursery();
   if (!host.querySelector("main") && !host.querySelector(".nursery-hall")) {
@@ -15084,7 +17744,10 @@ function victoryCatCards() {
       };
     const meta = VICTORY_SLOT_META[visualPos];
     const isMvp = !!meta?.mvp;
-    const art = catHeroArt(hero.templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+    const art =
+      catHeroBattleArt(hero.templateId) ||
+      catHeroArt(hero.templateId) ||
+      "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
     const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
     const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
     const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
@@ -15132,41 +17795,24 @@ function victoryToneClass(tone) {
 
 function victoryHeroCardHtml(card, meta) {
   const mvp = !!(card.mvp || meta.mvp);
-  const height = mvp ? "h-[500px] lg:h-[555px] -mt-4 z-20" : "h-[460px] lg:h-[510px]";
-  const shadow = mvp ? "shadow-2xl shadow-primary/20 border border-primary/40" : "shadow-xl border border-outline-variant/40";
-  const badgeCls = mvp
-    ? "bg-primary text-on-primary shadow-lg shadow-primary/25"
-    : "bg-surface-container-high text-on-surface shadow";
-  const iconTone = meta.accent === "secondary" ? "text-secondary" : "text-primary";
   const stats = (card.stats || [])
     .map(
-      (s, i) =>
-        `<div class="${i === 1 ? "border-x border-outline-variant/30" : ""}"><p class="${victoryToneClass(s.tone)} text-[10px] font-bold uppercase">${s.label}</p><p class="font-extrabold text-[18px] text-on-surface">${s.value}</p></div>`
+      (s) =>
+        `<div><span>${s.label}</span><b class="${victoryToneClass(s.tone)}">${s.value}</b></div>`,
     )
     .join("");
-  const footCls = mvp
-    ? "bg-primary-container/20 text-primary"
-    : "bg-surface-container text-outline";
-  const face = spriteFaceHtml(
-    `<img alt="${card.name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 mf-hero-portrait" src="${card.art}"/>`,
-    { artSrc: card.art, desiredFace: desiredFaceFromArtSrc(card.art) }
-  );
-  return `<article class="relative flex flex-col justify-between ${height} rounded-xl bg-surface-container-high ${shadow} overflow-hidden transition-all duration-300 hover:-translate-y-1 group" data-vic-card="${card.id}" data-mvp="${mvp ? "1" : "0"}">
-<div class="absolute inset-0 z-0">
-${face}
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/55 to-surface-container-lowest/20"></div>
-</div>
-<div class="relative z-10 flex items-center justify-between p-3 border-b border-outline-variant/30 bg-surface-container-lowest/55 backdrop-blur-sm">
-<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${badgeCls}"><span class="material-symbols-outlined text-[16px] ${mvp ? "" : iconTone}">${mvp ? "crown" : meta.icon}</span><span class="text-[10px] font-bold uppercase tracking-wider">${meta.badge}</span></div>
-</div>
-<div class="relative z-10 flex-1 flex flex-col items-center justify-end p-3 text-center min-h-0">
-${mvp ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/25 text-primary-fixed mb-1"><span class="material-symbols-outlined text-[14px]">workspace_premium</span><span class="text-[10px] font-bold">Золотой MVP</span></div>` : ""}
-<h3 class="text-[18px] md:text-[22px] font-bold ${mvp ? "text-primary" : "text-on-surface"} drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">${card.name}</h3>
-<p class="text-[12px] text-on-surface-variant max-w-[220px]">${card.archetype || ""}</p>
-</div>
-<div class="relative z-10 p-3 bg-surface-container-lowest/92 border-t border-outline-variant/30 flex flex-col gap-1">
-<div class="grid grid-cols-3 gap-1 text-center bg-surface-container/80 rounded-lg p-1.5">${stats}</div>
-<div class="flex items-center justify-center py-2 px-2 rounded ${footCls} text-[11px] font-bold"><span class="material-symbols-outlined text-[16px] mr-1">${mvp ? "add_circle" : "emoji_events"}</span><span>${card.foot}</span></div>
+  // Plain cutout (no spriteFace wrapper) so Origin victory tabs can size full-body art.
+  const face = `<img alt="${card.name}" class="mf-battle-cutout" src="${card.art}" decoding="async"/>`;
+  const lane = String(meta?.badge || "")
+    .replace(/^СЛОТ:\s*/i, "")
+    .split("·")[0]
+    ?.trim() || "СЛОТ";
+  return `<article class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-card="${card.id}" data-mvp="${mvp ? "1" : "0"}">
+${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
+<div class="mf-vic-card__thumb">${face}<b>${card.name}</b></div>
+<div class="mf-vic-card__body">
+<div class="mf-vic-card__top"><strong>${lane}</strong><em>${card.roleRu || ""}</em></div>
+<div class="mf-vic-card__stats">${stats}</div>
 </div>
 </article>`;
 }
@@ -15193,7 +17839,7 @@ function victoryEnemyShowcaseCards() {
       catHeroArt(tid) ||
       (PRACTICE_DUMMY_ART_FALLBACKS[tid] || [])[0] ||
       battleUnitArt(u) ||
-      "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
+      "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29";
     const roleRu = CAT_ROLE_RU[u.role] || u.role || "ГЕРОЙ";
     return {
       id: tid || u.id,
@@ -15232,12 +17878,8 @@ function renderVictorySlots(squad) {
     .join("");
   const btnCats = $("btnVicCats");
   const btnDummies = $("btnVicDummies");
-  const onCls =
-    "vic-squad-btn is-on flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-primary text-on-primary shadow-sm transition-all";
-  const offCls =
-    "vic-squad-btn flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-transparent text-on-surface-variant hover:text-on-surface transition-all";
-  if (btnCats) btnCats.className = squad === "cats" ? onCls : offCls;
-  if (btnDummies) btnDummies.className = squad === "dummies" ? onCls : offCls;
+  if (btnCats) btnCats.classList.toggle("is-on", squad === "cats");
+  if (btnDummies) btnDummies.classList.toggle("is-on", squad === "dummies");
   // Never set data-vic-squad on the hall root — it steals [data-win] clicks via closest().
   if (root) root.dataset.vicActive = squad;
 }
@@ -15264,7 +17906,7 @@ function renderPveVictory() {
       `Пит-Босс «${data.bossName}» повержен! Ваши герои стяжали славу и сокровища Очага.`,
     );
     setText("pveVicLosses", "0 Потерь");
-    setText("pveVicMvp", "MVP: Слот #1");
+    setText("pveVicMvp", "MVP: Центр");
     setText("pveVicGold", "+2,400");
     setText("pveVicGems", "+480");
     setText("pveVicDust", "+1,200");
@@ -15305,28 +17947,49 @@ function renderPveVictory() {
       img.src = card.art;
       img.alt = card.name;
       img.removeAttribute("data-mf-src");
+      img.classList.add("mf-battle-cutout");
+      // Victory portraits face right (same lock as ally column · D-076).
+      applySpriteFacing(img, { artSrc: card.art, desiredFace: "right" });
     }
-    const nameEl = article.querySelector(".pve-vic-art b, b");
+    const nameEl = article.querySelector(".pve-vic-art b, .mf-vic-card__thumb b, b");
     if (nameEl) nameEl.textContent = card.name;
     const role = card.role || (card.roleRu || "").toLowerCase();
     const paint = roleEm[role] || { label: card.roleRu || "Герой", cls: "is-dps" };
-    const laneEl = article.querySelector(".pve-vic-card-top strong");
+    const laneEl = article.querySelector(".pve-vic-card-top strong, .mf-vic-card__top strong");
     if (laneEl) {
       const roleWord = (CAT_ROLE_RU[role] || card.roleRu || paint.label || "").toUpperCase();
       laneEl.textContent = `${lanePaint[i] || "СЛОТ"} / ${roleWord}`;
     }
-    const em = article.querySelector(".pve-vic-card-top em");
+    const em = article.querySelector(".pve-vic-card-top em, .mf-vic-card__top em");
     if (em) {
       em.className = paint.cls;
       em.textContent = paint.label;
     }
+    // Per-hero combat strip (урон / польза) under the cat — was hidden by D-079 art-first CSS.
+    const statsRoot = article.querySelector(".mf-vic-card__stats, .pve-vic-stats");
+    if (statsRoot && Array.isArray(card.stats) && card.stats.length) {
+      const accentIdx =
+        role === "support" || role === "mage"
+          ? card.stats.findIndex((s) => /леч|хил|heal/i.test(s.label))
+          : role === "tank"
+            ? card.stats.findIndex((s) => /блок|щит|принят/i.test(s.label))
+            : card.stats.findIndex((s) => /урон|dmg/i.test(s.label));
+      statsRoot.innerHTML = card.stats
+        .map((s, si) => {
+          const accent = si === (accentIdx >= 0 ? accentIdx : 0) ? " class=\"is-accent\"" : "";
+          return `<div${accent}><span>${String(s.label || "").toUpperCase()}</span><b>${s.value}</b></div>`;
+        })
+        .join("");
+    }
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
+    article.classList.toggle("is-mvp", i === 1 && win);
   });
-  // Prefer chapter boss hall as backdrop when present.
-  const bg = document.querySelector("#viewPveVictory .pve-vic-bg");
-  const bossArt = data.stages?.boss?.art;
-  if (bg && bossArt) bg.setAttribute("src", bossArt);
+  const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
+  if (bg) {
+    bg.setAttribute("src", `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`);
+    bg.removeAttribute("data-mf-src");
+  }
   bindPveVictory();
 }
 
@@ -15494,7 +18157,7 @@ function renderPvpVictory() {
   const turn = state.battle?.turn || state.battle?.round || 0;
   const streak = state.progress.pvpWins || 0;
   const root = $("viewPvpVictory");
-  const titleEl = root?.querySelector("h1");
+  const titleEl = $("colTitle") || root?.querySelector("h1");
   if (titleEl) titleEl.textContent = win ? "Славная победа в Колизее!" : "Поражение в бою";
   if ($("colStreak")) {
     $("colStreak").textContent = win
@@ -15504,33 +18167,37 @@ function renderPvpVictory() {
   if ($("colLead")) {
     const when = turn ? ` за ${ruRounds(turn)}` : "";
     $("colLead").textContent = win
-      ? `Арена рукоплещет отряду Хранителя. Все три мифических кота выстояли${when}.`
-      : `Поражение${when}. На форме — команда победителя «${state.pvpOpponentName || "соперника"}».`;
+      ? `Арена рукоплещет отряду Хранителя${when}.`
+      : `Поражение${when}. На форме — команда победителя.`;
   }
-  const list = root?.querySelector(".col-cats");
+  const list = root?.querySelector(".col-cats, #colVicSlots, .mf-vic__squad");
   if (list) {
-    // Winners only: win → fought allies / pvpSquad; lose → fought foes / opponent team (never own squad).
     const squad = win
       ? victorySideTemplateIds(0) || pvpSquadIds()
       : victoryFoeTemplateIds(state.pvpOpponentTeam) || [];
     const visual = PRACTICE_VISUAL_LANES.map((i) => squad[i]).filter(Boolean);
-    const chips = { tank: "is-storm", fighter: "is-fire", assassin: "is-storm", ranger: "is-fire", mage: "is-fire", support: "is-water" };
+    const lanes = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
     list.innerHTML = visual
       .map((tid, idx) => {
         const hero = practiceHeroByTemplate(tid);
         const role = hero?.role || starterMeta(tid).role;
-        const el = practiceElementOf(hero || { templateId: tid }) || starterMeta(tid).element;
         const name = hero?.name || catSheetName({ templateId: tid });
-        const art = catHeroArt(tid) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c";
-        const mvp = idx === 1 ? ` class="is-mvp"` : "";
-        const badge = idx === 1 ? `<span class="col-badge">MVP матча</span>` : "";
-        return `<li${mvp} data-vic-tid="${tid}">
-${badge}
-<span class="col-chip ${chips[role] || "is-fire"}">${CAT_ELEMENT_RU[el] || el} · ${hero?.roleRu || CAT_ROLE_RU[role] || role}</span>
-<figure><img alt="" src="${art}"/></figure>
-<div>
-<b>${name}</b>
-<small>${hero?.roleRu || CAT_ROLE_RU[role] || role}</small>
+        const art =
+          catHeroBattleArt(tid) ||
+          catHeroArt(tid) ||
+          "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
+        const mvp = idx === 1;
+        const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
+        return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
+${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
+<div class="mf-vic-card__thumb"><img alt="" src="${art}" class="mf-battle-cutout"/><b>${name}</b></div>
+<div class="mf-vic-card__body">
+<div class="mf-vic-card__top"><strong>${lanes[idx] || "СЛОТ"}</strong><em>${roleRu}</em></div>
+<div class="mf-vic-card__stats">
+<div><span>РОЛЬ</span><b>${roleRu}</b></div>
+<div><span>ИТОГ</span><b>${win ? "Победа" : "Победа врага"}</b></div>
+<div><span>ХОДЫ</span><b>${turn || "—"}</b></div>
+</div>
 </div>
 </li>`;
       })
@@ -15883,10 +18550,18 @@ function unitCard(u, side) {
   const elRu = CAT_ELEMENT_RU[u.element] || u.element || "";
   const desiredFace = desiredSpriteFace(u);
   const tidArt = unitTemplateId(u);
+  const roleKey = String(u.role || "").toLowerCase();
+  d.dataset.role =
+    roleKey === "pitboss" || String(tidArt).includes("pitboss") ? "tank" : roleKey || "fighter";
   const artFallback = (PRACTICE_DUMMY_ART_FALLBACKS[tidArt] || [])[0] || art;
+  const cutKind = /monsters\/battle/.test(art || "")
+    ? " mf-battle-cutout--monster"
+    : /cat-heroes/.test(art || "")
+      ? " mf-battle-cutout--cat"
+      : "";
   const cutout = art
     ? spriteFaceHtml(
-        `<img alt="" class="mf-battle-cutout${u.alive ? "" : " mf-unit-dim"}" src="${art}" onerror="this.onerror=null;this.src='${artFallback}'"/>`,
+        `<img alt="" class="mf-battle-cutout${cutKind}${u.alive ? "" : " mf-unit-dim"}" src="${art}" onerror="this.onerror=null;this.src='${artFallback}'"/>`,
         { artSrc: art, desiredFace }
       )
     : "";
@@ -15904,7 +18579,7 @@ function unitCard(u, side) {
   return d;
 }
 
-/** Card effect catalog — tooltips / text fallbacks only (D-038 Rejected: no live overlay on plates). */
+/** Card effect catalog — tooltips + home-deck live bottom overlay (D-078; D-038 superseded). */
 let cardEffectCatalog = {};
 
 async function bootCardEffects() {
@@ -15915,6 +18590,15 @@ async function bootCardEffects() {
   } catch (err) {
     console.warn("card-effects catalog", err);
     cardEffectCatalog = {};
+  }
+  // warmSecondary finishes after first home paint — refresh live desc (D-078).
+  const home = $("viewHome");
+  if (home && !home.classList.contains("hidden")) {
+    const cat = typeof homeActiveCat === "function" ? homeActiveCat() : null;
+    if (cat) {
+      renderHomeDeck(cat);
+      if (typeof syncAxieHomeShell === "function") syncAxieHomeShell(cat);
+    }
   }
 }
 
@@ -15933,7 +18617,8 @@ function escapeCardHtml(s) {
 
 function attackCardTooltip(cardId, title, cost) {
   const def = cardEffectDef(cardId);
-  const effect = def?.effect_ru ? ` · ${def.effect_ru}` : "";
+  const effectText = cardLiveEffect(def);
+  const effect = effectText ? ` · ${effectText}` : "";
   return `${title} · ${cost} AP${effect}`;
 }
 
@@ -16022,27 +18707,37 @@ function renderHomeDeck(cat) {
   const cycle = cards.reduce((s, c) => s + c.cost, 0);
   const costEl = $("homeDeckCycleCost");
   if (costEl) {
-    costEl.innerHTML = `Стоимость цикла: <strong>${cycle || "—"} AP</strong> / ход`;
+    costEl.innerHTML = loc(
+      `Стоимость цикла: <strong>${cycle || "—"} AP</strong> / ход`,
+      `Cycle cost: <strong>${cycle || "—"} AP</strong> / turn`,
+    );
   }
   if (!cards.length) {
     grid.innerHTML = DECK_PARTS.map(
       () =>
-        `<div class="group relative rounded-lg bg-surface-container-lowest/40 border border-dashed border-outline-variant/40 flex flex-col items-center justify-center text-outline-variant h-full min-h-0"><span class="material-symbols-outlined text-2xl">add</span><span class="text-[9px] font-label-sm mt-1">Пусто</span></div>`,
+        `<div class="group relative rounded-lg bg-surface-container-lowest/40 border border-dashed border-outline-variant/40 flex flex-col items-center justify-center text-outline-variant h-full min-h-0"><span class="material-symbols-outlined text-2xl">add</span><span class="text-[9px] font-label-sm mt-1">${loc("Пусто", "Empty")}</span></div>`,
     ).join("");
     return;
   }
+  if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
   grid.innerHTML = cards
     .map((c) => {
-      const title = t(c.name_key, c.stem);
+      const def = cardEffectDef(c.cardId);
+      const title = cardLiveTitle(def, t(c.name_key, c.stem));
+      const liveTitle = escapeCardHtml(title);
+      const effectText = cardLiveEffect(def);
+      const liveEffect = effectText ? escapeCardHtml(effectText) : "";
       const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost) + ` · ${c.part}`);
       if (c.art) {
-        return `<div class="group relative rounded-lg bg-surface-container-lowest border border-outline-variant/40 overflow-hidden shadow mf-atk-card mf-atk-card--art h-full min-h-0" title="${tip}"><img alt="${title}" class="w-full h-full object-contain object-top" src="${c.art}"/></div>`;
+        const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+          liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+        }</div>`;
+        return `<div class="group relative rounded-lg bg-surface-container-lowest border border-outline-variant/40 overflow-hidden shadow mf-atk-card mf-atk-card--art mf-atk-card--live-desc h-full min-h-0" title="${tip}"><img alt="${title}" class="w-full h-full" src="${c.art}"/>${live}</div>`;
       }
-      const def = cardEffectDef(c.cardId);
-      const effect = def?.effect_ru
-        ? `<span class="text-[8px] text-on-surface-variant mt-0.5 leading-tight px-0.5">${escapeCardHtml(def.effect_ru)}</span>`
+      const effect = liveEffect
+        ? `<span class="text-[8px] text-on-surface-variant mt-0.5 leading-tight px-0.5">${liveEffect}</span>`
         : "";
-      return `<div class="group relative rounded-lg bg-surface-container-lowest border border-outline-variant/40 flex flex-col items-center justify-center p-1 text-center h-full min-h-0" title="${tip}"><span class="text-[10px] font-label-sm text-on-surface">${escapeCardHtml(title)}</span><span class="text-[9px] text-on-surface-variant mt-1">${c.cost} AP · ${c.part}</span>${effect}</div>`;
+      return `<div class="group relative rounded-lg bg-surface-container-lowest border border-outline-variant/40 flex flex-col items-center justify-center p-1 text-center h-full min-h-0" title="${tip}"><span class="text-[10px] font-label-sm text-on-surface">${liveTitle}</span><span class="text-[9px] text-on-surface-variant mt-1">${c.cost} AP · ${c.part}</span>${effect}</div>`;
     })
     .join("");
 }
@@ -16461,7 +19156,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "elven_v4";
+const STITCH_ASSET_V = "cel31";
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -16717,7 +19412,8 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   const b = document.createElement("button");
   b.type = "button";
   const art = attackCardArtUrl(c.cardId);
-  const title = t(c.name_key, c.cardId);
+  const def = cardEffectDef(c.cardId);
+  const title = cardLiveTitle(def, t(c.name_key, c.cardId));
   const cost = c.cost ?? "?";
   const cc = unitCrowdControlled(diff, c.unitId);
   const busy =
@@ -16740,26 +19436,32 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   b.dataset.unitId = c.unitId || "";
   b.setAttribute("aria-pressed", selected ? "true" : "false");
   b.title = cc
-    ? `${title} · стан/сон — пропуск хода`
+    ? `${title} · ${loc("стан/сон — пропуск хода", "stun/sleep — skip turn")}`
     : selected
-      ? `${attackCardTooltip(c.cardId, title, cost)} · выбрана`
+      ? `${attackCardTooltip(c.cardId, title, cost)} · ${loc("выбрана", "selected")}`
       : attackCardTooltip(c.cardId, title, cost);
+  const liveTitle = escapeCardHtml(title);
+  const effectText = cardLiveEffect(def);
+  const liveEffect = effectText ? escapeCardHtml(effectText) : "";
   if (art) {
-    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/><b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
+    // New-style illust plates (no baked chrome) — live bottom desc (D-078).
+    b.classList.add("mf-atk-card--live-desc");
+    const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+      liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+    }</div>`;
+    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
     const img = b.querySelector("img");
     img?.addEventListener("error", () => {
       // Missing/broken plate → text card instead of empty black tile.
-      b.classList.remove("mf-atk-card--art", "pf-card-art");
+      b.classList.remove("mf-atk-card--art", "pf-card-art", "mf-atk-card--live-desc");
       b.classList.add("mf-atk-card--text");
       img.remove();
-      const def = cardEffectDef(c.cardId);
-      const effect = def?.effect_ru ? `<span class="mf-atk-card__sub">${escapeCardHtml(def.effect_ru)}</span>` : "";
-      b.innerHTML = `<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+      const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
+      b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
     });
   } else {
-    const def = cardEffectDef(c.cardId);
-    const effect = def?.effect_ru ? `<span class="mf-atk-card__sub">${escapeCardHtml(def.effect_ru)}</span>` : "";
-    b.innerHTML = `<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+    const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
+    b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
   }
 
   b.addEventListener("click", () => {
@@ -17232,15 +19934,15 @@ function preloadImages(urls = []) {
 const SCREEN_BG = {
   login: `/stitch-assets/login-bg.webp?v=${STITCH_ASSET_V}`,
   yard: `/stitch-assets/yard/meowkara-mines-bg.webp?v=${STITCH_ASSET_V}`,
-  dojo: `/stitch-ref/e608/arena_dojo.webp?v=${STITCH_ASSET_V}`,
+  dojo: `/stitch-assets/fight-arenas/practice.webp?v=dojo1`,
   dojoLoad: `/stitch-assets/dojo/practice-load-arena.webp?v=${STITCH_ASSET_V}`,
   raidLoad: `/stitch-assets/modes/raid-lair-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoad: `/stitch-assets/pvp-battles/load-bg.webp?v=${STITCH_ASSET_V}`,
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
-  pveVictory: `/stitch-assets/pve-victory/bg.webp?v=${STITCH_ASSET_V}`,
-  victoryHall: `/stitch-ref/e608/victory_hall.webp?v=${STITCH_ASSET_V}`,
-  arenaInterior: `/stitch-assets/pvp-battles/fight-bg.webp?v=${STITCH_ASSET_V}`,
-  pvpVictory: `/stitch-assets/pvp-battles/victory-hall.webp?v=${STITCH_ASSET_V}`,
+  pveVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
+  victoryHall: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
+  arenaInterior: `/stitch-assets/fight-arenas/pvp.webp?v=cel29`,
+  pvpVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   resultWin: `/stitch-assets/result-win/bg.webp?v=${STITCH_ASSET_V}`,
 };
 
@@ -17420,16 +20122,24 @@ function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide
 
 function applyPracticeFightBackdrop() {
   const bg = document.querySelector("#viewPracticeFight .pf-arena > .absolute.inset-0.bg-cover");
-  if (!bg) return;
-  if (state.battleMode === "pve") {
-    const art = pveStageArt(state.pveChapter, state.pveStage);
-    // Decode off main paint when possible, then swap (avoids multi-MB PNG hitch).
-    preloadImages([art]);
-    bg.style.backgroundImage = `url('${art}')`;
-    bg.dataset.pveBg = "1";
-  } else if (bg.dataset.pveBg === "1") {
-    bg.style.backgroundImage = "url('/stitch-ref/e608/arena_dojo.webp?v=opt1')";
-    delete bg.dataset.pveBg;
+  const stage = document.querySelector("#viewPracticeFight .pf-stage");
+  // D-076b: one full-bleed plate on .pf-stage; .pf-top floats inside .pf-arena (no second crop strip).
+  const url =
+    state.battleMode === "pve"
+      ? pveStageArt(state.pveChapter, state.pveStage)
+      : "/stitch-assets/fight-arenas/practice.webp?v=dojo1";
+  if (state.battleMode === "pve") preloadImages([url]);
+  if (stage) {
+    stage.style.backgroundImage = `url('${url}')`;
+    stage.style.backgroundSize = "cover";
+    stage.style.backgroundPosition = "center";
+    stage.dataset.mfStageBg = "1";
+  }
+  if (bg) {
+    bg.style.backgroundImage = "none";
+    bg.style.opacity = "0";
+    if (state.battleMode === "pve") bg.dataset.pveBg = "1";
+    else delete bg.dataset.pveBg;
   }
 }
 
@@ -17454,17 +20164,28 @@ function renderPracticeFight() {
   const discardCount = allies.reduce((n, u) => n + (u.discardCount || 0), 0);
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
   if ($("pfRound")) {
-    $("pfRound").textContent = `РАУНД ${diff.turn || 1} • ${mine ? "ХОД ИГРОКА" : diff.result ? "ИТОГ" : "ХОД БОТА"}`;
+    $("pfRound").textContent = practiceFightRoundText(diff);
   }
   if ($("pfEnergy")) {
     if (isPve) {
       const data = pveChapterData(state.pveChapter);
       const waveN = pveFightNum(state.selectedStageId);
-      $("pfEnergy").textContent = `МИФМИР · ${data.title || "Глава"} · Волна ${waveN}/3 · Энергия ${energy}`;
+      const chapter = data.title || loc("Глава", "Chapter");
+      $("pfEnergy").textContent = loc(
+        `МИФМИР · ${chapter} · Волна ${waveN}/3 · Энергия ${energy}`,
+        `MYTHMIR · ${chapter} · Wave ${waveN}/3 · Energy ${energy}`,
+      );
     } else if (state.battleMode === "boss") {
-      $("pfEnergy").textContent = `РЕЙД · ход ${formatBattleTimer(battleTurnTimerSec())} · Энергия ${energy}`;
+      const t = formatBattleTimer(battleTurnTimerSec());
+      $("pfEnergy").textContent = loc(
+        `РЕЙД · ход ${t} · Энергия ${energy}`,
+        `RAID · turn ${t} · Energy ${energy}`,
+      );
     } else {
-      $("pfEnergy").textContent = `ДОДЗЁ СПАРРИНГ · Энергия хода ${energy}`;
+      $("pfEnergy").textContent = loc(
+        `ДОДЗЁ СПАРРИНГ · Энергия хода ${energy}`,
+        `DOJO SPARRING · Turn energy ${energy}`,
+      );
     }
   }
   syncBattleTurnTimer({
@@ -17582,6 +20303,12 @@ function renderPracticeFight() {
       if (img) {
         img.classList.add("mf-battle-cutout");
         card.classList.add("mf-battle-unit--cutout");
+        // D-048: same role wells for cats + monsters (pitboss → tank silhouette).
+        const roleKey = String(u.role || "").toLowerCase();
+        card.dataset.role =
+          roleKey === "pitboss" || String(tid).includes("pitboss") ? "tank" : roleKey || card.dataset.role || "fighter";
+        img.classList.toggle("mf-battle-cutout--cat", /cat-heroes/.test(art || ""));
+        img.classList.toggle("mf-battle-cutout--monster", /monsters\/battle/.test(art || ""));
         const face = applySpriteFacing(img, {
           artSrc: art || img.getAttribute("src"),
           desiredFace: boardFace,
@@ -17601,10 +20328,11 @@ function renderPracticeFight() {
         em.textContent =
           seeSh && u.shield > 0 ? `${u.hp} / ${u.maxHp} +${u.shield}` : `${u.hp} / ${u.maxHp}`;
       }
+      // D-075: no lane/role pills above heads on Axie board.
       if (laneBadge) {
-        const lane = PRACTICE_LANE_LABEL[u.lane] || `Л${u.lane}`;
-        const role = hero?.roleRu || CAT_ROLE_RU[u.role] || u.role || "";
-        laneBadge.textContent = role ? `${lane} • ${role}` : lane;
+        const pill = laneBadge.closest(".flex.items-center.gap-1") || laneBadge;
+        pill.hidden = true;
+        pill.classList.add("hidden");
       }
       // Status icons replace legacy text strip on portrait.
       if (fxWrap) fxWrap.hidden = true;
@@ -17622,7 +20350,8 @@ function renderPracticeFight() {
   if (hand) {
     hand.removeAttribute("data-pf-hand-static");
     hand.classList.add("mf-attack-hand");
-    hand.style.setProperty("--mf-hand-h", "16.75rem");
+    // D-074: size from CSS (--mf-hand-h on .pf-console-row); don't force desktop 16.75rem.
+    hand.style.removeProperty("--mf-hand-h");
     hand.style.removeProperty("height");
     hand.style.removeProperty("min-height");
     hand.innerHTML = "";
@@ -17632,14 +20361,14 @@ function renderPracticeFight() {
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text pf-card";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника</span>`;
+      b.innerHTML = fightHandPlaceholderInner("opp");
       hand.appendChild(b);
     } else if (!liveCards.length) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text pf-card";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+      b.innerHTML = fightHandPlaceholderInner("deck");
       hand.appendChild(b);
     } else {
       for (const c of liveCards) {
@@ -17662,10 +20391,10 @@ function renderPracticeFight() {
     const hint = end.querySelector(".pv-end-sub, :scope > span:last-of-type");
     if (hint) {
       hint.textContent = mine
-        ? handSelectionCommitLabel(true)
+        ? handSelectionCommitLabel()
         : diff.result
           ? String(diff.result)
-          : "бот…";
+          : loc("бот…", "bot…");
     }
   }
   const autoBtn = $("pfAutoBattle");
@@ -17675,6 +20404,7 @@ function renderPracticeFight() {
   }
   if (!state.pvpFightPots) resetPvpFightPots();
   renderPvpFightPots(mine && !state.pvpAutoBattle);
+  syncLiveFightTrayLocale();
   if (
     state.pvpAutoBattle &&
     mine &&
@@ -17691,14 +20421,29 @@ function renderPracticeFight() {
 function leaveLiveFightHud() {
   setPvpAutoBattle(false, { silent: true });
   clearTimeout(_pvpAutoStepTimer);
+  if (typeof clearBattleTurnTimer === "function") clearBattleTurnTimer();
   clearHandSelection();
   state.turnCommitPlaying = false;
-  state.battle = null;
-  state.lastResult = null;
   state.oppThrowPlaying = false;
   state.actionBusy = false;
   hideOppThrow();
-  if (state.battleMode === "pve") navigate("yard", { primary: "combat" });
+  const mode = state.battleMode;
+  const live = state.battle && !state.battle.result;
+  // Ignore late SubmitAction/applyDiff for this battleId (re-open practice fight bug).
+  if (state.battle?.battleId) state._abandonedBattleId = state.battle.battleId;
+  // Practice mid-fight exit → finished defeat screen (not a dangling live battle).
+  if (mode === "practice" && live) {
+    const turn = state.battle.turn || state.battle.round || 1;
+    const battleId = state.battle.battleId || "";
+    state.battle = { ...state.battle, result: "p2_win", active: -1 };
+    state.lastResult = { result: "p2_win", battleId, turn };
+    state.battleMode = "practice";
+    renderAll();
+    return;
+  }
+  state.battle = null;
+  state.lastResult = null;
+  if (mode === "pve") navigate("yard", { primary: "combat" });
   else navigate("practice");
 }
 
@@ -17791,26 +20536,25 @@ function playHandCardByHotkey(slotIndex) {
 function pvpUnitCard(u, foe, cleansedIds = []) {
   const li = document.createElement("li");
   const role = CAT_ROLE_RU[u.role] || u.role || "";
-  const name = catSheetName({ templateId: unitTemplateId(u), catId: u.id });
-  const art = catHeroBattleArt(unitTemplateId(u)) || catHeroBattleArt(u.id);
+  const tid = unitTemplateId(u);
+  const name = catSheetName({ templateId: tid, catId: u.id });
+  const art = catHeroBattleArt(tid) || catHeroBattleArt(u.id);
   const rest = unitFatalityLabel(u);
   li.className = (u.alive ? "" : "mf-unit-dead") + " mf-battle-unit--cutout";
+  const roleKey = String(u.role || "").toLowerCase();
+  li.dataset.role = roleKey === "pitboss" || String(tid).includes("pitboss") ? "tank" : roleKey || "fighter";
   li.classList.toggle("is-stunned", !!(u.alive && (u.statuses || []).some((s) => s.id === "stun" || s.id === "sleep")));
   // D-047: board side → toward center (PvP foe cats face left when on the right column).
   const desiredFace = foe ? "left" : "right";
   const cutout = art
     ? spriteFaceHtml(
-        `<img alt="" src="${art}" class="mf-battle-cutout ${u.alive ? "" : "mf-unit-dim"}"/>`,
+        `<img alt="" src="${art}" class="mf-battle-cutout mf-battle-cutout--cat ${u.alive ? "" : "mf-unit-dim"}"/>`,
         { artSrc: art, desiredFace }
       )
     : "";
   const statusHtml = statusIconsHtml(u.alive ? unitStatusList(u) : [], { cleansed: cleansedIds });
-  const lane = PRACTICE_LANE_LABEL[u.lane] || `Л${u.lane}`;
-  const laneBadge = role
-    ? `<div class="mf-unit-lane"><span>${lane} • ${role}</span></div>`
-    : "";
-  // Same bottom vitals as PvE/practice (name | HP · HP + shield bars). D-032 fog via canSeeUnitShield.
-  li.innerHTML = `${laneBadge}${
+  // D-075: no lane/role pills above heads — vitals under feet only.
+  li.innerHTML = `${
     art
       ? `<figure class="mf-unit-frame">${cutout}<div class="mf-status-row">${statusHtml}</div><div class="mf-fatality" ${u.alive ? "hidden" : ""}><span>${rest}</span></div></figure>`
       : ""
@@ -17824,12 +20568,14 @@ function pvpUnitCard(u, foe, cleansedIds = []) {
 /** Battle loadout cap — FULL-SPEC §3.4 / §2.5: ≤1 per potionId into a fight (inventory may hold more). */
 const BATTLE_POTION_LOADOUT_CAP = 1;
 
+/** Soft-launch tray potions (D-080) until battle sim ActionPotion is live. */
+const FIGHT_POTION_HEAL_PCT = 0.3;
 const PVP_FIGHT_POT_META = {
   heal: {
     potionId: "potion_heal",
     matId: "potion_heal",
     name: "Зелье жизни",
-    fx: "Восстановление HP (stub)",
+    fx: "Лечит котика с наименьшим HP на 30% max HP",
     qtyIds: ["pvPotHealQty", "pfPotHealQty"],
     btnIds: ["pvPotHeal", "pfPotHeal"],
   },
@@ -17837,7 +20583,7 @@ const PVP_FIGHT_POT_META = {
     potionId: "potion_energy",
     matId: "potion_energy",
     name: "Эликсир энергии",
-    fx: "+1 энергия (AP)",
+    fx: "+1 энергия (доп. удар)",
     qtyIds: ["pvPotEnergyQty", "pfPotEnergyQty"],
     btnIds: ["pvPotEnergy", "pfPotEnergy"],
   },
@@ -17845,7 +20591,7 @@ const PVP_FIGHT_POT_META = {
     potionId: "potion_cleanse",
     matId: "potion_cleanse",
     name: "Отвар очищения",
-    fx: "Снять 1 дебафф",
+    fx: "Снимает 1 дебафф со случайного союзника",
     qtyIds: ["pvPotCleanseQty", "pfPotCleanseQty"],
     btnIds: ["pvPotCleanse", "pfPotCleanse"],
   },
@@ -17869,13 +20615,14 @@ function syncPvpAutoBattleUi() {
   for (const [btnId, statusId] of [
     ["pvAutoBattle", "pvAutoStatus"],
     ["pfAutoBattle", "pfAutoStatus"],
+    ["rbAutoBattle", "rbAutoStatus"],
   ]) {
     const btn = $(btnId);
     if (!btn) continue;
     btn.classList.toggle("is-on", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     const status = $(statusId);
-    if (status) status.textContent = on ? "ВКЛ" : "ВЫКЛ";
+    if (status) status.textContent = on ? loc("ВКЛ", "ON") : loc("ВЫКЛ", "OFF");
   }
 }
 
@@ -17930,16 +20677,16 @@ function renderPvpFight() {
   const mine = (diff.active | 0) === seat && !diff.result;
   const reserved = mine ? handSelectionReservedAp() : 0;
   const shownEnergy = Math.max(0, energy - reserved);
-  const oppLabel = state.pvpLiveHuman
-    ? "Ход соперника"
-    : "Ход AI (smoke)";
   if ($("pvRound")) {
-    $("pvRound").textContent = `Раунд ${diff.turn || 1} · ${
-      mine ? "Ход игрока" : diff.result ? "Итог" : oppLabel
-    }`;
+    $("pvRound").textContent = pvpFightRoundText(diff);
   }
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
-  if ($("pvEnergy")) $("pvEnergy").textContent = `Энергия ${shownEnergy}/${energyMax}`;
+  if ($("pvEnergy")) {
+    $("pvEnergy").textContent = loc(
+      `Энергия ${shownEnergy}/${energyMax}`,
+      `Energy ${shownEnergy}/${energyMax}`,
+    );
+  }
   renderPvpApPips(shownEnergy, energyMax);
   syncBattleTurnTimer({
     mine,
@@ -17948,10 +20695,7 @@ function renderPvpFight() {
     activeSide: diff.active | 0,
   });
   const root = $("viewPvpFight");
-  const allyTitle = root?.querySelector(".pv-side.is-ally h2");
-  const foeTitle = root?.querySelector(".pv-side.is-enemy h2");
-  if (allyTitle) allyTitle.textContent = `Отряд «${pvpActiveSquadName()}»`;
-  if (foeTitle) foeTitle.textContent = state.pvpOpponentName || "Свора гладиаторов";
+  // Squad nameplates removed from live PvP sides (Origin fight chrome).
   // D-034: allies L→R = тыл · центр · авангард (tank right, nearest VS). Sim lanes stay 0=front…2=rear.
   // Enemies face left: L→R = авангард · центр · тыл — same as renderPracticeFight.
   // Live seat1: own units are sim side 1 — still paint left as allies (D-061).
@@ -17984,21 +20728,24 @@ function renderPvpFight() {
     hand.innerHTML = "";
     cards = sortHandByVisualLanes(diff.hand || [], allies);
     if ($("pvOrbs")) {
-      $("pvOrbs").textContent = mine || diff.result ? `${cards.length} карт` : "6 обложек";
+      $("pvOrbs").textContent =
+        mine || diff.result
+          ? loc(`${cards.length} карт`, `${cards.length} cards`)
+          : loc("6 обложек", "6 card backs");
     }
     if (!mine && !diff.result) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход соперника</span>`;
+      b.innerHTML = fightHandPlaceholderInner("opp-pvp");
       hand.appendChild(b);
     } else if (!cards.length) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mf-atk-card mf-atk-card--text";
       b.disabled = true;
-      b.innerHTML = `<b class="mf-atk-card__meta">Колода</b><span class="mf-atk-card__sub">ждёт раздачу</span>`;
+      b.innerHTML = fightHandPlaceholderInner("deck");
       hand.appendChild(b);
     } else {
       if (diff.seq === 0 || diff.seq === 1) verifyPvpHandCards(diff);
@@ -18022,10 +20769,10 @@ function renderPvpFight() {
     const sub = $("pvEndSub");
     if (sub) {
       sub.textContent = mine
-        ? handSelectionCommitLabel(true)
+        ? handSelectionCommitLabel()
         : diff.result
           ? String(diff.result)
-          : "ход соперника…";
+          : loc("ход соперника…", "opponent's turn…");
     }
   }
   const autoBtn = $("pvAutoBattle");
@@ -18034,6 +20781,7 @@ function renderPvpFight() {
     syncPvpAutoBattleUi();
   }
   renderPvpFightPots(mine && !state.pvpAutoBattle);
+  syncLiveFightTrayLocale();
   if (
     state.pvpAutoBattle &&
     mine &&
@@ -18055,10 +20803,10 @@ function setPvpAutoBattle(on, { silent = false } = {}) {
   if (!changed) return;
   if (state.pvpAutoBattle) {
     clearHandSelection();
-    if (!silent) toast(state.locale === "ru" ? "Авто-бой включён" : "Auto-battle ON");
+    if (!silent) toast(loc("Авто-бой включён", "Auto-battle ON"));
     queuePvpAutoBattleStep();
   } else if (!silent) {
-    toast(state.locale === "ru" ? "Авто-бой выключен" : "Auto-battle OFF");
+    toast(loc("Авто-бой выключен", "Auto-battle OFF"));
   }
 }
 
@@ -18111,6 +20859,118 @@ async function runPvpAutoBattleStep() {
   if (state.pvpAutoBattle) queuePvpAutoBattleStep();
 }
 
+function fightPotionMySide(diff = state.battle) {
+  return pvpMySeat() | 0;
+}
+
+function fightPotionAliveAllies(diff = state.battle) {
+  const side = fightPotionMySide(diff);
+  return (diff?.units || []).filter((u) => (u.side | 0) === side && u.alive && (u.hp | 0) > 0);
+}
+
+function unitDebuffEntries(u) {
+  return (u?.statuses || []).filter((s) => {
+    const id = s?.id;
+    if (!id || id === "shield") return false;
+    return statusMetaFor(id).kind === "debuff";
+  });
+}
+
+function refreshHandPlayableAfterEnergy(diff) {
+  const seat = fightPotionMySide(diff);
+  const energy =
+    seat === 0 ? Number(diff.p1?.energy) || 0 : Number(diff.p2?.energy) || 0;
+  const stunned = new Set(
+    (diff.units || [])
+      .filter(
+        (u) =>
+          (u.side | 0) === seat &&
+          u.alive &&
+          (u.statuses || []).some((s) => s.id === "stun" || s.id === "sleep"),
+      )
+      .map((u) => u.id),
+  );
+  for (const c of diff.hand || []) {
+    const cost = Number(c.cost) || 0;
+    const blocked = stunned.has(c.unitId);
+    c.playable = !blocked && cost <= energy && !diff.result && (diff.active | 0) === seat;
+  }
+}
+
+/** D-080 · local potion resolve while sim ActionPotion is Phase-1 rejected. */
+function applyFightPotionEffect(slotKey) {
+  const diff = state.battle;
+  if (!diff) return { ok: false, msg: "Нет боя" };
+  const allies = fightPotionAliveAllies(diff);
+  if (!allies.length) return { ok: false, msg: "Нет живых котиков" };
+  const events = [];
+  if (slotKey === "heal") {
+    // Absolute lowest current HP (same idea as §3.4 lowest_hp).
+    let target = allies[0];
+    for (const u of allies) {
+      if ((u.hp | 0) < (target.hp | 0)) target = u;
+      else if ((u.hp | 0) === (target.hp | 0) && (u.lane | 0) < (target.lane | 0)) target = u;
+    }
+    if ((target.hp | 0) >= (target.maxHp | 0)) {
+      return { ok: false, msg: "Все котики уже полные HP" };
+    }
+    const amount = Math.max(1, Math.round((Number(target.maxHp) || 0) * FIGHT_POTION_HEAL_PCT));
+    const before = target.hp | 0;
+    target.hp = Math.min(target.maxHp | 0, before + amount);
+    const healed = (target.hp | 0) - before;
+    events.push({ kind: "heal", targetId: target.id, amount: healed });
+    const who =
+      catSheetName({ templateId: unitTemplateId(target), catId: target.id }) ||
+      target.name ||
+      "Котик";
+    return {
+      ok: true,
+      events,
+      msg: `${who} +${healed} HP`,
+    };
+  }
+  if (slotKey === "energy") {
+    const seat = fightPotionMySide(diff);
+    const bag = seat === 0 ? (diff.p1 ||= { energy: 0 }) : (diff.p2 ||= { energy: 0 });
+    bag.energy = (Number(bag.energy) || 0) + 1;
+    refreshHandPlayableAfterEnergy(diff);
+    return { ok: true, events, msg: "+1 энергия · можно доп. удар" };
+  }
+  if (slotKey === "cleanse") {
+    const candidates = allies.filter((u) => unitDebuffEntries(u).length > 0);
+    if (!candidates.length) {
+      return { ok: false, msg: "Нет дебаффов на отряде" };
+    }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const debuffs = unitDebuffEntries(pick);
+    const cleared = debuffs[0];
+    let removed = false;
+    pick.statuses = (pick.statuses || []).filter((s) => {
+      if (!removed && s === cleared) {
+        removed = true;
+        return false;
+      }
+      return true;
+    });
+    events.push({
+      kind: "status",
+      statusOp: "clear",
+      targetId: pick.id,
+      status: cleared.id,
+    });
+    const who =
+      catSheetName({ templateId: unitTemplateId(pick), catId: pick.id }) ||
+      pick.name ||
+      "Котик";
+    return {
+      ok: true,
+      events,
+      msg: `${who}: −${statusMetaFor(cleared.id).label || cleared.id}`,
+    };
+  }
+  return { ok: false, msg: "Неизвестная баночка" };
+}
+
 async function usePvpFightPotion(slotKey) {
   const meta = PVP_FIGHT_POT_META[slotKey];
   if (!meta || !state.battle || state.battle.result) return;
@@ -18118,6 +20978,7 @@ async function usePvpFightPotion(slotKey) {
     (state.battle.active | 0) !== pvpMySeat() ||
     state.actionBusy ||
     state.oppThrowPlaying ||
+    state.turnCommitPlaying ||
     state.pvpAutoBattle
   ) {
     return;
@@ -18128,19 +20989,31 @@ async function usePvpFightPotion(slotKey) {
     toast(state.locale === "ru" ? "Баночка пуста" : "Potion empty");
     return;
   }
-  // Phase 1 sim rejects ActionPotion — apply local tray smoke so the HUD tray works.
-  if (meta.matId && !barnMatSpend(meta.matId, 1)) {
-    toast(state.locale === "ru" ? "Нет баночки на складе" : "No potion in warehouse");
+  const applied = applyFightPotionEffect(slotKey);
+  if (!applied.ok) {
+    toast(applied.msg || "Нельзя");
     return;
   }
+  // Inventory sync best-effort — fight tray already capped ≤1/id (D-052).
+  if (meta.matId) barnMatSpend(meta.matId, 1);
   state.pvpFightPots[slotKey] = qty - 1;
+  const diff = state.battle;
+  diff.seq = (Number(diff.seq) || 0) + 1;
+  diff.events = applied.events || [];
   renderPvpFightPots(true);
+  syncOriginTopbar();
   toast(
     state.locale === "ru"
-      ? `${meta.name}: ${meta.fx}`
-      : `${meta.name}: ${meta.fx}`,
+      ? `${meta.name}: ${applied.msg}`
+      : `${meta.name}: ${applied.msg}`,
   );
-  log(`pvp potion ${slotKey} → ${state.pvpFightPots[slotKey]} left (HUD stub)`, "pvp");
+  log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${applied.msg}`, "pvp");
+  const fxKey = `${diff.battleId || ""}:${diff.seq}`;
+  renderAll();
+  if (diff.events.length) {
+    state.lastBattleFxKey = fxKey;
+    playCombatEvents(diff);
+  }
 }
 
 function leavePvpFight() {
@@ -18243,7 +21116,7 @@ function renderBattle() {
     b.type = "button";
     b.className = "mf-atk-card mf-atk-card--text";
     b.disabled = true;
-    b.innerHTML = `<b class="mf-atk-card__meta">Обложка</b><span class="mf-atk-card__sub">ход противника · 6 рубашек</span>`;
+    b.innerHTML = fightHandPlaceholderInner("wire-opp");
     hand.appendChild(b);
   } else {
     for (const c of diff.hand || []) {
@@ -18262,6 +21135,7 @@ function renderBattle() {
   state.selectedKeep = null;
   $("btnSurrender").disabled =
     !!diff.result || state.oppThrowPlaying || state.actionBusy || state.turnCommitPlaying;
+  syncLiveFightTrayLocale();
 
   const banner = $("resultBanner");
   if (diff.result) {
@@ -18326,6 +21200,13 @@ function prefetchHandCardArt(hand) {
 }
 
 async function applyDiff(diff, note = "") {
+  // Quit mid-fight: never revive an abandoned live battle (practice reopen bug).
+  if (state._abandonedBattleId && diff?.battleId === state._abandonedBattleId) {
+    return;
+  }
+  if (diff?.battleId && diff.battleId !== state._abandonedBattleId) {
+    state._abandonedBattleId = "";
+  }
   state.battle = diff;
   state.lastResult = null;
   prefetchHandCardArt(diff?.hand);
@@ -18510,6 +21391,13 @@ async function submitAction(action) {
       method: "POST",
       body: JSON.stringify(body),
     });
+    // Quit mid-fight: drop stale server paint so practice HUD does not reopen.
+    if (
+      state._abandonedBattleId &&
+      (data?.battleId === state._abandonedBattleId || body.battleId === state._abandonedBattleId)
+    ) {
+      return;
+    }
     // After own endTurn: PvE/bot-smoke resolve AI on server; live human waits for poll.
     // Paint stateDiff FIRST (HP/floats), then face-down throw overlay for AI only.
     const shouldThrow =
@@ -18522,17 +21410,14 @@ async function submitAction(action) {
     if (shouldThrow) state.oppThrowPlaying = true;
     await applyDiff(data, `${action.kind}${action.unitId ? " " + action.unitId : ""}`);
     if (shouldThrow) {
-      if ($("pfRound")) $("pfRound").textContent = `РАУНД ${prevTurn || 1} • ХОД БОТА`;
-      if ($("pvRound")) $("pvRound").textContent = `Раунд ${prevTurn || 1} · Ход AI (smoke)`;
+      const botMid = { active: 1, result: null, turn: prevTurn || 1 };
+      if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(botMid);
+      if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(botMid);
       await playOpponentDiscardThrow({ holdMs: data?.result ? 160 : 280 });
       // Re-sync labels after throw (applyDiff already painted player-active state).
       if (state.battle && !state.battle.result) {
-        if ($("pfRound")) {
-          $("pfRound").textContent = `РАУНД ${state.battle.turn || 1} • ХОД ИГРОКА`;
-        }
-        if ($("pvRound")) {
-          $("pvRound").textContent = `Раунд ${state.battle.turn || 1} · Ход игрока`;
-        }
+        if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(state.battle);
+        if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(state.battle);
       }
     } else if (state.pvpLiveHuman) {
       ensurePvpLivePoll();
@@ -18580,7 +21465,13 @@ async function submitAction(action) {
 
 async function startYard(autoPlay = false) {
   try {
-    if (!state.battleMode) state.battleMode = "pve";
+    // New CreatePvE — allow applyDiff again (clears mid-fight quit guard).
+    state._abandonedBattleId = "";
+    if (state.tab === "pve_load" || state.tab === "pve" || state.tab === "yard") {
+      state.battleMode = "pve";
+    } else if (!state.battleMode) {
+      state.battleMode = "pve";
+    }
     const plan = resolveBattlePlan(state.battleMode);
     if (plan.mode === "pve" || plan.mode === "boss" || plan.mode === "dungeon") {
       if (!spendBowlStub()) return;
@@ -18725,6 +21616,8 @@ const PVE_STAGE_META = {
 const PVE_LOAD_CHAPTERS = {
   1: {
     title: "Железная Цитадель",
+    titleEn: "Iron Citadel",
+    shortTitle: "Цитадель",
     bossName: "Барон Гав",
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
@@ -18742,19 +21635,19 @@ const PVE_LOAD_CHAPTERS = {
     stages: {
       // Enemy names = D-051 wave layouts (must match content/stages/mythmir_*).
       entrance: {
-        art: "/stitch-assets/pve-fight/ch1-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch1-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пёс-задира", "Пёс-задира", "Пёс-задира"],
         tip: "Этап 1/3 · Три бойца Железной Цитадели",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch1-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch1-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пёс-щитоносец", "Пёс-лучник", "Пёс-лучник"],
         tip: "Этап 2/3 · Танк + два лучника",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch1-boss.webp",
+        art: "/stitch-assets/pve-fight/ch1-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ПИТБОСС СОЛО)",
         enemies: ["Барон Гав"],
         tip: "Этап 3/3 · Соло Барон Гав · пробитие брони (D-042)",
@@ -18763,6 +21656,8 @@ const PVE_LOAD_CHAPTERS = {
   },
   2: {
     title: "Ледяные Пещеры",
+    titleEn: "Ice Caves",
+    shortTitle: "Пещеры",
     bossName: "Лютый Клык",
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
@@ -18779,19 +21674,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch2-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch2-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Волк-лучник", "Шаман инея", "Волк-лучник"],
         tip: "Этап 1/3 · Лучник · хил · лучник",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch2-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch2-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Волк-лучник", "Волк-лучник", "Волк-лучник"],
         tip: "Этап 2/3 · Три лучника (center + taunt)",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch2-boss.webp",
+        art: "/stitch-assets/pve-fight/ch2-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ХИЛ · БОСС · ХИЛ)",
         enemies: ["Шаман инея", "Лютый Клык", "Шаман инея"],
         tip: "Этап 3/3 · Босс прыгает в тыл · сначала хилы, танк держит (D-042)",
@@ -18800,6 +21695,8 @@ const PVE_LOAD_CHAPTERS = {
   },
   3: {
     title: "Алая Псарня",
+    titleEn: "Scarlet Kennel",
+    shortTitle: "Псарня",
     bossName: "Алый Вожак",
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
@@ -18816,20 +21713,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        // Existing painted forms remapped to D-039 factions (no new art).
-        art: "/stitch-assets/pve-fight/ch5-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch3-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пёс-углежуй", "Алый щитоносец", "Пёс-углежуй"],
         tip: "Этап 1/3 · Боец · танк · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch5-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch3-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пёс-искромёт", "Алый щитоносец", "Пёс-искромёт"],
         tip: "Этап 2/3 · Убийца · танк · убийца",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch5-boss.webp",
+        art: "/stitch-assets/pve-fight/ch3-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
         enemies: ["Алый щитоносец", "Алый Вожак", "Алый щитоносец"],
         tip: "Этап 3/3 · Снимите одного танка, чтобы добраться до вожака (D-042)",
@@ -18838,6 +21734,8 @@ const PVE_LOAD_CHAPTERS = {
   },
   4: {
     title: "Чумные Склепы",
+    titleEn: "Plague Crypts",
+    shortTitle: "Склепы",
     bossName: "Некропёс Мор",
     bossRole: "Владыка Гнили",
     faction: "Зомби",
@@ -18854,19 +21752,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch3-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch4-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 1/3 · Боец · убийца · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch3-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch4-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Трупный мясник", "Ядовитый коготь", "Трупный мясник"],
         tip: "Этап 2/3 · Боец · убийца · боец (сильнее)",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch3-boss.webp",
+        art: "/stitch-assets/pve-fight/ch4-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (УБИЙЦЫ + НЕКРО)",
         enemies: ["Ядовитый коготь", "Некропёс Мор", "Ядовитый коготь"],
         tip: "Этап 3/3 · Яд стекается · после убийц некро бьёт тыл (D-043)",
@@ -18875,6 +21773,8 @@ const PVE_LOAD_CHAPTERS = {
   },
   5: {
     title: "Призрачный Чертог",
+    titleEn: "Ghostly Hall",
+    shortTitle: "Чертог",
     bossName: "Фантом Гул",
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
@@ -18890,22 +21790,21 @@ const PVE_LOAD_CHAPTERS = {
       { icon: "🌌", title: "Слабость", desc: "Короткий weak" },
     ],
     stages: {
+      // Andrew order: graveyard → ghost gallery → spectral crypt (cel remakes).
       entrance: {
-        // Andrew order: graveyard → ghost gallery → spectral cathedral.
-        // File names ch4-* are legacy remap; tunnel/boss files were swapped vs labels.
-        art: "/stitch-assets/pve-fight/ch4-entrance.webp",
+        art: "/stitch-assets/pve-fight/ch5-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Могильный страж", "Клинок душ", "Блуждающий огонёк"],
         tip: "Этап 1/3 · Танк · боец · хил",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch4-boss.webp",
+        art: "/stitch-assets/pve-fight/ch5-tunnel.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Клинок душ", "Блуждающий огонёк", "Клинок душ"],
         tip: "Этап 2/3 · Боец · хил · боец",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch4-tunnel.webp",
+        art: "/stitch-assets/pve-fight/ch5-boss.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ХИЛ)",
         enemies: ["Могильный страж", "Фантом Гул", "Блуждающий огонёк"],
         tip: "Этап 3/3 · Танк спереди, рубящий босс, хил сзади (D-042)",
@@ -18917,6 +21816,13 @@ const PVE_LOAD_CHAPTERS = {
 function pveChapterData(chapter = state.pveChapter) {
   const n = Math.max(1, Math.min(5, Number(chapter) || 1));
   return PVE_LOAD_CHAPTERS[n] || PVE_LOAD_CHAPTERS[1];
+}
+
+function pveChapterTitle(chapter) {
+  const n = Math.max(1, Math.min(10, Number(chapter) || 1));
+  const data = PVE_LOAD_CHAPTERS[n];
+  if (!data) return loc(`Глава ${n}`, `Chapter ${n}`);
+  return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
 }
 
 function pveNormalizeStage(stage) {
@@ -18977,7 +21883,11 @@ function pveFatigueActive() {
 function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
   const data = pveChapterData(chapter);
   const st = pveNormalizeStage(stage);
-  return data.stages?.[st]?.art || `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp`;
+  const art =
+    data.stages?.[st]?.art ||
+    `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp?v=cel25`;
+  // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */
@@ -19079,6 +21989,9 @@ function applyPveLoadChapter(chapter) {
 function startPveLoadSync() {
   clearInterval(state.pveLoadTimer);
   setPveLoadProgress(0);
+  state.battleMode = "pve";
+  preloadScreenBgs("pveLoad", "dojoLoad", "dojo");
+  prefetchSquadCardArt(combatSquadForPrefetch());
   let pct = 0;
   state.pveLoadTimer = setInterval(() => {
     if (state.tab !== "pve_load") {
@@ -19091,7 +22004,8 @@ function startPveLoadSync() {
     if (pct >= 100) {
       clearInterval(state.pveLoadTimer);
       state.pveLoadTimer = null;
-      toast("Арена готова · синхронизация колод 100%");
+      toast(loc("Арена готова · вход в бой", "Arena ready · entering fight"));
+      pveLoadStart();
     }
   }, 120);
 }
@@ -19131,6 +22045,14 @@ function bindPveLoad() {
 function renderPveLoad() {
   applyPveLoadChapter(state.pveChapter || 1);
   bindPveLoad();
+  const go = $("pveLoadGo");
+  if (go && originShellReady()) {
+    go.hidden = true;
+    go.setAttribute("aria-hidden", "true");
+  } else if (go) {
+    go.hidden = false;
+    go.removeAttribute("aria-hidden");
+  }
   if (!state.pveLoadTimer) startPveLoadSync();
 }
 
@@ -19229,6 +22151,7 @@ function bindPveFight() {
 function renderPveFight() {
   applyPveFightStage(state.pveStage || "entrance");
   bindPveFight();
+  syncLiveFightTrayLocale();
   // C4: stub chrome only — do not dual-paint wire battle; tip if opened live.
   const tipEl = $("pveFightStageTip");
   if (tipEl) {
@@ -19254,19 +22177,24 @@ function pvpArenaPresetIndex() {
   return Math.min(1, Math.max(0, COL_SQUADS - 1));
 }
 
-/** MM stub: random tank + DPS + support from all shop cats. */
+/**
+ * MM bot stub (D-083): new random 3 each search.
+ * Lanes: (tank|fighter) · any DPS · (ranger|mage|support); unique templateIds.
+ */
 function rollPvpOpponentTeam(excludeIds = []) {
-  const exclude = new Set(excludeIds || []);
+  const used = new Set(excludeIds || []);
   const pool = Object.values(PRACTICE_HEROES);
-  const byRole = (pred) => {
+  const take = (pred) => {
     const all = pool.filter(pred);
-    const fresh = all.filter((h) => !exclude.has(h.templateId));
-    return fresh.length ? fresh : all;
+    const fresh = all.filter((h) => h && !used.has(h.templateId));
+    const pick = pickRandomItem(fresh.length ? fresh : all);
+    if (pick?.templateId) used.add(pick.templateId);
+    return pick;
   };
-  const tank = pickRandomItem(byRole((h) => h.role === "tank"));
-  const dps = pickRandomItem(byRole((h) => PVP_DPS_ROLES.has(h.role)));
-  const support = pickRandomItem(byRole((h) => h.role === "support"));
-  return [tank, dps, support].map((h) => h?.templateId).filter(Boolean);
+  const front = take((h) => h.role === "tank" || h.role === "fighter");
+  const mid = take((h) => PVP_DPS_ROLES.has(h.role));
+  const back = take((h) => h.role === "ranger" || h.role === "mage" || h.role === "support");
+  return [front, mid, back].map((h) => h?.templateId).filter(Boolean);
 }
 
 function ensurePvpSquad() {
@@ -19332,7 +22260,7 @@ function pvpRosterEntry(templateId) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroArt(templateId) || "/stitch-assets/cat-heroes/fighter-fire.webp?v=gear18c",
+    art: catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29",
     bm: hero?.bm || 4500,
   };
 }
@@ -19363,6 +22291,7 @@ function openPvpLoad() {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
   }
+  state.battleMode = "pvp";
   ensurePvpSquad();
   if (!Array.isArray(state.pvpOpponentTeam) || state.pvpOpponentTeam.length !== 3) {
     state.pvpOpponentTeam = rollPvpOpponentTeam(state.pvpSquad);
@@ -19378,7 +22307,7 @@ function setPvpLoadProgress(pct) {
   const label = $("pvpLoadBarLabel");
   const arena = $("pvpLoadArenaPct");
   if (bar) bar.style.width = `${n}%`;
-  if (label) label.textContent = `Синхронизация колод: ${n}%`;
+  if (label) label.textContent = loc(`Синхронизация колод: ${n}%`, `Syncing decks: ${n}%`);
   if (arena) arena.textContent = `${n}%`;
   state.pvpLoadPct = n;
 }
@@ -19404,31 +22333,20 @@ function pvpLoadRosters() {
   };
 }
 
-/** Stitch pvp_versus_3v3 card plate (framed portrait + role + HP). D-037: load uses studio art. */
+/** Origin PvP load tile — full-body cat only (no role / HP / name chrome). */
 function pvpLoadCardHtml(c, desiredFace = "right") {
   const safeName = String(c.fullName || c.name || "").replace(/"/g, "&quot;");
-  const role = String(c.roleRu || c.role || "").replace(/</g, "");
   const src = c.art || "";
-  const lvl = c.lvl || 1;
-  const hp = Number(c.hp) || 0;
-  // D-047: load roster side → toward center (ally right, foe left).
   const face = spriteFaceHtml(`<img alt="${safeName}" src="${src}"/>`, {
     artSrc: src,
     desiredFace,
   });
-  return `<li>
-<figure>
-${face}
-<span class="pvp-load-role">${role}</span>
-<span class="pvp-load-lvl">${lvl}</span>
-</figure>
-<b title="${safeName}">${c.name || safeName}</b>
-<div class="pvp-load-hp"><span>HP</span><em>${formatSheetNum(hp)}</em></div>
-<div class="pvp-load-hp-bar" aria-hidden="true"><i></i></div>
-</li>`;
+  return `<li class="pvp-load-cat"><figure>${face}</figure></li>`;
 }
 
 function renderPvpLoad() {
+  const root = $("viewPvpLoad");
+  if (root) root.classList.add("mf-ox-pvp-load");
   const ally = $("pvpLoadAllyList");
   const enemy = $("pvpLoadEnemyList");
   const { ally: allyRoster, foe: foeRoster } = pvpLoadRosters();
@@ -19436,9 +22354,9 @@ function renderPvpLoad() {
   if (enemy) enemy.innerHTML = foeRoster.map((c) => pvpLoadCardHtml(c, "left")).join("");
   const sumBm = (rows) => rows.reduce((n, c) => n + (c.bm || 0), 0);
   const allyName = `«${pvpActiveSquadName()}»`;
-  const foeName = `«${state.pvpOpponentName || "Свора Гладиаторов"}»`;
-  const allyBmTxt = `${formatSheetNum(sumBm(allyRoster))} БМ`;
-  const foeBmTxt = `${formatSheetNum(sumBm(foeRoster))} БМ`;
+  const foeName = `«${state.pvpOpponentName || loc("Свора Гладиаторов", "Gladiator Pack")}»`;
+  const allyBmTxt = `${formatSheetNum(sumBm(allyRoster))} ${loc("БМ", "BP")}`;
+  const foeBmTxt = `${formatSheetNum(sumBm(foeRoster))} ${loc("БМ", "BP")}`;
   const setText = (id, text) => {
     const el = $(id);
     if (el) el.textContent = text;
@@ -19447,6 +22365,60 @@ function renderPvpLoad() {
   setText("pvpLoadEnemyName", foeName);
   setText("pvpLoadAllyBm", allyBmTxt);
   setText("pvpLoadEnemyBm", foeBmTxt);
+  const allyKeep = root?.querySelector(".pvp-load-banner.is-ally small");
+  if (allyKeep) {
+    const nick =
+      (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+      state.profile?.name ||
+      state.login ||
+      loc("Хранитель", "Keeper");
+    allyKeep.textContent = `${loc("Хранитель", "Keeper")}: ${nick}`;
+  }
+  const foeKeep = root?.querySelector(".pvp-load-banner.is-enemy small");
+  if (foeKeep) foeKeep.textContent = `${loc("Хранитель", "Keeper")}: ${loc("Клык", "Fang")}`;
+  const kicker = root?.querySelector(".pvp-load-kicker");
+  if (kicker) kicker.textContent = loc("⚔ Загрузка PvP · Рейтинг 3v3 ⚔", "⚔ Loading PvP · Ranked 3v3 ⚔");
+  const syncLine = root?.querySelector(".pvp-load-sync-line");
+  if (syncLine) {
+    const dot = syncLine.querySelector(".pvp-load-dot");
+    syncLine.textContent = "";
+    if (dot) syncLine.appendChild(dot);
+    syncLine.append(` ${loc("Синхронизация арены…", "Syncing arena…")}`);
+  }
+  const allyLbl = root?.querySelector(".pvp-load-banner.is-ally .pvp-load-banner-label");
+  if (allyLbl) allyLbl.textContent = loc("Союзный отряд", "Allied squad");
+  const foeLbl = root?.querySelector(".pvp-load-banner.is-enemy .pvp-load-banner-label");
+  if (foeLbl) foeLbl.textContent = loc("Соперник", "Opponent");
+  const vsStrong = root?.querySelector(".pvp-load-vs strong");
+  if (vsStrong) vsStrong.textContent = loc("Раунд 1 · Дуэль 3v3", "Round 1 · Duel 3v3");
+  const vsEm = root?.querySelector(".pvp-load-vs em");
+  if (vsEm) {
+    vsEm.innerHTML = loc(
+      `Награда: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
+      `Reward: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
+    );
+  }
+  root?.querySelectorAll(".pvp-load-build-label").forEach((el, i) => {
+    el.innerHTML = `<i></i>${i === 0 ? loc("Ваша команда", "Your team") : loc("Враг", "Enemy")}`;
+  });
+  root?.querySelectorAll(".pvp-load-syn").forEach((el) => {
+    el.hidden = true;
+  });
+  const midSpan = root?.querySelector(".pvp-load-mid span");
+  const midB = root?.querySelector(".pvp-load-mid b");
+  if (midSpan) midSpan.textContent = "3×3";
+  if (midB) midB.textContent = loc("Арена", "Arena");
+  const footCrumb = root?.querySelector(".pvp-load-foot > span:first-child");
+  if (footCrumb) footCrumb.textContent = loc("Бои › PvP Колизей", "Battles › PvP Colosseum");
+  const league = root?.querySelector(".pvp-load-league");
+  if (league) league.textContent = loc("Золотая лига II", "Gold League II");
+  const back = $("pvpLoadBack");
+  if (back) back.textContent = loc("Назад", "Back");
+  const go = $("pvpLoadGo");
+  if (go) {
+    go.hidden = true;
+    go.setAttribute("aria-hidden", "true");
+  }
   bindPvpLoad();
   if (!state.pvpLoadTimer) startPvpLoadSync();
 }
@@ -19468,7 +22440,7 @@ function startPvpLoadSync() {
     if (pct >= 100) {
       clearInterval(state.pvpLoadTimer);
       state.pvpLoadTimer = null;
-      toast("Арена готова · синхронизация колод 100%");
+      toast(loc("Арена готова · вход в бой", "Arena ready · entering fight"));
       pvpStart();
     }
   }, 120);
@@ -19781,6 +22753,7 @@ function renderAll() {
       renderBreeding();
       break;
     case "yard":
+    case "pve":
       renderYard();
       bindYardForm();
       break;
@@ -19883,7 +22856,15 @@ function renderAll() {
 /** SL editable squads: PvE · PvP · Данж · Рейд (of presets[5] cap). */
 const COL_SQUADS = 4;
 const COL_SQUAD_NAMES = ["PvE", "PvP", "Данж", "Рейд"];
-const COL_SQUAD_OLD_NAMES = ["Основной", "Второй эшелон", "Резерв", "Отряд 3", "Отряд 4"];
+const COL_SQUAD_OLD_NAMES = [
+  "Основной",
+  "Второй эшелон",
+  "Резерв",
+  "Отряд 3",
+  "Отряд 4",
+  "Стартовый 3v3",
+  "Starter 3v3",
+];
 
 function collectionRosterCats() {
   return homeRosterCats();
@@ -19894,18 +22875,32 @@ function collectionCatById(catId) {
   return (state.profile?.cats || []).find((c) => c.catId === catId) || null;
 }
 
+/** Starter_* combat twins → shop_* so Origin team grid / presets match elven-18. */
+function collectionMigrateStarterCatsToShop() {
+  if (!state.profile || !Array.isArray(state.profile.cats)) return;
+  for (const c of state.profile.cats) {
+    if (!c?.templateId) continue;
+    const shop = STARTER_DECK_TEMPLATE[c.templateId];
+    if (!shop) continue;
+    const haveShop = state.profile.cats.some((x) => x !== c && x.templateId === shop);
+    if (!haveShop) c.templateId = shop;
+  }
+}
+
 function collectionEnsurePresets() {
   if (!state.profile) return;
   if (!Array.isArray(state.profile.presets)) state.profile.presets = [];
+  collectionMigrateStarterCatsToShop();
   const roster = collectionRosterCats();
   const ids = new Set(roster.map((c) => c.catId));
   const twinId = (catId) => {
     const cat = collectionCatById(catId);
     if (!cat) return null;
     if (ids.has(cat.catId)) return cat.catId;
-    const twinTpl = STARTER_DECK_TEMPLATE[cat.templateId];
-    const twin = twinTpl && roster.find((c) => c.templateId === twinTpl);
-    return twin?.catId || null;
+    const twinTpl = STARTER_DECK_TEMPLATE[cat.templateId] || deckShopTemplate(cat.templateId);
+    const twin = twinTpl && roster.find((c) => c.templateId === twinTpl || deckShopTemplate(c.templateId) === twinTpl);
+    // Prefer shop twin when roster is shop-filtered; never drop an owned cat to null.
+    return twin?.catId || cat.catId;
   };
   let p0 = state.profile.presets[0];
   if (!p0 || typeof p0 !== "object") {
@@ -19913,23 +22908,49 @@ function collectionEnsurePresets() {
     state.profile.presets[0] = p0;
   }
   if (!Array.isArray(p0.catIds)) p0.catIds = [];
-  // Map starters → shop twins so slots match elven-18 roster.
-  p0.catIds = p0.catIds.map((id) => twinId(id)).filter(Boolean);
-  const uniq = [];
-  for (const id of p0.catIds) if (!uniq.includes(id)) uniq.push(id);
-  p0.catIds = uniq;
+  while (state.profile.presets.length < 5) {
+    state.profile.presets.push({ name: `preset_${state.profile.presets.length + 1}`, catIds: [] });
+  }
+  // Map starters → shop twins on every editable squad (not only preset 0).
+  for (let pi = 0; pi < COL_SQUADS; pi++) {
+    const p = state.profile.presets[pi];
+    if (!p || typeof p !== "object") {
+      state.profile.presets[pi] = { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      continue;
+    }
+    if (!Array.isArray(p.catIds)) p.catIds = [];
+    p.catIds = p.catIds.map((id) => twinId(id)).filter(Boolean);
+    const uniq = [];
+    for (const id of p.catIds) if (!uniq.includes(id)) uniq.push(id);
+    p.catIds = uniq;
+  }
+  p0 = state.profile.presets[0];
   // One-shot in-session: old grant sim seed (no localStorage yet) → visual slots.
   if (!state._colVisualMigrated && collectionSlotsAreLegacySimSeed(p0.catIds)) {
     p0.catIds = [p0.catIds[2], p0.catIds[1], p0.catIds[0]];
     state._colVisualMigrated = true;
   }
-  // First paint only: empty → visual autopick. Later clears stay empty (D-056 rebuild).
-  const seedEmpty = !state._colSeededEmpty;
-  if (seedEmpty && p0.catIds.filter(Boolean).length === 0 && roster.length) {
-    p0.catIds = collectionAutopickSquad(roster, new Set());
-  }
-  while (state.profile.presets.length < 5) {
-    state.profile.presets.push({ name: `preset_${state.profile.presets.length + 1}`, catIds: [] });
+  // Empty squads get one successful autopick until marked. User clears stay empty (D-056).
+  if (!state._colAutopicked) state._colAutopicked = [];
+  if (p0.catIds.filter(Boolean).length === 0 && roster.length && !state._colAutopicked[0]) {
+    const ids = collectionAutopickSquad(roster, new Set());
+    if (ids.length) {
+      p0.catIds = ids;
+      collectionMarkAutopicked(0);
+    }
+  } else if (
+    p0.catIds.filter(Boolean).length === 0 &&
+    roster.length &&
+    state._colAutopicked[0] &&
+    !(state.profile.presets || []).slice(1, COL_SQUADS).some((p) => (p?.catIds || []).filter(Boolean).length)
+  ) {
+    // Heal: all squads empty but marked — reseed (mvp wipe / bad twin pass).
+    state._colAutopicked = [];
+    const ids = collectionAutopickSquad(roster, new Set());
+    if (ids.length) {
+      p0.catIds = ids;
+      collectionMarkAutopicked(0);
+    }
   }
   for (let pi = 0; pi < COL_SQUADS; pi++) {
     const p = state.profile.presets[pi];
@@ -19942,11 +22963,23 @@ function collectionEnsurePresets() {
       p.name = COL_SQUAD_NAMES[pi];
     }
     if (!Array.isArray(p.catIds)) p.catIds = [];
-    if (seedEmpty && pi > 0 && p.catIds.filter(Boolean).length === 0 && roster.length) {
-      p.catIds = collectionAutopickSquad(roster, new Set());
+    if (pi > 0 && p.catIds.filter(Boolean).length === 0 && roster.length && !state._colAutopicked[pi]) {
+      const used = new Set();
+      for (let pJ = 0; pJ < pi; pJ++) {
+        for (const id of state.profile.presets[pJ]?.catIds || []) if (id) used.add(id);
+      }
+      const ids = collectionAutopickSquad(roster, used);
+      if (ids.length) {
+        p.catIds = ids;
+        collectionMarkAutopicked(pi);
+      }
     }
   }
-  state._colSeededEmpty = true;
+  // Legacy sessions: filled squads count as already seeded so clears won't refill.
+  for (let pi = 0; pi < COL_SQUADS; pi++) {
+    const n = (state.profile.presets[pi]?.catIds || []).filter(Boolean).length;
+    if (n > 0) collectionMarkAutopicked(pi);
+  }
 }
 
 /** Legacy grant seeded sim [tank,fighter,support] into visual collection slots — fingerprint after twin. */
@@ -19968,6 +23001,8 @@ function persistCollectionStub() {
     const payload = {
       activePresetIndex: state.colPresetIndex || 0,
       presets: (state.profile?.presets || []).slice(0, 5),
+      // Which squads already received first autopick / user edit (D-056: clears stay empty).
+      autopicked: Array.from({ length: COL_SQUADS }, (_, i) => !!state._colAutopicked?.[i]),
       // v1 = slots are visual тыл·центр·авангард (D-034); migrates legacy sim seed once.
       visualOrderV: 1,
     };
@@ -19977,6 +23012,11 @@ function persistCollectionStub() {
   }
 }
 
+function collectionMarkAutopicked(pi) {
+  if (!state._colAutopicked) state._colAutopicked = [];
+  if (pi >= 0 && pi < COL_SQUADS) state._colAutopicked[pi] = true;
+}
+
 function loadCollectionPresetsLocal() {
   try {
     const raw = localStorage.getItem("mythfel_sl_collection");
@@ -19984,6 +23024,16 @@ function loadCollectionPresetsLocal() {
     const data = JSON.parse(raw);
     if (typeof data.activePresetIndex === "number") {
       state.colPresetIndex = Math.max(0, Math.min(COL_SQUADS - 1, data.activePresetIndex));
+    }
+    if (Array.isArray(data.autopicked)) {
+      state._colAutopicked = Array.from({ length: COL_SQUADS }, (_, i) => !!data.autopicked[i]);
+      // Heal botched seed: mvp sync wiped cats but left autopicked marks on all empty side squads.
+      const sideEmpty = [1, 2, 3].every(
+        (i) => !((data.presets?.[i]?.catIds || []).filter(Boolean).length),
+      );
+      if (sideEmpty) {
+        for (const i of [1, 2, 3]) state._colAutopicked[i] = false;
+      }
     }
     if (Array.isArray(data.presets) && state.profile) {
       state.profile.presets = data.presets;
@@ -20196,6 +23246,33 @@ function renderCollectionRosterCards(cats) {
     list.innerHTML = `<div class="col-span-3 p-3 rounded-lg border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет котиков — grant / login</div>`;
     return shown;
   }
+  // Origin phone Team grid (D-069): round thumbs — same data/bindings as desk cards.
+  if (document.documentElement.classList.contains("mf-origin-mobile")) {
+    list.innerHTML = shown
+      .map((c) => {
+        const hero = arenaHeroForCat(c) || {};
+        const name = hero.short || catSheetName(c);
+        const roleRu = hero.roleRu || CAT_ROLE_RU[homeCatRole(c)] || homeCatRole(c) || "—";
+        const art = catHeroThumb(c.templateId) || "";
+        const on = activeIds.has(c.catId);
+        const slotIdx = on ? activeSlots.indexOf(c.catId) : -1;
+        const marks = squadMarks[c.catId];
+        const tip = on ? `Слот ${slotIdx + 1}` : marks ? marks.join(" · ") : "+ В отряд";
+        return `<button type="button" draggable="true" data-col-cat="${c.catId}" class="mf-origin-cat-thumb${on ? " is-on" : ""}" title="${name} · ${tip}" aria-pressed="${on ? "true" : "false"}">
+          <span class="mf-origin-cat-thumb__art">${art ? `<img alt="" src="${art}" class="mf-hero-portrait" draggable="false" decoding="async"/>` : `<span class="material-symbols-outlined">pets</span>`}</span>
+          <em>${name}</em>
+          <span>${roleRu}</span>
+        </button>`;
+      })
+      .join("");
+    list.querySelectorAll(".mf-origin-cat-thumb img.mf-hero-portrait").forEach((img) => {
+      applySpriteFacing(img, {
+        artSrc: img.getAttribute("src") || "",
+        desiredFace: "right",
+      });
+    });
+    return shown;
+  }
   // Portrait 3-col grid — same skin as practice dojo roster.
   list.innerHTML = shown
     .map((c) => {
@@ -20302,6 +23379,7 @@ function collectionClearSlot(pi, slot) {
   if (!Array.isArray(p.catIds)) p.catIds = [];
   while (p.catIds.length < 3) p.catIds.push(null);
   p.catIds[slot] = null;
+  collectionMarkAutopicked(pi);
   persistCollectionStub();
 }
 
@@ -20320,8 +23398,9 @@ function collectionActiveSquadSlots() {
 
 /**
  * Practice-like pick into the active team (D-056):
- * already in squad → remove; else first empty slot; full → no-op.
- * @returns {"added"|"removed"|"full"|"missing"}
+ * already in squad → remove; else first empty slot;
+ * full → replace focused lane (default центр) so presets 1–3 stay editable at 3/3.
+ * @returns {"added"|"removed"|"replaced"|"full"|"missing"}
  */
 function collectionToggleCatInActive(catId) {
   if (!catId || !collectionCatById(catId)) return "missing";
@@ -20329,19 +23408,29 @@ function collectionToggleCatInActive(catId) {
   const at = slots.indexOf(catId);
   if (at >= 0) {
     slots[at] = null;
+    state.oxTeamFocusSlot = at;
+    collectionMarkAutopicked(state.colPresetIndex || 0);
     persistCollectionStub();
     return "removed";
   }
-  const empty = slots.findIndex((id) => !id);
-  if (empty < 0) return "full";
+  let empty = slots.findIndex((id) => !id);
+  let replaced = false;
+  if (empty < 0) {
+    // Full: swap into focused lane instead of no-op (felt like «only first squad editable»).
+    const focus = Number(state.oxTeamFocusSlot);
+    empty = Number.isFinite(focus) ? Math.max(0, Math.min(2, focus)) : 1;
+    replaced = true;
+  }
   for (let j = 0; j < 3; j++) {
     if (slots[j] === catId) slots[j] = null;
   }
   slots[empty] = catId;
   preset.catIds = slots;
   state.colSelectedId = catId;
+  state.oxTeamFocusSlot = empty;
+  collectionMarkAutopicked(state.colPresetIndex || 0);
   persistCollectionStub();
-  return "added";
+  return replaced ? "replaced" : "added";
 }
 
 function collectionParseDrag(ev) {
@@ -20358,18 +23447,29 @@ function collectionParseDrag(ev) {
 
 /** Visual L→R catIds: тыл · центр · авангард (D-034). Sim flips via collectionPresetTemplateIds. */
 function collectionAutopickSquad(roster, usedIds) {
+  const used = usedIds || new Set();
   const pick = [];
-  const take = (role) => {
-    const c = roster.find((x) => homeCatRole(x) === role && !usedIds.has(x.catId) && !pick.includes(x.catId));
+  const take = (role, skipUsed) => {
+    const c = roster.find(
+      (x) =>
+        homeCatRole(x) === role &&
+        !pick.includes(x.catId) &&
+        (!skipUsed || !used.has(x.catId)),
+    );
     if (c) pick.push(c.catId);
   };
-  take("support");
-  take("fighter");
-  take("tank");
-  for (const c of roster) {
-    if (pick.length >= 3) break;
-    if (!usedIds.has(c.catId) && !pick.includes(c.catId)) pick.push(c.catId);
-  }
+  const fill = (skipUsed) => {
+    take("support", skipUsed);
+    take("fighter", skipUsed);
+    take("tank", skipUsed);
+    for (const c of roster) {
+      if (pick.length >= 3) break;
+      if (!pick.includes(c.catId) && (!skipUsed || !used.has(c.catId))) pick.push(c.catId);
+    }
+  };
+  // Prefer cats not used in other squads; if roster too small, reuse.
+  fill(true);
+  if (pick.length < 3) fill(false);
   return pick.slice(0, 3);
 }
 
@@ -20459,6 +23559,11 @@ function renderCollectionTeams(cats) {
 function renderCollection() {
   const root = $("viewCollection");
   if (!root || root.classList.contains("hidden")) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginTeamShell();
+    return;
+  }
   ensureCollectionDom(root);
   collectionEnsurePresets();
   const cats = collectionRosterCats();
@@ -20466,6 +23571,7 @@ function renderCollection() {
   renderCollectionSummary(root, cats, shown.length ? shown : cats);
   renderCollectionTeams(cats);
   bindCollectionRoster();
+  syncOriginDockActive();
 }
 
 function bindCollectionRoster() {
@@ -20534,10 +23640,12 @@ function bindCollectionRoster() {
         toast(`${COL_SQUAD_NAMES[pi] || `К${pi + 1}`}: ${name} убран`);
         return;
       }
-      if (result === "added") {
+      if (result === "replaced" || result === "added") {
         const lane = COL_LANE_LABEL[slots.indexOf(catId)] || "строй";
         renderCollection();
-        toast(`${name} → ${COL_SQUAD_NAMES[pi] || `К${pi + 1}`} · ${lane}`);
+        toast(
+          `${name} ${result === "replaced" ? "↔" : "→"} ${COL_SQUAD_NAMES[pi] || `К${pi + 1}`} · ${lane}`,
+        );
         return;
       }
       return;
@@ -20762,6 +23870,11 @@ function setFrontZoneOpen(root, front) {
 function renderBattleHub() {
   const root = $("viewBattleHub");
   if (!root || root.classList.contains("hidden")) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginBattlesShell();
+    return;
+  }
 
   if (!state.frontFilter) state.frontFilter = "all";
   // No default open card — pins only until hover / tap.
@@ -20906,6 +24019,7 @@ function setPracticeLoadProgress(pct) {
 function startPracticeLoadSync() {
   clearPracticeLoadTimer();
   setPracticeLoadProgress(0);
+  state.battleMode = "practice";
   // Prefetch fight backdrop + full squad card decks during the load bar.
   preloadScreenBgs("dojoLoad", "dojo");
   prefetchSquadCardArt(combatSquadForPrefetch());
@@ -21283,9 +24397,15 @@ function renderDojoRoster(root) {
 function renderPracticeSquad() {
   const root = $("viewPractice");
   if (!root) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginPracticeShell();
+    return;
+  }
   ensurePracticeSquadState();
   renderDojoRoster(root);
   applyDojoRosterFilter(root);
+  syncOriginDockActive();
   const squad = state.practiceSquad;
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const n = heroes.length;
@@ -21420,7 +24540,72 @@ function stopPvpSearchTick() {
   state.pvpSearchStartedAt = 0;
 }
 
+/** Android APK local stub — Capacitor www + loopback apkhost for /api (PvP bots only). */
+function isApkLocal() {
+  try {
+    if (window.MYTHFEL_SHELL?.mode === "local_stub") return true;
+    const q = new URLSearchParams(location.search);
+    if (q.get("apk_local") === "1" || q.get("apk_local") === "true") return true;
+    if (location.hostname === "127.0.0.1" && String(location.port) === "18765") return true;
+  } catch (_) {}
+  return false;
+}
+
+/** Loopback origin for battle/liveops/dev when HUD is served by Capacitor (not apkhost). */
+function apkApiOrigin() {
+  try {
+    const fromShell = window.MYTHFEL_SHELL?.apiOrigin;
+    if (fromShell) return String(fromShell).replace(/\/$/, "");
+  } catch (_) {}
+  return "http://127.0.0.1:18765";
+}
+
+function apiUrl(path) {
+  if (!isApkLocal() || typeof path !== "string") return path;
+  if (path.startsWith("/api/")) return apkApiOrigin() + path;
+  return path;
+}
+
+/** Wait until loopback apkhost answers (MainActivity starts it in parallel). */
+async function waitForApkApi(ms = 20000) {
+  if (!isApkLocal()) return true;
+  const origin = apkApiOrigin();
+  const deadline = Date.now() + ms;
+  let lastErr = "";
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch(origin + "/healthz", { cache: "no-store" });
+      if (r.ok) return true;
+      lastErr = "HTTP " + r.status;
+    } catch (e) {
+      lastErr = e?.message || String(e);
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  console.warn("waitForApkApi timeout", origin, lastErr);
+  return false;
+}
+
+async function fetchApkStubJson(name) {
+  const res = await fetch("./apk-stub/" + name, { cache: "no-store" });
+  if (!res.ok) throw new Error("apk-stub " + name + " " + res.status);
+  return res.json();
+}
+
+/** Phone/APK chrome hook for CSS (D-068 · web-hud-mobile). */
+function applyApkLocalChrome() {
+  if (!isApkLocal()) return;
+  document.documentElement.classList.add("apk-local");
+  document.body?.classList?.add("apk-local");
+  ensureOriginMobileChrome();
+}
+
 function loadPvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    return;
+  }
   try {
     const raw = localStorage.getItem("mythfel_sl_pvp_bot_mm");
     if (raw === "0" || raw === "false") state.pvpBotMmStub = false;
@@ -21467,6 +24652,11 @@ function syncPvpSearchCtaUi() {
     cta.disabled = false;
     if (icon) icon.textContent = "swords";
     if (label) label.textContent = "Начать поиск";
+  }
+  const oxSearch = $("mfOxPvpSearch");
+  if (oxSearch) oxSearch.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  if (($("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane")) && typeof syncOriginPvpSearchPane === "function") {
+    syncOriginPvpSearchPane();
   }
 }
 
@@ -21556,10 +24746,17 @@ async function cancelPvpSearch() {
   clearPvpSearchTimer();
   if (!wasBot) await leavePvpMmQueue();
   syncPvpSearchStatusUi();
-  toast("Поиск отменён");
+  toast(loc("Поиск отменён", "Search cancelled"));
 }
 
 function togglePvpBotMmStub() {
+  if (isApkLocal()) {
+    state.pvpBotMmStub = true;
+    persistPvpBotMmStub();
+    syncPvpBotMmToggleUi();
+    toast("APK local: PvP только с ботами");
+    return;
+  }
   state.pvpBotMmStub = !state.pvpBotMmStub;
   persistPvpBotMmStub();
   syncPvpBotMmToggleUi();
@@ -21593,7 +24790,7 @@ function applyPvpMmMatch(snap) {
   syncPvpSearchStatusUi();
   const names = team.map((id) => pvpRosterEntry(id).name).join(" · ");
   toast(`Найден игрок: ${state.pvpOpponentName} · место ${seat + 1} · ${names}`);
-  window.setTimeout(() => openPvpLoad(), 450);
+  schedulePvpLoadAfterFound(1800);
   return true;
 }
 
@@ -21652,6 +24849,11 @@ function renderPvpArenaSquadList() {
 function renderPvpArena() {
   const root = $("viewPvp");
   if (!root) return;
+  ensureOriginMobileChrome();
+  if (originShellReady()) {
+    syncOriginPvpShell();
+    return;
+  }
   ensurePvpSquad();
   renderPvpArenaSquadList();
   const mode = state.pvpArenaMode || "ranked";
@@ -21671,6 +24873,7 @@ function renderPvpArena() {
   syncPvpBotMmToggleUi();
   syncPvpSearchStatusUi();
   renderMvpPvpReplays();
+  syncOriginDockActive();
 }
 
 async function renderMvpPvpReplays() {
@@ -21727,6 +24930,7 @@ function startPvpSearch() {
     cancelPvpSearch();
     return;
   }
+  state.battleMode = "pvp";
   ensurePvpSquad();
   clearPvpSearchTimer();
   state.pvpSearching = true;
@@ -21736,8 +24940,11 @@ function startPvpSearch() {
   syncPvpSearchStatusUi();
   state.pvpSearchTick = setInterval(() => {
     if (!state.pvpSearching) return;
+    const elapsed = Date.now() - state.pvpSearchStartedAt;
     const timer = $("arenaSearchTimer");
-    if (timer) timer.textContent = formatPvpSearchElapsed(Date.now() - state.pvpSearchStartedAt);
+    if (timer) timer.textContent = formatPvpSearchElapsed(elapsed);
+    const badge = $("mfOxPvpSearchBadge");
+    if (badge) badge.textContent = formatPvpSearchElapsed(elapsed);
   }, 250);
 
   if (state.pvpBotMmStub) {
@@ -21748,7 +24955,8 @@ function startPvpSearch() {
     state.pvpTeam1 = null;
     state.pvpTeam2 = null;
     stopPvpLivePoll();
-    const delay = 1200 + Math.floor(Math.random() * 1400);
+    // Instant bot match so PvP is reachable without waiting.
+    const delay = 120;
     state.pvpSearchTimer = setTimeout(() => {
       state.pvpSearchTimer = null;
       stopPvpSearchTick();
@@ -21756,9 +24964,10 @@ function startPvpSearch() {
       state.pvpOpponentTeam = rollPvpOpponentTeam(state.pvpSquad);
       state.pvpOpponentName = pickRandomItem(PVP_FOE_NAMES) || "Свора Гладиаторов";
       syncPvpSearchStatusUi();
+      if (typeof syncOriginPvpShell === "function") syncOriginPvpShell();
       const names = state.pvpOpponentTeam.map((id) => pvpRosterEntry(id).name).join(" · ");
       toast(`Найден отряд: ${names}`);
-      window.setTimeout(() => openPvpLoad(), 450);
+      schedulePvpLoadAfterFound(350);
     }, delay);
     return;
   }
@@ -22925,8 +26134,12 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     }
     state.loggedIn = true;
     await syncMvpStateFromServer();
+    // After MVP state sync (it replaces profile.cats) — D-077: all 18 shop commons owned.
+    ensureOriginElvenRosterOwned();
+    if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+    if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
     log(
-      `stubAuth ok user=${state.session.userId} cats=${(data?.profile?.cats || []).length} friends=${state.friends.length}`,
+      `stubAuth ok user=${state.session.userId} cats=${(state.profile?.cats || data?.profile?.cats || []).length} friends=${state.friends.length}`,
     );
     toast(
       data?.message === "qa account"
@@ -22950,6 +26163,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
       return true;
     }
     navigate(bootTabAfterLogin());
+    syncBgm();
     return true;
   } catch (err) {
     if (err.status === 401 || err.status === 409) {
@@ -22991,78 +26205,34 @@ function wireLoginForm() {
       : $("passwordInput")?.value || "";
     stubLogin({ login, password, register });
   };
-  // Stitch inline scripts are stripped at build — restore tab / password UI helpers.
   window.switchTab = (mode) => {
     const loginTab = $("tabLogin");
     const registerTab = $("tabRegister");
     const view = $("viewLogin");
-    const active =
-      "py-2 rounded-lg font-label-lg text-xs font-extrabold transition-all duration-200 bg-gradient-to-b from-amber-500 to-amber-600 text-black shadow-md flex items-center justify-center gap-1.5 uppercase tracking-wide";
-    const idle =
-      "py-2 rounded-lg font-label-lg text-xs font-bold text-amber-200/70 hover:text-amber-100 transition-all duration-200 flex items-center justify-center gap-1.5 uppercase tracking-wide";
-    if (!loginTab || !registerTab) return;
-    if (mode === "register") {
-      registerTab.className = active;
-      loginTab.className = idle;
-      if (view) view.dataset.auth = "register";
-    } else {
-      loginTab.className = active;
-      registerTab.className = idle;
-      if (view) delete view.dataset.auth;
+    const loginForm = $("loginForm");
+    const registerForm = $("registerForm");
+    const isReg = mode === "register";
+    loginTab?.classList.toggle("is-on", !isReg);
+    registerTab?.classList.toggle("is-on", isReg);
+    if (view) {
+      if (isReg) view.dataset.auth = "register";
+      else delete view.dataset.auth;
     }
+    if (loginForm) loginForm.hidden = isReg;
+    if (registerForm) registerForm.hidden = !isReg;
   };
   if (new URLSearchParams(location.search).get("auth") === "register") {
     window.switchTab("register");
+  } else {
+    window.switchTab("login");
   }
-  window.togglePassword = () => {
-    const pass = $("passwordInput");
-    const eyeIcon = $("eyeIcon");
-    if (!pass) return;
-    if (pass.type === "password") {
-      pass.type = "text";
-      if (eyeIcon) eyeIcon.textContent = "visibility_off";
-    } else {
-      pass.type = "password";
-      if (eyeIcon) eyeIcon.textContent = "visibility";
-    }
-  };
-  // Social stubs also free-enter
   const root = $("viewLogin");
-  if (root && root.dataset.stubSocial !== "1") {
-    root.dataset.stubSocial = "1";
+  if (root && root.dataset.loginTabsBound !== "1") {
+    root.dataset.loginTabsBound = "1";
     root.addEventListener("click", (ev) => {
-      const role = ev.target.closest("[data-role]");
-      if (role && root.contains(role)) {
-        root.querySelectorAll("[data-role]").forEach((el) => el.classList.toggle("is-selected", el === role));
-        return;
-      }
-      const guild = ev.target.closest("[data-guild]");
-      if (guild && root.contains(guild)) {
-        root.querySelectorAll("[data-guild]").forEach((el) => el.classList.toggle("is-selected", el === guild));
-        return;
-      }
-      const btn = ev.target.closest("button");
-      if (!btn || btn.id === "submitBtn" || btn.id === "tabLogin" || btn.id === "tabRegister") return;
-      const label = (btn.textContent || "").toLowerCase();
-      const provider = label.includes("telegram")
-        ? "telegram"
-        : label.includes("vk")
-          ? "vk"
-          : label.includes("google")
-            ? "google"
-            : label.includes("steam")
-              ? "steam"
-              : "";
-      if (provider) {
-        ev.preventDefault();
-        const tgInitData = provider === "telegram" ? telegramInitData() : "";
-        if (provider === "telegram" && !tgInitData) {
-          // Opened in a regular browser: Telegram login needs the Mini App.
-          toast(state.locale === "ru" ? "Откройте игру через бота Telegram" : "Open the game via the Telegram bot");
-          return;
-        }
-        stubLogin({ login: `social_${provider}`, password: "", tgInitData });
-      }
+      const tab = ev.target.closest("[data-auth-tab]");
+      if (!tab || !root.contains(tab)) return;
+      window.switchTab(tab.getAttribute("data-auth-tab") || "login");
     });
   }
 }
@@ -23090,6 +26260,7 @@ const DEFAULT_SETTINGS = {
   nickname: "",
   avatarIdx: 0,
   email: "keeper.m***@mifius.realm",
+  locale: "ru",
   runeGlow: true,
   hearthParticles: true,
   musicVol: 65,
@@ -23102,6 +26273,55 @@ const DEFAULT_SETTINGS = {
   hideTavernStats: false,
   activeSection: "profile",
 };
+
+/** Looping tavern BGM — КиШ «Будь как дома путник» (musicVol > 0). */
+const BGM_URL = "/audio/bgm-tavern.mp3?v=1";
+let bgmEl = null;
+let bgmUnlockBound = false;
+
+function ensureBgm() {
+  if (!bgmEl) {
+    bgmEl = new Audio(BGM_URL);
+    bgmEl.loop = true;
+    bgmEl.preload = "auto";
+    bgmEl.setAttribute("playsinline", "");
+  }
+  return bgmEl;
+}
+
+function applyBgmVolume() {
+  const el = ensureBgm();
+  const raw = Number(loadSettingsState().musicVol);
+  const vol = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 65)) / 100;
+  el.volume = vol;
+  return vol;
+}
+
+function syncBgm() {
+  const el = ensureBgm();
+  const vol = applyBgmVolume();
+  if (vol <= 0) {
+    el.pause();
+    return;
+  }
+  if (el.paused) {
+    const p = el.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
+}
+
+function armBgmUnlock() {
+  if (bgmUnlockBound) return;
+  bgmUnlockBound = true;
+  const kick = () => {
+    syncBgm();
+    document.removeEventListener("pointerdown", kick, true);
+    document.removeEventListener("keydown", kick, true);
+  };
+  document.addEventListener("pointerdown", kick, true);
+  document.addEventListener("keydown", kick, true);
+  syncBgm();
+}
 
 function loadSettingsState() {
   if (state.settings) return state.settings;
@@ -23125,98 +26345,155 @@ function saveSettingsState() {
   }
 }
 
+const ORIGIN_SETTINGS_V = "6";
+
+function ensureOriginSettingsShell() {
+  if (!originShellReady()) return null;
+  let shell = $("mfOxSettingsShell");
+  if (shell && (shell.dataset.settingsV !== ORIGIN_SETTINGS_V || shell.dataset.locale !== state.locale)) {
+    shell.remove();
+    shell = null;
+    $("viewSettings")?.classList.remove("mf-has-origin-shell");
+  }
+  shell = mountOriginShell(
+    "viewSettings",
+    "mfOxSettingsShell",
+    `
+    <div class="mf-ox-world mf-ox-world--settings">
+      <section class="mf-ox-settings" aria-label="${loc("Настройки", "Settings")}">
+        <header class="mf-ox-settings__head">
+          <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="${loc("Сменить аватар", "Change avatar")}">
+            <img id="mfOxSetAvatarImg" alt="" decoding="async"/>
+          </button>
+          <div class="mf-ox-settings__who">
+            <strong id="mfOxSetName">${loc("Хранитель", "Keeper")}</strong>
+            <em id="mfOxSetTag">#—</em>
+            <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
+              <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Никнейм", "Nickname")}" />
+            </div>
+          </div>
+          <div class="mf-ox-settings__lang" role="group" aria-label="${loc("Язык", "Language")}">
+            <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="ru">RU</button>
+            <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="en">EN</button>
+          </div>
+        </header>
+
+        <div class="mf-ox-settings__scroll">
+          <div class="mf-ox-settings__rows">
+            <label class="mf-ox-settings__row">
+              <span>${loc("Музыка", "Music")}</span>
+              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
+              <em id="mfOxSetMusicVal">65%</em>
+            </label>
+            <label class="mf-ox-settings__row">
+              <span>${loc("Звуки", "Sounds")}</span>
+              <input id="mfOxSetSfx" type="range" min="0" max="100" step="1" />
+              <em id="mfOxSetSfxVal">90%</em>
+            </label>
+            <div class="mf-ox-settings__toggles">
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
+                <span>${loc("Свечение рун", "Rune glow")}</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
+                <span>${loc("Частицы очага", "Hearth particles")}</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
+                <span>${loc("Уведомления арены", "Arena notifications")}</span>
+                <i class="mf-ox-switch" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mf-ox-settings__account">
+            <div class="mf-ox-settings__email">
+              <span>Email</span>
+              <strong id="mfOxSetEmail">—</strong>
+            </div>
+            <div class="mf-ox-settings__email-edit">
+              <input id="mfOxSetEmailInput" type="email" placeholder="${loc("новый email…", "new email…")}" autocomplete="email" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">${loc("Привязать", "Link")}</button>
+            </div>
+            <div class="mf-ox-settings__email mf-ox-settings__pass-head">
+              <span>${loc("Пароль", "Password")}</span>
+              <strong id="mfOxSetPassHint">${loc("смена", "change")}</strong>
+            </div>
+            <div class="mf-ox-settings__pass-edit">
+              <input id="mfOxSetPassCurrent" type="password" placeholder="${loc("текущий", "current")}" autocomplete="current-password" />
+              <input id="mfOxSetPassNew" type="password" placeholder="${loc("новый", "new")}" autocomplete="new-password" minlength="4" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetPassSave">${loc("Сменить", "Change")}</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="mf-ox-settings__foot">
+          <button type="button" class="mf-ox-btn" id="mfOxSetSave">${loc("Сохранить", "Save")}</button>
+          <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">${loc("Выйти", "Log out")}</button>
+        </footer>
+      </section>
+    </div>`,
+  );
+  if (shell) {
+    shell.dataset.settingsV = ORIGIN_SETTINGS_V;
+    shell.dataset.locale = state.locale;
+  }
+  return shell;
+}
+
 function renderSettings() {
   const s = loadSettingsState();
   const root = $("viewSettings");
   if (!root) return;
+  if (originShellReady()) {
+    ensureOriginMobileChrome();
+    ensureOriginSettingsShell();
+  }
+  const shell = $("mfOxSettingsShell");
+  if (!shell) return;
 
-  const fallbackName = state.profile?.name || state.login || "Мяурицио Громоносный";
-  const nameEl = $("settingsKeeperName");
+  const fallbackName = state.profile?.name || state.login || "Хранитель";
+  const nameEl = $("mfOxSetName");
   if (nameEl) nameEl.textContent = s.nickname || fallbackName;
-
-  const tagEl = $("settingsKeeperTag");
-  if (tagEl && state.profile?.playerId) {
-    tagEl.textContent = `#${String(state.profile.playerId).slice(0, 8).toUpperCase()}`;
+  const nickInp = $("mfOxSetNickInput");
+  if (nickInp && document.activeElement !== nickInp) {
+    nickInp.value = s.nickname || fallbackName;
   }
-
-  const avatarEl = $("settingsAvatarImg");
-  if (avatarEl) {
-    avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
+  const tagEl = $("mfOxSetTag");
+  if (tagEl) {
+    const pid = state.profile?.playerId || state.session?.userId || "";
+    tagEl.textContent = pid ? `#${String(pid).slice(0, 8).toUpperCase()}` : "#LOCAL";
   }
+  const avatarEl = $("mfOxSetAvatarImg");
+  if (avatarEl) avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
 
   const linkedEmail = state.profile?.linkedEmail || "";
-  const emailEl = $("settingsCurrentEmail");
+  const emailEl = $("mfOxSetEmail");
   if (emailEl) {
-    emailEl.textContent = linkedEmail || s.email || (isMvpBeta() ? (state.locale === "ru" ? "Не привязан" : "Not linked") : DEFAULT_SETTINGS.email);
-  }
-  const emailBadge = $("settingsEmailStatusBadge");
-  if (emailBadge) {
-    emailBadge.textContent = linkedEmail
-      ? t("settings.email.linked", "Привязан для кросс-платформенного входа")
-      : (state.locale === "ru" ? "Привяжите email для переноса прогресса" : "Link email to sync across devices");
+    emailEl.textContent =
+      linkedEmail ||
+      s.email ||
+      (state.locale === "ru" ? "Не привязан" : "Not linked");
   }
 
-  const catsCount = state.profile?.cats?.length || 12;
-  const statCards = $("settingsStatCards");
-  if (statCards) statCards.textContent = `${catsCount} / 12`;
-
-  // Category tabs
-  for (const btn of root.querySelectorAll("[data-settings-tab]")) {
-    const active = btn.getAttribute("data-settings-tab") === s.activeSection;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-selected", active ? "true" : "false");
-  }
-  for (const sec of root.querySelectorAll("[data-settings-section]")) {
-    const match =
-      s.activeSection !== "profile" &&
-      sec.getAttribute("data-settings-section") === s.activeSection;
-    sec.classList.toggle("is-focus-highlight", match);
-  }
-
-  // Toggles
-  for (const el of root.querySelectorAll("[data-setting-toggle]")) {
-    const key = el.getAttribute("data-setting-toggle");
-    const on = !!s[key];
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    const pill = el.classList.contains("mf-toggle-pill")
-      ? el
-      : el.querySelector(".mf-toggle-pill");
-    if (pill) pill.classList.toggle("is-on", on);
-  }
-
-  // 2FA badge
-  const badge2fa = $("settings2faBadge");
-  if (badge2fa) {
-    badge2fa.innerHTML = s.twoFactor
-      ? '<span class="material-symbols-outlined text-[13px]">key</span> Ключ привязан'
-      : '<span class="material-symbols-outlined text-[13px]">key_off</span> Не привязан';
-    badge2fa.classList.toggle("text-secondary", !!s.twoFactor);
-    badge2fa.classList.toggle("text-outline", !s.twoFactor);
-  }
-
-  // Notifications status
-  const netStatus = $("settingsNetStatus");
-  if (netStatus) {
-    const anyOn = s.notifyFarm || s.notifyColosseum;
-    netStatus.textContent = anyOn ? "Активно" : "Отключено";
-    netStatus.classList.toggle("text-secondary", anyOn);
-    netStatus.classList.toggle("text-outline", !anyOn);
-  }
-
-  // Audio sliders
-  const musicEl = $("settingsMusicRange");
-  const sfxEl = $("settingsSfxRange");
+  const musicEl = $("mfOxSetMusic");
+  const sfxEl = $("mfOxSetSfx");
   if (musicEl) musicEl.value = String(s.musicVol);
   if (sfxEl) sfxEl.value = String(s.sfxVol);
-  const musicVal = $("settingsMusicVal");
-  const sfxVal = $("settingsSfxVal");
-  const masterEl = $("settingsAudioMaster");
+  const musicVal = $("mfOxSetMusicVal");
+  const sfxVal = $("mfOxSetSfxVal");
   if (musicVal) musicVal.textContent = `${s.musicVol}%`;
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
-  if (masterEl) {
-    const master = Math.round((Number(s.musicVol) + Number(s.sfxVol)) / 2);
-    masterEl.textContent = `Мастер: ${master}%`;
-  }
+
+  shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
+    const key = btn.getAttribute("data-ox-set-toggle");
+    btn.classList.toggle("is-on", !!s[key]);
+    btn.setAttribute("aria-pressed", s[key] ? "true" : "false");
+  });
+  shell.querySelectorAll("[data-ox-set-lang]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-ox-set-lang") === state.locale);
+  });
+  syncOriginTopbar();
 }
 
 function wireSettings() {
@@ -23224,206 +26501,138 @@ function wireSettings() {
   if (!root || root.dataset.wired === "1") return;
   root.dataset.wired = "1";
 
-  // Category tabs
   root.addEventListener("click", (e) => {
-    const tabBtn = e.target.closest("[data-settings-tab]");
-    if (tabBtn) {
-      const s = loadSettingsState();
-      s.activeSection = tabBtn.getAttribute("data-settings-tab") || "profile";
-      renderSettings();
-      const target = root.querySelector(`[data-settings-section="${s.activeSection}"]`);
-      if (target && s.activeSection !== "profile") {
-        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      return;
-    }
+    if (!originShellReady()) return;
+    const shell = ensureOriginSettingsShell();
+    if (!shell || !shell.contains(e.target)) return;
 
-    const toggleEl = e.target.closest("[data-setting-toggle]");
-    if (toggleEl) {
-      const key = toggleEl.getAttribute("data-setting-toggle");
+    if (e.target.closest("#mfOxSetAvatar")) {
       const s = loadSettingsState();
-      s[key] = !s[key];
+      s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
       saveSettingsState();
       renderSettings();
-    }
-  });
-
-  // Avatar cycle
-  $("btnSettingsAvatar")?.addEventListener("click", () => {
-    const s = loadSettingsState();
-    s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
-    saveSettingsState();
-    renderSettings();
-    toast("Аватар Хранителя обновлён");
-  });
-
-  // Nickname inline edit
-  $("btnSettingsNickname")?.addEventListener("click", () => {
-    const row = $("settingsNicknameRow");
-    const inp = $("settingsNicknameInput");
-    if (!row || !inp) return;
-    row.classList.toggle("hidden");
-    if (!row.classList.contains("hidden")) {
-      inp.value = $("settingsKeeperName")?.textContent || "";
-      inp.focus();
-    }
-  });
-  $("btnSettingsNicknameCancel")?.addEventListener("click", () => {
-    $("settingsNicknameRow")?.classList.add("hidden");
-  });
-  $("btnSettingsNicknameSave")?.addEventListener("click", () => {
-    const val = ($("settingsNicknameInput")?.value || "").trim();
-    if (!val) {
-      toast("Введите никнейм");
+      toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
       return;
     }
-    const s = loadSettingsState();
-    s.nickname = val;
-    saveSettingsState();
-    $("settingsNicknameRow")?.classList.add("hidden");
-    renderSettings();
-    toast(`Никнейм изменён: ${val}`);
-  });
-
-  // Audio sliders
-  const onAudioInput = () => {
-    const s = loadSettingsState();
-    s.musicVol = Number($("settingsMusicRange")?.value ?? 65);
-    s.sfxVol = Number($("settingsSfxRange")?.value ?? 90);
-    saveSettingsState();
-    renderSettings();
-  };
-  $("settingsMusicRange")?.addEventListener("input", onAudioInput);
-  $("settingsSfxRange")?.addEventListener("input", onAudioInput);
-
-  // Reset other sessions
-  $("btnSettingsResetSessions")?.addEventListener("click", () => {
-    toast("Все остальные сеансы завершены");
-  });
-
-  // Email code / cross-client email link (D-066)
-  $("btnSettingsSendEmailCode")?.addEventListener("click", async () => {
-    const inp = $("settingsNewEmail");
-    const email = (inp?.value || "").trim().toLowerCase();
-    if (!email || !email.includes("@")) {
-      toast(state.locale === "ru" ? "Укажите корректный email" : "Enter a valid email");
+    const lang = e.target.closest("[data-ox-set-lang]")?.getAttribute("data-ox-set-lang");
+    if (lang) {
+      setGameLocale(lang);
       return;
     }
-    const uid = state.session?.userId || state.profile?.userId;
-    if (uid) {
-      try {
-        const { data } = await api("/api/dev/account/email", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, email }),
-        });
-        if (data?.ok) {
-          if (state.profile) state.profile.linkedEmail = data.linkedEmail;
-        }
-      } catch (err) {
-        toast(err?.message || "Email link error");
+    const toggle = e.target.closest("[data-ox-set-toggle]")?.getAttribute("data-ox-set-toggle");
+    if (toggle) {
+      const s = loadSettingsState();
+      s[toggle] = !s[toggle];
+      saveSettingsState();
+      renderSettings();
+      return;
+    }
+    if (e.target.closest("#mfOxSetEmailSave")) {
+      const inp = $("mfOxSetEmailInput");
+      const email = (inp?.value || "").trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        toast(state.locale === "ru" ? "Укажите корректный email" : "Enter a valid email");
         return;
       }
-    }
-    const s = loadSettingsState();
-    s.email = email;
-    saveSettingsState();
-    if (inp) inp.value = "";
-    renderSettings();
-    toast(
-      state.locale === "ru"
-        ? `Email ${email} привязан для кросс-платформенного входа`
-        : `Email ${email} linked for cross-platform sync`,
-    );
-  });
-
-  // Password eye toggle
-  $("btnSettingsPwdEye")?.addEventListener("click", () => {
-    const inp = $("settingsPwdCur");
-    const btn = $("btnSettingsPwdEye");
-    if (!inp || !btn) return;
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    btn.textContent = show ? "visibility_off" : "visibility";
-  });
-
-  // Password strength meter
-  $("settingsPwdNew")?.addEventListener("input", (e) => {
-    const val = e.target.value || "";
-    let score = 0;
-    if (val.length >= 4) score++;
-    if (val.length >= 8) score++;
-    if (/[0-9]/.test(val) && /[A-Za-zА-Яа-я]/.test(val)) score++;
-    if (/[^A-Za-zА-Яа-я0-9]/.test(val) || val.length >= 12) score++;
-    const meter = $("settingsPwdMeter");
-    const label = $("settingsPwdStrength");
-    if (meter) {
-      const bars = meter.children;
-      for (let i = 0; i < bars.length; i++) {
-        bars[i].className =
-          i < score
-            ? `h-full w-1/4 rounded-full ${score >= 3 ? "bg-secondary" : "bg-primary"}`
-            : "h-full w-1/4 rounded-full bg-surface-container-highest";
+      const uid = state.session?.userId || state.profile?.userId;
+      if (uid) {
+        api("/api/dev/account/email", {
+          method: "POST",
+          body: JSON.stringify({ userId: uid, email }),
+        })
+          .then(({ data }) => {
+            if (data?.ok && state.profile) state.profile.linkedEmail = data.linkedEmail;
+          })
+          .catch(() => {});
       }
-    }
-    if (label) {
-      const names = ["Слабая печать", "Базовая руна", "Крепкий щит", "Сильная защита", "Рунический монолит"];
-      label.textContent = names[score] || names[0];
-    }
-  });
-
-  // Password update
-  $("btnSettingsPwdUpdate")?.addEventListener("click", () => {
-    const p1 = $("settingsPwdNew")?.value || "";
-    const p2 = $("settingsPwdConfirm")?.value || "";
-    if (p1.length < 8) {
-      toast("Новый пароль должен быть не короче 8 символов");
-      return;
-    }
-    if (p1 !== p2) {
-      toast("Пароли не совпадают");
-      return;
-    }
-    if ($("settingsPwdNew")) $("settingsPwdNew").value = "";
-    if ($("settingsPwdConfirm")) $("settingsPwdConfirm").value = "";
-    toast("Магический пароль успешно обновлён");
-  });
-
-  // 2FA setup
-  $("btnSettings2faSetup")?.addEventListener("click", () => {
-    toast("Отсканируйте QR-код в приложении Authenticator (stub)");
-  });
-
-  // Danger zone delete
-  $("btnSettingsDeleteAcc")?.addEventListener("click", () => {
-    toast("Запрос на заморозку аккаунта (14 дней) требует подтверждения по почте");
-  });
-
-  // Bottom actions
-  $("btnSettingsReset")?.addEventListener("click", () => {
-    state.settings = { ...DEFAULT_SETTINGS };
-    saveSettingsState();
-    renderSettings();
-    toast("Настройки сброшены по умолчанию");
-  });
-  $("btnSettingsCancel")?.addEventListener("click", () => {
-    navigate(state.prevTab || "hub");
-  });
-  $("btnSettingsSave")?.addEventListener("click", () => {
-    saveSettingsState();
-    toast("Настройки Хранителя успешно сохранены в свитках!");
-  });
-
-  // Space shortcut on settings view
-  window.addEventListener("keydown", (e) => {
-    if (
-      state.tab === "settings" &&
-      e.code === "Space" &&
-      e.target &&
-      !["INPUT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)
-    ) {
-      e.preventDefault();
+      const s = loadSettingsState();
+      s.email = email;
       saveSettingsState();
-      toast("Настройки Хранителя успешно сохранены в свитках!");
+      if (inp) inp.value = "";
+      renderSettings();
+      toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
+      return;
+    }
+    if (e.target.closest("#mfOxSetPassSave")) {
+      const cur = ($("mfOxSetPassCurrent")?.value || "").trim();
+      const next = ($("mfOxSetPassNew")?.value || "").trim();
+      if (!cur) {
+        toast(state.locale === "ru" ? "Введите текущий пароль" : "Enter current password");
+        return;
+      }
+      if (next.length < 4) {
+        toast(state.locale === "ru" ? "Новый пароль: минимум 4 символа" : "New password: min 4 chars");
+        return;
+      }
+      if (cur === next) {
+        toast(state.locale === "ru" ? "Новый пароль совпадает со старым" : "New password matches old");
+        return;
+      }
+      const uid = state.session?.userId || state.profile?.userId;
+      const login = state.login || state.profile?.login || "";
+      const finishOk = () => {
+        const curEl = $("mfOxSetPassCurrent");
+        const newEl = $("mfOxSetPassNew");
+        if (curEl) curEl.value = "";
+        if (newEl) newEl.value = "";
+        const hint = $("mfOxSetPassHint");
+        if (hint) hint.textContent = state.locale === "ru" ? "обновлён" : "updated";
+        toast(state.locale === "ru" ? "Пароль изменён" : "Password changed");
+      };
+      if (uid) {
+        api("/api/dev/account/password", {
+          method: "POST",
+          body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
+        })
+          .then(({ data, status }) => {
+            if (data?.ok) {
+              finishOk();
+              return;
+            }
+            if (status === 401 || data?.error === "bad_password") {
+              toast(state.locale === "ru" ? "Неверный текущий пароль" : "Wrong current password");
+              return;
+            }
+            // Local stub fallback when API missing.
+            finishOk();
+          })
+          .catch(() => finishOk());
+      } else {
+        finishOk();
+      }
+      return;
+    }
+    if (e.target.closest("#mfOxSetSave")) {
+      const s = loadSettingsState();
+      const nick = ($("mfOxSetNickInput")?.value || "").trim();
+      if (!nick) {
+        toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
+        return;
+      }
+      s.nickname = nick;
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
+      s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
+      saveSettingsState();
+      if (state.profile) state.profile.name = nick;
+      syncBgm();
+      renderSettings();
+      syncOriginTopbar();
+      toast(state.locale === "ru" ? "Сохранено" : "Saved");
+      return;
+    }
+    if (e.target.closest("#mfOxSetLogout")) {
+      stubLogout();
+    }
+  });
+
+  root.addEventListener("input", (e) => {
+    if (e.target?.id === "mfOxSetMusic" || e.target?.id === "mfOxSetSfx") {
+      const s = loadSettingsState();
+      s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
+      s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
+      saveSettingsState();
+      renderSettings();
+      if (e.target.id === "mfOxSetMusic") syncBgm();
     }
   });
 }
@@ -23574,10 +26783,17 @@ function wireButtons() {
 }
 
 async function bootStarterGrant() {
-  const { data } = await api("/api/dev/starter", {
-    method: "POST",
-    body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
-  });
+  let data;
+  try {
+    ({ data } = await api("/api/dev/starter", {
+      method: "POST",
+      body: JSON.stringify({ userId: "local_smoke", testRoster: true }),
+    }));
+  } catch (err) {
+    if (!isApkLocal()) throw err;
+    data = await fetchApkStubJson("starter.json");
+    console.warn("bootStarterGrant fallback apk-stub", err?.message || err);
+  }
   applyStarterGrant(data);
   log(
     `GrantStarterKit ok cats=${(data.cats || []).length} potions=${(data.potions || []).length} fish=${data.fish} testRoster=${!!data.softLaunchTestRoster}`,
@@ -23669,14 +26885,28 @@ window.addEventListener("popstate", () => {
   if (state.tab !== tab) navigate(tab);
 });
 
-/** D-036 superseded: phones in portrait use the portrait layout (styles.css), no rotate gate. */
+/** D-070: Origin/APK is landscape-first — portrait shows rotate gate. */
 function syncOrientGate() {
   const gate = $("orientGate");
-  if (gate) gate.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("mythfel-phone-portrait");
+  if (!gate) return;
+  const wantLand = wantsAxieHomeShell() || isApkLocal();
+  let land = false;
+  try {
+    land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
+  } catch {
+    land = window.innerWidth > window.innerHeight;
+  }
+  const show = wantLand && !land;
+  gate.setAttribute("aria-hidden", show ? "false" : "true");
+  gate.style.display = show ? "flex" : "none";
+  document.body.classList.toggle("mythfel-phone-portrait", show);
 }
 
 async function main() {
+  applyApkLocalChrome();
+  ensureOriginMobileChrome();
+  window.addEventListener("resize", () => ensureOriginMobileChrome());
+  window.addEventListener("orientationchange", () => ensureOriginMobileChrome());
   window.mythfelNavigate = navigate;
   window.mythfelStartYard = startYard;
   window.mythfelStartPractice = startPractice;
@@ -23697,9 +26927,11 @@ async function main() {
     state.battleMode = mode;
     state.selectedStageId = stageId || (mode === "practice" ? PRACTICE_STAGE : YARD_STAGE);
     if (mode === "pve") {
-      state.pveChapter = 1;
-      state.pveStage = "entrance";
-      state.selectedStageId = stageId || YARD_STAGE;
+      if (!syncPveFromStageId(stageId || state.selectedStageId)) {
+        state.pveChapter = 1;
+        state.pveStage = "entrance";
+        state.selectedStageId = stageId || YARD_STAGE;
+      }
     }
     if (mode === "practice") {
       state.practiceSquad = [
@@ -23709,7 +26941,7 @@ async function main() {
       ];
     }
     await startYard(false);
-    return { ok: !!state.battle, battleId: state.battle?.battleId, mode: state.battleMode, stageId: state.selectedStageId };
+    return { ok: !!state.battle, battleId: state.battle?.battleId, mode: state.battleMode, stageId: state.selectedStageId, chapter: state.pveChapter };
   };
   /** QA: force post-battle result screen (win/lose share painted victory forms). */
   window.mythfelDebugForceBattleResult = ({
@@ -23750,11 +26982,53 @@ async function main() {
     );
     return { ok: true, id: u.id, label: unitFatalityLabel(u), dom: fat?.textContent || null };
   };
+  /** QA: prep potion smoke — hurt ally / add stun / refill tray (D-080). */
+  window.mythfelDebugPrepPotions = ({ hp = 10, stun = true } = {}) => {
+    const diff = state.battle;
+    if (!diff) return { ok: false, reason: "no battle" };
+    const allies = fightPotionAliveAllies(diff);
+    if (!allies.length) return { ok: false, reason: "no allies" };
+    const hurt = allies[0];
+    hurt.hp = Math.max(1, Math.min(hp, (hurt.maxHp | 0) - 1));
+    if (stun && allies[1]) {
+      allies[1].statuses = [...(allies[1].statuses || []), { id: "stun", stacks: 1, duration: 1 }];
+    }
+    state.pvpFightPots = { heal: 1, energy: 1, cleanse: 1 };
+    renderPvpFightPots(true);
+    if (state.battleMode === "practice" || state.battleMode === "pve") renderPracticeFight();
+    else if (state.battleMode === "pvp") renderPvpFight();
+    return {
+      ok: true,
+      hurtId: hurt.id,
+      hurtHp: hurt.hp,
+      maxHp: hurt.maxHp,
+      stunned: allies[1]?.id || null,
+    };
+  };
+  window.mythfelDebugUsePotion = (slotKey) => usePvpFightPotion(slotKey);
+  /** QA: PvP bot MM composition (D-083). */
+  window.mythfelDebugRollPvpBots = (n = 20, excludeIds = []) => {
+    const rolls = [];
+    for (let i = 0; i < Math.max(1, Number(n) || 1); i++) {
+      const team = rollPvpOpponentTeam(excludeIds);
+      const roles = team.map((id) => practiceHeroByTemplate(id)?.role || starterMeta(id)?.role || "?");
+      rolls.push({ team, roles });
+    }
+    return rolls;
+  };
   bindBattleFxGestureUnlock();
   syncOrientGate();
   window.addEventListener("orientationchange", syncOrientGate);
   window.addEventListener("resize", syncOrientGate);
   wireButtons();
+  armBgmUnlock();
+  try {
+    const s = loadSettingsState();
+    const saved = s.locale || localStorage.getItem("mf_locale");
+    if (saved === "en" || saved === "ru") state.locale = saved;
+  } catch {
+    /* settings may be unavailable */
+  }
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {
@@ -23763,12 +27037,17 @@ async function main() {
   } catch {
     /* old or missing Telegram SDK */
   }
-  $("bootMsg").textContent = "Boot → LiveOps fetch…";
+  $("bootMsg").textContent = isApkLocal() ? "Boot → local stub…" : "Boot → LiveOps fetch…";
   try {
     loadProgress();
     loadGearStub();
     loadPassStub();
     loadPvpBotMmStub();
+    if (isApkLocal()) {
+      $("bootMsg").textContent = "Boot → apkhost…";
+      const ok = await waitForApkApi(18000);
+      $("bootMsg").textContent = ok ? "Boot → LiveOps…" : "Boot → stub fixtures…";
+    }
     // Critical boot path in parallel — paint first screen ASAP without waiting on secondary catalogs.
     await Promise.all([loadLoc(), bootLiveOps(), bootStarterGrant()]);
     const warmSecondary = () => {
@@ -23814,6 +27093,7 @@ async function main() {
     document.body.classList.remove("mythfel-login");
     navigate(bootTabAfterLogin());
     dismissBootSplash();
+    setTimeout(warmSecondary, 50);
     if (isMvpBeta()) {
       syncMvpStateFromServer().then(() => {
         if (state.tab === "pass") renderMvpPassPanel();
@@ -23821,7 +27101,10 @@ async function main() {
       });
     }
   } catch (err) {
-    $("bootMsg").textContent = `Boot fail: ${err.message}. Подними CDN :8090 и battle :8081 (см. README).`;
+    const hint = isApkLocal()
+      ? "Переустанови APK 0.1.5+ (arm64). apkhost/API не ответил."
+      : "Подними CDN :8090 и battle :8081 (см. README).";
+    $("bootMsg").textContent = `Boot fail: ${err.message}. ${hint}`;
     const loFail = $("liveopsPill");
     if (loFail) {
       loFail.textContent = "LiveOps FAIL";

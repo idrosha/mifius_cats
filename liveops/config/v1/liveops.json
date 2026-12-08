@@ -123,8 +123,8 @@
     "max_hp_decay": 1
   },
   "limits": {
-    "pve_per_day_free": 3,
-    "pvp_per_day_free": 5,
+    "pve_per_day_free": 6,
+    "pvp_per_day_free": 6,
     "pass_multiplier": 2,
     "pve_unlock_n": 3,
     "pve_fatigue_sec": 420,
@@ -133,7 +133,7 @@
     "raid_weekly_lock": true,
     "raid_soft_wipe_cap": 5,
     "battle_turn_sec": 60,
-    "pve_per_day_pass_mvp": 4,
+    "pve_per_day_pass_mvp": 10,
     "pvp_per_day_pass_mvp": 10,
     "pass_cat_xp_multiplier": 2,
     "ads_enabled": false,

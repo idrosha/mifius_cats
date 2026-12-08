@@ -12,6 +12,386 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-087 · 2026-12-03 · Minimal login + QA energy 6/10 + trio starters
+
+- **Status:** Accepted
+- **Area:** hud | economy | process
+- **SSOT:** docs/FULL-SPEC.md §0 / §5 · D-066
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin-minimal `#viewLogin`; QA login1–4 kit v3 = tank/fighter/support + 9999 fish; daily energy free **6** / pass **10**; QA instant refill-on-empty; shop buy → cats/отряд (no auto-18 grant)
+
+### Context
+Andrew: minimal login with cats art; QA accounts start with 3 heroes and buy more; energy 6 without pass / 10 with; never hard-stop tests when energy hits 0.
+
+### Decision
+1. Replace stitch login stage with pastoral Origin card (login/password + register tab).
+2. LiveOps / MVP caps: free energy 6, pass 10 (bowls+tickets share the same daily energy numbers for SL HUD).
+3. QA `qaStartTrio` skips `ensureOriginElvenRosterOwned`; purchased shop cats append to roster + team/home refresh.
+4. QA spend path refills to cap when empty.
+
+### Consequences
+Smoke must re-login QA (kit migrate via `qaKitV=3`). Non-QA still blocked at 0 energy.
+
+## D-083 · 2026-12-02 · PvP bot MM lanes (tank|fighter · DPS · backline)
+
+- **Status:** Accepted
+- **Area:** battle | hud
+- **SSOT:** docs/FULL-SPEC.md §4.2 · D-070
+- **Owner:** Andrew · web-hud
+- **Patches:** `rollPvpOpponentTeam` — unique random 3: `(tank|fighter)` · any DPS · `(ranger|mage|support)`
+
+### Context
+Solo bot MM must reshuffle each search, but keep a readable lane triangle (front pressure · mid damage · back utility) instead of always forcing tank+support.
+
+### Decision
+Bot opponent = three distinct shop cats: front `tank|fighter`, mid any of `fighter|assassin|ranger|mage`, back `ranger|mage|support`. Resampled every bot MM find.
+
+### Consequences
+Player recommended preset stays §3 (`tank + DPS + support`). Bot-only composition can omit pure tank or pure support.
+
+## D-086 · 2026-12-03 · Origin breeding Soon-locked layout (empty pads)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · supersedes D-084 interactive pick UI
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginBreed` v5 — centered mid banner + mix/bonus copy; meta stats row above CTA (АТК/ЗЩ/ЖИЗ/СК); larger empty parent pads; pick/start toast «Скоро будет доступно»
+
+### Context
+Andrew: center tip + mix description; drop info cards to CTA; one-row stats; bigger pads; empty «выберите котика»; click → Soon (no live pick yet).
+
+### Decision
+1. Remount Origin breed shell v5; remove egg cradle from mid.
+2. Pads stay empty; clear `breedFatherId`/`breedMotherId` on sync.
+3. Parent click / start → `toast("Скоро будет доступно")`; start button disabled.
+4. Keep token chip + fantasy tip copy (card mix → stronger + bonuses).
+
+### Consequences
+QA layout only until live pick unlocks. Stitch nursery binds may still exist under the shell hide.
+
+## D-085 · 2026-12-03 · Bright cats + shared role silhouette + ch2 wolf cel
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** docs/FULL-SPEC.md §6 · D-048 / D-047
+- **Owner:** Andrew · web-hud / art
+- **Patches:** cat-heroes portraits+battle brightened (`?v=cel29`); CSS lift `.mf-battle-cutout--cat`; `data-role` on practice/PvP/yard units; ch2 wolves → cel2 faceleft (`?v=cel2`)
+
+### Context
+Cats read gloomier than new cel monsters; board sizes drifted (missing `data-role`); Andrew wants ch2 wolves cartoon too.
+
+### Decision
+1. Lift cat hero art (file modulate + CSS brightness/saturation on battle cutouts).
+2. Paint `data-role` on live cutout cards (pitboss → tank well) so cats and monsters share D-048 silhouette ladder.
+3. Remake ch2 ice wolves to cel2 facing left; leave dungeon/raid plates alone.
+
+### Consequences
+All Mythmir ch1–5 soldiers use cel2. Size parity depends on role attribute — keep setting `dataset.role` on new board painters.
+
+## D-084 · 2026-12-03 · Origin breeding interactive local stub (no Soon veil)
+
+- **Status:** Superseded by D-086
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · D-082 / D-030
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginBreed` v4 — smaller parent pads + genotype/rank/stats under cats; mid banner raised; Soon veil removed; picker = all 18 commons; local incubate via existing `breedStartRitual` + `breed_token` spend
+
+### Context
+Andrew: shrink parent blocks, show genotype + rank 8 + stats under each cat, allow picking any of 18, raise center block, remove «Скоро» so the flow can be QA'd.
+
+### Decision
+1. Drop Origin Soon veil / toast lock (supersedes D-082 §3 Soon-locked UI).
+2. Parent pads shrink; under each: rank, gene purity/status, ATK/HP/DEF/SPD.
+3. Soft-launch demo seeds shop commons to **rank 8** + balanced allocated stats + starter tokens so pair evaluates as breedable.
+4. Parent picker lists **all 18** `shop_*` (via `ensureOriginElvenRosterOwned`). Start spends `breed_token` when local ritual fills a crib.
+5. Still **HUD stub**: client incubate/claim is not Phase 6 server SoT for mythic kit.
+
+### Consequences
+QA can walk parent pick → start → incubate locally. Phase 6 must replace client roll with server authority.
+
+## D-082 · 2026-12-02 · Origin dock «Скрещевание» + breed_token shop
+
+- **Status:** Accepted · UI Soon veil **Superseded by D-084** (dock + `breed_token` shop remain)
+- **Area:** hud | economy
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · §5 · D-030 / D-067 / D-070
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin dock 6-col (Коты → **Скрещевание** → Отряд…); `#mfOriginBreed` Axie-like stub; Shop `breed_token` replaces small fish bag; `breeding` out of `MVP_HIDDEN_TABS`
+
+### Context
+Andrew wants a visible breeding entry on Origin mobile between Cats and Squad, a new page without Stitch nursery chrome, Axie-like two-parent layout plus a breeding token, and the shop small bag slot swapped for that token.
+
+### Decision
+1. Origin dock only (not `#appNav` / locked D-033 NAV): insert `breeding` between `home` and `collection`.
+2. Unlock `breeding` on mvp_beta (same pattern as `battle_hub` / D-070) so dock navigate does not redirect to News.
+3. New Origin shell `#mfOriginBreed`: two parent pads + heart cost + egg + beige «Начать скрещевание»; whole page Soon-locked (grid veil + «Скоро»); **no live breed** (D-030). **→ Soon veil removed in D-084.**
+4. Barn mat + Origin shop SKU `breed_token` (50 fish) replaces «Маленький мешок» / `fish_pack_s` on Origin shop list.
+
+### Consequences
+Breeding is a soft-launch HUD stub, not Phase 6 live nursery. Desktop Stitch nursery path unchanged when Origin chrome is off.
+
+## D-081 · 2026-12-02 · Origin top potion qty + pass claim-all for fights
+
+- **Status:** Accepted
+- **Area:** hud | economy
+- **SSOT:** docs/FULL-SPEC.md §3.4 · §5 (pass ACTIVE) · D-052 / D-080
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginTop` v4 grid + 3 potion pills; Origin pass activate unlocks catch-up + Claim All → barn mats
+
+### Context
+Pass Activate / Claim All felt dead on Origin SL; fight potions exist (D-080) but warehouse qty was invisible in the top chrome. Dock buttons looked uneven once potions needed space.
+
+### Decision
+1. Activate pass on Origin/APK always enables local ACTIVE stub, unlocks free track to day 15, elite catch-up unchanged.
+2. Claim All grants free+elite for days 1–15 into barn (`potion_*`) and refreshes topbar counts.
+3. Top chrome: even dock grid + three potion qty chips (heal / energy / cleanse) before energy/gold.
+
+### Consequences
+Soft-launch warehouse can fill fast after one Activate+Claim All. Real IAP pass still preferred when MVP API is up.
+
+## D-080 · 2026-12-02 · Soft-launch fight potions · heal / cleanse / +AP
+
+- **Status:** Accepted
+- **Area:** battle | hud
+- **SSOT:** docs/FULL-SPEC.md §3.4 · §10
+- **Owner:** Andrew · web-hud
+- **Patches:** `usePvpFightPotion` local resolve; cartoon `.pv-act` chrome; FULL-SPEC §3.4/§10
+
+### Context
+Fight act panel still looked like old dark Stitch chrome. Tray potions only decremented qty + toast — sim rejects `ActionPotion` («Phase 1 slice»). Andrew locked SL effects: green = 30% max HP to lowest-HP ally; blue = clear 1 debuff on random debuffed ally; yellow = +1 AP.
+
+### Decision
+1. Cartoon cream/amber act column shared by practice / PvE / PvP / raid (`.pv-act`).
+2. Soft-launch: apply potion effects on `state.battle` locally (heal/cleanse/energy) with FX events; warehouse spend best-effort; ≤1/id loadout unchanged (D-052).
+3. When battle-sim implements `ActionPotion`, HUD should switch to SubmitAction and drop local mutate.
+
+### Consequences
+Client is temporary SoT for potion outcomes until sim lands. Cleanse with no debuffs does not consume the bottle.
+
+## D-079 · 2026-12-02 · Compact Origin victory (all modes)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; D-076 cream skin kept as palette)
+- **Owner:** Andrew · web-hud
+- **Patches:** shared `.mf-vic` shell for `#viewPveVictory` / `#viewVictoryHall` / `#viewPvpVictory`; drop Stitch tall cards
+
+### Context
+Victory screens still used Stitch hall/tall cards (`h-[500px]`) + cream paint (D-076). On Origin landscape (~960×430) squad art collapsed, text overlapped, and Practice/PvE/PvP looked like three different forms.
+
+### Decision
+1. One compact `.mf-vic` layout for Practice / PvE / PvP: head · 3 mini horizontal cards · loot+CTAs.
+2. Hero thumb fixed ~4.4×5.1rem; stats as a 3-col strip; no XP bars / flourishes / gothic panels.
+3. Hide Origin top/dock + `#appNav` while any victory view is open.
+
+### Consequences
+Bind IDs (`pveVic*`, `data-win`, `data-col`) preserved. Dungeon/raid `#viewResultWin` unchanged this pass.
+
+## D-078 · 2026-12-02 · Home deck: rebake plates + live bottom desc
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; card numbers from `content/cards` / `card-effects.json`)
+- **Owner:** Andrew · web-hud
+- **Patches:** `scripts/build-attack-cards.mjs` rebake 108; home `mf-atk-card--live-desc`; cel14 cutouts
+
+### Context
+Коты home deck cropped old 420×560 plates (`object-fit: cover` top) so name/effect vanished; baked «3 урона» lagged catalog (~8–10 ATK). Several cat cutouts moth-eaten after navy flood.
+
+### Decision
+1. Shop attack webp = **new illust style** (cel portrait / dark bg, no elven chrome frame). `tank-fire` / `fighter-fire` / `support-water` keep prior 1024 kits; others get new cel15 plates.
+2. Home + fight hand: CSS bottom wash + live `title_ru` / `effect_ru` from catalog (`D-038` Rejected → superseded for HUD desc).
+3. No compose chrome (`D-050` still paused).
+4. Moth-eaten cats: solid green-screen regen → chroma cut → fill true interior holes → `?v=cel14`.
+
+### Consequences
+Коты/hand show new illustrations + live 8–12 dmg/heal text. Catalog = HUD helper. Elven framed rebake is not the live card face.
+
+## D-077 · 2026-12-02 · MVP test: all 18 shop commons owned
+
+- **Status:** Accepted
+- **Area:** hud | economy (client test grant only)
+- **SSOT:** docs/FULL-SPEC.md §1.1
+- **Owner:** Andrew · web-hud
+- **Patches:** `ensureOriginElvenRosterOwned` always (not apk-local-only); Home/Отряд call before roster paint; §1.1 bullet
+
+### Context
+Origin «Коты» showed most elven-18 thumbs locked/`is-locked` (only starters owned). Andrew: for MVP testing every cat must be available now.
+
+### Decision
+1. Soft-launch / MVP Beta HUD treats all `HERO_CHEST_POOL` (18) as **owned** via silent `grantShopHero` after login and before Home/Отряд render.
+2. No lock styling / disabled thumbs for missing commons; shop may still label «Куплено».
+3. Client-only — not inventory SoT; remove or replace with server grant when beta inventory lands.
+
+### Consequences
+Home thumbs + Отряд roster selectable for all 18. Economy / yarn purchase path unchanged for already-owned.
+
+## D-076 · 2026-12-02 · Live board facing lock + transparent fight chrome / Origin victory
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; facing D-047)
+- **Owner:** Andrew · web-hud
+- **Patches:** `CAT_NATIVE_FACE_LEFT` (left-bias only); stage BG under top chrome; plate-kill scoped off `.pf-arena.w-full`; Origin cream victory all modes
+
+### Context
+PvE board: allies needed face-right lock; top HUD looked black even when `background:transparent` (header sits *above* `.pf-arena`, so `main.bg-surface` showed through); ch1 dogs kept blue/black plates because a “header pill” rule matched `.pf-stage > .w-full` which also hits `.pf-arena.w-full`; victory still used gothic Stitch hall.
+
+### Decision
+1. Ally column → face **right** via `applySpriteFacing` + `CAT_NATIVE_FACE_LEFT` listing only left-authored elven-18 battle cutouts (pixel-mass check; native-right tanks/ranger-fire stay out).
+2. `applyPracticeFightBackdrop` paints location art on `.pf-stage` too; live fight makes `#viewPracticeFight > main` transparent so top chrome shows the plate.
+3. Never style `.pf-stage > .w-full …` for unit wells — scope header pills to `.w-full.bg-surface-container-lowest/90` only; cutout wells stay `background:transparent`.
+4. Victory (PvE / practice hall / PvP / result) on Origin mobile: pastoral cream panels + `fight-arenas/pve.webp` backdrop (drop boss-hall gothic).
+
+### Consequences
+`fight-facing.mdc` updated. Smoke: allies `data-face=right`, foe art-well `background` transparent, header band shows arena pixels.
+
+## D-075 · 2026-12-02 · Fight board polish — Origin arenas, no head labels
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; facing still D-047)
+- **Owner:** Andrew · web-hud / art
+- **Patches:** `fight-arenas/*` + redrawn `pve-fight/ch*`; hide lane pills; taller hand; `DUMMY_NATIVE_FACE_LEFT` empty
+
+### Context
+Axie board (D-074) still had Stitch dark arenas, lane/role pills over heads, wrong dummy facing (oak/totem listed native-left while authored right), and a too-short card tray.
+
+### Decision
+1. Redraw live arenas to Origin pastoral plates (`stitch-assets/fight-arenas/` + chapter PvE variants).
+2. No lane/role labels above heads — vitals under feet only.
+3. Keep cutouts free of plates; left→right / right→left via `applySpriteFacing` (dummies default native-right).
+4. Raise `--mf-hand-h` so attack cards read on short landscape.
+
+### Consequences
+`fight-facing.mdc` updated. Victory screens unchanged.
+
+## D-074 · 2026-12-02 · Axie-board live fight (cutouts face center)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; facing still D-047; cutouts D-037)
+- **Owner:** Andrew · web-hud
+- **Patches:** `styles.css` Axie board; `showView` → `mf-in-live-fight`; battle art flood-alpha
+
+### Context
+Live practice / Mythmir / PvP still read as Stitch unit cards with baked sprite plates — crooked vs Origin shells. Need Axie Infinity–like board: free-standing heroes/monsters facing each other, keep cards + FX.
+
+### Decision
+1. Live fight views strip Origin chrome (`mf-in-live-fight`) and Stitch unit plates.
+2. Sprites stand on pastoral arena with ground shadow; left→right / right→left via existing `applySpriteFacing`.
+3. Same board for practice · PvE (reuses practice HUD) · PvP. Hand / end-turn / idle breathe unchanged.
+
+### Consequences
+Victory/result screens untouched this pass. Remaining RGB arts flood-cut to RGBA under `/battle/`.
+
+## D-073 · 2026-12-02 · Single Origin chrome + Хранитель → main hub
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; uses existing `news` route — D-067)
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginTop` v3 (profile+nav+wallet one row); `#mfOriginHub` on `viewNews`
+
+### Context
+Two chrome rows (dock + resource bar) wasted landscape height. Need one bar; profile «Хранитель» should open a hub with news and PvE/PvP portals.
+
+### Decision
+1. One fixed top chrome: avatar/name (hub) · 5 nav · energy/gold · settings.
+2. Tap «Хранитель» → `navigate("news")` Origin shell: **large news block** (update feed) on top + bottom portals **PvP · Mythmir PvE · Боевой пасс (магазин)**. No new NAV id.
+
+### Consequences
+Padding uses `--mf-origin-chrome` only. Legacy dual-bar DOM rebuilt on load (`data-v=3`). Hub shell remounts on `data-hub-v` bump.
+
+## D-072 · 2026-12-02 · Origin top menu + 18-hero lobbies (shells)
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; IA ids unchanged — D-025 / D-067); card **numbers** = `D-071`
+- **Owner:** Andrew · web-hud / art
+- **Patches:** Origin CSS top dock; practice/team/pass/shop/pve/pvp shells; attack-card art dedupe; `docs/skills/web-hud-mobile.md`
+
+### Context
+Landscape side-dock felt wrong; «Бои» modes done, but practice/PvE/PvP/pass/team/home still mixed Stitch leftovers. Attack plates for starters duplicated; need full 18 heroes in shop/practice.
+
+### Decision
+1. Origin game menu = **top** horizontal dock (not side/bottom). Resource bar under it.
+2. Home: thumbs top row; nameplate on art; full-body cutout + attack cards visible.
+3. Practice: no separate «Отряд» block; pick from all **18** commons. Team: left presets/slots · right 18. Pass: horizontal reward track + claim CTA bottom. Shop lists all 18. PvE/PvP = Origin shells (Stitch guts hidden).
+4. Art: unique N=6 plates per starter kit (dedupe); expand cel 18 ongoing. Balance numbers → `D-071`.
+
+### Consequences
+Portrait still rotate-gate. Remaining heroes/cards cel redraw continues. Client remains not SoT of damage.
+
+## D-071 · 2026-12-02 · Shop attack cards retune ~10 HP hit scale
+
+- **Status:** Accepted
+- **Area:** liveops | content
+- **SSOT:** `docs/FULL-SPEC.md` §2.3 / §3; `docs/game-wiki.md` (ATK ≈ HP units)
+### Context
+Wiki/gear assumed card hits ~2–10 in HP units while L1 heroes sit ~28–50 HP; shop kits still clustered ~3–6 ATK (mean ≈3.3), so fights felt chip-damage long relative to HP grid (D-024).
+### Decision
+Retune all `content/cards/shop_*.json` (108×6 kits): cost-1 singles mostly **8–12** ATK (mean ≈10); cost-2 finishers **12–14**; multi-hit **5×2** (total ≈10); shield/heal amounts scaled to same band. HUD overlay regenerated via `scripts/gen-card-effects.py`.
+### Consequences
+LiveOps row in `liveops/CHANGELOG.md`. Wiki HP/card scale note patched (`docs/game-wiki.md` §3). Client/sim read content JSON; no new tags/mechanics. Further enemy PvE tuning may follow if TTK drifts.
+
+## D-070 · 2026-12-01 · Origin HUD landscape-first + «Бои» modes hub
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation; IA ids unchanged — D-025 / D-067; MVP scope D-066)
+- **Owner:** Andrew · web-hud / android
+- **Patches:** `docs/skills/web-hud-mobile.md`; Origin CSS `mf-origin-land`; `#mfOriginBattles`; Android `sensorLandscape`
+
+### Context
+Portrait Origin column (`max-width: 430px` + bottom dock) letterboxed landscape. Soft-launch modes were split (sheet / hidden `battle_hub`). Andrew: modes belong on «Бои»; vertically nobody will play.
+
+### Decision
+1. Origin/APK chrome is **landscape-first**: `html.mf-origin-land` → full-bleed stage, **left side dock**, compact top bar. Portrait shows rotate gate (`#orientGate`).
+2. Dock «Бой» + Home CTA → `battle_hub` Origin shell with 3 modes: Practice · Mythmir PvE · PvP (`#mfOriginBattles`). `battle_hub` removed from `MVP_HIDDEN_TABS`.
+3. Android activity `screenOrientation=sensorLandscape` (was `fullSensor`).
+
+### Consequences
+Phone/APK smoke targets ~844×390 landscape. Portrait is gate-only, not a second designed UI. PvE/PvP lobby Origin shells beyond hub still follow D-069 Phase 1.
+
+## D-069 · 2026-12-01 · Mobile = Axie architecture + Mythfel cel arts (not Stitch desk)
+
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (presentation; IA nav ids unchanged — D-025; MVP scope D-066)
+- **Owner:** Andrew · web-hud / art
+- **Patches:** `docs/skills/web-hud-mobile.md`; `docs/skills/art-cel-mvp.md`; `#mfAxHome` shell
+
+### Context
+Текущие Stitch/desktop формы Mythfel на телефоне кривые (на Home видны в основном карты атак). Нужен рабочий mobile resolution для теста practice · Mythmir PvE · PvP. Etalon арта — cel `tank-fire-v3`. Andrew: **не** чинить наш layout — брать архитектуру Axie Infinity mobile и подставлять наши арты; меню отличим позже.
+
+### Decision
+1. Phone/APK = **Axie Infinity Origin mobile UI frame** (pastoral chrome, top resource bar, **bottom dock**, inventory-detail stage) — **not** a reskin of Mythfel Stitch top-tabs/12-col desk.
+2. Content/art = Mythfel only; style bible = cel `tank-fire-v3` (`docs/skills/art-cel-mvp.md`). No Axie IP/brand/crypto/NFT names in UI.
+3. Chrome: `html.mf-origin-mobile` + `#mfOriginTop` / `#mfOriginDock` / `#mfAxHome`. `#appNav` hidden on phone/APK; `NAV` ids still drive `navigate()`.
+4. Art MVP pass: 3 starters + their attack cards + practice/Mythmir monsters used in MVP — not full catalog.
+
+### Consequences
+Agents follow `web-hud-mobile` + `art-cel-mvp`. Desktop Stitch may remain for wide screens until replaced. Nav IA rename/differentiate from Axie = later task. D-068 density rules remain; this supersedes “preserve Mythfel screen composition on phone”.
+
+## D-068 · 2026-11-30 · Phone/APK mobile density + no brand strip
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation / process; IA unchanged — D-025 / D-065)
+- **Owner:** Andrew · web-hud
+- **Patches:** docs/skills/web-hud-mobile.md; PHONE/APK CSS in `client/web-hud/public/styles.css`; Android `AppTheme` dark NoActionBar
+
+### Context
+MVP Android APK (Capacitor) показывал белую системную полосу с «Мифиус» (Light ActionBar) и desktop-scale HUD на телефоне. Нужна плотность как у mobile auto-battler эталона (Axie Infinity — **только UX density**, без бренда/арта/крипты) при сохранении Mythfel дизайна и nav IA.
+
+### Decision
+1. Android shell: dark `Theme.AppCompat.NoActionBar` + splash/bg `#110D0B` — без ActionBar-title «Мифиус».
+2. Phone ≤767px portrait + `html.apk-local` / `body.apk-local`: скрыть `.mythfel-brand`, компактные tabs+settings, rem-scale 14px, stack сеток/aside — **без** смены `NAV` / `#appNav` IA.
+3. Агентный процесс: skill `docs/skills/web-hud-mobile.md` (роль `web-hud`).
+
+### Consequences
+Дальнейшие экранные правки мобилки — только PHONE/APK CSS (+ skill DoD), не второй nav и не Unity.
+
 ## D-067 · 2026-11-27 · MVP Beta Nav IA slice + экран News (поверх D-033)
 
 - **Status:** Accepted
@@ -565,19 +945,19 @@ Stage JSON + campaign/wiki синхронизированы с фракциям�
 
 ## D-038 · 2026-11-17 · Attack-card text = live overlay (not baked art)
 
-- **Status:** Rejected
+- **Status:** Superseded by D-078 (home live bottom desc; fight hand still plate-only / D-050)
 - **Area:** hud | content | liveops
-- **SSOT:** none (откат HUD overlay)
+- **SSOT:** none (откат HUD overlay → partial return on home)
 - **Owner:** Andrew / web-hud
 
 ### Context
 Баланс D-035 ломал цифры на PNG/WebP пластинах. Пробовали live overlay поверх арта.
 
 ### Decision
-**Rejected (Andrew):** оверлей выглядит плохо (мелкий текст / чужой пергамент). Текст эффекта снова **только на арте**. Playable SoT = content JSON; пластины с устаревшим текстом правит Andrew вручную — список: `docs/stitch-prompts-d035-tank-support-retune.md`.
+**Rejected (Andrew, 2026-11-17):** оверлей выглядит плохо (мелкий текст / чужой пергамент). Текст эффекта снова **только на арте**. Playable SoT = content JSON; пластины с устаревшим текстом правит Andrew вручную — список: `docs/stitch-prompts-d035-tank-support-retune.md`.
 
 ### Consequences
-HUD без overlay. Каталог `card-effects.json` / `gen-card-effects.py` можно оставить как helper для копипаста, не как live UI.
+HUD без overlay until `D-078` (home). Каталог `card-effects.json` / `gen-card-effects.py` — helper + rebake input.
 
 ## D-037 · 2026-11-17 · Cat-hero без фона только в live-бою
 
