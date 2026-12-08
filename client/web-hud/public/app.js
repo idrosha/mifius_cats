@@ -67,8 +67,36 @@ const RAID_FORMATION_ROWS = [
   { row: 1, lane: "melee", roles: ["assassin|fighter", "assassin|fighter", "assassin|fighter"], label_ru: "Убийцы / бойцы" },
   { row: 0, lane: "front", roles: ["tank", "tank", "tank"], label_ru: "Танки" },
 ];
-/** Roster sort / lane stack: top support … bottom tank. */
-const FORMATION_ROLE_ORDER = ["support", "ranger", "mage", "assassin", "fighter", "tank"];
+/** Roster sort / lane stack: support → mage → ranger → assassin → fighter → tank (home Коты L→R). */
+const FORMATION_ROLE_ORDER = ["support", "mage", "ranger", "assassin", "fighter", "tank"];
+/** Within a role: fire → wind → ice(water). */
+const FORMATION_ELEMENT_ORDER = ["fire", "wind", "water", "ice", "stone", "bolt", "grass"];
+
+function formationRoleRank(role) {
+  const i = FORMATION_ROLE_ORDER.indexOf(role);
+  return i < 0 ? 99 : i;
+}
+function formationElementRank(el) {
+  const i = FORMATION_ELEMENT_ORDER.indexOf(el);
+  return i < 0 ? 99 : i;
+}
+/** Sort heroes: role then element (same as home Коты strip / battle rear→front). */
+function compareFormationHeroOrder(a, b) {
+  const ra = formationRoleRank(homeCatRole(a) || starterMeta(a.templateId)?.role);
+  const rb = formationRoleRank(homeCatRole(b) || starterMeta(b.templateId)?.role);
+  if (ra !== rb) return ra - rb;
+  const ea = formationElementRank(a.element || starterMeta(a.templateId)?.element);
+  const eb = formationElementRank(b.element || starterMeta(b.templateId)?.element);
+  return ea - eb;
+}
+function compareHeroTemplateOrder(tidA, tidB) {
+  const ma = starterMeta(tidA) || {};
+  const mb = starterMeta(tidB) || {};
+  const ra = formationRoleRank(ma.role);
+  const rb = formationRoleRank(mb.role);
+  if (ra !== rb) return ra - rb;
+  return formationElementRank(ma.element) - formationElementRank(mb.element);
+}
 const RAID_BOSS_UI = {
   myaurra: {
     art: "/stitch-assets/monsters/battle/myaurra-pitboss-cutout.webp?v=raid1",
@@ -1067,25 +1095,26 @@ const RUNE_ENHANCE = {
 };
 
 /** Elven-18 combat heroes — season finale chest picks one you do not own. */
+/** Soft-launch 18: role L→R support→…→tank × element fire→wind→ice(water). */
 const HERO_CHEST_POOL = [
-  "shop_tank_fire",
-  "shop_tank_water",
-  "shop_tank_wind",
-  "shop_fighter_fire",
-  "shop_fighter_water",
-  "shop_fighter_wind",
-  "shop_assassin_fire",
-  "shop_assassin_water",
-  "shop_assassin_wind",
-  "shop_ranger_fire",
-  "shop_ranger_water",
-  "shop_ranger_wind",
-  "shop_mage_fire",
-  "shop_mage_water",
-  "shop_mage_wind",
   "shop_support_fire",
-  "shop_support_water",
   "shop_support_wind",
+  "shop_support_water",
+  "shop_mage_fire",
+  "shop_mage_wind",
+  "shop_mage_water",
+  "shop_ranger_fire",
+  "shop_ranger_wind",
+  "shop_ranger_water",
+  "shop_assassin_fire",
+  "shop_assassin_wind",
+  "shop_assassin_water",
+  "shop_fighter_fire",
+  "shop_fighter_wind",
+  "shop_fighter_water",
+  "shop_tank_fire",
+  "shop_tank_wind",
+  "shop_tank_water",
 ];
 
 /** Soft-launch pass: free = 1 jar/day (G→B→Y), elite = RGB trio/day; finales at 15. */
@@ -7094,11 +7123,7 @@ function renderDungeonFormationBoard() {
   let cats = pool.length
     ? pool.map((id) => collectionCatById(id)).filter(Boolean)
     : [...(state.profile?.cats || [])];
-  cats = [...cats].sort((a, b) => {
-    const ra = FORMATION_ROLE_ORDER.indexOf(homeCatRole(a) || starterMeta(a.templateId)?.role);
-    const rb = FORMATION_ROLE_ORDER.indexOf(homeCatRole(b) || starterMeta(b.templateId)?.role);
-    return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
-  });
+  cats = [...cats].sort((a, b) => compareFormationHeroOrder(a, b));
   if (countEl) countEl.textContent = pool.length ? `(команда ${cats.length})` : `(${cats.length} героев)`;
   if (rosterHost) {
     if (!cats.length) {
@@ -10602,10 +10627,10 @@ function catHeroArt(templateId) {
 function catHeroThumb(templateId) {
   const full = catHeroArt(templateId);
   if (!full) return null;
-  // thumbs/ regenerated from cel plates — bust stale tavern icons
+  // thumbs/ = full-body fit-inside 256 (not cover crop)
   return full
     .replace("/cat-heroes/", "/cat-heroes/thumbs/")
-    .replace(/\?v=[^&]*/, "?v=cel29");
+    .replace(/\?v=[^&]*/, "?v=cel30");
 }
 
 /** Lobby/list art: thumbs first (~12–25KB) — never pull full battle plates into grids. */
@@ -14505,7 +14530,9 @@ function renderHomeRoster(cat) {
     }
     const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
     const ownedOnly = !!state.profile?.qaStartTrio;
-    const pool = ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : HERO_CHEST_POOL;
+    const pool = (ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : [...HERO_CHEST_POOL]).sort(
+      compareHeroTemplateOrder,
+    );
     axList.innerHTML = pool.map((tid, i) => {
       const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
       const art = catHeroListArt(tid);
