@@ -11671,27 +11671,70 @@ html.mf-origin-mobile #viewPvpLoad .pvp-load-back {
   padding: 0.35rem 0.9rem;
 }
 
-/* === Origin practice dojo-load — pastoral shell (auto-start at 100%) === */
+/* === Origin practice dojo-load — pastoral shell (keep IDs/copy; auto-start at 100%) === */
+html.mf-origin-mobile:has(#viewPractice > .dojo-load:not([hidden])) #mfOriginTop,
+html.mf-origin-mobile:has(#viewPractice > .dojo-load:not([hidden])) #mfOriginDock,
+html.mf-origin-mobile:has(#viewPractice > .dojo-load:not([hidden])) #appNav,
+html.mf-origin-mobile:has(#viewPractice > .dojo-load:not([hidden])) #appSubTabs {
+  display: none !important;
+}
+html.mf-origin-mobile:has(#viewPractice > .dojo-load:not([hidden])) #app {
+  padding-top: 0 !important;
+  --mf-origin-chrome: 0px;
+}
 html.mf-origin-mobile #viewPractice > .dojo-load {
   background:
-    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.45), transparent 42%),
     linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
-  color: #2b241c;
+  color: #2b241c !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-art {
+  opacity: 0.72;
+  filter: saturate(1.05) brightness(1.04);
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-shade {
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.35), rgba(216, 192, 122, 0.45)) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 234, 0.55), rgba(255, 248, 234, 0.12) 38%, rgba(40, 28, 12, 0.28)),
+    radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(40, 28, 12, 0.22) 100%) !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-ui {
   color: #2b241c !important;
+  padding: 0.55rem 0.7rem 0.55rem !important;
+  gap: 0.35rem !important;
+  pointer-events: auto;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-head-l,
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-head-r {
+  background: rgba(255, 248, 234, 0.94) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 0.9rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.1);
+  padding: 0.45rem 0.65rem !important;
+  max-width: min(40rem, 48%) !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-sync-line {
-  background: rgba(255, 248, 234, 0.92) !important;
-  border: 2px solid #c9954a !important;
-  color: #2b241c !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: #2f7a3a !important;
   text-shadow: none !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  font-size: 0.72rem !important;
+  padding: 0 !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-sync-line b {
   color: #2f7a3a !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-dot {
+  background: #3d9b45 !important;
+  box-shadow: 0 0 0 2px rgba(61, 155, 69, 0.25) !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-title {
+  color: #1d4f9a !important;
+  text-shadow: none !important;
+  letter-spacing: 0.03em !important;
+  font-size: clamp(1.05rem, 2.8vh, 1.55rem) !important;
+  text-transform: none !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-matchup,
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-tier,
@@ -11700,12 +11743,56 @@ html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-rule {
   color: #3a3018 !important;
   text-shadow: none !important;
 }
-html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-foot-stitch,
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-matchup span {
+  color: #8a4b12 !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-matchup em {
+  color: #c45a3a !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-tier {
+  color: #8a4b12 !important;
+  letter-spacing: 0.06em !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-energy b {
+  color: #2f7a3a !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-vs {
+  background: rgba(255, 248, 234, 0.96) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 999px !important;
+  color: #2b241c !important;
+  -webkit-text-fill-color: #2b241c !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  filter: none !important;
+  text-shadow: none !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.12) !important;
+  font-family: Cinzel, Rubik, serif !important;
+  font-size: clamp(1.4rem, 4vh, 2rem) !important;
+  letter-spacing: 0.08em !important;
+  padding: 0.35rem 0.85rem !important;
+  line-height: 1 !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-foot-stitch {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  gap: 0.4rem !important;
+}
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-bar-wrap {
-  background: rgba(255, 248, 234, 0.94) !important;
+  background: rgba(255, 248, 234, 0.96) !important;
   border: 3px solid #c9954a !important;
   border-radius: 1rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.1);
   padding: 0.45rem 0.65rem !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-status {
+  color: #3a3018 !important;
+  text-shadow: none !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-status b,
+html.mf-origin-mobile #viewPractice > .dojo-load #dojoLoadPct {
+  color: #2f7a3a !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-bar {
   background: #efe0c0 !important;
@@ -11713,6 +11800,45 @@ html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-bar {
 }
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-bar i {
   background: linear-gradient(90deg, #7fd67a, #3d9b45) !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-meta {
+  background: rgba(255, 248, 234, 0.96) !important;
+  border: 3px solid #c9954a !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 6px 0 rgba(80, 48, 16, 0.1);
+  padding: 0.4rem 0.65rem !important;
+  color: #3a3018 !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-tip {
+  color: #3a3018 !important;
+  text-shadow: none !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-tip strong {
+  color: #8a4b12 !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-keys {
+  color: #7a5a2e !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-keys kbd {
+  background: #fffaf0 !important;
+  border: 2px solid #d7a35a !important;
+  color: #2b241c !important;
+  box-shadow: none !important;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-cancel {
+  border: 3px solid #c9954a !important;
+  background: rgba(255, 248, 234, 0.98) !important;
+  color: #2b241c !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.9rem !important;
+  pointer-events: auto;
+}
+html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-cancel:hover {
+  border-color: #2f6fd6 !important;
+  color: #1d4f9a !important;
 }
 html.mf-origin-mobile #viewPractice > .dojo-load #dojoLoadGo,
 html.mf-origin-mobile #viewPractice > .dojo-load .dojo-load-go {
@@ -18111,7 +18237,21 @@ html.mf-origin-mobile .mf-vic .pve-vic-shade {
 html.mf-origin-mobile #viewPveVictory .pve-vic-shade {
   background: transparent !important;
 }
-
+/* Practice victory: pastoral dojo arena + soft cream wash (same shell as D-079) */
+html.mf-origin-mobile #viewVictoryHall .mf-vic__shade {
+  background:
+    linear-gradient(180deg, rgba(255, 244, 220, 0.55), rgba(255, 244, 220, 0.12) 36%, rgba(40, 28, 12, 0.22)),
+    radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(40, 28, 12, 0.18) 100%) !important;
+}
+html.mf-origin-mobile #viewVictoryHall {
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.4), transparent 42%),
+    linear-gradient(180deg, #8fd3f0 0%, #b7e4a6 52%, #d8c07a 100%) !important;
+}
+html.mf-origin-mobile #viewVictoryHall .mf-vic__bg img {
+  opacity: 0.78;
+  filter: saturate(1.05) brightness(1.04);
+}
 
 html.mf-origin-mobile .mf-vic__head,
 html.mf-origin-mobile .mf-vic__squad,
@@ -18124,6 +18264,13 @@ html.mf-origin-mobile .mf-vic__foot {
   box-shadow: none !important;
   color: #2b241c !important;
   text-shadow: 0 1px 2px rgba(255, 248, 234, 0.85);
+}
+html.mf-origin-mobile #viewVictoryHall .mf-vic__head,
+html.mf-origin-mobile #viewVictoryHall .mf-vic__foot {
+  background: rgba(255, 248, 234, 0.9) !important;
+  border: 3px solid #c9954a !important;
+  box-shadow: 0 5px 0 rgba(80, 48, 16, 0.1) !important;
+  text-shadow: none !important;
 }
 
 html.mf-origin-mobile .mf-vic__head {

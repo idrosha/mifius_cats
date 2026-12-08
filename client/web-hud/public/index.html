@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=chrome99" />
+  <link rel="stylesheet" href="/styles.css?v=chrome100" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface mythfel-shell">
@@ -4269,7 +4269,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <section id="viewVictoryHall" class="stitch-view mythfel-form hidden" data-stitch="victory_hall" data-layout="landscape">
 <main class="mf-vic mythfel-form-body" data-purpose="practice-victory">
   <div class="mf-vic__bg" aria-hidden="true">
-    <img alt="" decoding="async" loading="lazy" src="/stitch-assets/victory/hall-cel.webp?v=cel30">
+    <img alt="" decoding="async" loading="lazy" src="/stitch-assets/fight-arenas/practice.webp?v=ox2">
     <i class="mf-vic__shade"></i>
   </div>
   <header class="mf-vic__head">
@@ -6637,9 +6637,9 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </div>
 </main>
 
-<!-- Stitch 3v3 dojo load — progress 0→100% then auto-start (no confirm). Ref: design/stitch-ref/practice-dojo-load/ -->
+<!-- Practice dojo load — same copy/IDs, Origin pastoral chrome (arena = live fight). Auto-start at 100%. -->
 <div class="dojo-load" hidden data-purpose="practice-load">
-<img class="dojo-load-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/dojo/practice-load-arena.webp">
+<img class="dojo-load-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/fight-arenas/practice.webp?v=ox2">
 <div class="dojo-load-shade"></div>
 <!-- MF-161: background art only — no hero/dummy roster. -->
 <div class="dojo-load-ui dojo-load-ui--stitch">
@@ -12336,7 +12336,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-  <script type="module" src="/app.js?v=chrome86"></script>
+  <script type="module" src="/app.js?v=chrome87"></script>
 </body>
 </html>
 
