@@ -13014,8 +13014,8 @@ html.mf-origin-mobile #viewHome:not(.hidden) #mfAxHome {
 .mf-ax-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center bottom;
   border-radius: 0.28rem;
 }
 .mf-ax-home__parts {

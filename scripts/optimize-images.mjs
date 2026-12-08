@@ -181,8 +181,9 @@ async function generateHeroThumbs() {
       count++;
       continue;
     }
+    // Full-body: fit inside 256² (contain) — never cover-crop to bust.
     const buf = await sharp(src, { failOn: "none" })
-      .resize({ width: 320, withoutEnlargement: true })
+      .resize({ width: 256, height: 256, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 80, alphaQuality: 90, effort: 6, smartSubsample: true })
       .toBuffer();
     if (!DRY_RUN) fs.writeFileSync(dest, buf);
