@@ -20083,41 +20083,37 @@ html.mf-shell-mobile #viewPvpFight .pv-auto {
 .pv-auto.is-on .pv-auto-knob {
   background: #fff !important;
 }
+/* Potions: bare icon + qty (no cream/dark plate) — same idea as status chips. */
 .pv-pot,
 html.mf-in-live-fight .pv-pot,
 html.mf-shell-mobile .pv-pot {
-  border-radius: 0.85rem !important;
-  border: 2px solid #d7a35a !important;
-  background: linear-gradient(180deg, #fffdf6, #f6e7c2) !important;
-  box-shadow: 0 2px 0 #a65f12, inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   min-height: 1.7rem !important;
+  padding: 0 !important;
 }
 .pv-pot img {
-  width: 1.35rem !important;
-  height: 1.35rem !important;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8)) drop-shadow(0 2px 3px rgba(80, 48, 16, 0.35)) !important;
+  width: 1.55rem !important;
+  height: 1.55rem !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)) !important;
 }
 .pv-pot-qty {
-  top: -0.4rem !important;
-  right: -0.3rem !important;
-  min-width: 1.05rem !important;
-  height: 1.05rem !important;
-  line-height: 1.05rem !important;
-  border: 2px solid #fffaf0 !important;
-  font-size: 0.62rem !important;
-  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.25) !important;
+  top: -0.15rem !important;
+  right: -0.05rem !important;
+  min-width: 0.85rem !important;
+  height: 0.85rem !important;
+  line-height: 0.85rem !important;
+  border: 0 !important;
+  font-size: 0.58rem !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important;
 }
-.pv-pot.is-heal {
-  border-color: #3d8f4a !important;
-  background: linear-gradient(180deg, #f0fff0, #c8efc8) !important;
-}
-.pv-pot.is-energy {
-  border-color: #e67e22 !important;
-  background: linear-gradient(180deg, #fff8e0, #ffd45a) !important;
-}
+.pv-pot.is-heal,
+.pv-pot.is-energy,
 .pv-pot.is-cleanse {
-  border-color: #2f6fd6 !important;
-  background: linear-gradient(180deg, #f0f8ff, #b8dcff) !important;
+  border: 0 !important;
+  background: transparent !important;
 }
 .pv-pot.is-empty,
 .pv-pot:disabled {
@@ -20394,6 +20390,31 @@ html.mf-in-live-fight #viewPvpFight #pvHand {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
+}
+/* Attack cards: drop dark plate chrome — art + live text only (no border/fill/shadow). */
+html.mf-in-live-fight #viewPracticeFight #pfHand > .mf-atk-card,
+html.mf-in-live-fight #viewPracticeFight #pfHand > .pf-card,
+html.mf-in-live-fight #viewPvpFight #pvHand > .mf-atk-card,
+html.mf-in-live-fight #viewBattle #hand.mythfel-hand > .mf-atk-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0.35rem !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand > .mf-atk-card img,
+html.mf-in-live-fight #viewPvpFight #pvHand > .mf-atk-card img,
+html.mf-in-live-fight #viewBattle #hand.mythfel-hand > .mf-atk-card img {
+  background: transparent !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand .mf-atk-card__live,
+html.mf-in-live-fight #viewPvpFight #pvHand .mf-atk-card__live,
+html.mf-in-live-fight #viewBattle #hand.mythfel-hand .mf-atk-card__live {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 8, 12, 0) 0%,
+    rgba(6, 8, 12, 0.25) 28%,
+    rgba(6, 8, 12, 0.62) 100%
+  ) !important;
 }
 
 /* ============================================================================
