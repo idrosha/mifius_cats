@@ -5417,15 +5417,23 @@ function resolveBattlePlan(mode = state.battleMode) {
   }
   // PvE / guild_demo / default → Mythmir chapter wave
   const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
-  const parsed = parseMythmirStageId(state.selectedStageId);
-  if (!parsed || parsed.chapter !== ch) {
-    // Stale practice/boss/other-chapter id → start this chapter at wave 1 soldiers.
+  // D-090: every fresh chapter run is f1→f2→f3. Only in-fight wave advance may keep f2/f3.
+  // Stale selectedStageId after a failed/aborted mid-advance used to skip waves (1–2 fights).
+  if (!state.pveAdvancingWave) {
     state.pveChapter = ch;
     state.pveStage = "entrance";
     state.selectedStageId = pveStageId(ch, "entrance");
     resetPveCarryAlive();
   } else {
-    syncPveFromStageId(state.selectedStageId);
+    const parsed = parseMythmirStageId(state.selectedStageId);
+    if (!parsed || parsed.chapter !== ch) {
+      state.pveChapter = ch;
+      state.pveStage = "entrance";
+      state.selectedStageId = pveStageId(ch, "entrance");
+      resetPveCarryAlive();
+    } else {
+      syncPveFromStageId(state.selectedStageId);
+    }
   }
   return {
     mode: "pve",
@@ -21646,27 +21654,37 @@ async function advancePveWaveAfterWin() {
   }
   state.pveAdvancingWave = true;
   const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
-  const nextF = f + 1;
+  const nextF = f + 1; // strict +1 — never skip a wave
   const next = nextF === 2 ? "tunnel" : "boss";
+  const nextStageId = `mythmir_${ch}_f${nextF}`;
   state.pveChapter = ch;
   state.pveStage = next;
-  state.selectedStageId = `mythmir_${ch}_f${nextF}`;
+  state.selectedStageId = nextStageId;
   state.battle = null;
   state.lastResult = null;
   const waveLabel = PVE_STAGE_META[next]?.wave || next;
   toast(t("pve.wave.next", `Волна зачищена · ${waveLabel}`));
-  log(`pve_wave_advance → ${state.selectedStageId}`);
+  log(`pve_wave_advance → ${nextStageId}`);
   preloadImages([pveStageArt(ch, next)]);
   try {
     const diff = await createPvE({
       autoPlay: false,
-      stageId: state.selectedStageId,
+      stageId: nextStageId,
       carryAlive: state.pveCarryAlive,
     });
+    // Guard: server/client must land on the sequential wave we asked for.
+    if (pveFightNum(state.selectedStageId) !== nextF) {
+      state.selectedStageId = nextStageId;
+      syncPveFromStageId(nextStageId);
+    }
     await applyDiff(diff, `CreatePvE wave ${next}`);
     return true;
   } catch (err) {
     log(`wave advance fail: ${err.message}`);
+    // Roll back to wave 1 so a retry never resumes mid-chapter and skips fights.
+    state.pveStage = "entrance";
+    state.selectedStageId = pveStageId(ch, "entrance");
+    resetPveCarryAlive();
     alert(err.message);
     return false;
   } finally {
@@ -21774,7 +21792,11 @@ async function applyDiff(diff, note = "") {
       if (loot.gear || loot.rune) toastPveLoot("PvE узел", loot);
     }
     state.pveAdvancingWave = true;
-    await advancePveWaveAfterWin();
+    const ok = await advancePveWaveAfterWin();
+    // If advance failed, still never treat f1/f2 win as chapter victory.
+    if (!ok && diff?.result === "p1_win" && pveFightNum(state.selectedStageId) < 3) {
+      state.lastResult = null;
+    }
   } else if (midDungeonWin) {
     if (diff?.result === "p1_win") grantDungeonNodeLoot();
     state.dungeonAdvancing = true;
