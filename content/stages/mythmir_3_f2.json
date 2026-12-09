@@ -6,13 +6,13 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 49,
+        "hp": 46,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_a_1",
           "cost": 1,
           "effectOps": [],
@@ -27,7 +27,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_a_2",
           "cost": 1,
           "effectOps": [],
@@ -42,7 +42,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_a_3",
           "cost": 1,
           "effectOps": [],
@@ -56,7 +56,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_a_4",
           "cost": 1,
           "effectOps": [],
@@ -105,7 +105,7 @@
           "element": "fire",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 6,
+          "shield": 5,
           "tags": [
             "shield"
           ],
@@ -175,13 +175,13 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 49,
+        "hp": 46,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_b_1",
           "cost": 1,
           "effectOps": [],
@@ -196,7 +196,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_b_2",
           "cost": 1,
           "effectOps": [],
@@ -211,7 +211,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_b_3",
           "cost": 1,
           "effectOps": [],
@@ -225,7 +225,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 5,
           "cardId": "bot_redd_assassin_m3f2_b_4",
           "cost": 1,
           "effectOps": [],

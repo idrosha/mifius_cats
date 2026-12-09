@@ -28,9 +28,10 @@ Append-only. Новые записи — **сверху** (после шабло
 2. Полоска волн **1·2·3** над узлами в Origin PvE + без opaque plate на нодах/заставке (текст по краям).
 3. Live cutouts монстров = те же role wells, что у котиков (`D-048`); compact bump.
 4. Ch2 f1 = боец·хил·лучник (починка раскладки). Мягкий bump HP/ATK солдат ch1–5 под clear-all стартерами; AutoPlay chess FAIL для mono/no-tank/no-heal **ещё открыт** (лог в `TestMythmir_ChessMode_PassFail`).
+5. **Edge clears (2026-12-09):** четыре shop-связки `tank · DPS · support` (боец / убийца / стрелок / маг) проходят ch1–5 **без смертей и без банок** на AutoPlay (`TestMythmir_EdgeSquads_NoDeathClearAll`); AI поднимает taunt vs backline/pitboss и cleanse stun после таунта. Полоса «на тоненького» — низкий остаток HP на части волн.
 
 ### Consequences
-`ORIGIN_PVE_V=6`; `content/stages/mythmir_*` retune; FULL-SPEC §4.1 вход с f1. Закрытие chess-gate AutoPlay — отдельный баланс, не этот патч.
+`ORIGIN_PVE_V=6`; `content/stages/mythmir_*` retune; FULL-SPEC §4.1 вход с f1. Закрытие chess-gate AutoPlay (mono/no-heal must fail) — ещё открыт.
 
 ## D-089 · 2026-12-08 · Shop currencies: золото (soft) + рыбки (IAP premium)
 
