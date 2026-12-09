@@ -16919,10 +16919,10 @@ html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-containe
   display: none !important;
 }
 #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none {
-  opacity: 0.35;
-  transform: scale(0.72);
+  opacity: 1;
+  transform: none;
   align-self: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 0;
 }
 
 /* Free-standing unit sprites — drop Stitch card plates */
@@ -19804,33 +19804,64 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
  * Live fight board + tray polish · bigger cutouts, clear dojo floor, end-turn chrome
  * ========================================================================== */
 
-/* 1) Bigger units + teams pulled toward VS (landscape live fight) */
+/* 1) Teams spaced with VS between (landscape live fight) */
 html.mf-in-live-fight #viewPracticeFight .pf-arena,
 html.mf-shell-mobile #viewPracticeFight .pf-arena {
   justify-content: center !important;
-  gap: 0.45rem !important;
-  padding-left: 0.35rem !important;
-  padding-right: 0.35rem !important;
+  gap: 1.35rem !important;
+  padding-left: 0.55rem !important;
+  padding-right: 0.55rem !important;
 }
 html.mf-in-live-fight #viewPracticeFight #pfAllies,
 html.mf-shell-mobile #viewPracticeFight #pfAllies {
   justify-content: flex-end !important;
   gap: 0.45rem !important;
   margin-left: 0 !important;
-  margin-right: 0.15rem !important;
+  margin-right: 0.35rem !important;
   flex: 0 1 auto !important;
 }
 html.mf-in-live-fight #viewPracticeFight #pfEnemies,
 html.mf-shell-mobile #viewPracticeFight #pfEnemies {
   justify-content: flex-start !important;
   gap: 0.45rem !important;
-  margin-left: 0.15rem !important;
+  margin-left: 0.35rem !important;
   margin-right: 0 !important;
   flex: 0 1 auto !important;
 }
-/* Live fight: no Stitch VS / «Бой» badge (clutters arena). */
+/* Live fight VS mark between squads */
 html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none {
+  display: flex !important;
+  opacity: 1 !important;
+  transform: none !important;
+  margin: 0 !important;
+  align-self: center !important;
+  flex: 0 0 auto !important;
+  padding: 0 0.35rem !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none .w-14 {
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  box-shadow: 0 0 16px rgba(253, 186, 69, 0.35) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none .font-headline-xl {
+  font-size: 0.95rem !important;
+  letter-spacing: 0.08em !important;
+}
+/* Hide the old «Бой» chip under VS — mark alone is enough */
+html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-col.items-center.justify-center.pointer-events-none .mt-1\.5 {
   display: none !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-field {
+  gap: 1.35rem !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-vs {
+  opacity: 1 !important;
+  transform: none !important;
+  margin-bottom: 0 !important;
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  font-size: 0.85rem !important;
+  box-shadow: 0 0 16px rgba(253, 186, 69, 0.35) !important;
 }
 /* Ch5 ghosts — readable silhouette on dark arena art */
 html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout[src*="ghost-"],
@@ -20150,24 +20181,26 @@ html.mf-shell-mobile #viewPvpFight .pv-top {
   padding-left: 0.35rem;
   padding-right: 0.35rem;
 }
-#viewPracticeFight .pf-top-left,
-html.mf-in-live-fight #viewPvpFight .pf-top-left {
-  justify-self: start;
-  align-self: start;
-  min-width: 0;
-}
+/* Swapped: mode/wave meta left · round/timer center · exit right */
 #viewPracticeFight .pf-top-meta,
 html.mf-in-live-fight #viewPvpFight .pf-top-meta,
 html.mf-shell-mobile #viewPvpFight .pf-top-meta {
-  justify-self: center;
+  justify-self: start;
   align-self: start;
   margin: 0 !important;
-  padding-top: 0.15rem;
-  text-align: center;
+  padding-top: 0.2rem;
+  text-align: left;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+#viewPracticeFight .pf-top-left,
+html.mf-in-live-fight #viewPvpFight .pf-top-left {
+  justify-self: center;
+  align-self: start;
+  min-width: 0;
+  text-align: center;
 }
 #viewPracticeFight .pf-exit,
 #viewPvpFight .pf-exit {
