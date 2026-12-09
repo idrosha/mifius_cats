@@ -3,37 +3,39 @@
 Мобильная плотность soft-launch HUD + Capacitor APK.  
 Роль: `web-hud` (+ android packaging). SSOT механики — `docs/FULL-SPEC.md`; IA меню — `D-025` / `D-033` / `D-067`.  
 Арт MVP — `docs/skills/art-cel-mvp.md` (`D-069`).  
-Ориентация — **landscape-first** (`D-070`).
+Ориентация — **landscape-first** (`D-070`).  
+Визуал chrome — **Mythfel ink/ember shell** (`D-092`; не копировать чужой pastoral cream UI).
 
-## Architecture (locked · D-069 / D-070)
+## Architecture (locked · D-069 / D-070 / D-092)
 
 **Не брать** Mythfel Stitch/desktop UI (тёмное золото, top-tabs, 12-col desk) — даже «ужатый».  
-**Брать UI-каркас Axie Infinity Origin mobile целиком:** pastoral фон, верхний resource bar, dock, inventory-detail (баннер имени → крупный герой → круглые thumbs → 2×3 part cards → CTA).  
+**Брать** свой mobile shell: top resource bar + dock + inventory-detail (имя → герой → thumbs → 2×3 part cards → CTA).  
+Палитра chrome: ink/ember tokens (`--mf-shell-*`), не pastel cream/sky конкурентов.  
 **Внутрь** — только арты/имена/карты Mythfel.
 
-Soft-launch chrome (`D-088`): `html.mf-origin-mobile` · `#mfOriginTop` · `#mfOriginDock` · `#mfAxHome` / `#mfOrigin*` на **web fullscreen + phone/APK**.  
+Soft-launch chrome (`D-088` / `D-092`): `html.mf-shell-mobile` · `#mfShellTop` · `#mfShellDock` · `#mfShellHome` / `#mfShell*` на **web fullscreen + phone/APK**.  
 `#appNav` / `#appSubTabs` **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
-**Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-origin-land`, full-bleed stage, **верхнее меню** (`#mfOriginDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
-Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Origin shells.
+**Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-shell-land`, full-bleed stage, **верхнее меню** (`#mfShellDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
+Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Mythfel shells.
 
-**«Бои» hub (`battle_hub` / `#mfOriginBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
+**«Бои» hub (`battle_hub` / `#mfShellBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
 **Practice:** выбор из **18** commons, без отдельного блока «Отряд». **Team:** слева отряды, справа 18. **Home:** thumbs сверху, nameplate на арте, full-body + карты.
 
-**Запрещено копировать:** имена Axie, арты, крипту/NFT, классы, копирайт, blob вместо котов.  
-**Брендтекст:** Мифиус / Mythfel (не «Axie» в UI).
+**Запрещено копировать:** чужие бренды/арты/крипту/NFT/классы/копирайт.  
+**Брендтекст:** Мифиус / Mythfel.
 
 ## Эталон плотности
 
-Axie Infinity **mobile UX only**: крупные touch-targets (~44px), без pinch-zoom как основного чтения UI, без «уменьшенного десктопа».
+Mobile UX: крупные touch-targets (~44px), без pinch-zoom как основного чтения UI, без «уменьшенного десктопа».
 
 ## Куда писать CSS / DOM
 
 | Режим | Куда |
 |---|---|
-| Soft-launch web + Phone/APK Origin (`D-088`) | `html.mf-origin-mobile` (+ `.mf-origin-land`) в конце `styles.css` |
+| Soft-launch web + Phone/APK shell (`D-088`/`D-092`) | `html.mf-shell-mobile` (+ `.mf-shell-land`) в конце `styles.css` |
 | APK local stub | `html.apk-local` / `body.apk-local` |
-| Legacy Stitch desk | off while `D-088` holds (`wantsAxieHomeShell()` always true) |
+| Legacy Stitch desk | off while `D-088` holds (`wantsMythfelShell()` always true) |
 
 Не менять массив `NAV` / `#appNav` / `#appSubTabs` IA (`D-025`), пока Andrew не даст задачу на «отличить меню».
 
@@ -49,7 +51,7 @@ Axie Infinity **mobile UX only**: крупные touch-targets (~44px), без p
 ## Порядок работы агента
 
 1. Шлюз 0–7 + этот скилл + `web-hud.md` (+ `art-cel-mvp.md` если арт).
-2. **Не** чинить кривой desktop desk под phone media — строить/кормить Axie-shell.
+2. **Не** чинить кривой desktop desk под phone media — строить/кормить Mythfel shell.
 3. Экраны: home → **Бои hub** → practice/PvE/PvP fight → shop/pass/collection.
 4. APK: `cd client/android-apk && npm run build:apk` (после команды Andrew / cloud DoD).
 5. Клиент не SoT боя. Ферма / питомник / clan-boss live — вне MVP.

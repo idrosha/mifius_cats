@@ -1705,19 +1705,19 @@ function setGameLocale(code) {
   } catch {
     /* ignore */
   }
-  if (changed) invalidateOriginShellsForLocale();
+  if (changed) invalidateMythfelShellsForLocale();
   renderAll();
 }
 
-/** Drop Origin chrome/shells so ensure* rebuilds with localized copy. */
-function invalidateOriginShellsForLocale() {
-  document.querySelectorAll(".mf-origin-shell").forEach((el) => el.remove());
-  document.querySelectorAll(".mf-has-origin-shell").forEach((el) => el.classList.remove("mf-has-origin-shell"));
-  $("mfOriginTop")?.remove();
-  $("mfOriginBattleSheet")?.remove();
-  $("mfAxHome")?.remove();
+/** Drop shell chrome/shells so ensure* rebuilds with localized copy. */
+function invalidateMythfelShellsForLocale() {
+  document.querySelectorAll(".mf-shell-root").forEach((el) => el.remove());
+  document.querySelectorAll(".mf-has-shell").forEach((el) => el.classList.remove("mf-has-shell"));
+  $("mfShellTop")?.remove();
+  $("mfShellBattleSheet")?.remove();
+  $("mfShellHome")?.remove();
   $("viewHome")?.classList.remove("mf-has-ax-home");
-  document.body.classList.remove("mf-origin-sheet-open");
+  document.body.classList.remove("mf-shell-sheet-open");
 }
 
 function cardLiveTitle(def, fallback = "") {
@@ -2624,7 +2624,7 @@ function showView(id) {
     skipCombatFx();
   }
   lastShownViewId = id;
-  // D-074: Origin chrome off during live fight — full-bleed Axie board.
+  // D-074: shell chrome off during live fight — full-bleed shell board.
   const liveFight = BATTLE_VIEW_IDS.has(id);
   document.documentElement.classList.toggle("mf-in-live-fight", liveFight);
   document.body?.classList?.toggle("mf-in-live-fight", liveFight);
@@ -2968,7 +2968,7 @@ function applyStarterGrant(profile) {
     }
   }
   // Grant ships only presets[0]. Restore local 4-squad edits (D-054); seed after elven roster when possible.
-  if (typeof ensureOriginElvenRosterOwned === "function") ensureOriginElvenRosterOwned();
+  if (typeof ensureMythfelElvenRosterOwned === "function") ensureMythfelElvenRosterOwned();
   if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
 }
@@ -3217,7 +3217,7 @@ function rankUpCat(catId) {
   toast(
     `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
   );
-  syncOriginTopbar();
+  syncMythfelTopbar();
   renderHome();
   renderBreeding();
   return true;
@@ -3635,7 +3635,7 @@ function applyPassGrant(grant) {
 async function buyBattlePass() {
   const uid = state.session?.userId || state.profile?.userId;
   const originSl =
-    document.documentElement.classList.contains("mf-origin-mobile") ||
+    document.documentElement.classList.contains("mf-shell-mobile") ||
     document.documentElement.classList.contains("apk-local");
   // Prefer local stub on Origin/APK so Activate always works offline; still try MVP API when available.
   if (!originSl && isMvpBeta() && uid) {
@@ -3656,7 +3656,7 @@ async function buyBattlePass() {
         );
         renderPass();
         renderShop();
-        syncOriginTopbar();
+        syncMythfelTopbar();
         return true;
       }
     } catch (err) {
@@ -3667,7 +3667,7 @@ async function buyBattlePass() {
     toast("Боевой пасс уже активен · элита открыта");
     persistPassStub();
     renderPass();
-    syncOriginTopbar();
+    syncMythfelTopbar();
     return true;
   }
   state.passOwned = true;
@@ -3685,7 +3685,7 @@ async function buyBattlePass() {
   );
   renderPass();
   renderShop();
-  syncOriginTopbar();
+  syncMythfelTopbar();
   if (!$("viewGear")?.classList.contains("hidden")) renderBarn();
   if (!$("viewHome")?.classList.contains("hidden")) renderHome();
   return true;
@@ -3961,9 +3961,9 @@ function renderTabs() {
 
   fillNav($("appTabs"), $("appSubTabs"), activeGroup, battleActive, "active");
   $("btnSettings")?.classList.toggle("active", state.tab === "settings");
-  if (typeof ensureOriginMobileChrome === "function") {
-    ensureOriginMobileChrome();
-    syncOriginDockActive();
+  if (typeof ensureMythfelShellChrome === "function") {
+    ensureMythfelShellChrome();
+    syncMythfelDockActive();
   }
 }
 
@@ -5481,7 +5481,7 @@ function spendTicketStub() {
     if (isQaProfileLogin() && state.profile.pvpTickets < 1) state.profile.pvpTickets = cap;
     state.wallet.energy = `${state.profile.pvpTickets}/${cap}`;
     renderCurrency();
-    syncOriginTopbar?.();
+    syncMythfelTopbar?.();
   }
   return true;
 }
@@ -5874,9 +5874,9 @@ function renderPveYardChapter() {
 }
 
 function renderYard() {
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginPveShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelPveShell();
     return;
   }
   const eyebrow = $("yardEyebrow");
@@ -5890,7 +5890,7 @@ function renderYard() {
   renderUnlockProgress();
   renderPveYardChapter();
   renderPveYardSquad();
-  syncOriginDockActive();
+  syncMythfelDockActive();
   const banner = $("tutorialBanner");
   if (!banner) return;
   if (state.tutorial) {
@@ -8522,7 +8522,7 @@ function spendFish(amount) {
   if (state.profile) state.profile.fish = next;
   if (state.wallet) state.wallet.gold = next;
   renderCurrency();
-  syncOriginTopbar();
+  syncMythfelTopbar();
   return true;
 }
 
@@ -8699,7 +8699,7 @@ function purchaseShopSku(sku, price, card) {
   if (id === "breed_token") {
     if (!spendYarn(cost || 1000)) return false;
     const mat = barnMatAdd("breed_token", 1);
-    syncOriginTopbar();
+    syncMythfelTopbar();
     toast(
       state.locale === "ru"
         ? `Жетон скрещевания · на складе ${mat?.qty || 1}`
@@ -8742,7 +8742,7 @@ function purchaseShopSku(sku, price, card) {
     if (state.profile) state.profile.fish = (state.profile.fish || 0) + 2000;
     state.wallet.gold = (state.wallet.gold || 0) + 2000;
     renderCurrency();
-    syncOriginTopbar();
+    syncMythfelTopbar();
     toast(state.locale === "ru" ? "+2 000 золота" : "+2000 gold");
     return true;
   }
@@ -9069,9 +9069,9 @@ function bindShopCatalogOnce() {
 }
 
 function renderShop() {
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginShopShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelShopShell();
     return;
   }
   const eyebrow = $("shopEyebrow");
@@ -9092,7 +9092,7 @@ function renderShop() {
   const curCat = $("viewShop")?.dataset.shopCat || defaultShopCat;
   const blockedMvpCats = new Set(["breed", "armor", "chests", "weapons"]);
   setShopCategory(isMvpBeta() && blockedMvpCats.has(curCat) ? "heroes" : curCat);
-  syncOriginDockActive();
+  syncMythfelDockActive();
   const passCard = $("viewShop")?.querySelector('[data-sku="pass_buy"]');
   if (passCard && state.passOwned) {
     for (const btn of passCard.querySelectorAll(".shop-cart-add, .shop-buy-btn")) {
@@ -12305,7 +12305,7 @@ function bindHomeEquipClicks() {
     const lockedPick = event.target.closest("[data-home-locked]");
     if (lockedPick && root.contains(lockedPick)) {
       const tid = lockedPick.getAttribute("data-home-locked");
-      ensureOriginElvenRosterOwned();
+      ensureMythfelElvenRosterOwned();
       const owned =
         (state.profile?.cats || []).find((c) => c.templateId === tid) ||
         (state.profile?.cats || []).find((c) => deckShopTemplate(c.templateId) === tid);
@@ -12467,43 +12467,43 @@ function renderHomeBag(cat) {
   }
 }
 
-function wantsAxieHomeShell() {
-  // D-088: Origin pastoral shell is the soft-launch web HUD too (fullscreen desk),
+function wantsMythfelShell() {
+  // D-088: Mythfel shell is the soft-launch web HUD too (fullscreen desk),
   // not only phone/APK ≤1024. Stitch desk is off while this stays true.
   return true;
 }
 
-function syncOriginOrientationClass() {
+function syncShellOrientationClass() {
   let land = false;
   try {
     land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
   } catch {
     land = window.innerWidth > window.innerHeight;
   }
-  document.documentElement.classList.toggle("mf-origin-land", land);
-  document.body?.classList?.toggle("mf-origin-land", land);
+  document.documentElement.classList.toggle("mf-shell-land", land);
+  document.body?.classList?.toggle("mf-shell-land", land);
 }
 
-/** Origin-like phone chrome (D-069/D-070): top bar + dock — landscape-first, not Mythfel Stitch nav. */
-function ensureOriginMobileChrome() {
-  const on = wantsAxieHomeShell();
-  document.documentElement.classList.toggle("mf-origin-mobile", on);
-  document.body?.classList?.toggle("mf-origin-mobile", on);
+/** Mythfel phone chrome (D-069/D-070): top bar + dock — landscape-first, not Mythfel Stitch nav. */
+function ensureMythfelShellChrome() {
+  const on = wantsMythfelShell();
+  document.documentElement.classList.toggle("mf-shell-mobile", on);
+  document.body?.classList?.toggle("mf-shell-mobile", on);
   if (!on) {
-    document.documentElement.classList.remove("mf-origin-land");
-    document.body?.classList?.remove("mf-origin-land");
+    document.documentElement.classList.remove("mf-shell-land");
+    document.body?.classList?.remove("mf-shell-land");
     syncOrientGate();
     return;
   }
-  syncOriginOrientationClass();
+  syncShellOrientationClass();
   syncOrientGate();
-  if (!window.__mfOriginOrientBound) {
-    window.__mfOriginOrientBound = true;
+  if (!window.__mfShellOrientBound) {
+    window.__mfShellOrientBound = true;
     const bump = () => {
-      if (!wantsAxieHomeShell()) return;
-      syncOriginOrientationClass();
+      if (!wantsMythfelShell()) return;
+      syncShellOrientationClass();
       syncOrientGate();
-      // Re-sync visible Origin shells after rotate.
+      // Re-sync visible shells after rotate.
       const tab = String(state.tab || "");
       if (tab === "home") renderHome();
       else if (tab === "collection") renderCollection();
@@ -12511,42 +12511,42 @@ function ensureOriginMobileChrome() {
       else if (tab === "pass") renderPass();
       else if (tab === "practice") renderPracticeSquad();
       else if (tab === "battle_hub" || tab === "yard" || tab === "pve" || tab === "pvp") {
-        if (typeof syncOriginBattlesShell === "function") syncOriginBattlesShell();
+        if (typeof syncMythfelBattlesShell === "function") syncMythfelBattlesShell();
       }
     };
     window.addEventListener("orientationchange", () => setTimeout(bump, 120));
     window.addEventListener("resize", () => {
-      clearTimeout(window.__mfOriginOrientT);
-      window.__mfOriginOrientT = setTimeout(bump, 160);
+      clearTimeout(window.__mfShellOrientT);
+      window.__mfShellOrientT = setTimeout(bump, 160);
     });
   }
 
   // D-073 / D-081 / D-082: one chrome row — hub · even dock grid · potion qty · wallet · settings.
-  const legacyTop = $("mfOriginTop");
-  if (legacyTop && legacyTop.dataset.v !== "7") {
-    $("mfOriginDock")?.remove();
+  const legacyTop = $("mfShellTop");
+  if (legacyTop && legacyTop.dataset.v !== "8") {
+    $("mfShellDock")?.remove();
     legacyTop.remove();
   }
-  const existingTop = $("mfOriginTop");
+  const existingTop = $("mfShellTop");
   if (existingTop && existingTop.dataset.locale !== state.locale) {
     existingTop.remove();
-    $("mfOriginBattleSheet")?.remove();
+    $("mfShellBattleSheet")?.remove();
   }
-  if (!$("mfOriginTop")) {
+  if (!$("mfShellTop")) {
     const top = document.createElement("header");
-    top.id = "mfOriginTop";
-    top.className = "mf-origin-top mf-origin-chrome";
-    top.dataset.v = "7";
+    top.id = "mfShellTop";
+    top.className = "mf-shell-top mf-shell-chrome";
+    top.dataset.v = "8"; /* D-092 ink/ember */
     top.dataset.locale = state.locale;
     top.innerHTML = `
-      <button type="button" class="mf-origin-top__profile" id="mfOriginHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
-        <span class="mf-origin-top__avatar" aria-hidden="true">🐾</span>
-        <div class="mf-origin-top__who">
-          <strong id="mfOriginIgn">${loc("Хранитель", "Keeper")}</strong>
-          <span id="mfOriginLvl">${loc("Ур.", "Lv.")} 1</span>
+      <button type="button" class="mf-shell-top__profile" id="mfShellHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
+        <span class="mf-shell-top__avatar" aria-hidden="true">🐾</span>
+        <div class="mf-shell-top__who">
+          <strong id="mfShellIgn">${loc("Хранитель", "Keeper")}</strong>
+          <span id="mfShellLvl">${loc("Ур.", "Lv.")} 1</span>
         </div>
       </button>
-      <nav id="mfOriginDock" class="mf-origin-dock" aria-label="Mobile dock">
+      <nav id="mfShellDock" class="mf-shell-dock" aria-label="Mobile dock">
         ${[
           ["home", "pets", loc("Коты", "Cats")],
           ["breeding", "favorite", loc("Скрещивание", "Breeding")],
@@ -12557,107 +12557,107 @@ function ensureOriginMobileChrome() {
         ]
           .map(
             ([id, icon, label]) =>
-              `<button type="button" class="mf-origin-dock__btn" data-origin-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
+              `<button type="button" class="mf-shell-dock__btn" data-shell-nav="${id}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span><em>${label}</em></button>`,
           )
           .join("")}
       </nav>
-      <div class="mf-origin-top__pots" id="mfOriginPots" role="group" aria-label="${loc("Зелья на складе", "Potions in storage")}">
-        <button type="button" class="mf-origin-pot is-heal" data-origin-pot="heal" title="${loc("Зелье жизни", "Life potion")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfOriginPotHeal">0</em>
+      <div class="mf-shell-top__pots" id="mfShellPots" role="group" aria-label="${loc("Зелья на складе", "Potions in storage")}">
+        <button type="button" class="mf-shell-pot is-heal" data-shell-pot="heal" title="${loc("Зелье жизни", "Life potion")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfShellPotHeal">0</em>
         </button>
-        <button type="button" class="mf-origin-pot is-energy" data-origin-pot="energy" title="${loc("Эликсир энергии", "Energy elixir")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfOriginPotEnergy">0</em>
+        <button type="button" class="mf-shell-pot is-energy" data-shell-pot="energy" title="${loc("Эликсир энергии", "Energy elixir")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfShellPotEnergy">0</em>
         </button>
-        <button type="button" class="mf-origin-pot is-cleanse" data-origin-pot="cleanse" title="${loc("Отвар очищения", "Cleanse brew")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfOriginPotCleanse">0</em>
+        <button type="button" class="mf-shell-pot is-cleanse" data-shell-pot="cleanse" title="${loc("Отвар очищения", "Cleanse brew")}">
+          <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfShellPotCleanse">0</em>
         </button>
       </div>
-      <div class="mf-origin-top__wallet">
-        <span class="mf-origin-pill" id="mfOriginEnergy" title="${loc("Энергия", "Energy")}">⚡ —</span>
-        <span class="mf-origin-pill" id="mfOriginGold" title="${loc("Золото", "Gold")}">🪙 —</span>
-        <span class="mf-origin-pill" id="mfOriginFish" title="${loc("Рыбки (премиум)", "Fish (premium)")}">🐟 —</span>
+      <div class="mf-shell-top__wallet">
+        <span class="mf-shell-pill" id="mfShellEnergy" title="${loc("Энергия", "Energy")}">⚡ —</span>
+        <span class="mf-shell-pill" id="mfShellGold" title="${loc("Золото", "Gold")}">🪙 —</span>
+        <span class="mf-shell-pill" id="mfShellFish" title="${loc("Рыбки (премиум)", "Fish (premium)")}">🐟 —</span>
       </div>
-      <button type="button" class="mf-origin-ico" id="mfOriginSettings" aria-label="${loc("Настройки", "Settings")}"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
+      <button type="button" class="mf-shell-ico" id="mfShellSettings" aria-label="${loc("Настройки", "Settings")}"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
     `;
     document.body.insertBefore(top, document.body.firstChild);
-    top.querySelector("#mfOriginHubBtn")?.addEventListener("click", () => {
-      toggleOriginBattleSheet(false);
+    top.querySelector("#mfShellHubBtn")?.addEventListener("click", () => {
+      toggleMythfelBattleSheet(false);
       navigate("news", { primary: "news" });
-      syncOriginDockActive();
+      syncMythfelDockActive();
     });
-    top.querySelector("#mfOriginSettings")?.addEventListener("click", () => {
+    top.querySelector("#mfShellSettings")?.addEventListener("click", () => {
       $("btnSettings")?.click();
     });
-    top.querySelector("#mfOriginDock")?.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("[data-origin-nav]");
+    top.querySelector("#mfShellDock")?.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-shell-nav]");
       if (!btn) return;
-      const id = btn.getAttribute("data-origin-nav");
-      toggleOriginBattleSheet(false);
+      const id = btn.getAttribute("data-shell-nav");
+      toggleMythfelBattleSheet(false);
       if (id === "home") navigate("home", { primary: "character" });
       else if (id === "breeding") navigate("breeding", { primary: "character" });
       else if (id === "collection") navigate("collection", { primary: "character" });
       else if (id === "battle") navigate("battle_hub", { primary: "combat" });
       else if (id === "shop") navigate("shop", { primary: "trade" });
       else if (id === "pass") navigate("pass", { primary: "pass" });
-      syncOriginDockActive();
+      syncMythfelDockActive();
     });
-    top.querySelector("#mfOriginPots")?.addEventListener("click", (ev) => {
-      if (!ev.target.closest("[data-origin-pot]")) return;
-      toggleOriginBattleSheet(false);
+    top.querySelector("#mfShellPots")?.addEventListener("click", (ev) => {
+      if (!ev.target.closest("[data-shell-pot]")) return;
+      toggleMythfelBattleSheet(false);
       navigate("pass", { primary: "pass" });
-      syncOriginDockActive();
+      syncMythfelDockActive();
     });
   }
 
   // Keep sheet markup for «В бой» shortcut, but primary path is Бои page (D-070).
-  if (!$("mfOriginBattleSheet")) {
+  if (!$("mfShellBattleSheet")) {
     const sheet = document.createElement("div");
-    sheet.id = "mfOriginBattleSheet";
-    sheet.className = "mf-origin-sheet";
+    sheet.id = "mfShellBattleSheet";
+    sheet.className = "mf-shell-sheet";
     sheet.hidden = true;
     sheet.dataset.locale = state.locale;
     sheet.innerHTML = `
-      <button type="button" class="mf-origin-sheet__backdrop" data-origin-sheet-close="1" aria-label="${loc("Закрыть", "Close")}"></button>
-      <div class="mf-origin-sheet__card" role="dialog" aria-label="${loc("Режимы боя", "Battle modes")}">
+      <button type="button" class="mf-shell-sheet__backdrop" data-shell-sheet-close="1" aria-label="${loc("Закрыть", "Close")}"></button>
+      <div class="mf-shell-sheet__card" role="dialog" aria-label="${loc("Режимы боя", "Battle modes")}">
         <h3>${loc("Бой", "Battle")}</h3>
-        <button type="button" data-origin-mode="practice">${loc("Практика", "Practice")}</button>
-        <button type="button" data-origin-mode="pve">${loc("Мифмир", "Mythmir")}</button>
-        <button type="button" data-origin-mode="pvp">${loc("Арена", "Arena")}</button>
-        <button type="button" class="mf-origin-sheet__cancel" data-origin-sheet-close="1">${loc("Отмена", "Cancel")}</button>
+        <button type="button" data-shell-mode="practice">${loc("Практика", "Practice")}</button>
+        <button type="button" data-shell-mode="pve">${loc("Мифмир", "Mythmir")}</button>
+        <button type="button" data-shell-mode="pvp">${loc("Арена", "Arena")}</button>
+        <button type="button" class="mf-shell-sheet__cancel" data-shell-sheet-close="1">${loc("Отмена", "Cancel")}</button>
       </div>
     `;
     document.body.appendChild(sheet);
     sheet.addEventListener("click", (ev) => {
-      if (ev.target.closest("[data-origin-sheet-close]")) {
-        toggleOriginBattleSheet(false);
+      if (ev.target.closest("[data-shell-sheet-close]")) {
+        toggleMythfelBattleSheet(false);
         return;
       }
-      const mode = ev.target.closest("[data-origin-mode]")?.getAttribute("data-origin-mode");
+      const mode = ev.target.closest("[data-shell-mode]")?.getAttribute("data-shell-mode");
       if (!mode) return;
-      toggleOriginBattleSheet(false);
+      toggleMythfelBattleSheet(false);
       if (mode === "practice") navigate("practice", { primary: "combat" });
       else if (mode === "pve") navigate("pve", { primary: "combat" });
       else if (mode === "pvp") navigate("pvp", { primary: "combat" });
-      syncOriginDockActive();
+      syncMythfelDockActive();
     });
   }
 
-  syncOriginTopbar();
-  syncOriginDockActive();
+  syncMythfelTopbar();
+  syncMythfelDockActive();
 }
 
-function toggleOriginBattleSheet(open) {
-  const sheet = $("mfOriginBattleSheet");
+function toggleMythfelBattleSheet(open) {
+  const sheet = $("mfShellBattleSheet");
   if (!sheet) return;
   sheet.hidden = !open;
-  document.body.classList.toggle("mf-origin-sheet-open", !!open);
+  document.body.classList.toggle("mf-shell-sheet-open", !!open);
 }
 
-function syncOriginTopbar() {
-  const ign = $("mfOriginIgn");
-  const lvl = $("mfOriginLvl");
-  const energy = $("mfOriginEnergy");
-  const gold = $("mfOriginGold");
+function syncMythfelTopbar() {
+  const ign = $("mfShellIgn");
+  const lvl = $("mfShellLvl");
+  const energy = $("mfShellEnergy");
+  const gold = $("mfShellGold");
   const count = (state.profile?.cats || []).length;
   const nick =
     (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
@@ -12672,17 +12672,17 @@ function syncOriginTopbar() {
   const w = state.wallet || {};
   if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
-  const fishPill = $("mfOriginFish");
+  const fishPill = $("mfShellFish");
   if (fishPill) fishPill.textContent = `🐟 ${formatSheetNum(yarnBalance())}`;
-  const potHeal = $("mfOriginPotHeal");
-  const potEnergy = $("mfOriginPotEnergy");
-  const potCleanse = $("mfOriginPotCleanse");
+  const potHeal = $("mfShellPotHeal");
+  const potEnergy = $("mfShellPotEnergy");
+  const potCleanse = $("mfShellPotCleanse");
   if (potHeal) potHeal.textContent = String(barnMatQty("potion_heal") || 0);
   if (potEnergy) potEnergy.textContent = String(barnMatQty("potion_energy") || 0);
   if (potCleanse) potCleanse.textContent = String(barnMatQty("potion_cleanse") || 0);
 }
 
-function syncOriginDockActive() {
+function syncMythfelDockActive() {
   const tab = String(state.tab || "");
   const map = {
     home: "home",
@@ -12698,15 +12698,15 @@ function syncOriginDockActive() {
     news: "", // hub via «Хранитель» — no dock highlight
   };
   const active = map[tab] || "";
-  document.querySelectorAll("#mfOriginDock [data-origin-nav]").forEach((btn) => {
-    btn.classList.toggle("is-on", btn.getAttribute("data-origin-nav") === active);
+  document.querySelectorAll("#mfShellDock [data-shell-nav]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-shell-nav") === active);
   });
 }
 
 /** Origin inventory-detail Home (D-069). Legacy Stitch desk stays for desktop only. */
-function ensureAxieHomeShell(root) {
+function ensureMythfelHomeShell(root) {
   if (!root) return null;
-  let shell = $("mfAxHome");
+  let shell = $("mfShellHome");
   if (shell && shell.dataset.locale !== state.locale) {
     shell.remove();
     shell = null;
@@ -12716,40 +12716,40 @@ function ensureAxieHomeShell(root) {
   const main = root.querySelector(":scope > main");
   if (!main) return null;
   shell = document.createElement("div");
-  shell.id = "mfAxHome";
-  shell.className = "mf-ax-home";
+  shell.id = "mfShellHome";
+  shell.className = "mf-shell-home";
   shell.dataset.locale = state.locale;
   shell.innerHTML = `
-    <div class="mf-ax-home__world">
-      <div id="mfAxHomeRoster" class="mf-ax-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
-      <div class="mf-ax-home__stage">
-        <div class="mf-ax-home__ground" aria-hidden="true"></div>
-        <img id="mfAxHomeArt" class="mf-ax-home__art" alt="" draggable="false"/>
-        <div id="mfAxHomeStats" class="mf-ax-home__bubbles"></div>
-        <div class="mf-ax-home__nameplate">
-          <strong id="mfAxHomeName"></strong>
-          <span id="mfAxHomeMeta"></span>
+    <div class="mf-shell-home__world">
+      <div id="mfShellHomeRoster" class="mf-shell-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
+      <div class="mf-shell-home__stage">
+        <div class="mf-shell-home__ground" aria-hidden="true"></div>
+        <img id="mfShellHomeArt" class="mf-shell-home__art" alt="" draggable="false"/>
+        <div id="mfShellHomeStats" class="mf-shell-home__bubbles"></div>
+        <div class="mf-shell-home__nameplate">
+          <strong id="mfShellHomeName"></strong>
+          <span id="mfShellHomeMeta"></span>
         </div>
       </div>
-      <section class="mf-ax-home__parts">
-        <div class="mf-ax-home__parts-head">
+      <section class="mf-shell-home__parts">
+        <div class="mf-shell-home__parts-head">
           <span>${loc("Карты атак", "Attack cards")}</span>
-          <span id="mfAxHomeDeckCost"></span>
+          <span id="mfShellHomeDeckCost"></span>
         </div>
-        <div id="mfAxHomeDeck" class="mf-ax-home__deck"></div>
+        <div id="mfShellHomeDeck" class="mf-shell-home__deck"></div>
       </section>
-      <button type="button" class="mf-ax-home__play" id="mfAxHomePlay">${loc("В бой", "To battle")}</button>
+      <button type="button" class="mf-shell-home__play" id="mfShellHomePlay">${loc("В бой", "To battle")}</button>
     </div>
   `;
   main.insertBefore(shell, main.firstChild);
   root.classList.add("mf-has-ax-home");
-  shell.querySelector("#mfAxHomePlay")?.addEventListener("click", () => navigate("battle_hub", { primary: "combat" }));
+  shell.querySelector("#mfShellHomePlay")?.addEventListener("click", () => navigate("battle_hub", { primary: "combat" }));
   return shell;
 }
 
-function syncAxieHomeShell(cat) {
-  ensureOriginMobileChrome();
-  const shell = ensureAxieHomeShell($("viewHome"));
+function syncMythfelHomeShell(cat) {
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelHomeShell($("viewHome"));
   if (!shell || !cat) return;
   const name = catSheetName(cat);
   // Origin home stage: transparent battle cutout (no baked plate / black square).
@@ -12757,9 +12757,9 @@ function syncAxieHomeShell(cat) {
   const m = starterMeta(cat.templateId);
   const role = catRoleLabel(cat.role || m.role);
   const el = catElementLabel(cat.element || m.element);
-  const nameEl = $("mfAxHomeName");
-  const metaEl = $("mfAxHomeMeta");
-  const artEl = $("mfAxHomeArt");
+  const nameEl = $("mfShellHomeName");
+  const metaEl = $("mfShellHomeMeta");
+  const artEl = $("mfShellHomeArt");
   if (nameEl) nameEl.textContent = `${name} — ${el} • ${role}`;
   if (metaEl) {
     metaEl.textContent = "";
@@ -12774,7 +12774,7 @@ function syncAxieHomeShell(cat) {
     applySpriteFacing(artEl, { artSrc: art, desiredFace: "right" });
   }
   const s = statsForCat(cat);
-  const statsEl = $("mfAxHomeStats");
+  const statsEl = $("mfShellHomeStats");
   if (statsEl) {
     statsEl.innerHTML = [
       ["АТК", s.atk, "atk"],
@@ -12782,19 +12782,19 @@ function syncAxieHomeShell(cat) {
       ["ЗАЩ", s.def, "def"],
       ["СКР", s.spd, "spd"],
     ]
-      .map(([k, v, cls]) => `<span class="mf-ax-bubble mf-ax-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
+      .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
       .join("");
   }
   const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat.templateId) : [];
   const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
-  const costEl = $("mfAxHomeDeckCost");
+  const costEl = $("mfShellHomeDeckCost");
   if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
-  const deck = $("mfAxHomeDeck");
+  const deck = $("mfShellHomeDeck");
   if (deck) {
     if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
     if (!cards.length) {
       deck.innerHTML = Array.from({ length: 6 })
-        .map(() => `<div class="mf-ax-card is-empty">+</div>`)
+        .map(() => `<div class="mf-shell-card is-empty">+</div>`)
         .join("");
     } else {
       deck.innerHTML = cards
@@ -12807,22 +12807,22 @@ function syncAxieHomeShell(cat) {
           const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
           if (c.art) {
             // New illust + live bottom desc (D-078) — Origin Коты uses this deck, not #homeDeckGrid.
-            return `<div class="mf-ax-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-ax-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+            return `<div class="mf-shell-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-shell-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
               liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
             }</div></div>`;
           }
-          return `<div class="mf-ax-card mf-ax-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
+          return `<div class="mf-shell-card mf-shell-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
             liveEffect ? `<em>${liveEffect}</em>` : ""
           }</div>`;
         })
         .join("");
     }
   }
-  syncOriginTopbar();
+  syncMythfelTopbar();
 }
 
-/** Origin Phase-1: replace Stitch guts with pastoral shells (D-069). Paint-over was not enough. */
-function mountOriginShell(viewId, shellId, html) {
+/** Mythfel shell mount (D-069 / D-092): replace Stitch guts. Paint-over was not enough. */
+function mountMythfelShell(viewId, shellId, html) {
   const root = $(viewId);
   if (!root) return null;
   let shell = $(shellId);
@@ -12830,19 +12830,19 @@ function mountOriginShell(viewId, shellId, html) {
   const main = root.querySelector(":scope > main") || root;
   shell = document.createElement("div");
   shell.id = shellId;
-  shell.className = "mf-origin-shell";
+  shell.className = "mf-shell-root";
   shell.innerHTML = html;
   main.insertBefore(shell, main.firstChild);
-  root.classList.add("mf-has-origin-shell");
+  root.classList.add("mf-has-shell");
   return shell;
 }
 
-function originShellReady() {
-  return document.documentElement.classList.contains("mf-origin-mobile");
+function mythfelShellReady() {
+  return document.documentElement.classList.contains("mf-shell-mobile");
 }
 
 /** All 18 elven shop commons — same order as dojo (defined later as DOJO_ROSTER_KEYS). */
-const ORIGIN_PRACTICE_KEYS = [
+const SHELL_PRACTICE_KEYS = [
   "barsik", "titan", "vortex",
   "ryzhik", "grom", "gale",
   "shadow", "bagheera", "venom",
@@ -12850,7 +12850,7 @@ const ORIGIN_PRACTICE_KEYS = [
   "ignius", "frostia", "storm",
   "ember", "murka", "aurelia",
 ];
-const ORIGIN_PRACTICE_DUMMIES = [
+const SHELL_PRACTICE_DUMMIES = [
   { tid: "bot_practice_tank_a", name: "Дубовый", role: "Танк", hp: "100k" },
   { tid: "bot_practice_fighter_a", name: "Берсерк", role: "Боец", hp: "50k" },
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
@@ -12870,17 +12870,17 @@ function oxTeamRoleFilters() {
 }
 
 const ORIGIN_TEAM_V = "7";
-function ensureOriginTeamShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginTeam");
+function ensureMythfelTeamShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellTeam");
   if (shell && (shell.dataset.teamV !== ORIGIN_TEAM_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewCollection")?.classList.remove("mf-has-origin-shell");
+    $("viewCollection")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewCollection",
-    "mfOriginTeam",
+    "mfShellTeam",
     `
     <div class="mf-ox-world">
       <header class="mf-ox-banner mf-ox-banner--team">
@@ -12970,7 +12970,7 @@ function ensureOriginTeamShell() {
         state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used);
         collectionMarkAutopicked(idx);
         persistCollectionStub();
-        syncOriginTeamShell();
+        syncMythfelTeamShell();
         toast(`Авто · ${state.profile.presets[idx]?.name || COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
         return;
       }
@@ -12986,14 +12986,14 @@ function ensureOriginTeamShell() {
         slots[0] = slots[2];
         slots[2] = tmp;
         persistCollectionStub();
-        syncOriginTeamShell();
+        syncMythfelTeamShell();
         toast("Тыл ↔ Авангард");
         return;
       }
       const roleChip = ev.target.closest("[data-ox-team-role]");
       if (roleChip) {
         state.oxTeamRoleFilter = roleChip.getAttribute("data-ox-team-role") || "all";
-        syncOriginTeamShell();
+        syncMythfelTeamShell();
         return;
       }
       const preset = ev.target.closest("[data-ox-preset]");
@@ -13003,7 +13003,7 @@ function ensureOriginTeamShell() {
           state.colPresetIndex = pi;
           persistCollectionStub();
         }
-        syncOriginTeamShell();
+        syncMythfelTeamShell();
         return;
       }
       const slot = ev.target.closest("[data-ox-slot]");
@@ -13014,7 +13014,7 @@ function ensureOriginTeamShell() {
         const occupied = slot.getAttribute("data-ox-slot-cat");
         if (occupied) {
           collectionClearSlot(pi, i);
-          syncOriginTeamShell();
+          syncMythfelTeamShell();
           toast("Слот очищен");
         }
         return;
@@ -13039,16 +13039,16 @@ function ensureOriginTeamShell() {
           state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || "отряд";
         const result = collectionToggleCatInActive(catId);
         if (result === "full") {
-          syncOriginTeamShell();
+          syncMythfelTeamShell();
           toast("Отряд полон · тапни слот слева, чтобы очистить");
         } else if (result === "removed") {
-          syncOriginTeamShell();
+          syncMythfelTeamShell();
           toast(`${name} убран`);
         } else if (result === "replaced") {
-          syncOriginTeamShell();
+          syncMythfelTeamShell();
           toast(`${name} ↔ ${squadName}`);
         } else if (result === "added") {
-          syncOriginTeamShell();
+          syncMythfelTeamShell();
           toast(`${name} → ${squadName}`);
         } else if (result === "missing") {
           toast("Котик недоступен");
@@ -13064,7 +13064,7 @@ function ensureOriginTeamShell() {
  * Client grant only — not economy SoT; shop UI still shows «Куплено».
  * QA login1–4 with qaStartTrio skip auto-grant — buy heroes in shop (D-087).
  */
-function ensureOriginElvenRosterOwned() {
+function ensureMythfelElvenRosterOwned() {
   if (!state.profile) return;
   if (state.profile.qaStartTrio) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
@@ -13075,12 +13075,12 @@ function ensureOriginElvenRosterOwned() {
   }
 }
 
-function syncOriginTeamShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginTeamShell();
+function syncMythfelTeamShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelTeamShell();
   if (!shell) return;
-  ensureOriginElvenRosterOwned();
+  ensureMythfelElvenRosterOwned();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -13187,22 +13187,22 @@ function syncOriginTeamShell() {
     }).join("");
   }
   // Cel10 elven-18 authored face-right — no applySpriteFacing wrap (collapses slot thumbs).
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
-const ORIGIN_PRACTICE_V = "5";
-function ensureOriginPracticeShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginPractice");
-  if (shell && (shell.dataset.pracV !== ORIGIN_PRACTICE_V || shell.dataset.locale !== state.locale)) {
+const SHELL_PRACTICE_V = "5";
+function ensureMythfelPracticeShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellPractice");
+  if (shell && (shell.dataset.pracV !== SHELL_PRACTICE_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewPractice")?.classList.remove("mf-has-origin-shell");
+    $("viewPractice")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewPractice",
-    "mfOriginPractice",
+    "mfShellPractice",
     `
     <div class="mf-ox-world mf-ox-world--practice">
       <section class="mf-ox-panel mf-ox-vs mf-ox-vs--row">
@@ -13221,7 +13221,7 @@ function ensureOriginPracticeShell() {
     </div>`,
   );
   if (shell) {
-    shell.dataset.pracV = ORIGIN_PRACTICE_V;
+    shell.dataset.pracV = SHELL_PRACTICE_V;
     shell.dataset.locale = state.locale;
   }
   if (shell && shell.dataset.bound !== "1") {
@@ -13239,7 +13239,7 @@ function ensureOriginPracticeShell() {
       }
       if (ev.target.closest('[data-ox-prac="autopick"]')) {
         state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
-        syncOriginPracticeShell();
+        syncMythfelPracticeShell();
         toast("Автоподбор · Барсик · Рыжик · Мурка");
         return;
       }
@@ -13261,10 +13261,10 @@ function ensureOriginPracticeShell() {
   return shell;
 }
 
-function syncOriginPracticeShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginPracticeShell();
+function syncMythfelPracticeShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelPracticeShell();
   if (!shell) return;
   ensurePracticeSquadState();
   const squad = state.practiceSquad || [];
@@ -13290,14 +13290,14 @@ function syncOriginPracticeShell() {
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
-    foes.innerHTML = ORIGIN_PRACTICE_DUMMIES.map((d) => {
+    foes.innerHTML = SHELL_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
       return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
   if (roster) {
-    roster.innerHTML = ORIGIN_PRACTICE_KEYS.map((key) => {
+    roster.innerHTML = SHELL_PRACTICE_KEYS.map((key) => {
       const h = practiceHeroByKey(key);
       if (!h) return "";
       const on = squad.includes(h.templateId);
@@ -13308,8 +13308,8 @@ function syncOriginPracticeShell() {
       </button>`;
     }).join("");
   }
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 const ORIGIN_SHOP_V = "6";
@@ -13380,17 +13380,17 @@ const ORIGIN_POTION_OFFERS = [
 /** @deprecated alias — Origin premium row used to be coin bags only. */
 const ORIGIN_COIN_BAGS = ORIGIN_PREMIUM_OFFERS;
 
-function ensureOriginShopShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginShop");
+function ensureMythfelShopShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellShop");
   if (shell && (shell.dataset.shopV !== ORIGIN_SHOP_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewShop")?.classList.remove("mf-has-origin-shell");
+    $("viewShop")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewShop",
-    "mfOriginShop",
+    "mfShellShop",
     `
     <div class="mf-ox-world">
       <div id="mfOxShopList" class="mf-ox-shop-list"></div>
@@ -13405,10 +13405,10 @@ function ensureOriginShopShell() {
       const price = Number(buy.getAttribute("data-ox-price") || 0);
       // pass_buy / bags / pots / heroes all go through purchaseShopSku (charges currency).
       purchaseShopSku(id, price);
-      syncOriginShopShell();
-      if (id === "pass_buy") syncOriginPassShell();
-      syncOriginTopbar();
-      if (typeof syncOriginTeamShell === "function") syncOriginTeamShell();
+      syncMythfelShopShell();
+      if (id === "pass_buy") syncMythfelPassShell();
+      syncMythfelTopbar();
+      if (typeof syncMythfelTeamShell === "function") syncMythfelTeamShell();
       if (typeof renderHome === "function") renderHome();
     });
   }
@@ -13419,10 +13419,10 @@ function ensureOriginShopShell() {
   return shell;
 }
 
-function syncOriginShopShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginShopShell();
+function syncMythfelShopShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelShopShell();
   if (!shell) return;
   const list = $("mfOxShopList");
   if (!list) return;
@@ -13486,8 +13486,8 @@ function syncOriginShopShell() {
       </article>`);
   }
   list.innerHTML = rows.join("");
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
@@ -13498,7 +13498,7 @@ const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "suppor
 
 /** Soft-launch QA: roster + tokens; bump owned commons to rank 9 (unlocks cross-element). */
 function breedEnsureSlDemoRanks() {
-  ensureOriginElvenRosterOwned();
+  ensureMythfelElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
   loadCatProgression();
   let bumped = false;
@@ -13539,7 +13539,7 @@ function oxBreedResolveChild(father, mother) {
 }
 
 function oxBreedStripHtml() {
-  ensureOriginElvenRosterOwned();
+  ensureMythfelElvenRosterOwned();
   const cats = homeRosterCats();
   const ownedByTpl = new Map();
   for (const c of cats) {
@@ -13554,12 +13554,12 @@ function oxBreedStripHtml() {
       const art = catHeroListArt(tid);
       const name = (owned && catSheetName(owned)) || catNameByTid(tid);
       if (!owned) {
-        return `<button type="button" class="mf-ax-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
+        return `<button type="button" class="mf-shell-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
           ${art ? mfImgHtml(art, { lazy: i > 2 }) : `<span>🐾</span>`}
         </button>`;
       }
       const on = picked.has(owned.catId);
-      return `<button type="button" class="mf-ax-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
+      return `<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
         ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
       </button>`;
     })
@@ -13569,7 +13569,7 @@ function oxBreedStripHtml() {
 function oxBreedResolveOwned(catId, templateId) {
   let cat = breedCatById(catId);
   if (cat) return cat;
-  ensureOriginElvenRosterOwned();
+  ensureMythfelElvenRosterOwned();
   const tid = templateId || "";
   if (tid) {
     cat = homeRosterCats().find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
@@ -13583,7 +13583,7 @@ function oxBreedPickCat(catId, templateId) {
   const cat = oxBreedResolveOwned(catId, templateId);
   if (!cat) {
     toast(loc("Котик не найден", "Cat not found"));
-    syncOriginBreedingShell();
+    syncMythfelBreedingShell();
     return;
   }
   const id = cat.catId;
@@ -13602,14 +13602,14 @@ function oxBreedPickCat(catId, templateId) {
     state.breedFatherId = id;
   }
   state.breedResult = null;
-  syncOriginBreedingShell();
+  syncMythfelBreedingShell();
 }
 
 function oxBreedClearParent(side) {
   if (side === "father") state.breedFatherId = null;
   else if (side === "mother") state.breedMotherId = null;
   state.breedResult = null;
-  syncOriginBreedingShell();
+  syncMythfelBreedingShell();
 }
 
 function oxBreedMythicDeckHtml(father, mother, { mythic = false } = {}) {
@@ -13662,8 +13662,8 @@ function oxBreedRunRitual() {
   const success = Math.random() * 100 < ev.successChance;
   if (!success) {
     state.breedResult = { ok: false, successChance: ev.successChance, mythicChance: ev.mythicChance };
-    syncOriginTopbar();
-    syncOriginBreedingShell();
+    syncMythfelTopbar();
+    syncMythfelBreedingShell();
     toast(loc(`Не удалось (${ev.successChance}%)`, `Failed (${ev.successChance}%)`));
     return;
   }
@@ -13707,8 +13707,8 @@ function oxBreedRunRitual() {
     mythicChance: ev.mythicChance,
     opened: false,
   };
-  syncOriginTopbar();
-  syncOriginBreedingShell();
+  syncMythfelTopbar();
+  syncMythfelBreedingShell();
   toast(mythic ? loc("Успех · мифик в клубке!", "Success · mythic in the yarn!") : loc("Успех · котёнок в клубке", "Success · kit in the yarn"));
 }
 
@@ -13742,7 +13742,7 @@ function oxBreedOpenYarn() {
   overlay.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-ox-breed-reveal-close]") || ev.target === overlay) {
       overlay.remove();
-      syncOriginBreedingShell();
+      syncMythfelBreedingShell();
     }
   });
 }
@@ -13769,17 +13769,17 @@ function oxBreedParentInfoHtml(cat) {
   </ul>`;
 }
 
-function ensureOriginBreedingShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginBreed");
+function ensureMythfelBreedingShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellBreed");
   if (shell && (shell.dataset.breedV !== ORIGIN_BREED_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewBreeding")?.classList.remove("mf-has-origin-shell");
+    $("viewBreeding")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewBreeding",
-    "mfOriginBreed",
+    "mfShellBreed",
     `
     <div class="mf-ox-world mf-ox-world--breed">
       <header class="mf-ox-breed__head">
@@ -13788,7 +13788,7 @@ function ensureOriginBreedingShell() {
           <span>${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
         </div>
       </header>
-      <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-ax-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>
+      <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-shell-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-ox-breed__stage">
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
@@ -13874,10 +13874,10 @@ function ensureOriginBreedingShell() {
   return shell;
 }
 
-function syncOriginBreedingShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginBreedingShell();
+function syncMythfelBreedingShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelBreedingShell();
   if (!shell) return;
   bindNursery();
   breedEnsureSlDemoRanks();
@@ -13959,12 +13959,12 @@ function syncOriginBreedingShell() {
   }
 
   hideGateTip();
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 const ORIGIN_PASS_V = "8";
-function syncOriginPassScrollArrows() {
+function syncMythfelPassScrollArrows() {
   const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");
   const right = $("mfOxPassScrollRight") || $("mfOxPassScroll");
@@ -13977,17 +13977,17 @@ function syncOriginPassScrollArrows() {
   if (right) right.hidden = max - x <= eps || max <= eps;
 }
 
-function ensureOriginPassShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginPass");
+function ensureMythfelPassShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellPass");
   if (shell && (shell.dataset.passV !== ORIGIN_PASS_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewPass")?.classList.remove("mf-has-origin-shell");
+    $("viewPass")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewPass",
-    "mfOriginPass",
+    "mfShellPass",
     `
     <div class="mf-ox-world mf-ox-world--pass">
       <section class="mf-ox-pass-xpbar" aria-label="${loc("Уровень пасса", "Pass level")}">
@@ -14027,12 +14027,12 @@ function ensureOriginPassShell() {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
       if (ev.target.closest("#mfOxPassBuy")) {
-        buyBattlePass().then(() => syncOriginPassShell());
+        buyBattlePass().then(() => syncMythfelPassShell());
         return;
       }
       if (ev.target.closest("#mfOxPassClaimAll")) {
         if (typeof passClaimAllAvailable === "function") passClaimAllAvailable();
-        syncOriginPassShell();
+        syncMythfelPassShell();
         return;
       }
       const track = $("mfOxPassTrack");
@@ -14051,7 +14051,7 @@ function ensureOriginPassShell() {
         const day = Number(claim.getAttribute("data-ox-pass-day"));
         if (kind && day) {
           passClaimReward(kind, day);
-          syncOriginPassShell();
+          syncMythfelPassShell();
         }
       }
     });
@@ -14060,7 +14060,7 @@ function ensureOriginPassShell() {
       const el = track();
       if (!el || el.dataset.arrowBound === "1") return;
       el.dataset.arrowBound = "1";
-      el.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+      el.addEventListener("scroll", () => syncMythfelPassScrollArrows(), { passive: true });
     };
     bindScroll();
   }
@@ -14132,17 +14132,17 @@ function originBattlesPages() {
   ];
 }
 
-function ensureOriginBattlesShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginBattles");
+function ensureMythfelBattlesShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellBattles");
   if (shell && (shell.dataset.battlesV !== ORIGIN_BATTLES_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewBattleHub")?.classList.remove("mf-has-origin-shell");
+    $("viewBattleHub")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewBattleHub",
-    "mfOriginBattles",
+    "mfShellBattles",
     `
     <div class="mf-ox-world mf-ox-battles">
       <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" id="mfOxBattlesPrev" data-ox-battles-page="-1" aria-label="${loc("Рабочие режимы", "Live modes")}" hidden>
@@ -14167,7 +14167,7 @@ function ensureOriginBattlesShell() {
         const pages = originBattlesPages();
         const max = pages.length - 1;
         state.oxBattlesPage = Math.max(0, Math.min(max, (state.oxBattlesPage || 0) + delta));
-        syncOriginBattlesShell();
+        syncMythfelBattlesShell();
         return;
       }
       const modeBtn = ev.target.closest("[data-ox-mode]");
@@ -14184,10 +14184,10 @@ function ensureOriginBattlesShell() {
   return shell;
 }
 
-function syncOriginBattlesShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginBattlesShell();
+function syncMythfelBattlesShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelBattlesShell();
   if (!shell) return;
   const pages = originBattlesPages();
   const page = Math.max(0, Math.min(pages.length - 1, state.oxBattlesPage || 0));
@@ -14213,8 +14213,8 @@ function syncOriginBattlesShell() {
   const next = $("mfOxBattlesNext");
   if (prev) prev.hidden = page <= 0;
   if (next) next.hidden = page >= pages.length - 1;
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
@@ -14265,17 +14265,17 @@ function originHubTiles() {
   ];
 }
 
-function ensureOriginHubShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginHub");
+function ensureMythfelHubShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellHub");
   if (shell && (shell.dataset.hubV !== ORIGIN_HUB_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewNews")?.classList.remove("mf-has-origin-shell");
+    $("viewNews")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewNews",
-    "mfOriginHub",
+    "mfShellHub",
     `
     <div class="mf-ox-world mf-ox-hub">
       <header class="mf-ox-banner"><strong>${loc("Главный хаб", "Main hub")}</strong><span>${loc("Новости · порталы", "News · portals")}</span></header>
@@ -14306,10 +14306,10 @@ function ensureOriginHubShell() {
   return shell;
 }
 
-function syncOriginHubShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginHubShell();
+function syncMythfelHubShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelHubShell();
   if (!shell) return;
   const tiles = $("mfOxHubTiles");
   if (tiles) {
@@ -14325,25 +14325,25 @@ function syncOriginHubShell() {
       </button>`;
     }).join("");
   }
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
 const ORIGIN_PVE_V = "6";
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
-function ensureOriginPveShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginPve");
+function ensureMythfelPveShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellPve");
   if (shell && (shell.dataset.pveV !== ORIGIN_PVE_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewYard")?.classList.remove("mf-has-origin-shell");
+    $("viewYard")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewYard",
-    "mfOriginPve",
+    "mfShellPve",
     `
     <div class="mf-ox-world mf-ox-world--pve">
       <div class="mf-ox-chapters-row">
@@ -14383,14 +14383,14 @@ function ensureOriginPveShell() {
         state.pveChapterPage = page;
         // Jump to first chapter of the page when paging.
         state.pveChapter = page === 0 ? 1 : 6;
-        syncOriginPveShell();
+        syncMythfelPveShell();
         return;
       }
       const ch = ev.target.closest("[data-ox-pve-ch]");
       if (ch) {
         state.pveChapter = Number(ch.getAttribute("data-ox-pve-ch")) || 1;
         state.pveChapterPage = state.pveChapter >= 6 ? 1 : 0;
-        syncOriginPveShell();
+        syncMythfelPveShell();
         return;
       }
       const node = ev.target.closest("[data-ox-pve-node]");
@@ -14418,7 +14418,7 @@ function ensureOriginPveShell() {
           toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
         }
         $("mfOxPveSquadSheet")?.classList.add("hidden");
-        syncOriginPveShell();
+        syncMythfelPveShell();
         return;
       }
       if (ev.target.closest("#mfOxPveStart")) {
@@ -14461,10 +14461,10 @@ function fillOriginPveSquadSheet() {
   });
 }
 
-function syncOriginPveShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginPveShell();
+function syncMythfelPveShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelPveShell();
   if (!shell) return;
   const ch = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
   state.pveChapter = ch;
@@ -14558,23 +14558,23 @@ function syncOriginPveShell() {
     const n = (p?.catIds || []).filter(Boolean).length;
     squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
   }
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 /** Origin PvP arena lobby (D-072). */
 const ORIGIN_PVP_V = "8";
-function ensureOriginPvpShell() {
-  if (!originShellReady()) return null;
-  let shell = $("mfOriginPvp");
+function ensureMythfelPvpShell() {
+  if (!mythfelShellReady()) return null;
+  let shell = $("mfShellPvp");
   if (shell && (shell.dataset.pvpV !== ORIGIN_PVP_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewPvp")?.classList.remove("mf-has-origin-shell");
+    $("viewPvp")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewPvp",
-    "mfOriginPvp",
+    "mfShellPvp",
     `
     <div class="mf-ox-world mf-ox-world--pvp">
       <div class="mf-ox-pvp-hero" aria-hidden="true">
@@ -14620,7 +14620,7 @@ function ensureOriginPvpShell() {
       const mode = ev.target.closest("[data-ox-pvp-mode]")?.getAttribute("data-ox-pvp-mode");
       if (mode) {
         state.pvpArenaMode = mode;
-        syncOriginPvpShell();
+        syncMythfelPvpShell();
         return;
       }
       if (ev.target.closest("#mfOxPvpSquad")) {
@@ -14639,7 +14639,7 @@ function ensureOriginPvpShell() {
           toast(`${COL_SQUAD_NAMES[pi] || "Отряд"} выбран`);
         }
         $("mfOxPvpSquadSheet")?.classList.add("hidden");
-        syncOriginPvpShell();
+        syncMythfelPvpShell();
         return;
       }
       if (ev.target.closest("[data-ox-pvp-squad-close]")) {
@@ -14650,7 +14650,7 @@ function ensureOriginPvpShell() {
         if (state.pvpSearching) {
           if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
           else state.pvpSearching = false;
-          syncOriginPvpShell();
+          syncMythfelPvpShell();
           toast(loc("Поиск отменён", "Search cancelled"));
           return;
         }
@@ -14658,7 +14658,7 @@ function ensureOriginPvpShell() {
         if (btn) btn.click();
         else if (typeof startPvpSearch === "function") startPvpSearch();
         else toast("Поиск PvP…");
-        window.setTimeout(() => syncOriginPvpShell(), 120);
+        window.setTimeout(() => syncMythfelPvpShell(), 120);
         return;
       }
       if (ev.target.closest("[data-ox-pvp-room-join]")) {
@@ -14705,7 +14705,7 @@ function originPvpFilledSlotHtml(tid) {
   return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${name}</em></div>`;
 }
 
-function syncOriginPvpSearchPane() {
+function syncMythfelPvpSearchPane() {
   const slots = $("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane");
   const badge = $("mfOxPvpSearchBadge");
   const room = $("mfOxPvpRoomRow");
@@ -14742,10 +14742,10 @@ function schedulePvpLoadAfterFound(delayMs = 1800) {
   }, delayMs);
 }
 
-function syncOriginPvpShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginPvpShell();
+function syncMythfelPvpShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelPvpShell();
   if (!shell) return;
   ensurePvpSquad();
   const mode = state.pvpArenaMode || "ranked";
@@ -14773,15 +14773,15 @@ function syncOriginPvpShell() {
   }
   const searchBtn = $("mfOxPvpSearch");
   if (searchBtn) searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
-  syncOriginPvpSearchPane();
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelPvpSearchPane();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
-function syncOriginPassShell() {
-  if (!originShellReady()) return;
-  ensureOriginMobileChrome();
-  const shell = ensureOriginPassShell();
+function syncMythfelPassShell() {
+  if (!mythfelShellReady()) return;
+  ensureMythfelShellChrome();
+  const shell = ensureMythfelPassShell();
   if (!shell) return;
   ensurePassClaimState();
   const lvl = state.passLevel || 1;
@@ -14840,21 +14840,21 @@ function syncOriginPassShell() {
   if (trackEl) {
     if (trackEl.dataset.arrowBound !== "1") {
       trackEl.dataset.arrowBound = "1";
-      trackEl.addEventListener("scroll", () => syncOriginPassScrollArrows(), { passive: true });
+      trackEl.addEventListener("scroll", () => syncMythfelPassScrollArrows(), { passive: true });
     }
     // Rebuild resets intent to start; keep arrows honest after layout.
     trackEl.scrollLeft = 0;
-    window.requestAnimationFrame(() => syncOriginPassScrollArrows());
+    window.requestAnimationFrame(() => syncMythfelPassScrollArrows());
   }
-  syncOriginPassScrollArrows();
-  syncOriginDockActive();
-  syncOriginTopbar();
+  syncMythfelPassScrollArrows();
+  syncMythfelDockActive();
+  syncMythfelTopbar();
 }
 
 function renderHomeRoster(cat) {
   const list = $("homeRoster");
-  const axList = $("mfAxHomeRoster");
-  ensureOriginElvenRosterOwned(); // D-077 MVP: all 18 available
+  const axList = $("mfShellHomeRoster");
+  ensureMythfelElvenRosterOwned(); // D-077 MVP: all 18 available
   const cats = homeRosterCats();
   const shown = homeRosterByRole(cats, state.homeRoleFilter || "all");
   const emptyHtml = `<div class="p-2 rounded-xl border border-dashed border-outline-variant/40 text-outline-variant text-center text-xs">Нет героев</div>`;
@@ -14884,7 +14884,7 @@ function renderHomeRoster(cat) {
     const on = c.catId === cat?.catId;
     const name = catSheetName(c);
     const art = catHeroListArt(c.templateId);
-    return `<button type="button" data-home-cat="${c.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+    return `<button type="button" data-home-cat="${c.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
       ${art ? mfImgHtml(art) : `<span>🐾</span>`}
     </button>`;
   };
@@ -14914,11 +14914,11 @@ function renderHomeRoster(cat) {
       if (!owned) {
         if (ownedOnly) return "";
         // Fallback if grant missed — tap still unlocks (not disabled).
-        return `<button type="button" class="mf-ax-thumb" data-home-locked="${tid}" title="${name}">
+        return `<button type="button" class="mf-shell-thumb" data-home-locked="${tid}" title="${name}">
           ${art ? mfImgHtml(art) : `<span>🐾</span>`}
         </button>`;
       }
-      return `<button type="button" data-home-cat="${owned.catId}" class="mf-ax-thumb${on ? " is-on" : ""}" title="${name}">
+      return `<button type="button" data-home-cat="${owned.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
         ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
       </button>`;
     }).join("");
@@ -14928,9 +14928,9 @@ function renderHomeRoster(cat) {
 function renderHome() {
   const root = $("viewHome");
   if (!root) return;
-  ensureOriginMobileChrome();
+  ensureMythfelShellChrome();
   ensureHomeDom(root);
-  ensureAxieHomeShell(root);
+  ensureMythfelHomeShell(root);
   const wallet = $("homeWallet");
   if (wallet) {
     const w = state.wallet || {};
@@ -15003,7 +15003,7 @@ function renderHome() {
   renderHomeDeck(cat);
   syncHomeEquipDom(cat.catId);
   syncHomeSheetStats(cat);
-  if (wantsAxieHomeShell()) syncAxieHomeShell(cat);
+  if (wantsMythfelShell()) syncMythfelHomeShell(cat);
 }
 
 /** Push combat-scale ATK/HP/DEF/SPD (+ gear) into the Stitch home sheet. */
@@ -16246,7 +16246,7 @@ function passClaimAllAvailable() {
     toast(`Получено наград: ${n} · зелья ${h}/${e}/${c} (жизнь/энергия/очищение)`);
   }
   renderPass();
-  syncOriginTopbar();
+  syncMythfelTopbar();
 }
 
 function passBuyLevels(count = 5) {
@@ -16429,14 +16429,14 @@ function centerPassTrackOnCurrent() {
 }
 
 function renderPass() {
-  ensureOriginMobileChrome();
+  ensureMythfelShellChrome();
   ensurePassClaimState();
-  if (originShellReady()) {
-    syncOriginPassShell();
+  if (mythfelShellReady()) {
+    syncMythfelPassShell();
     return;
   }
   bindPassInteractions();
-  syncOriginDockActive();
+  syncMythfelDockActive();
 
   // Painted Stitch form has no wireframe hosts — skip when absent.
   const eyebrow = $("passEyebrow");
@@ -16674,9 +16674,9 @@ const NEWS_TG_PIN_EN = `🐾 MYTHFEL — MVP BETA IS LIVE!
 Farm & autofarm · Mythic Nursery/Breeding · Guilds & Clan Boss · Co-op Dungeons & 12-Hero Raids · Tavern, Market & Auction · Steam/PC · Extended Codex.`;
 
 function renderNews() {
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginHubShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelHubShell();
     return;
   }
   const host = $("newsRoot");
@@ -17023,7 +17023,7 @@ function breedStartRitual({ spendBreedToken = false } = {}) {
   };
   persistCatProgression();
   toast(`Ритуал начат! Шанс успеха: ${ev.successChance}% · созревание 30с`);
-  syncOriginTopbar();
+  syncMythfelTopbar();
   renderBreeding();
 }
 
@@ -17043,7 +17043,7 @@ function breedBoostSlot(slotId) {
   if (slot.egg) slot.egg.endsAt = Date.now();
   persistCatProgression();
   toast("Инкубация завершена! Можно забрать котёнка.");
-  syncOriginTopbar();
+  syncMythfelTopbar();
   renderBreeding();
 }
 
@@ -17122,7 +17122,7 @@ function breedUnlockSlot(slotId) {
   slot.status = "empty";
   persistCatProgression();
   toast("Новое гнездо инкубатора открыто!");
-  syncOriginTopbar();
+  syncMythfelTopbar();
   renderBreeding();
 }
 
@@ -17206,7 +17206,7 @@ function breedOpenPicker(slot) {
   const root = $("viewBreeding");
   if (!root) return;
   breedClosePicker();
-  ensureOriginElvenRosterOwned();
+  ensureMythfelElvenRosterOwned();
   breedEnsureSlDemoRanks();
   state.breedPickSlot = slot;
   const cats = homeRosterCats();
@@ -17304,9 +17304,9 @@ function bindNursery() {
 function renderBreeding() {
   const host = $("viewBreeding");
   if (!host) return;
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginBreedingShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelBreedingShell();
     return;
   }
   host.querySelector("[data-breeding-shell]")?.remove();
@@ -18446,7 +18446,7 @@ function bindPveVictory() {
 }
 
 function renderVictoryHall() {
-  ensureOriginMobileChrome();
+  ensureMythfelShellChrome();
   const mode = state.battleMode;
   const win = state.lastResult?.result === "p1_win";
   const turn = state.battle?.turn || state.battle?.round || 0;
@@ -19004,7 +19004,7 @@ async function bootCardEffects() {
     const cat = typeof homeActiveCat === "function" ? homeActiveCat() : null;
     if (cat) {
       renderHomeDeck(cat);
-      if (typeof syncAxieHomeShell === "function") syncAxieHomeShell(cat);
+      if (typeof syncMythfelHomeShell === "function") syncMythfelHomeShell(cat);
     }
   }
 }
@@ -19944,7 +19944,7 @@ function showOppThrowHold(label) {
   el.classList.remove("is-in", "is-out");
 }
 
-/** Axie-style: 6 face-down backs thrown toward the player, then cleared. Tap to skip. */
+/** shell-style: 6 face-down backs thrown toward the player, then cleared. Tap to skip. */
 function playOpponentDiscardThrow({ holdMs = 280 } = {}) {
   const el = ensureOppThrowOverlay();
   const token = ++oppThrowToken;
@@ -20759,7 +20759,7 @@ function renderPracticeFight() {
         em.textContent =
           seeSh && u.shield > 0 ? `${u.hp} / ${u.maxHp} +${u.shield}` : `${u.hp} / ${u.maxHp}`;
       }
-      // D-075: no lane/role pills above heads on Axie board.
+      // D-075: no lane/role pills above heads on shell board.
       if (laneBadge) {
         const pill = laneBadge.closest(".flex.items-center.gap-1") || laneBadge;
         pill.hidden = true;
@@ -21432,7 +21432,7 @@ async function usePvpFightPotion(slotKey) {
   diff.seq = (Number(diff.seq) || 0) + 1;
   diff.events = applied.events || [];
   renderPvpFightPots(true);
-  syncOriginTopbar();
+  syncMythfelTopbar();
   toast(
     state.locale === "ru"
       ? `${meta.name}: ${applied.msg}`
@@ -22506,7 +22506,7 @@ function renderPveLoad() {
   applyPveLoadChapter(state.pveChapter || 1);
   bindPveLoad();
   const go = $("pveLoadGo");
-  if (go && originShellReady()) {
+  if (go && mythfelShellReady()) {
     go.hidden = true;
     go.setAttribute("aria-hidden", "true");
   } else if (go) {
@@ -23707,7 +23707,7 @@ function renderCollectionRosterCards(cats) {
     return shown;
   }
   // Origin phone Team grid (D-069): round thumbs — same data/bindings as desk cards.
-  if (document.documentElement.classList.contains("mf-origin-mobile")) {
+  if (document.documentElement.classList.contains("mf-shell-mobile")) {
     list.innerHTML = shown
       .map((c) => {
         const hero = arenaHeroForCat(c) || {};
@@ -23718,14 +23718,14 @@ function renderCollectionRosterCards(cats) {
         const slotIdx = on ? activeSlots.indexOf(c.catId) : -1;
         const marks = squadMarks[c.catId];
         const tip = on ? `Слот ${slotIdx + 1}` : marks ? marks.join(" · ") : "+ В отряд";
-        return `<button type="button" draggable="true" data-col-cat="${c.catId}" class="mf-origin-cat-thumb${on ? " is-on" : ""}" title="${name} · ${tip}" aria-pressed="${on ? "true" : "false"}">
-          <span class="mf-origin-cat-thumb__art">${art ? `<img alt="" src="${art}" class="mf-hero-portrait" draggable="false" decoding="async"/>` : `<span class="material-symbols-outlined">pets</span>`}</span>
+        return `<button type="button" draggable="true" data-col-cat="${c.catId}" class="mf-shell-cat-thumb${on ? " is-on" : ""}" title="${name} · ${tip}" aria-pressed="${on ? "true" : "false"}">
+          <span class="mf-shell-cat-thumb__art">${art ? `<img alt="" src="${art}" class="mf-hero-portrait" draggable="false" decoding="async"/>` : `<span class="material-symbols-outlined">pets</span>`}</span>
           <em>${name}</em>
           <span>${roleRu}</span>
         </button>`;
       })
       .join("");
-    list.querySelectorAll(".mf-origin-cat-thumb img.mf-hero-portrait").forEach((img) => {
+    list.querySelectorAll(".mf-shell-cat-thumb img.mf-hero-portrait").forEach((img) => {
       applySpriteFacing(img, {
         artSrc: img.getAttribute("src") || "",
         desiredFace: "right",
@@ -24019,9 +24019,9 @@ function renderCollectionTeams(cats) {
 function renderCollection() {
   const root = $("viewCollection");
   if (!root || root.classList.contains("hidden")) return;
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginTeamShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelTeamShell();
     return;
   }
   ensureCollectionDom(root);
@@ -24031,7 +24031,7 @@ function renderCollection() {
   renderCollectionSummary(root, cats, shown.length ? shown : cats);
   renderCollectionTeams(cats);
   bindCollectionRoster();
-  syncOriginDockActive();
+  syncMythfelDockActive();
 }
 
 function bindCollectionRoster() {
@@ -24330,9 +24330,9 @@ function setFrontZoneOpen(root, front) {
 function renderBattleHub() {
   const root = $("viewBattleHub");
   if (!root || root.classList.contains("hidden")) return;
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginBattlesShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelBattlesShell();
     return;
   }
 
@@ -24857,15 +24857,15 @@ function renderDojoRoster(root) {
 function renderPracticeSquad() {
   const root = $("viewPractice");
   if (!root) return;
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginPracticeShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelPracticeShell();
     return;
   }
   ensurePracticeSquadState();
   renderDojoRoster(root);
   applyDojoRosterFilter(root);
-  syncOriginDockActive();
+  syncMythfelDockActive();
   const squad = state.practiceSquad;
   const heroes = squad.map((id) => practiceHeroByTemplate(id)).filter(Boolean);
   const n = heroes.length;
@@ -25057,7 +25057,7 @@ function applyApkLocalChrome() {
   if (!isApkLocal()) return;
   document.documentElement.classList.add("apk-local");
   document.body?.classList?.add("apk-local");
-  ensureOriginMobileChrome();
+  ensureMythfelShellChrome();
 }
 
 function loadPvpBotMmStub() {
@@ -25115,8 +25115,8 @@ function syncPvpSearchCtaUi() {
   }
   const oxSearch = $("mfOxPvpSearch");
   if (oxSearch) oxSearch.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
-  if (($("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane")) && typeof syncOriginPvpSearchPane === "function") {
-    syncOriginPvpSearchPane();
+  if (($("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane")) && typeof syncMythfelPvpSearchPane === "function") {
+    syncMythfelPvpSearchPane();
   }
 }
 
@@ -25309,9 +25309,9 @@ function renderPvpArenaSquadList() {
 function renderPvpArena() {
   const root = $("viewPvp");
   if (!root) return;
-  ensureOriginMobileChrome();
-  if (originShellReady()) {
-    syncOriginPvpShell();
+  ensureMythfelShellChrome();
+  if (mythfelShellReady()) {
+    syncMythfelPvpShell();
     return;
   }
   ensurePvpSquad();
@@ -25333,7 +25333,7 @@ function renderPvpArena() {
   syncPvpBotMmToggleUi();
   syncPvpSearchStatusUi();
   renderMvpPvpReplays();
-  syncOriginDockActive();
+  syncMythfelDockActive();
 }
 
 async function renderMvpPvpReplays() {
@@ -25424,7 +25424,7 @@ function startPvpSearch() {
       state.pvpOpponentTeam = rollPvpOpponentTeam(state.pvpSquad);
       state.pvpOpponentName = pickRandomItem(PVP_FOE_NAMES) || "Свора Гладиаторов";
       syncPvpSearchStatusUi();
-      if (typeof syncOriginPvpShell === "function") syncOriginPvpShell();
+      if (typeof syncMythfelPvpShell === "function") syncMythfelPvpShell();
       const names = state.pvpOpponentTeam.map((id) => pvpRosterEntry(id).name).join(" · ");
       toast(`Найден отряд: ${names}`);
       schedulePvpLoadAfterFound(350);
@@ -26595,7 +26595,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     state.loggedIn = true;
     await syncMvpStateFromServer();
     // After MVP state sync (it replaces profile.cats) — D-077: all 18 shop commons owned.
-    ensureOriginElvenRosterOwned();
+    ensureMythfelElvenRosterOwned();
     if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
     if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
     log(
@@ -26757,15 +26757,15 @@ function saveSettingsState() {
 
 const ORIGIN_SETTINGS_V = "8";
 
-function ensureOriginSettingsShell() {
-  if (!originShellReady()) return null;
+function ensureMythfelSettingsShell() {
+  if (!mythfelShellReady()) return null;
   let shell = $("mfOxSettingsShell");
   if (shell && (shell.dataset.settingsV !== ORIGIN_SETTINGS_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
-    $("viewSettings")?.classList.remove("mf-has-origin-shell");
+    $("viewSettings")?.classList.remove("mf-has-shell");
   }
-  shell = mountOriginShell(
+  shell = mountMythfelShell(
     "viewSettings",
     "mfOxSettingsShell",
     `
@@ -26855,9 +26855,9 @@ function renderSettings() {
   const s = loadSettingsState();
   const root = $("viewSettings");
   if (!root) return;
-  if (originShellReady()) {
-    ensureOriginMobileChrome();
-    ensureOriginSettingsShell();
+  if (mythfelShellReady()) {
+    ensureMythfelShellChrome();
+    ensureMythfelSettingsShell();
   }
   const shell = $("mfOxSettingsShell");
   if (!shell) return;
@@ -26903,7 +26903,7 @@ function renderSettings() {
   shell.querySelectorAll("[data-ox-set-lang]").forEach((btn) => {
     btn.classList.toggle("is-on", btn.getAttribute("data-ox-set-lang") === state.locale);
   });
-  syncOriginTopbar();
+  syncMythfelTopbar();
 }
 
 function wireSettings() {
@@ -26912,8 +26912,8 @@ function wireSettings() {
   root.dataset.wired = "1";
 
   root.addEventListener("click", (e) => {
-    if (!originShellReady()) return;
-    const shell = ensureOriginSettingsShell();
+    if (!mythfelShellReady()) return;
+    const shell = ensureMythfelSettingsShell();
     if (!shell || !shell.contains(e.target)) return;
 
     if (e.target.closest("#mfOxSetAvatar")) {
@@ -27025,7 +27025,7 @@ function wireSettings() {
       saveSettingsState();
       if (state.profile) state.profile.name = nick;
       renderSettings();
-      syncOriginTopbar();
+      syncMythfelTopbar();
       toast(state.locale === "ru" ? "Сохранено" : "Saved");
       return;
     }
@@ -27297,7 +27297,7 @@ window.addEventListener("popstate", () => {
 function syncOrientGate() {
   const gate = $("orientGate");
   if (!gate) return;
-  const wantLand = wantsAxieHomeShell() || isApkLocal();
+  const wantLand = wantsMythfelShell() || isApkLocal();
   let land = false;
   try {
     land = matchMedia("(orientation: landscape)").matches || window.innerWidth > window.innerHeight;
@@ -27312,9 +27312,9 @@ function syncOrientGate() {
 
 async function main() {
   applyApkLocalChrome();
-  ensureOriginMobileChrome();
-  window.addEventListener("resize", () => ensureOriginMobileChrome());
-  window.addEventListener("orientationchange", () => ensureOriginMobileChrome());
+  ensureMythfelShellChrome();
+  window.addEventListener("resize", () => ensureMythfelShellChrome());
+  window.addEventListener("orientationchange", () => ensureMythfelShellChrome());
   window.mythfelNavigate = navigate;
   window.mythfelStartYard = startYard;
   window.mythfelStartPractice = startPractice;
@@ -27503,10 +27503,10 @@ async function main() {
     setTimeout(warmSecondary, 50);
     if (isMvpBeta()) {
       syncMvpStateFromServer().then(() => {
-        ensureOriginElvenRosterOwned();
+        ensureMythfelElvenRosterOwned();
         if (state.tab === "pass") renderMvpPassPanel();
         if (state.tab === "settings") renderSettings();
-        if (state.tab === "breeding") syncOriginBreedingShell();
+        if (state.tab === "breeding") syncMythfelBreedingShell();
       });
     }
   } catch (err) {
