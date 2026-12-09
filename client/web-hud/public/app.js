@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "12"; // D-091 · rank 9 demo (same + cross element)
+const ORIGIN_BREED_V = "13"; // title+rules in mid banner
 const BREED_TOKEN_COST = 1;
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
@@ -13782,12 +13782,6 @@ function ensureMythfelBreedingShell() {
     "mfShellBreed",
     `
     <div class="mf-ox-world mf-ox-world--breed">
-      <header class="mf-ox-breed__head">
-        <div class="mf-ox-breed__titles">
-          <strong>${loc("Скрещевание", "Breeding")}</strong>
-          <span>${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
-        </div>
-      </header>
       <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-shell-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-ox-breed__stage">
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
@@ -13796,8 +13790,10 @@ function ensureMythfelBreedingShell() {
         </button>
         <aside class="mf-ox-breed__mid" aria-label="${loc("О скрещивании", "About breeding")}">
           <div class="mf-ox-breed__banner">
+            <strong class="mf-ox-breed__title">${loc("Скрещевание", "Breeding")}</strong>
+            <span class="mf-ox-breed__rules">${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
             <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
-            <strong>${loc("Из обычных — в мификов", "From common to mythic")}</strong>
+            <em class="mf-ox-breed__tagline">${loc("Из обычных — в мификов", "From common to mythic")}</em>
             <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешиваются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding mixes parent cards: the offspring keeps the strongest cards and gains power bonuses.")}</p>
             <p class="mf-ox-breed__banner-sub">${loc(`Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт`, `Two parents + ×${BREED_TOKEN_COST} token · small mythic chance · N=6 cards`)}</p>
           </div>

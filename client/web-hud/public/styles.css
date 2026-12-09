@@ -13221,13 +13221,13 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
     var(--mf-shell-sky) !important;
 }
 
-/* Shell breeding (D-091) — cat strip + interactive pads + chance + yarn reveal */
+/* Shell breeding (D-091) — strip · pads · mid title banner · chance · yarn */
 .mf-ox-world--breed {
   position: relative;
   display: grid !important;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto !important;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto !important;
   gap: 0.3rem !important;
-  padding: 0.15rem 0.55rem 0.45rem;
+  padding: 0.2rem 0.55rem 0.45rem;
   align-items: stretch;
   justify-content: stretch;
   overflow: hidden;
@@ -13251,30 +13251,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
 }
 .mf-ox-breed__strip .mf-shell-thumb {
   width: 100%;
-}
-.mf-ox-breed__head {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  flex: 0 0 auto;
-}
-.mf-ox-breed__titles {
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-  min-width: 0;
-}
-.mf-ox-breed__titles strong {
-  font-size: 0.98rem;
-  font-weight: 900;
-  color: #2b1a0a;
-  letter-spacing: 0.02em;
-}
-.mf-ox-breed__titles span {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #6b4a22;
 }
 .mf-ox-breed__token {
   flex: 0 0 auto;
@@ -13311,9 +13287,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(10.5rem, 1.45fr) minmax(0, 0.7fr);
-  align-items: stretch;
-  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  justify-items: stretch;
+  gap: 0.45rem;
 }
 .mf-ox-breed__parent {
   display: flex;
@@ -13429,14 +13406,15 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.3rem;
+  justify-content: center;
+  gap: 0.28rem;
   min-width: 0;
   min-height: 0;
-  align-self: stretch;
+  align-self: center;
   max-height: 100%;
   overflow: hidden;
-  padding-top: 0.15rem;
+  padding: 0;
+  width: 100%;
 }
 .mf-ox-breed__banner {
   display: flex;
@@ -13664,16 +13642,32 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   font-weight: 900;
   text-transform: uppercase;
 }
+.mf-ox-breed__title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: #102028;
+}
+.mf-ox-breed__rules {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #6b4a22;
+  line-height: 1.2;
+}
 .mf-ox-breed__banner-ico {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   color: #e2557a;
   font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 24;
   line-height: 1;
+  margin-top: 0.1rem;
 }
-.mf-ox-breed__banner strong {
-  font-size: 0.74rem;
+.mf-ox-breed__tagline {
+  font-style: normal;
+  font-size: 0.7rem;
   font-weight: 900;
   line-height: 1.15;
+  color: #2b1a0a;
 }
 .mf-ox-breed__banner p {
   margin: 0;
