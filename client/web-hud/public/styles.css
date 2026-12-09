@@ -20478,13 +20478,7 @@ html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .mf-battle-uni
     width: calc(6.2rem * var(--mf-role-w, 1)) !important;
   }
 }
-html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-console,
-html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .pv-foot,
-html.mf-in-live-fight #viewPracticeFight .pf-console-row,
-html.mf-in-live-fight #viewPracticeFight #pfHand,
-html.mf-in-live-fight #viewPvpFight #pvHand {
-  --mf-hand-h: clamp(6.2rem, 28vh, 8.5rem) !important;
-}
+/* Hand height: keep cards = act column (do NOT shrink --mf-hand-h here; D-094 fit is cutouts only). */
 html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-arena {
   padding-top: clamp(1.8rem, 6vh, 2.4rem) !important;
 }

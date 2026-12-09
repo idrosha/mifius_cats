@@ -21275,14 +21275,30 @@ function setPvpAutoBattle(on, { silent = false } = {}) {
   const next = !!on;
   const changed = state.pvpAutoBattle !== next;
   state.pvpAutoBattle = next;
+  if (!next) {
+    // Stop queued AI ticks; otherwise a late run can leave the tray busy/disabled.
+    clearTimeout(_pvpAutoStepTimer);
+    _pvpAutoStepTimer = 0;
+    // Manual play must not stay locked after cancel mid-auto (hand was rendered disabled).
+    if (!state.oppThrowPlaying) state.turnCommitPlaying = false;
+  }
   syncPvpAutoBattleUi();
   if (!changed) return;
   if (state.pvpAutoBattle) {
     clearHandSelection();
     if (!silent) toast(loc("Авто-бой включён", "Auto-battle ON"));
     queuePvpAutoBattleStep();
-  } else if (!silent) {
-    toast(loc("Авто-бой выключен", "Auto-battle OFF"));
+  } else {
+    if (!silent) toast(loc("Авто-бой выключен", "Auto-battle OFF"));
+    // Repaint so cards / end-turn leave the auto-disabled state immediately.
+    const vid = logicalViewId();
+    try {
+      if (vid === "viewPracticeFight") renderPracticeFight();
+      else if (vid === "viewPvpFight") renderPvpFight();
+      else if (vid === "viewRaidBattle") renderRaidBattleStub();
+    } catch {
+      /* ignore */
+    }
   }
 }
 
