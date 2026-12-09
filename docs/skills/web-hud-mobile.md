@@ -5,7 +5,7 @@
 Арт MVP — `docs/skills/art-cel-mvp.md` (`D-069`).  
 Ориентация — **landscape-first** (`D-070`).  
 Визуал chrome — **Mythfel ink/ember shell** (`D-092`; не копировать чужой pastoral cream UI).  
-Live fight board — ink arena / tray, no foot pedestals (`D-093`; не pastoral free-standing Axie-board).
+Live fight board — ink arena / tray, no foot pedestals (`D-093`); load/victory plates transparent + fit cutouts (`D-094`).
 
 ## Architecture (locked · D-069 / D-070 / D-092)
 

@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-094 · 2026-12-09 · Fight load/victory plates transparent + cutout fit
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** none (presentation) · D-076 / D-079 / D-093
+- **Owner:** Andrew · web-hud
+- **Patches:** `styles.css` end block under `html.mf-shell-mobile` / `html.mf-in-live-fight`
+
+### Context
+Cream/white HUD plates on practice/PvP/raid load and victory head/foot covered arena art. Live cutouts oversized — heads clipped by top chrome, feet by tray/stats.
+
+### Decision
+1. Load + victory chrome plates → transparent (ink text-shadow for readability); keep progress bar track only.
+2. Live practice/PvP wells shrink (esp. shell landscape); hand height capped so arena keeps vertical room.
+3. Victory squad thumbs `object-fit: contain` bottom-aligned; stat bodies semi-transparent ink.
+
+### Consequences
+Arena art readable through load/victory. Combat SoT unchanged.
+
 ## D-093 · 2026-12-09 · Fight board IP distance (ink arena · tray · no pedestals)
 - **Status:** Accepted
 - **Area:** hud | battle
