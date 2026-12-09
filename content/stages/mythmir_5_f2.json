@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 42,
+        "hp": 49,
         "skill": 2,
         "spd": 4
       },
@@ -82,7 +82,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 31,
+        "hp": 36,
         "skill": 2,
         "spd": 3
       },
@@ -178,7 +178,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 42,
+        "hp": 49,
         "skill": 2,
         "spd": 4
       },

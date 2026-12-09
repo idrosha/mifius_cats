@@ -26,7 +26,7 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 9,
+          "shield": 10,
           "tags": [
             "shield"
           ],
@@ -96,7 +96,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 31,
+        "hp": 32,
         "skill": 2,
         "spd": 5
       },
@@ -172,7 +172,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 31,
+        "hp": 32,
         "skill": 2,
         "spd": 5
       },

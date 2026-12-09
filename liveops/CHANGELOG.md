@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-09: Mythmir tighter edge — ch1–5 HP ↑ (~+10–16%), mild ATK/shield on ch3–5; ch1 f2 / ch5 f3 softened so four shop kits still no-death clear (`D-096` / `TestMythmir_EdgeSquads_NoDeathClearAll`)
 - 2026-12-09: Mythmir edge band — four shop kits tank·DPS·support (fighter/assassin/ranger/mage) clear ch1–5 with no deaths / no potions on AutoPlay; ch2 f3 leap ATK↓; ch3 f1/f2 + ch4 f2 soft; AI taunt+cleanse priority (`D-090`)
 - 2026-12-08: Mythmir soldier mild bump ch1–5 (~+25–50% HP, ~+20–40% card ATK) after shop ATK~10; ch2 f1 = fighter·heal·ranger (`D-090` / `D-051`); clear-all starters still green
 - 2026-12-08: Shop SL prices/labels (`D-089`) — soft display **золото** (`fish`), premium **рыбки** (`yarn`); commons + potion×10 = **100** soft; pass / breed_token / gold sack = **1000** premium

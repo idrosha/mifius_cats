@@ -5829,6 +5829,47 @@ body:has(#viewPvpFight:not(.hidden)) #app {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+/* Energy cost pip on fight/home hand cards (visible over art plates). */
+.mf-atk-card {
+  position: relative;
+}
+.mf-atk-card__cost,
+#viewPracticeFight .mf-atk-card__cost,
+#viewPvpFight .mf-atk-card__cost,
+.pv-hand .mf-atk-card__cost,
+#viewPracticeFight #pfHand .mf-atk-card__cost {
+  position: absolute !important;
+  top: 0.18rem !important;
+  left: 0.18rem !important;
+  z-index: 4;
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  border-radius: 999px !important;
+  background: #ffd45a !important;
+  border: 2px solid #fff8e8 !important;
+  /* Beat `.pv-hand span` / `.pf-card span` cream text color */
+  color: #2a1808 !important;
+  font-family: Rubik, "Nunito Sans", sans-serif !important;
+  font-size: 0.68rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  clip: auto !important;
+  overflow: visible !important;
+}
+html.mf-in-live-fight .mf-atk-card__cost,
+html.mf-shell-mobile .mf-atk-card__cost {
+  top: 0.12rem !important;
+  left: 0.12rem !important;
+  width: 1.1rem !important;
+  height: 1.1rem !important;
+  font-size: 0.64rem !important;
+}
 
 .mf-atk-card.mf-atk-card--text {
   display: flex;

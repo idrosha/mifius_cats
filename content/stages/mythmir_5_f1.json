@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 55,
+        "hp": 64,
         "skill": 1,
         "spd": 2
       },
@@ -26,7 +26,7 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_ghost_ward",
-          "shield": 5,
+          "shield": 6,
           "tags": [
             "shield"
           ],
@@ -96,7 +96,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 46,
+        "hp": 53,
         "skill": 2,
         "spd": 4
       },
@@ -172,7 +172,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 35,
+        "hp": 41,
         "skill": 2,
         "spd": 3
       },

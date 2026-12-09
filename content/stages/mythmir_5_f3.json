@@ -10,7 +10,7 @@
       "element": "bolt",
       "level": 5,
       "baseStats": {
-        "hp": 57,
+        "hp": 62,
         "atk": 4,
         "spd": 2,
         "skill": 1,
@@ -23,7 +23,7 @@
           "element": "bolt",
           "cost": 1,
           "atk": 0,
-          "shield": 7,
+          "shield": 8,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -44,7 +44,7 @@
           "element": "bolt",
           "cost": 1,
           "atk": 0,
-          "shield": 6,
+          "shield": 7,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -100,7 +100,7 @@
       "element": "bolt",
       "level": 5,
       "baseStats": {
-        "hp": 68,
+        "hp": 74,
         "atk": 7,
         "spd": 4,
         "skill": 3,
@@ -179,7 +179,7 @@
       "element": "bolt",
       "level": 5,
       "baseStats": {
-        "hp": 35,
+        "hp": 38,
         "atk": 4,
         "spd": 3,
         "skill": 2,
