@@ -1263,6 +1263,7 @@ const state = {
   breedingStub: null,
   breedFatherId: null,
   breedMotherId: null,
+  breedResult: null,
   breedPickSlot: null,
   /** D-031 collection HUD stub. */
   collectionStub: null,
@@ -2369,10 +2370,18 @@ async function syncMvpStateFromServer() {
     state.mvpState = data;
     if (data.profile) {
       // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+      // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
       const keepPresets = state.profile?.presets;
+      const keepCats = state.profile?.cats;
       const keepAutopicked = state._colAutopicked;
       state.profile = { ...(state.profile || {}), ...data.profile };
       if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+      if (
+        Array.isArray(keepCats) &&
+        keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
+      ) {
+        state.profile.cats = keepCats;
+      }
       if (keepAutopicked) state._colAutopicked = keepAutopicked;
       state.passOwned = !!data.pass?.owned;
       state.passActiveStub = !!data.pass?.active;
@@ -13481,17 +13490,261 @@ function syncOriginShopShell() {
   syncOriginTopbar();
 }
 
-/** Origin «Скрещевание» — layout + tip; pick/start Soon-locked (D-086 · §4.4.1). */
-const ORIGIN_BREED_V = "9";
+/** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
+const ORIGIN_BREED_V = "12"; // D-091 · rank 9 demo (same + cross element)
 const BREED_TOKEN_COST = 1;
-function breedSoonTip() {
-  return loc("Скоро будет доступно", "Coming soon");
-}
+/** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
+const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch: seed tokens/roster quietly; parents stay empty until live breed unlocks. */
+/** Soft-launch QA: roster + tokens; bump owned commons to rank 9 (unlocks cross-element). */
 function breedEnsureSlDemoRanks() {
   ensureOriginElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
+  loadCatProgression();
+  let bumped = false;
+  for (const c of homeRosterCats()) {
+    const p = getCatProg(c);
+    if ((p.rank || 1) < 9) {
+      p.rank = 9;
+      bumped = true;
+    }
+  }
+  if (bumped) persistCatProgression();
+}
+
+function oxBreedCatRole(cat) {
+  return cat?.role || starterMeta(cat?.templateId)?.role || "fighter";
+}
+
+/** Local demo child kit from wiki §7 / BREEDING-GENETICS (not Phase 6 SoT). */
+function oxBreedResolveChild(father, mother) {
+  const fRole = oxBreedCatRole(father);
+  const mRole = oxBreedCatRole(mother);
+  const fEl = catElementOf(father);
+  const mEl = catElementOf(mother);
+  let role = fRole;
+  if (fRole !== mRole) {
+    const fi = BREED_ROLE_DOM.indexOf(fRole);
+    const mi = BREED_ROLE_DOM.indexOf(mRole);
+    role = fi >= 0 && (mi < 0 || fi < mi) ? fRole : mRole;
+  }
+  const element = Math.random() < 0.5 ? fEl : mEl;
+  const want = `shop_${role}_${element}`;
+  const templateId = HERO_CHEST_POOL.includes(want)
+    ? want
+    : Math.random() < 0.5
+      ? father.templateId
+      : mother.templateId;
+  return { role, element, templateId };
+}
+
+function oxBreedStripHtml() {
+  ensureOriginElvenRosterOwned();
+  const cats = homeRosterCats();
+  const ownedByTpl = new Map();
+  for (const c of cats) {
+    const tid = deckShopTemplate(c.templateId) || c.templateId;
+    if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
+  }
+  const pool = [...HERO_CHEST_POOL].sort(compareHeroTemplateOrder);
+  const picked = new Set([state.breedFatherId, state.breedMotherId].filter(Boolean));
+  return pool
+    .map((tid, i) => {
+      const owned = ownedByTpl.get(tid);
+      const art = catHeroListArt(tid);
+      const name = (owned && catSheetName(owned)) || catNameByTid(tid);
+      if (!owned) {
+        return `<button type="button" class="mf-ax-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
+          ${art ? mfImgHtml(art, { lazy: i > 2 }) : `<span>🐾</span>`}
+        </button>`;
+      }
+      const on = picked.has(owned.catId);
+      return `<button type="button" class="mf-ax-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
+        ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
+      </button>`;
+    })
+    .join("");
+}
+
+function oxBreedResolveOwned(catId, templateId) {
+  let cat = breedCatById(catId);
+  if (cat) return cat;
+  ensureOriginElvenRosterOwned();
+  const tid = templateId || "";
+  if (tid) {
+    cat = homeRosterCats().find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
+    if (cat) return cat;
+  }
+  return breedCatById(catId);
+}
+
+function oxBreedPickCat(catId, templateId) {
+  if (!catId && !templateId) return;
+  const cat = oxBreedResolveOwned(catId, templateId);
+  if (!cat) {
+    toast(loc("Котик не найден", "Cat not found"));
+    syncOriginBreedingShell();
+    return;
+  }
+  const id = cat.catId;
+  if (state.breedFatherId === id || state.breedMotherId === id) {
+    toast(loc("Этот котик уже выбран", "This cat is already selected"));
+    return;
+  }
+  if (!state.breedFatherId) state.breedFatherId = id;
+  else if (!state.breedMotherId) state.breedMotherId = id;
+  else {
+    // Both filled — replace father, keep mother if different.
+    if (state.breedMotherId === id) {
+      toast(loc("Этот котик уже выбран", "This cat is already selected"));
+      return;
+    }
+    state.breedFatherId = id;
+  }
+  state.breedResult = null;
+  syncOriginBreedingShell();
+}
+
+function oxBreedClearParent(side) {
+  if (side === "father") state.breedFatherId = null;
+  else if (side === "mother") state.breedMotherId = null;
+  state.breedResult = null;
+  syncOriginBreedingShell();
+}
+
+function oxBreedMythicDeckHtml(father, mother, { mythic = false } = {}) {
+  const pool = [...heroDeckCards(father?.templateId), ...heroDeckCards(mother?.templateId)];
+  const scored = pool.map((c) => {
+    const def = cardEffectDef(c.cardId) || {};
+    const power = (Number(def.atk) || 0) + (Number(def.shield) || 0);
+    return { ...c, power, def };
+  });
+  scored.sort((a, b) => b.power - a.power || String(a.cardId).localeCompare(String(b.cardId)));
+  const top = [];
+  const seen = new Set();
+  for (const c of scored) {
+    if (seen.has(c.cardId)) continue;
+    seen.add(c.cardId);
+    top.push(c);
+    if (top.length >= 6) break;
+  }
+  if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
+  return top
+    .map((c) => {
+      const def = c.def || cardEffectDef(c.cardId);
+      const title = cardLiveTitle(def, t(c.name_key, c.stem));
+      const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
+      const badge = mythic
+        ? `<span class="mf-ox-breed-reveal__mythic">${loc("мифик", "mythic")}</span>`
+        : "";
+      if (c.art) {
+        return `<div class="mf-ox-breed-reveal__card mf-atk-card--live-desc" title="${tip}"><img alt="" src="${c.art}"/>${badge}</div>`;
+      }
+      return `<div class="mf-ox-breed-reveal__card" title="${tip}"><b>${escapeCardHtml(title)}</b>${badge}</div>`;
+    })
+    .join("");
+}
+
+function oxBreedRunRitual() {
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  const ev = evaluateBreedingPair(father, mother);
+  if (!ev.canBreed) {
+    toast(ev.reason);
+    return;
+  }
+  if (barnMatQty("breed_token") < BREED_TOKEN_COST) {
+    toast(loc("Нужен жетон скрещевания (лавка)", "Need a breed token (shop)"));
+    return;
+  }
+  barnMatSpend("breed_token", BREED_TOKEN_COST);
+  // Local presentation roll (D-091) — not Phase 6 server SoT.
+  const success = Math.random() * 100 < ev.successChance;
+  if (!success) {
+    state.breedResult = { ok: false, successChance: ev.successChance, mythicChance: ev.mythicChance };
+    syncOriginTopbar();
+    syncOriginBreedingShell();
+    toast(loc(`Не удалось (${ev.successChance}%)`, `Failed (${ev.successChance}%)`));
+    return;
+  }
+  const mythic = Math.random() * 100 < ev.mythicChance;
+  const child = oxBreedResolveChild(father, mother);
+  const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
+  const newCat = {
+    catId,
+    templateId: child.templateId,
+    name: `${mythic ? loc("Мифик", "Mythic") + " " : ""}${loc("Котёнок", "Kit")} · ${catElementLabel(child.element)}`,
+    role: child.role,
+    element: child.element,
+    level: 1,
+    rank: 1,
+    generation: Math.max(getCatProg(father).generation || 1, getCatProg(mother).generation || 1) + 1,
+    mythic,
+    isBred: true,
+    origin: "nursery",
+    rarity: mythic ? "mythic" : "common",
+  };
+  if (state.profile && Array.isArray(state.profile.cats)) state.profile.cats.push(newCat);
+  state.catProgression[catId] = {
+    rank: 1,
+    unspentPoints: 0,
+    allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
+    generation: newCat.generation,
+    mythic,
+  };
+  persistCatProgression();
+  state.breedResult = {
+    ok: true,
+    mythic,
+    catId,
+    templateId: child.templateId,
+    name: newCat.name,
+    role: child.role,
+    element: child.element,
+    fatherId: father.catId,
+    motherId: mother.catId,
+    successChance: ev.successChance,
+    mythicChance: ev.mythicChance,
+    opened: false,
+  };
+  syncOriginTopbar();
+  syncOriginBreedingShell();
+  toast(mythic ? loc("Успех · мифик в клубке!", "Success · mythic in the yarn!") : loc("Успех · котёнок в клубке", "Success · kit in the yarn"));
+}
+
+function oxBreedOpenYarn() {
+  const res = state.breedResult;
+  if (!res?.ok || res.opened) return;
+  res.opened = true;
+  const father = breedCatById(res.fatherId);
+  const mother = breedCatById(res.motherId);
+  const child = breedCatById(res.catId);
+  const art = catHeroListArt(res.templateId) || catHeroArt(res.templateId);
+  const overlay = document.createElement("div");
+  overlay.id = "mfOxBreedReveal";
+  overlay.className = "mf-ox-breed-reveal";
+  overlay.innerHTML = `
+    <div class="mf-ox-breed-reveal__burst" aria-hidden="true"></div>
+    <div class="mf-ox-breed-reveal__card-panel" role="dialog" aria-label="${loc("Результат скрещивания", "Breeding result")}">
+      <button type="button" class="mf-ox-breed-reveal__close" data-ox-breed-reveal-close="1" aria-label="${loc("Закрыть", "Close")}">×</button>
+      <div class="mf-ox-breed-reveal__hero">
+        ${art ? `<img alt="" src="${art}"/>` : ""}
+        <div>
+          <strong>${res.name || catSheetName(child)}</strong>
+          <em>${res.mythic ? loc("Мифический герой", "Mythic hero") : loc("Обычный котёнок", "Common kit")} · ${catRoleLabel(res.role || child?.role)} · ${catElementLabel(res.element || child?.element)} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
+        </div>
+      </div>
+      <p class="mf-ox-breed-reveal__deck-label">${loc("N=6 сильнейшие карты родителей", "N=6 strongest parent cards")}</p>
+      <div class="mf-ox-breed-reveal__deck">${oxBreedMythicDeckHtml(father, mother, { mythic: !!res.mythic })}</div>
+    </div>`;
+  document.getElementById("mfOxBreedReveal")?.remove();
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-ox-breed-reveal-close]") || ev.target === overlay) {
+      overlay.remove();
+      syncOriginBreedingShell();
+    }
+  });
 }
 
 function oxBreedParentInfoHtml(cat) {
@@ -13532,9 +13785,10 @@ function ensureOriginBreedingShell() {
       <header class="mf-ox-breed__head">
         <div class="mf-ox-breed__titles">
           <strong>${loc("Скрещевание", "Breeding")}</strong>
-          <span>${loc("2 родителя · ранг 8+ · 1 жетон", "2 parents · rank 8+ · 1 token")}</span>
+          <span>${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
         </div>
       </header>
+      <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-ax-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-ox-breed__stage">
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedFatherArt" alt="" hidden/><em id="mfOxBreedFatherPlus">+</em></span>
@@ -13544,13 +13798,14 @@ function ensureOriginBreedingShell() {
           <div class="mf-ox-breed__banner">
             <span class="mf-ox-breed__banner-ico material-symbols-outlined" aria-hidden="true">favorite</span>
             <strong>${loc("Из обычных — в мификов", "From common to mythic")}</strong>
-            <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешаются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding merges parent skill cards: the offspring keeps the strongest cards and gains extra power.")}</p>
+            <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешиваются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding mixes parent cards: the offspring keeps the strongest cards and gains power bonuses.")}</p>
             <p class="mf-ox-breed__banner-sub">${loc(`Два родителя + ×${BREED_TOKEN_COST} жетон · малый шанс мифика · N=6 карт`, `Two parents + ×${BREED_TOKEN_COST} token · small mythic chance · N=6 cards`)}</p>
           </div>
           <div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
             <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1" decoding="async"/>
             <em id="mfOxBreedTokenQty">0</em>
           </div>
+          <div class="mf-ox-breed__chance" id="mfOxBreedChance" aria-label="${loc("Шанс скрещивания", "Breeding chance")}"></div>
         </aside>
         <button type="button" class="mf-ox-breed__parent" data-ox-breed-pick="mother" aria-label="${loc("Выберите котика", "Pick a cat")}">
           <span class="mf-ox-breed__pad"><img id="mfOxBreedMotherArt" alt="" hidden/><em id="mfOxBreedMotherPlus">+</em></span>
@@ -13561,6 +13816,7 @@ function ensureOriginBreedingShell() {
         <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
         <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
       </div>
+      <div class="mf-ox-breed__result" id="mfOxBreedResult" hidden></div>
       <button type="button" class="mf-ox-breed__start" data-ox-breed="start" disabled>${loc("Начать скрещевание", "Start breeding")}</button>
     </div>`,
   );
@@ -13571,16 +13827,47 @@ function ensureOriginBreedingShell() {
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
+      const stripCat = ev.target.closest("[data-ox-breed-cat]");
+      if (stripCat) {
+        ev.preventDefault();
+        oxBreedPickCat(
+          stripCat.getAttribute("data-ox-breed-cat"),
+          stripCat.getAttribute("data-ox-breed-tid"),
+        );
+        return;
+      }
+      const locked = ev.target.closest("[data-ox-breed-locked]");
+      if (locked) {
+        ev.preventDefault();
+        toast(loc("Купите котика в лавке", "Buy this cat in the shop"));
+        return;
+      }
+      const clear = ev.target.closest("[data-ox-breed-clear]");
+      if (clear) {
+        ev.preventDefault();
+        oxBreedClearParent(clear.getAttribute("data-ox-breed-clear"));
+        return;
+      }
       const pick = ev.target.closest("[data-ox-breed-pick]");
       if (pick) {
         ev.preventDefault();
-        toast(breedSoonTip());
+        const side = pick.getAttribute("data-ox-breed-pick");
+        const filled = side === "father" ? state.breedFatherId : state.breedMotherId;
+        if (filled) oxBreedClearParent(side);
+        else toast(loc("Выберите котика в ряду сверху", "Pick a cat from the top row"));
+        return;
+      }
+      const yarn = ev.target.closest("[data-ox-breed-yarn]");
+      if (yarn) {
+        ev.preventDefault();
+        oxBreedOpenYarn();
         return;
       }
       const start = ev.target.closest('[data-ox-breed="start"]');
       if (start) {
         ev.preventDefault();
-        toast(breedSoonTip());
+        if (start.disabled) return;
+        oxBreedRunRitual();
       }
     });
   }
@@ -13594,28 +13881,83 @@ function syncOriginBreedingShell() {
   if (!shell) return;
   bindNursery();
   breedEnsureSlDemoRanks();
-  // D-086: keep pads empty — clear any leftover demo parents.
-  state.breedFatherId = null;
-  state.breedMotherId = null;
-  const fillEmpty = (side) => {
+  const strip = $("mfOxBreedStrip");
+  if (strip) strip.innerHTML = oxBreedStripHtml();
+
+  const fillSide = (side, catId) => {
+    const cat = breedCatById(catId);
     const art = $(side === "father" ? "mfOxBreedFatherArt" : "mfOxBreedMotherArt");
     const plus = $(side === "father" ? "mfOxBreedFatherPlus" : "mfOxBreedMotherPlus");
     const name = $(side === "father" ? "mfOxBreedFatherName" : "mfOxBreedMotherName");
     const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
-    if (art) {
-      art.hidden = true;
-      art.removeAttribute("src");
+    if (cat) {
+      const src = catHeroListArt(cat.templateId) || catHeroArt(cat.templateId);
+      if (art) {
+        art.hidden = false;
+        if (src) art.src = src;
+      }
+      if (plus) plus.hidden = true;
+      if (name) {
+        name.innerHTML = `${catSheetName(cat)} <button type="button" class="mf-ox-breed__clear" data-ox-breed-clear="${side}" aria-label="${loc("Убрать", "Clear")}">×</button>`;
+      }
+      if (info) info.innerHTML = oxBreedParentInfoHtml(cat);
+    } else {
+      if (art) {
+        art.hidden = true;
+        art.removeAttribute("src");
+      }
+      if (plus) plus.hidden = false;
+      if (name) name.textContent = loc("выберите котика", "pick a cat");
+      if (info) info.innerHTML = oxBreedParentInfoHtml(null);
     }
-    if (plus) plus.hidden = false;
-    if (name) name.textContent = loc("выберите котика", "pick a cat");
-    if (info) info.innerHTML = oxBreedParentInfoHtml(null);
   };
-  fillEmpty("father");
-  fillEmpty("mother");
+  fillSide("father", state.breedFatherId);
+  fillSide("mother", state.breedMotherId);
+
+  const father = breedCatById(state.breedFatherId);
+  const mother = breedCatById(state.breedMotherId);
+  const ev = evaluateBreedingPair(father, mother);
+  const chance = $("mfOxBreedChance");
+  if (chance) {
+    if (!father || !mother) {
+      chance.innerHTML = `<strong>${loc("Шанс", "Chance")}</strong><em>${loc("выберите двух разных котиков", "pick two different cats")}</em>`;
+    } else if (!ev.canBreed) {
+      chance.innerHTML = `<strong>${loc("Шанс", "Chance")}</strong><em>${ev.reason}</em>`;
+    } else {
+      chance.innerHTML = `<strong>${loc("Шанс успеха", "Success")} ${ev.successChance}%</strong>
+        <em>${loc("мифик", "mythic")} ${ev.mythicChance}% · ${ev.modeLabel} · ${loc("гены", "genes")} ${ev.avgGene}%</em>
+        <span>${loc("локальный демо-ритуал · Phase 6 = сервер", "local demo ritual · Phase 6 = server")}</span>`;
+    }
+  }
+
   const startBtn = shell.querySelector('[data-ox-breed="start"]');
-  if (startBtn) startBtn.disabled = true;
+  if (startBtn) startBtn.disabled = !ev.canBreed || barnMatQty("breed_token") < BREED_TOKEN_COST;
+
   const qtyEl = $("mfOxBreedTokenQty");
   if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
+
+  const result = $("mfOxBreedResult");
+  if (result) {
+    const res = state.breedResult;
+    if (!res) {
+      result.hidden = true;
+      result.innerHTML = "";
+    } else if (!res.ok) {
+      result.hidden = false;
+      result.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${loc("Скрещивание не удалось", "Breeding failed")}</strong><em>${loc("шанс был", "chance was")} ${res.successChance}%</em></div>`;
+    } else if (res.opened) {
+      result.hidden = false;
+      result.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${loc("новый котик в ростере Коты", "new cat is on the Cats roster")}</em></div>`;
+    } else {
+      result.hidden = false;
+      result.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
+        <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1"/>
+        <strong>${res.mythic ? loc("Мифик в клубке", "Mythic in yarn") : loc("Клубок с котёнком", "Kit yarn")}</strong>
+        <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
+      </button>`;
+    }
+  }
+
   hideGateTip();
   syncOriginDockActive();
   syncOriginTopbar();
@@ -27161,8 +27503,10 @@ async function main() {
     setTimeout(warmSecondary, 50);
     if (isMvpBeta()) {
       syncMvpStateFromServer().then(() => {
+        ensureOriginElvenRosterOwned();
         if (state.tab === "pass") renderMvpPassPanel();
         if (state.tab === "settings") renderSettings();
+        if (state.tab === "breeding") syncOriginBreedingShell();
       });
     }
   } catch (err) {
