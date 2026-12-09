@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "19"; // nameplate inside pad · foot bars match Start
+const ORIGIN_BREED_V = "20"; // fail banner above Start · dismiss · no chance copy
 const BREED_TOKEN_COST = 1;
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
@@ -13672,7 +13672,7 @@ function oxBreedRunRitual() {
     state.breedResult = { ok: false, successChance: ev.successChance, mythicChance: ev.mythicChance };
     syncMythfelTopbar();
     syncMythfelBreedingShell();
-    toast(loc(`Не удалось (${ev.successChance}%)`, `Failed (${ev.successChance}%)`));
+    toast(loc("Скрещивание не удалось", "Breeding failed"));
     return;
   }
   const mythic = Math.random() * 100 < ev.mythicChance;
@@ -13872,6 +13872,13 @@ function ensureMythfelBreedingShell() {
         else toast(loc("Выберите котика в ряду сверху", "Pick a cat from the top row"));
         return;
       }
+      const dismiss = ev.target.closest("[data-ox-breed-dismiss]");
+      if (dismiss) {
+        ev.preventDefault();
+        state.breedResult = null;
+        syncMythfelBreedingShell();
+        return;
+      }
       const yarn = ev.target.closest("[data-ox-breed-yarn]");
       if (yarn) {
         ev.preventDefault();
@@ -13948,6 +13955,16 @@ function syncMythfelBreedingShell() {
   const action = $("mfOxBreedAction");
   if (action) {
     const res = state.breedResult;
+    const why = !father || !mother
+      ? loc("выберите двух разных котиков", "pick two different cats")
+      : !ev.canBreed
+        ? ev.reason
+        : barnMatQty("breed_token") < BREED_TOKEN_COST
+          ? loc("Нужен жетон скрещевания", "Need a breed token")
+          : "";
+    const startHtml = `<button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}${
+      why ? ` title="${escapeCardHtml(why)}"` : ""
+    }>${loc("Начать скрещевание", "Start breeding")}</button>`;
     if (res?.ok && !res.opened) {
       action.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
         <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1"/>
@@ -13955,20 +13972,16 @@ function syncMythfelBreedingShell() {
         <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
       </button>`;
     } else if (res && !res.ok) {
-      action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${loc("Скрещивание не удалось", "Breeding failed")}</strong><em>${loc("шанс был", "chance was")} ${res.successChance}%</em></div>`;
+      action.innerHTML = `<div class="mf-ox-breed__result-fail" role="status">
+        <strong>${loc("Скрещивание не удалось", "Breeding failed")}</strong>
+        <button type="button" class="mf-ox-breed__result-fail-close" data-ox-breed-dismiss="1" aria-label="${loc("Закрыть", "Close")}">×</button>
+      </div>${startHtml}`;
     } else if (res?.opened) {
-      action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${loc("новый котик в ростере Коты", "new cat is on the Cats roster")}</em></div>`;
+      action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${loc("новый котик в ростере Коты", "new cat is on the Cats roster")}</em>
+        <button type="button" class="mf-ox-breed__result-fail-close" data-ox-breed-dismiss="1" aria-label="${loc("Закрыть", "Close")}">×</button>
+      </div>${startHtml}`;
     } else {
-      const why = !father || !mother
-        ? loc("выберите двух разных котиков", "pick two different cats")
-        : !ev.canBreed
-          ? ev.reason
-          : barnMatQty("breed_token") < BREED_TOKEN_COST
-            ? loc("Нужен жетон скрещевания", "Need a breed token")
-            : "";
-      action.innerHTML = `<button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}${
-        why ? ` title="${escapeCardHtml(why)}"` : ""
-      }>${loc("Начать скрещевание", "Start breeding")}</button>`;
+      action.innerHTML = startHtml;
     }
   }
 

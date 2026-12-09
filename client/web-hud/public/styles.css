@@ -13523,9 +13523,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   vertical-align: middle;
 }
 .mf-ox-breed__result-fail {
+  position: relative;
   width: 100%;
   text-align: center;
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem 1.6rem 0.45rem 0.6rem;
   border-radius: 0.7rem;
   border: 2px dashed #c45a2a;
   background: rgba(255, 236, 230, 0.95);
@@ -13541,6 +13542,19 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   font-size: 0.58rem;
   font-weight: 700;
   opacity: 0.85;
+}
+.mf-ox-breed__result-fail-close {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #a05020;
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
 }
 .mf-ox-breed__yarn {
   display: flex;
