@@ -22108,12 +22108,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
     factionEn: "Common dogs",
-    lobbyMonsters:
-      "Псы-задиры и щитоносцы Железной Стаи держат ворота; лучники целят с галерей.",
-    lobbyMonstersEn:
-      "Citadel mongrels and shield-dogs hold the gates; archers fire from the galleries.",
-    lobbyPrize: "мешок золота · осколки брони · ключ банки",
-    lobbyPrizeEn: "gold pouch · armor scrap · jar key",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
     levelPill: "Уровень Кампании: 1",
     threatStars: "★★★☆☆",
     description:
@@ -22156,12 +22152,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
     factionEn: "Northern wolves",
-    lobbyMonsters:
-      "Волки-бойцы и шаманы инея воют в туннелях; тройка лучников режет издалека.",
-    lobbyMonstersEn:
-      "Ice fighters and frost shamans howl in the tunnels; a trio of archers cuts from afar.",
-    lobbyPrize: "рыбки · волчий мех · ключ банки",
-    lobbyPrizeEn: "fish · wolf pelt · jar key",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~62% · ключ банки ~18%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~62% · jar key ~18%",
     levelPill: "Уровень Кампании: 2",
     threatStars: "★★★★☆",
     description:
@@ -22203,12 +22195,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
     factionEn: "Red dogs",
-    lobbyMonsters:
-      "Углежуи и искромёты рвут строй; алые щитоносцы закрывают вожака стеной лат.",
-    lobbyMonstersEn:
-      "Cinder-hounds and spark-throwers shred the line; scarlet shields wall off their alpha.",
-    lobbyPrize: "золото · угольная руна · ключ банки",
-    lobbyPrizeEn: "gold · cinder rune · jar key",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~65% · ключ банки ~20%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~65% · jar key ~20%",
     levelPill: "Уровень Кампании: 3",
     threatStars: "★★★★☆",
     description:
@@ -22250,12 +22238,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Владыка Гнили",
     faction: "Зомби",
     factionEn: "Zombies",
-    lobbyMonsters:
-      "Трупные мясники и ядовитые когти разносят гниль; удар по зомби отвечает ядом.",
-    lobbyMonstersEn:
-      "Corpse butchers and venom claws spread rot; striking a zombie answers with poison.",
-    lobbyPrize: "золото · склянка гнили · ключ банки",
-    lobbyPrizeEn: "gold · plague vial · jar key",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~68% · ключ банки ~22%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~68% · jar key ~22%",
     levelPill: "Уровень Кампании: 4",
     threatStars: "★★★★★",
     description:
@@ -22297,12 +22281,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
     factionEn: "Ghosts",
-    lobbyMonsters:
-      "Могильные стражи и клинки душ мерцают в галереях; призраки уклоняются от ударов.",
-    lobbyMonstersEn:
-      "Grave wardens and soul-blades flicker in the galleries; ghosts slip past your strikes.",
-    lobbyPrize: "золото · эфирная пыль · ключ банки",
-    lobbyPrizeEn: "gold · ether dust · jar key",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~70% · ключ банки ~25%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~70% · jar key ~25%",
     levelPill: "Уровень Кампании: 5 (ФИНАЛ)",
     threatStars: "★★★★★",
     description:
@@ -22350,15 +22330,32 @@ function pveChapterTitle(chapter) {
   return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
 }
 
-/** Lobby blurb above wave tiles (ch 1–5): monsters · boss · prize. */
+/** Unique enemy names across chapter waves (soldiers + boss), order preserved. */
+function pveChapterLobbyTargets(data) {
+  const seen = new Set();
+  const out = [];
+  for (const sk of PVE_STAGES) {
+    for (const name of data?.stages?.[sk]?.enemies || []) {
+      const n = String(name || "").trim();
+      if (!n || seen.has(n)) continue;
+      seen.add(n);
+      out.push(n);
+    }
+  }
+  const boss = String(data?.bossName || "").trim();
+  if (boss && !seen.has(boss)) out.push(boss);
+  return out;
+}
+
+/** Lobby blurb (ch 1–5): Задача + Приз (§4.1 fish/xp/scrap/jar keys — preview chances). */
 function pveChapterLobbyLoreHtml(chapter) {
   const data = pveChapterData(chapter);
-  const faction = loc(data.faction, data.factionEn || data.faction);
-  const monsters = loc(data.lobbyMonsters || data.description, data.lobbyMonstersEn || data.description);
-  const boss = loc(data.bossName, data.bossNameEn || data.bossName);
-  const prize = loc(data.lobbyPrize || "золото · опыт · ключ банки", data.lobbyPrizeEn || "gold · XP · jar key");
-  return `<p class="mf-ox-pve-lore__lead"><b>${faction}</b> — ${monsters}</p>
-    <p class="mf-ox-pve-lore__row"><span>${loc("Босс", "Boss")}</span><strong>${boss}</strong></p>
+  const targets = pveChapterLobbyTargets(data).join(", ");
+  const prize = loc(
+    data.lobbyPrize || "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    data.lobbyPrizeEn || "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
+  );
+  return `<p class="mf-ox-pve-lore__row"><span>${loc("Задача", "Task")}</span><strong>${loc("Уничтожить", "Destroy")} — ${targets}</strong></p>
     <p class="mf-ox-pve-lore__row"><span>${loc("Приз", "Prize")}</span><strong>${prize}</strong></p>`;
 }
 

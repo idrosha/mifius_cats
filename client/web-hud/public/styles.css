@@ -18093,28 +18093,19 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-pve-lore[hidden] {
   display: none !important;
 }
-.mf-ox-pve-lore__lead {
-  margin: 0 0 0.28rem;
-  font-size: clamp(0.68rem, 1.6vw, 0.82rem);
-  font-weight: 650;
-  color: #4a3218;
-}
-.mf-ox-pve-lore__lead b {
-  color: #8a3a12;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
 .mf-ox-pve-lore__row {
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
-  margin: 0.12rem 0 0;
-  font-size: clamp(0.66rem, 1.5vw, 0.78rem);
+  margin: 0.1rem 0 0;
+  font-size: clamp(0.66rem, 1.5vw, 0.8rem);
+}
+.mf-ox-pve-lore__row:first-child {
+  margin-top: 0;
 }
 .mf-ox-pve-lore__row span {
   flex: 0 0 auto;
-  min-width: 2.6rem;
+  min-width: 3.4rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -18122,9 +18113,10 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   font-size: 0.62rem;
 }
 .mf-ox-pve-lore__row strong {
-  font-weight: 800;
+  font-weight: 750;
   color: #2b1a0a;
   min-width: 0;
+  line-height: 1.25;
 }
 /* Chapters 6–10: no lore — node tiles stretch the panel height. */
 #mfOxPvePanel.is-soon-tall .mf-ox-nodes {
