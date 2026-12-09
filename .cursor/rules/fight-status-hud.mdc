@@ -1,0 +1,16 @@
+---
+description: Live-fight buff/debuff chips above heads — never cover the hero (D-095)
+globs: client/web-hud/public/**/*.{js,css,html}
+alwaysApply: false
+---
+
+# Fight status HUD (D-095 · §3.5)
+
+Live practice / PvE / PvP / raid — **buff & debuff chips sit above the cutout head**.
+
+- Use `.mf-status-row` on `.mf-unit-frame` with `bottom: calc(100% + …)` + centered — **not** `top` inside the art well.
+- **Do not** place status/UI chrome over the hero (or dummy/monster) body or face.
+- Keep lane `overflow: visible` + top padding so chips are not clipped by the arena.
+- Icons still render server `statuses` only (`D-032`) — client is not SoT.
+
+Smoke: apply a buff/debuff in practice → chips clear above the head, face fully visible.

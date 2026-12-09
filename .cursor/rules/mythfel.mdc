@@ -14,6 +14,7 @@ alwaysApply: true
 - Бой: сервер авторитетен. Клиент не считает награды/урон как source of truth.
 - Live-fight idle breathe: все живые cutout’ы через `decorateBattleUnitIdle` (`D-046` / `fight-idle-breathe.mdc`).
 - Live-board facing: слева → вправо, справа → влево (`D-047` / `fight-facing.mdc`); новый арт — в `*_NATIVE_FACE_LEFT` только если authored left.
+- Live-fight статусы: баффы/дебаффы **над головой**, не поверх cutout (`D-095` / `fight-status-hud.mdc`).
 - Кросс-плей: общий матчмейкинг mobile/web/desktop; Steam — целевой PC-канал (§0). Без выдуманных store API.
 - Не предлагать крипту, NFT, Axie-имена, «Битву котиков».
 - Правки правил — патч `docs/FULL-SPEC.md`, не скрытые исключения в коде.
