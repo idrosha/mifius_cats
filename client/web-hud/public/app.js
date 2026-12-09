@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "21"; // yarn↑Start · kitten icon · mythic kit name+element
+const ORIGIN_BREED_V = "22"; // clear nameplate · larger token
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.jpg?v=byk1";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
