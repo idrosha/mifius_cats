@@ -14375,7 +14375,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "6";
+const ORIGIN_PVE_V = "7"; // chapter lore blurb · no 1·2·3 strip
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -14400,11 +14400,9 @@ function ensureMythfelPveShell() {
           <span class="material-symbols-outlined">chevron_right</span>
         </button>
       </div>
-      <section class="mf-ox-panel mf-ox-panel--grow">
+      <section class="mf-ox-panel mf-ox-panel--grow" id="mfOxPvePanel">
         <div class="mf-ox-panel__head"><span>${loc("Узлы главы", "Chapter nodes")}</span><span id="mfOxPveChapterLabel">1</span></div>
-        <div class="mf-ox-pve-waves" id="mfOxPveWaveStrip" aria-label="${loc("Волны 1·2·3", "Waves 1·2·3")}">
-          <span data-ox-pve-wave="1">1</span><i>·</i><span data-ox-pve-wave="2">2</span><i>·</i><span data-ox-pve-wave="3">3</span>
-        </div>
+        <div class="mf-ox-pve-lore" id="mfOxPveLore" hidden></div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>
       <div class="mf-ox-cta-row mf-ox-cta-row--pve">
@@ -14570,13 +14568,17 @@ function syncMythfelPveShell() {
     state.selectedStageId = stages[0].id;
     state.pveStage = "entrance";
   }
-  const waveStrip = $("mfOxPveWaveStrip");
-  if (waveStrip) {
-    waveStrip.querySelectorAll("[data-ox-pve-wave]").forEach((el) => {
-      const n = Number(el.getAttribute("data-ox-pve-wave")) || 0;
-      el.classList.toggle("is-on", !soon && n === 1);
-      el.classList.toggle("is-boss", n === 3);
-    });
+  const panel = $("mfOxPvePanel");
+  panel?.classList.toggle("is-soon-tall", soon);
+  const loreEl = $("mfOxPveLore");
+  if (loreEl) {
+    if (soon) {
+      loreEl.hidden = true;
+      loreEl.innerHTML = "";
+    } else {
+      loreEl.hidden = false;
+      loreEl.innerHTML = pveChapterLobbyLoreHtml(ch);
+    }
   }
   if (nodes) {
     const stageKey = ["entrance", "tunnel", "boss"];
@@ -22111,8 +22113,16 @@ const PVE_LOAD_CHAPTERS = {
     titleEn: "Iron Citadel",
     shortTitle: "Цитадель",
     bossName: "Барон Гав",
+    bossNameEn: "Baron Bark",
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
+    factionEn: "Common dogs",
+    lobbyMonsters:
+      "Псы-задиры и щитоносцы Железной Стаи держат ворота; лучники целят с галерей.",
+    lobbyMonstersEn:
+      "Citadel mongrels and shield-dogs hold the gates; archers fire from the galleries.",
+    lobbyPrize: "мешок золота · осколки брони · ключ банки",
+    lobbyPrizeEn: "gold pouch · armor scrap · jar key",
     levelPill: "Уровень Кампании: 1",
     threatStars: "★★★☆☆",
     description:
@@ -22151,8 +22161,16 @@ const PVE_LOAD_CHAPTERS = {
     titleEn: "Ice Caves",
     shortTitle: "Пещеры",
     bossName: "Лютый Клык",
+    bossNameEn: "Savage Fang",
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
+    factionEn: "Northern wolves",
+    lobbyMonsters:
+      "Волки-бойцы и шаманы инея воют в туннелях; тройка лучников режет издалека.",
+    lobbyMonstersEn:
+      "Ice fighters and frost shamans howl in the tunnels; a trio of archers cuts from afar.",
+    lobbyPrize: "рыбки · волчий мех · ключ банки",
+    lobbyPrizeEn: "fish · wolf pelt · jar key",
     levelPill: "Уровень Кампании: 2",
     threatStars: "★★★★☆",
     description:
@@ -22190,8 +22208,16 @@ const PVE_LOAD_CHAPTERS = {
     titleEn: "Scarlet Kennel",
     shortTitle: "Псарня",
     bossName: "Алый Вожак",
+    bossNameEn: "Scarlet Alpha",
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
+    factionEn: "Red dogs",
+    lobbyMonsters:
+      "Углежуи и искромёты рвут строй; алые щитоносцы закрывают вожака стеной лат.",
+    lobbyMonstersEn:
+      "Cinder-hounds and spark-throwers shred the line; scarlet shields wall off their alpha.",
+    lobbyPrize: "золото · угольная руна · ключ банки",
+    lobbyPrizeEn: "gold · cinder rune · jar key",
     levelPill: "Уровень Кампании: 3",
     threatStars: "★★★★☆",
     description:
@@ -22229,8 +22255,16 @@ const PVE_LOAD_CHAPTERS = {
     titleEn: "Plague Crypts",
     shortTitle: "Склепы",
     bossName: "Некропёс Мор",
+    bossNameEn: "Necrohound Plague",
     bossRole: "Владыка Гнили",
     faction: "Зомби",
+    factionEn: "Zombies",
+    lobbyMonsters:
+      "Трупные мясники и ядовитые когти разносят гниль; удар по зомби отвечает ядом.",
+    lobbyMonstersEn:
+      "Corpse butchers and venom claws spread rot; striking a zombie answers with poison.",
+    lobbyPrize: "золото · склянка гнили · ключ банки",
+    lobbyPrizeEn: "gold · plague vial · jar key",
     levelPill: "Уровень Кампании: 4",
     threatStars: "★★★★★",
     description:
@@ -22268,8 +22302,16 @@ const PVE_LOAD_CHAPTERS = {
     titleEn: "Ghostly Hall",
     shortTitle: "Чертог",
     bossName: "Фантом Гул",
+    bossNameEn: "Phantom Wail",
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
+    factionEn: "Ghosts",
+    lobbyMonsters:
+      "Могильные стражи и клинки душ мерцают в галереях; призраки уклоняются от ударов.",
+    lobbyMonstersEn:
+      "Grave wardens and soul-blades flicker in the galleries; ghosts slip past your strikes.",
+    lobbyPrize: "золото · эфирная пыль · ключ банки",
+    lobbyPrizeEn: "gold · ether dust · jar key",
     levelPill: "Уровень Кампании: 5 (ФИНАЛ)",
     threatStars: "★★★★★",
     description:
@@ -22315,6 +22357,18 @@ function pveChapterTitle(chapter) {
   const data = PVE_LOAD_CHAPTERS[n];
   if (!data) return loc(`Глава ${n}`, `Chapter ${n}`);
   return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
+}
+
+/** Lobby blurb above wave tiles (ch 1–5): monsters · boss · prize. */
+function pveChapterLobbyLoreHtml(chapter) {
+  const data = pveChapterData(chapter);
+  const faction = loc(data.faction, data.factionEn || data.faction);
+  const monsters = loc(data.lobbyMonsters || data.description, data.lobbyMonstersEn || data.description);
+  const boss = loc(data.bossName, data.bossNameEn || data.bossName);
+  const prize = loc(data.lobbyPrize || "золото · опыт · ключ банки", data.lobbyPrizeEn || "gold · XP · jar key");
+  return `<p class="mf-ox-pve-lore__lead"><b>${faction}</b> — ${monsters}</p>
+    <p class="mf-ox-pve-lore__row"><span>${loc("Босс", "Boss")}</span><strong>${boss}</strong></p>
+    <p class="mf-ox-pve-lore__row"><span>${loc("Приз", "Prize")}</span><strong>${prize}</strong></p>`;
 }
 
 function pveNormalizeStage(stage) {
