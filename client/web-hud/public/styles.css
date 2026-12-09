@@ -19906,16 +19906,16 @@ html.mf-in-live-fight #viewPvpFight .pv-vs {
   font-size: 0.85rem !important;
   box-shadow: 0 0 16px rgba(253, 186, 69, 0.35) !important;
 }
-/* Ch5 ghosts — readable silhouette on dark arena art */
+/* Ch5 ghosts — readable on dark arena; keep detail (no crush filters). */
 html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout[src*="ghost-"],
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout[src*="ghost-"] {
   opacity: 1 !important;
-  filter: contrast(1.42) saturate(1.28) brightness(1.18) !important;
+  filter: contrast(1.12) saturate(1.08) brightness(1.06) !important;
 }
-/* Support cloak was near-black and vanished on dark arenas — extra punch. */
+/* Support robe is opaque navy in asset now — same mild filter as siblings (D-096 art). */
 html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout[src*="ghost-support"],
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout[src*="ghost-support"] {
-  filter: contrast(1.5) saturate(1.35) brightness(1.28) !important;
+  filter: contrast(1.12) saturate(1.08) brightness(1.06) !important;
 }
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(img[src*="ghost-"]) .mf-unit-frame,
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(img[src*="ghost-"]) .relative.w-full {
