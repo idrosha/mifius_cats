@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-  <link rel="stylesheet" href="/styles.css?v=chrome128" />
+  <link rel="stylesheet" href="/styles.css?v=chrome129" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
   <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
@@ -5802,6 +5802,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="pv-shade" aria-hidden="true"></div>
 <div class="pv-ui">
 <header class="pv-top">
+<p class="pf-top-meta" id="pvEnergy">Энергия 0</p>
 <div class="pf-top-left">
 <div class="pf-round-line">
 <span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
@@ -5812,7 +5813,6 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </span>
 </div>
 </div>
-<p class="pf-top-meta" id="pvEnergy">Энергия 0</p>
 <button type="button" class="pf-exit" id="pvSurrender">
 <span class="material-symbols-outlined" aria-hidden="true">logout</span>
 <span>Выход</span>
@@ -6689,6 +6689,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 
 <div class="pf-top absolute top-0 left-0 right-0 z-30 px-space-lg py-1.5 pointer-events-none">
 <div class="pf-top-inner max-w-[1720px] mx-auto pointer-events-auto">
+<p class="pf-top-meta" id="pfEnergy">ДОДЗЁ СПАРРИНГ · Энергия хода</p>
 <div class="pf-top-left">
 <div class="pf-round-line">
 <span class="material-symbols-outlined pf-round-line__ico" aria-hidden="true">swords</span>
@@ -6699,7 +6700,6 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </span>
 </div>
 </div>
-<p class="pf-top-meta" id="pfEnergy">ДОДЗЁ СПАРРИНГ · Энергия хода</p>
 <button id="pfBack" class="pf-exit" title="Выход из боя (ESC)" type="button">
 <span class="material-symbols-outlined" aria-hidden="true">logout</span>
 <span>Выход</span>
