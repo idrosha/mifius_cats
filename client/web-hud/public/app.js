@@ -14375,7 +14375,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "8"; // no «Узлы главы» · lore without border
+const ORIGIN_PVE_V = "9"; // chapter title on node footers · no energy tip
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -14401,7 +14401,6 @@ function ensureMythfelPveShell() {
         </button>
       </div>
       <section class="mf-ox-panel mf-ox-panel--grow" id="mfOxPvePanel">
-        <div class="mf-ox-panel__head mf-ox-panel__head--pve"><span id="mfOxPveChapterLabel">1</span></div>
         <div class="mf-ox-pve-lore" id="mfOxPveLore" hidden></div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>
@@ -14538,30 +14537,22 @@ function syncMythfelPveShell() {
       })
       .join("");
   }
-  const label = $("mfOxPveChapterLabel");
-  if (label) {
-    const chWord = loc("Глава", "Chapter");
-    label.textContent =
-      ch >= 6
-        ? `${chWord} ${ch} · ${loc("Скоро", "Soon")}`
-        : `${chWord} ${ch} · ${pveChapterTitle(ch)}`;
-  }
   const nodes = $("mfOxPveNodes");
   const soon = ch >= 6;
+  const chWord = loc("Глава", "Chapter");
+  const chapterFoot = soon
+    ? `${chWord} ${ch} · ${loc("Скоро", "Soon")}`
+    : `${chWord} ${ch} · ${pveChapterTitle(ch)}`;
   const stages = soon
     ? [
-        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
-        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
-        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: loc("заглушка", "placeholder"), soon: true },
+        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
+        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
+        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
       ]
     : [
-        { id: `mythmir_${ch}_f1`, name: loc("Солдаты I", "Soldiers I"), tip: loc("1 энергия", "1 energy") },
-        { id: `mythmir_${ch}_f2`, name: loc("Солдаты II", "Soldiers II"), tip: loc("1 энергия", "1 energy") },
-        {
-          id: `mythmir_${ch}_f3`,
-          name: loc("Питбосс", "Pitboss"),
-          tip: loc("1 энергия · босс", "1 energy · boss"),
-        },
+        { id: `mythmir_${ch}_f1`, name: loc("Солдаты I", "Soldiers I"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f2`, name: loc("Солдаты II", "Soldiers II"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f3`, name: loc("Питбосс", "Pitboss"), tip: chapterFoot },
       ];
   // D-090: always lock chapter entry to wave 1; nodes are preview only.
   if (!soon) {
