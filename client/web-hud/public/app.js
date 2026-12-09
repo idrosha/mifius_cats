@@ -10743,11 +10743,11 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/zombie-pitboss-cutout-faceleft.webp?v=cel2"],
   },
   ghosts: {
-    // Ch5 spectral cyan — cel2 cutouts face LEFT.
-    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel2"],
-    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel2"],
-    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel2"],
-    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel2"],
+    // Ch5 spectral — solid silhouette cutouts (cel3) face LEFT.
+    tank: ["/stitch-assets/monsters/battle/ghost-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/ghost-fighter-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel3"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
