@@ -2370,10 +2370,18 @@ async function syncMvpStateFromServer() {
     state.mvpState = data;
     if (data.profile) {
       // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+      // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
       const keepPresets = state.profile?.presets;
+      const keepCats = state.profile?.cats;
       const keepAutopicked = state._colAutopicked;
       state.profile = { ...(state.profile || {}), ...data.profile };
       if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+      if (
+        Array.isArray(keepCats) &&
+        keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
+      ) {
+        state.profile.cats = keepCats;
+      }
       if (keepAutopicked) state._colAutopicked = keepAutopicked;
       state.passOwned = !!data.pass?.owned;
       state.passActiveStub = !!data.pass?.active;
@@ -13483,7 +13491,7 @@ function syncOriginShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "10"; // D-091 interactive Origin breed
+const ORIGIN_BREED_V = "11"; // D-091 interactive Origin breed + tid resolve
 const BREED_TOKEN_COST = 1;
 
 /** Soft-launch QA: roster + tokens; bump owned commons to rank 8 (same-element threshold). */
@@ -13523,32 +13531,47 @@ function oxBreedStripHtml() {
         </button>`;
       }
       const on = picked.has(owned.catId);
-      return `<button type="button" class="mf-ax-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" title="${name}">
+      return `<button type="button" class="mf-ax-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
         ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
       </button>`;
     })
     .join("");
 }
 
-function oxBreedPickCat(catId) {
-  if (!catId) return;
-  if (!breedCatById(catId)) {
+function oxBreedResolveOwned(catId, templateId) {
+  let cat = breedCatById(catId);
+  if (cat) return cat;
+  ensureOriginElvenRosterOwned();
+  const tid = templateId || "";
+  if (tid) {
+    cat = homeRosterCats().find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
+    if (cat) return cat;
+  }
+  return breedCatById(catId);
+}
+
+function oxBreedPickCat(catId, templateId) {
+  if (!catId && !templateId) return;
+  const cat = oxBreedResolveOwned(catId, templateId);
+  if (!cat) {
     toast(loc("Котик не найден", "Cat not found"));
+    syncOriginBreedingShell();
     return;
   }
-  if (state.breedFatherId === catId || state.breedMotherId === catId) {
+  const id = cat.catId;
+  if (state.breedFatherId === id || state.breedMotherId === id) {
     toast(loc("Этот котик уже выбран", "This cat is already selected"));
     return;
   }
-  if (!state.breedFatherId) state.breedFatherId = catId;
-  else if (!state.breedMotherId) state.breedMotherId = catId;
+  if (!state.breedFatherId) state.breedFatherId = id;
+  else if (!state.breedMotherId) state.breedMotherId = id;
   else {
     // Both filled — replace father, keep mother if different.
-    if (state.breedMotherId === catId) {
+    if (state.breedMotherId === id) {
       toast(loc("Этот котик уже выбран", "This cat is already selected"));
       return;
     }
-    state.breedFatherId = catId;
+    state.breedFatherId = id;
   }
   state.breedResult = null;
   syncOriginBreedingShell();
@@ -13780,7 +13803,10 @@ function ensureOriginBreedingShell() {
       const stripCat = ev.target.closest("[data-ox-breed-cat]");
       if (stripCat) {
         ev.preventDefault();
-        oxBreedPickCat(stripCat.getAttribute("data-ox-breed-cat"));
+        oxBreedPickCat(
+          stripCat.getAttribute("data-ox-breed-cat"),
+          stripCat.getAttribute("data-ox-breed-tid"),
+        );
         return;
       }
       const locked = ev.target.closest("[data-ox-breed-locked]");
@@ -27450,8 +27476,10 @@ async function main() {
     setTimeout(warmSecondary, 50);
     if (isMvpBeta()) {
       syncMvpStateFromServer().then(() => {
+        ensureOriginElvenRosterOwned();
         if (state.tab === "pass") renderMvpPassPanel();
         if (state.tab === "settings") renderSettings();
+        if (state.tab === "breeding") syncOriginBreedingShell();
       });
     }
   } catch (err) {
