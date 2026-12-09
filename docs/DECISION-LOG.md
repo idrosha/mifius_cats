@@ -12,7 +12,7 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
-## D-093 · 2026-12-09 · Fight board IP distance (ink arena · pedestals · tray)
+## D-093 · 2026-12-09 · Fight board IP distance (ink arena · tray · no pedestals)
 - **Status:** Accepted
 - **Area:** hud | battle
 - **SSOT:** docs/FULL-SPEC.md §0 · D-074 / D-075 / D-092
@@ -24,11 +24,11 @@ IP follow-up after D-092 chrome: live fight still read as pastoral free-standing
 
 ### Decision
 1. **Arena:** dusk ink/ember wash + desaturated stage art (no green pastoral ground tint).
-2. **Units:** copper-ring pedestals under cutouts (ink well), denser even 3-slot lanes.
+2. **Units:** denser even 3-slot lanes; **no** copper pedestals / foot rings (Andrew rejected wells — noise under cutouts).
 3. **Hand tray:** Mythfel ink panel + copper top rail; AP/end CTAs teal-ember (not competitor blue glass).
 
 ### Consequences
-Screenshot-test vs competitor fight board should fail first glance. Home composition + breeding C remain separate. Combat rules / server SoT / D-047 facing unchanged.
+Screenshot-test vs competitor fight board should fail first glance via arena + tray, not floor chrome. Home composition + breeding C remain separate. Combat rules / server SoT / D-047 facing unchanged.
 
 ## D-092 · 2026-12-09 · Mythfel shell reskin + drop Axie/Origin naming
 

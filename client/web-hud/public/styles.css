@@ -20176,48 +20176,18 @@ html.mf-in-live-fight .pv-shade {
     radial-gradient(ellipse 70% 38% at 50% 88%, rgba(184, 107, 50, 0.22), transparent 70%) !important;
 }
 
-/* Copper pedestals under feet — match any nesting of .mf-unit-frame */
-html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
-html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame {
-  position: relative !important;
-  isolation: isolate;
-}
+/* No foot rings / pedestals / soft-ground ellipses (Andrew: drop D-093 wells). */
 html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame::after,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full::after,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::after,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full::after,
 html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  left: 12% !important;
-  right: 12% !important;
-  top: auto !important;
-  bottom: 0.05rem !important;
-  height: 0.95rem !important;
-  width: auto !important;
-  border-radius: 50% !important;
-  border: 2px solid rgba(184, 107, 50, 0.9) !important;
-  box-shadow:
-    0 0 0 1px rgba(16, 32, 40, 0.55),
-    inset 0 0 8px rgba(42, 157, 143, 0.3) !important;
-  background:
-    radial-gradient(ellipse at center, rgba(42, 157, 143, 0.35) 0%, rgba(16, 32, 40, 0.65) 55%, transparent 78%) !important;
-  pointer-events: none !important;
-  z-index: 3 !important;
-  transform: none !important;
-  filter: none !important;
-  opacity: 1 !important;
-  inset: auto 10% -0.15rem 10% !important;
-  bottom: -0.15rem !important;
-}
-/* Kill enemy silhouette plate that floated mid-body (was mistaken for a ring).
-   Do NOT blank .relative.w-full::after — .mf-unit-frame often is also relative w-full,
-   and that kill beat the pedestal (higher class count). */
-html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame::before,
-html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::before {
   content: none !important;
   display: none !important;
 }
-html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full:not(.mf-unit-frame)::before,
-html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full:not(.mf-unit-frame)::after {
+/* Kill enemy mid-body silhouette plate */
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame::before,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::before {
   content: none !important;
   display: none !important;
 }
