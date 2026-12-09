@@ -13491,10 +13491,12 @@ function syncOriginShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "11"; // D-091 interactive Origin breed + tid resolve
+const ORIGIN_BREED_V = "12"; // D-091 · rank 9 demo (same + cross element)
 const BREED_TOKEN_COST = 1;
+/** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
+const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch QA: roster + tokens; bump owned commons to rank 8 (same-element threshold). */
+/** Soft-launch QA: roster + tokens; bump owned commons to rank 9 (unlocks cross-element). */
 function breedEnsureSlDemoRanks() {
   ensureOriginElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
@@ -13502,12 +13504,38 @@ function breedEnsureSlDemoRanks() {
   let bumped = false;
   for (const c of homeRosterCats()) {
     const p = getCatProg(c);
-    if ((p.rank || 1) < 8) {
-      p.rank = 8;
+    if ((p.rank || 1) < 9) {
+      p.rank = 9;
       bumped = true;
     }
   }
   if (bumped) persistCatProgression();
+}
+
+function oxBreedCatRole(cat) {
+  return cat?.role || starterMeta(cat?.templateId)?.role || "fighter";
+}
+
+/** Local demo child kit from wiki §7 / BREEDING-GENETICS (not Phase 6 SoT). */
+function oxBreedResolveChild(father, mother) {
+  const fRole = oxBreedCatRole(father);
+  const mRole = oxBreedCatRole(mother);
+  const fEl = catElementOf(father);
+  const mEl = catElementOf(mother);
+  let role = fRole;
+  if (fRole !== mRole) {
+    const fi = BREED_ROLE_DOM.indexOf(fRole);
+    const mi = BREED_ROLE_DOM.indexOf(mRole);
+    role = fi >= 0 && (mi < 0 || fi < mi) ? fRole : mRole;
+  }
+  const element = Math.random() < 0.5 ? fEl : mEl;
+  const want = `shop_${role}_${element}`;
+  const templateId = HERO_CHEST_POOL.includes(want)
+    ? want
+    : Math.random() < 0.5
+      ? father.templateId
+      : mother.templateId;
+  return { role, element, templateId };
 }
 
 function oxBreedStripHtml() {
@@ -13640,17 +13668,14 @@ function oxBreedRunRitual() {
     return;
   }
   const mythic = Math.random() * 100 < ev.mythicChance;
-  const pickFather = Math.random() < 0.5;
-  const childTemplate = (pickFather ? father.templateId : mother.templateId) || father.templateId;
-  const childRole = pickFather ? father.role || starterMeta(father.templateId)?.role : mother.role || starterMeta(mother.templateId)?.role;
-  const childEl = pickFather ? catElementOf(father) : catElementOf(mother);
+  const child = oxBreedResolveChild(father, mother);
   const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
   const newCat = {
     catId,
-    templateId: childTemplate,
-    name: `${mythic ? loc("Мифик", "Mythic") + " " : ""}${loc("Котёнок", "Kit")} · ${catElementLabel(childEl)}`,
-    role: childRole,
-    element: childEl,
+    templateId: child.templateId,
+    name: `${mythic ? loc("Мифик", "Mythic") + " " : ""}${loc("Котёнок", "Kit")} · ${catElementLabel(child.element)}`,
+    role: child.role,
+    element: child.element,
     level: 1,
     rank: 1,
     generation: Math.max(getCatProg(father).generation || 1, getCatProg(mother).generation || 1) + 1,
@@ -13672,8 +13697,10 @@ function oxBreedRunRitual() {
     ok: true,
     mythic,
     catId,
-    templateId: childTemplate,
+    templateId: child.templateId,
     name: newCat.name,
+    role: child.role,
+    element: child.element,
     fatherId: father.catId,
     motherId: mother.catId,
     successChance: ev.successChance,
@@ -13704,7 +13731,7 @@ function oxBreedOpenYarn() {
         ${art ? `<img alt="" src="${art}"/>` : ""}
         <div>
           <strong>${res.name || catSheetName(child)}</strong>
-          <em>${res.mythic ? loc("Мифический герой", "Mythic hero") : loc("Обычный котёнок", "Common kit")} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
+          <em>${res.mythic ? loc("Мифический герой", "Mythic hero") : loc("Обычный котёнок", "Common kit")} · ${catRoleLabel(res.role || child?.role)} · ${catElementLabel(res.element || child?.element)} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
         </div>
       </div>
       <p class="mf-ox-breed-reveal__deck-label">${loc("N=6 сильнейшие карты родителей", "N=6 strongest parent cards")}</p>
@@ -13758,7 +13785,7 @@ function ensureOriginBreedingShell() {
       <header class="mf-ox-breed__head">
         <div class="mf-ox-breed__titles">
           <strong>${loc("Скрещевание", "Breeding")}</strong>
-          <span>${loc("2 родителя · ранг 8+ · 1 жетон", "2 parents · rank 8+ · 1 token")}</span>
+          <span>${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
         </div>
       </header>
       <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-ax-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>

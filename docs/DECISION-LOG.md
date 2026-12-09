@@ -27,7 +27,7 @@ Andrew: сделать рабочей страницу «Скрещевание�
 1. Remount Origin breed shell v10 with home-style 18-thumb strip; pick fills father then mother; duplicate toast; pad click clears.
 2. Mid column: lore banner raised, `breed_token` qty, chance from `evaluateBreedingPair` (wiki §7 %).
 3. Start spends `breed_token` and runs **local** success/mythic rolls (not Phase 6 SoT). Fail → result fail block; success → yarn; yarn open → overlay fireworks + hero + N=6 strongest parent cards (`card_power` ≈ atk+shield); mythic badge only if mythic.
-4. Soft-launch QA still bumps owned commons to rank 8 + seeds tokens (`breedEnsureSlDemoRanks`). Child kit = one parent template + rarity/mythic flags; server resolve remains Phase 6.
+4. Soft-launch QA bumps owned commons to **rank 9** + seeds tokens (`breedEnsureSlDemoRanks`) so same-element (8+) and cross-element (9+) both work. Child kit (local): dominant role (wiki §1.2 order) + random parent element → `shop_{role}_{element}` when present; mythic → N=6 + rarity; server resolve remains Phase 6.
 
 ### Consequences
 D-086 Soon toast UI superseded. Client rolls are presentation-only — must not be treated as economy/nursery SoT. LiveOps `nursery_mythic_chance` / Breed RPC still Phase 6.
