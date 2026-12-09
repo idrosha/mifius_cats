@@ -18129,7 +18129,7 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.32rem;
   margin: 0.05rem 0.2rem 0.35rem;
   padding: 0.15rem 0.1rem 0.2rem;
   border: 0;
@@ -18141,14 +18141,18 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-pve-lore[hidden] {
   display: none !important;
 }
-.mf-ox-pve-lore__block {
-  display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  gap: 0.35rem 0.55rem;
-  align-items: start;
+/* Exactly two rows: Задача · Призы — each row is one horizontal strip. */
+.mf-ox-pve-lore__row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  min-width: 0;
 }
 .mf-ox-pve-lore__k {
-  margin-top: 0.28rem;
+  flex: 0 0 3.4rem;
+  margin: 0;
   font-size: 0.58rem;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -18156,25 +18160,29 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   color: #8a5a28;
   line-height: 1.1;
 }
-.mf-ox-pve-lore__body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-}
 .mf-ox-pve-lore__verb {
+  flex: 0 0 auto;
   font-style: normal;
   font-size: 0.72rem;
   font-weight: 800;
   color: #5a3a14;
+  white-space: nowrap;
 }
 .mf-ox-pve-lore__chips {
   list-style: none;
   margin: 0;
   padding: 0;
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 0.28rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mf-ox-pve-lore__chips::-webkit-scrollbar {
+  display: none;
 }
 .mf-ox-pve-lore__chip {
   display: inline-flex;
