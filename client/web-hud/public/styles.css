@@ -13559,18 +13559,24 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: space-between;
-  gap: 0.5rem;
+  /* Pack token · banner · start — no tall empty gaps between them */
+  justify-content: center;
+  gap: 0.35rem;
   min-width: 0;
   min-height: 0;
   align-self: stretch;
   height: 100%;
   max-height: 100%;
   overflow: hidden;
-  /* Token sits higher; even air above / between / below banner */
-  padding: 0.05rem 0 0;
+  padding: 0;
   width: 100%;
   box-sizing: border-box;
+}
+.mf-ox-breed__mid > .mf-ox-breed__mid-slot,
+.mf-ox-breed__mid > .mf-ox-breed__banner,
+.mf-ox-breed__mid > .mf-ox-breed__action {
+  flex: 0 0 auto;
+  margin: 0;
 }
 .mf-ox-breed__banner {
   display: flex;
