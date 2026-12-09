@@ -36,7 +36,7 @@ func TestDungeonsAndRaids_12HeroParty_3Tank_6DPS_3Support(t *testing.T) {
 	tanks, dps, supports := 0, 0, 0
 	for _, sq := range legion12Squads {
 		for _, tid := range sq {
-			c, ok := cat.Cats[tid]
+			c, ok := cat.Starters[tid]
 			if !ok {
 				t.Fatalf("missing cat template %s", tid)
 			}

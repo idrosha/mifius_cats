@@ -13988,7 +13988,7 @@ function syncOriginHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "5";
+const ORIGIN_PVE_V = "6";
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureOriginPveShell() {
@@ -14015,6 +14015,9 @@ function ensureOriginPveShell() {
       </div>
       <section class="mf-ox-panel mf-ox-panel--grow">
         <div class="mf-ox-panel__head"><span>${loc("Узлы главы", "Chapter nodes")}</span><span id="mfOxPveChapterLabel">1</span></div>
+        <div class="mf-ox-pve-waves" id="mfOxPveWaveStrip" aria-label="${loc("Волны 1·2·3", "Waves 1·2·3")}">
+          <span data-ox-pve-wave="1">1</span><i>·</i><span data-ox-pve-wave="2">2</span><i>·</i><span data-ox-pve-wave="3">3</span>
+        </div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>
       <div class="mf-ox-cta-row mf-ox-cta-row--pve">
@@ -14050,12 +14053,10 @@ function ensureOriginPveShell() {
       }
       const node = ev.target.closest("[data-ox-pve-node]");
       if (node) {
+        // D-090: nodes are preview only — chapter always starts at wave 1.
         if (node.classList.contains("is-soon")) {
           toast("Скоро · главы 6–10");
-          return;
         }
-        state.selectedStageId = node.getAttribute("data-ox-pve-node") || state.selectedStageId;
-        syncOriginPveShell();
         return;
       }
       if (ev.target.closest("#mfOxPveSquad")) {
@@ -14085,7 +14086,10 @@ function ensureOriginPveShell() {
           return;
         }
         state.battleMode = "pve";
-        if (state.selectedStageId) syncPveFromStageId(state.selectedStageId);
+        // Always enter chapter at wave 1 (soldiers I) — no node pick.
+        state.pveStage = "entrance";
+        state.selectedStageId = pveStageId(chNow, "entrance");
+        syncPveFromStageId(state.selectedStageId);
         openPveLoad();
       }
     });
@@ -14174,25 +14178,33 @@ function syncOriginPveShell() {
           tip: loc("1 энергия · босс", "1 energy · boss"),
         },
       ];
+  // D-090: always lock chapter entry to wave 1; nodes are preview only.
   if (!soon) {
-    if (!state.selectedStageId || !String(state.selectedStageId).startsWith(`mythmir_${ch}_`)) {
-      state.selectedStageId = stages[0].id;
-    }
+    state.selectedStageId = stages[0].id;
+    state.pveStage = "entrance";
+  }
+  const waveStrip = $("mfOxPveWaveStrip");
+  if (waveStrip) {
+    waveStrip.querySelectorAll("[data-ox-pve-wave]").forEach((el) => {
+      const n = Number(el.getAttribute("data-ox-pve-wave")) || 0;
+      el.classList.toggle("is-on", !soon && n === 1);
+      el.classList.toggle("is-boss", n === 3);
+    });
   }
   if (nodes) {
     const stageKey = ["entrance", "tunnel", "boss"];
     const data = soon ? null : pveChapterData(ch);
     nodes.innerHTML = stages
       .map((s, i) => {
-        const on = !soon && state.selectedStageId === s.id;
         const sk = stageKey[i] || "entrance";
         const bg = soon
           ? PVE_SOON_NODE_BG
           : data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
-        return `<button type="button" class="mf-ox-node${on ? " is-on" : ""}${i === 2 && !soon ? " is-boss" : ""}${soon ? " is-soon" : ""}" data-ox-pve-node="${s.id}" style="--mf-ox-node-bg:url('${bg}')">
+        // Preview tiles — not selectable (start always from node 1).
+        return `<div class="mf-ox-node${i === 0 && !soon ? " is-on" : ""}${i === 2 && !soon ? " is-boss" : ""}${soon ? " is-soon" : ""}" data-ox-pve-node="${s.id}" aria-disabled="true" style="--mf-ox-node-bg:url('${bg}')">
           <span class="mf-ox-node__badge">${i + 1}</span>
           <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
-        </button>`;
+        </div>`;
       })
       .join("");
   }
@@ -21753,8 +21765,8 @@ const PVE_LOAD_CHAPTERS = {
       entrance: {
         art: "/stitch-assets/pve-fight/ch2-entrance.webp?v=cel25",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
-        enemies: ["Волк-лучник", "Шаман инея", "Волк-лучник"],
-        tip: "Этап 1/3 · Лучник · хил · лучник",
+        enemies: ["Волк-боец", "Шаман инея", "Волк-лучник"],
+        tip: "Этап 1/3 · Боец · хил · лучник (D-051)",
       },
       tunnel: {
         art: "/stitch-assets/pve-fight/ch2-tunnel.webp?v=cel25",
@@ -22004,12 +22016,20 @@ function applyPveLoadChapter(chapter) {
   if (!state.pveStage) state.pveStage = "entrance";
   state.selectedStageId = pveStageId(n, state.pveStage);
   const data = pveChapterData(n);
+  const stageKeyForBg = PVE_STAGES.includes(state.pveStage) ? state.pveStage : "entrance";
+  const stageArt =
+    pveChapterData(n).stages?.[stageKeyForBg]?.art || pveStageArt(n, stageKeyForBg);
   document.querySelectorAll("#viewPveLoad .pve-load-bg").forEach((img) => {
     const ch = Number(img.getAttribute("data-chapter") || 0);
     const on = ch === n;
     img.classList.toggle("is-active", on);
     // Only the active chapter sheet is eager; others stay lazy (perf).
     if (on) {
+      // D-090: show current wave plate (entrance/tunnel/boss), not always boss art.
+      if (stageArt) {
+        img.src = stageArt;
+        img.setAttribute("data-mf-src", stageArt);
+      }
       img.loading = "eager";
       img.fetchPriority = "high";
       preloadPveFightAssets(n);
@@ -22026,24 +22046,45 @@ function applyPveLoadChapter(chapter) {
     const el = $(id);
     if (el) el.textContent = value;
   };
+  const stageKey = PVE_STAGES.includes(state.pveStage) ? state.pveStage : "entrance";
+  state.pveStage = stageKey;
+  const stageMeta = PVE_STAGE_META[stageKey] || PVE_STAGE_META.entrance;
+  const stageData = data.stages?.[stageKey] || data.stages?.entrance || {};
+  const waveIdx = Math.max(0, PVE_STAGES.indexOf(stageKey));
+  const stageTitle =
+    stageKey === "boss"
+      ? data.bossName
+      : (stageData.enemies || []).slice(0, 3).join(" · ") || stageData.enemyTitle || stageMeta.label;
+  const stageRole =
+    stageKey === "boss"
+      ? data.bossRole
+      : stageData.enemyTitle || `${stageMeta.label} · ${data.title}`;
+  const stageDesc =
+    stageKey === "boss"
+      ? data.description
+      : stageData.tip || data.description;
   setText("pveLoadLevelPill", data.levelPill);
   setText("pveLoadFactionPill", `Фракция: ${data.faction}`);
   setText("pveLoadThreat", data.threatStars);
   setText("pveLoadArenaTitle", data.title);
-  setText("pveLoadBossRole", data.bossRole);
-  setText("pveLoadBossName", data.bossName);
-  setText("pveLoadBossDesc", data.description);
-  setText("pveLoadBossTab", `Пит-Босс ${data.bossName}`);
-  // Wave strip = 3 fights per chapter (entrance / tunnel / boss)
+  setText("pveLoadBossRole", stageRole);
+  setText("pveLoadBossName", stageTitle);
+  setText("pveLoadBossDesc", stageDesc);
+  // Wave strip = current fight highlight (D-090: chapter starts at wave 1).
   const waves = document.querySelectorAll("#viewPveLoad .pve-load-waves > span:not(.pve-load-wave-arrow)");
   if (waves.length >= 3) {
     waves[0].textContent = "Волна 1";
     waves[1].textContent = "Волна 2";
     waves[2].textContent = `Волна 3 · ${data.bossName}`;
     waves[2].id = "pveLoadBossTab";
+    waves.forEach((el, i) => {
+      el.classList.toggle("is-done", i < waveIdx);
+      el.classList.toggle("is-on", i === waveIdx);
+      el.classList.toggle("is-boss", i === 2 && waveIdx === 2);
+    });
   }
   const tip = $("pveLoadTip");
-  if (tip) tip.innerHTML = `<strong>Совет Сэнсэя:</strong> ${data.tip}`;
+  if (tip) tip.innerHTML = `<strong>Совет Сэнсэя:</strong> ${stageData.tip || data.tip}`;
   const grid = $("pveLoadAffixes");
   if (grid) {
     grid.innerHTML = (data.affixes || [])

@@ -10113,6 +10113,11 @@ body.mythfel-shell > #viewPveLoad.stitch-view:not(.hidden) {
   border-color: rgba(217, 155, 38, 0.45);
   background: rgba(68, 42, 10, 0.55);
 }
+#viewPveLoad .pve-load-waves > span.is-on {
+  color: #fff8ea;
+  border-color: rgba(47, 111, 214, 0.75);
+  background: rgba(47, 111, 214, 0.55);
+}
 #viewPveLoad .pve-load-waves > span.is-boss {
   color: #ffb4ab;
   border-color: rgba(239, 68, 68, 0.45);
@@ -10171,20 +10176,26 @@ body.mythfel-shell > #viewPveLoad.stitch-view:not(.hidden) {
   width: min(1100px, 100%);
   padding: 0.85rem 1rem;
   border-radius: 0.85rem;
-  background: rgba(22, 19, 16, 0.82);
-  border: 1px solid rgba(77, 58, 39, 0.55);
-  backdrop-filter: blur(10px);
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 #viewPveLoad .pve-load-card-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: end;
 }
 #viewPveLoad .pve-load-lore {
-  border-right: 1px solid rgba(77, 58, 39, 0.45);
+  border-right: 0;
   padding-right: 0.85rem;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+#viewPveLoad .pve-load-card-grid > :last-child {
+  text-align: right;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 #viewPveLoad .pve-load-badges {
   display: flex;
@@ -10261,13 +10272,14 @@ body.mythfel-shell > #viewPveLoad.stitch-view:not(.hidden) {
   margin: 0.55rem 0 0;
   font-size: 0.75rem;
   line-height: 1.45;
-  color: rgba(213, 196, 175, 0.95);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 0.55rem;
-  padding: 0.45rem 0.65rem;
+  color: rgba(255, 240, 210, 0.95);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -10298,10 +10310,11 @@ body.mythfel-shell > #viewPveLoad.stitch-view:not(.hidden) {
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  padding: 0.45rem 0.5rem;
-  border-radius: 0.45rem;
-  background: rgba(42, 30, 20, 0.8);
-  border: 1px solid #5d4128;
+  padding: 0.2rem 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 #viewPveLoad .pve-load-affix > span {
   font-size: 0.95rem;
@@ -11846,11 +11859,25 @@ html.mf-origin-mobile #viewPveLoad .pve-load-vignette--radial,
 html.mf-origin-mobile #viewPveLoad .pve-load-vignette--linear {
   opacity: 0.35 !important;
 }
+/* D-090: splash text floats over art — no cream plate (desktop or Origin). */
 html.mf-origin-mobile #viewPveLoad .pve-load-card {
-  background: rgba(255, 248, 234, 0.94) !important;
-  border: 3px solid #c9954a !important;
-  color: #2b241c !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: #fff8f0 !important;
   backdrop-filter: none !important;
+}
+html.mf-origin-mobile #viewPveLoad .pve-load-desc,
+html.mf-origin-mobile #viewPveLoad .pve-load-affix {
+  background: transparent !important;
+  border: 0 !important;
+  color: #fff8f0 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+html.mf-origin-mobile #viewPveLoad .pve-load-boss-meta h2,
+html.mf-origin-mobile #viewPveLoad #pveLoadArenaTitle,
+html.mf-origin-mobile #viewPveLoad #pveLoadBossRole {
+  color: #fff8f0 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 html.mf-origin-mobile #viewPveLoad .pve-load-kicker,
 html.mf-origin-mobile #viewPveLoad .pve-load-sync-line,
@@ -11866,11 +11893,7 @@ html.mf-origin-mobile #viewPveLoad .pve-load-pill.is-faction {
   border-color: #d7a35a !important;
   color: #3a3018 !important;
 }
-html.mf-origin-mobile #viewPveLoad .pve-load-affix {
-  background: rgba(255, 250, 240, 0.88) !important;
-  border: 2px solid #d7a35a !important;
-  color: #2b241c !important;
-}
+/* affix plate cleared above with .pve-load-card (D-090) */
 html.mf-origin-mobile #viewPveLoad .pve-load-bar {
   background: #efe0c0 !important;
   border: 2px solid #d7a35a !important;
@@ -16706,17 +16729,17 @@ html.mf-in-live-fight #viewPvpFight #pvHand .mf-hand-slot {
   width: calc(var(--mf-hand-h) * 2 / 3) !important;
   height: var(--mf-hand-h) !important;
 }
-/* Compact cutouts so 3v3 fits above the tray */
+/* Compact cutouts so 3v3 fits above the tray — monsters match cat hero wells */
 html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
-  width: calc(5.6rem * var(--mf-role-w, 1)) !important;
+  width: calc(6.1rem * var(--mf-role-w, 1)) !important;
 }
 html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
 html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
-  height: calc(6.4rem * var(--mf-role-h, 1)) !important;
+  height: calc(7rem * var(--mf-role-h, 1)) !important;
 }
 html.mf-in-live-fight #viewPvpFight .pv-units li {
   width: calc(5.4rem * var(--mf-role-w, 1)) !important;
@@ -17684,49 +17707,95 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   filter: drop-shadow(0 1px 0 rgba(0,0,0,0.25));
 }
 
-/* PvE nodes: centered number + level label over BG plate */
+/* PvE nodes: art full-bleed; labels on edges (no opaque plate). D-090 */
+.mf-ox-pve-waves {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.4rem 0.35rem;
+  font-family: Rubik, sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #7a5a2e;
+  letter-spacing: 0.04em;
+}
+.mf-ox-pve-waves span {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #c9954a;
+  background: #fff8ea;
+  color: #5a3a12;
+}
+.mf-ox-pve-waves span.is-on {
+  background: #2f6fd6;
+  border-color: #2f6fd6;
+  color: #fff;
+}
+.mf-ox-pve-waves span.is-boss {
+  border-color: #c45a2a;
+}
+.mf-ox-pve-waves i {
+  font-style: normal;
+  opacity: 0.55;
+}
 .mf-ox-node {
   position: relative;
   overflow: hidden;
   display: flex !important;
   flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.35rem !important;
-  text-align: center !important;
-  background:
-    linear-gradient(180deg, rgba(18, 14, 10, 0.55) 0%, rgba(18, 14, 10, 0.45) 100%),
-    var(--mf-ox-node-bg, none) center/cover no-repeat !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+  text-align: left !important;
+  cursor: default !important;
+  pointer-events: none;
+  background: var(--mf-ox-node-bg, none) center/cover no-repeat !important;
   border-color: rgba(201, 149, 74, 0.75) !important;
   color: #fff8f0 !important;
-  padding: 0.55rem 0.4rem !important;
+  padding: 0.45rem 0.5rem !important;
 }
 .mf-ox-node.is-on {
   border-color: #fdba45 !important;
   box-shadow: 0 0 0 2px rgba(253, 186, 69, 0.35) !important;
 }
 .mf-ox-node__txt {
-  align-items: center !important;
-  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
   order: 2;
+  margin-top: auto;
+  gap: 0.1rem;
+  background: transparent !important;
+  padding: 0 !important;
+  max-width: 72%;
 }
 .mf-ox-node__txt strong {
   color: #fff8f0 !important;
   font-family: Cinzel, Rubik, serif !important;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.85);
-  font-size: 0.95rem !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.55);
+  font-size: 0.88rem !important;
+  background: transparent !important;
 }
 .mf-ox-node__txt em {
-  color: #d5c4af !important;
+  color: #ffe6b8 !important;
   font-family: Rubik, sans-serif !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+  background: transparent !important;
 }
 .mf-ox-node__art {
   display: none !important;
 }
 .mf-ox-node__badge {
   order: 1;
-  width: 2rem;
-  height: 2rem;
+  align-self: flex-end;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -17736,19 +17805,21 @@ html.mf-origin-mobile #mfOriginPractice .mf-ox-cta-row > .mf-ox-btn {
   font-weight: 900;
   font-family: Rubik, sans-serif;
   flex: 0 0 auto;
-  margin: 0 auto;
+  margin: 0;
   box-shadow: 0 2px 0 rgba(0,0,0,0.35);
 }
 .mf-ox-node.is-boss .mf-ox-node__txt strong {
   color: #fdba45 !important;
 }
 .mf-ox-node.is-soon {
-  background: var(--mf-ox-node-bg, none) center/cover no-repeat !important; /* keep «Скоро» plate readable */
+  background: var(--mf-ox-node-bg, none) center/cover no-repeat !important;
   border-style: dashed !important;
   opacity: 0.96;
+  pointer-events: auto;
+  cursor: pointer !important;
 }
 .mf-ox-node.is-soon .mf-ox-node__txt {
-  display: none !important; /* plate already says Скоро */
+  display: none !important;
 }
 .mf-ox-chapter.is-soon:not(.is-on) {
   opacity: 0.78;

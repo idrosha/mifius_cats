@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-090 · 2026-12-08 · PvE lobby: no node pick · wave strip · splash clear
+
+- **Status:** Accepted
+- **Area:** hud | content | battle
+- **SSOT:** docs/FULL-SPEC.md §4.1
+- **Owner:** Andrew · web-hud / content
+- **Related:** `D-051` (layouts/AI), `D-042` (clear-on-starters)
+
+### Context
+Лобби Mythmir позволяло подсвечивать узел 2/3, хотя забег главы всё равно шёл с f1. Заставки закрывали арт плашками; солдаты визуально мельче котиков. Нужна сверка раскладок ch1–5 с `D-051` и чуть жёстче полоса после shop ATK ~10 (`D-071`).
+
+### Decision
+1. **Узлы = превью** — клик не выбирает старт; CTA «В бой» всегда `mythmir_{ch}_f1` / `entrance`.
+2. Полоска волн **1·2·3** над узлами в Origin PvE + без opaque plate на нодах/заставке (текст по краям).
+3. Live cutouts монстров = те же role wells, что у котиков (`D-048`); compact bump.
+4. Ch2 f1 = боец·хил·лучник (починка раскладки). Мягкий bump HP/ATK солдат ch1–5 под clear-all стартерами; AutoPlay chess FAIL для mono/no-tank/no-heal **ещё открыт** (лог в `TestMythmir_ChessMode_PassFail`).
+
+### Consequences
+`ORIGIN_PVE_V=6`; `content/stages/mythmir_*` retune; FULL-SPEC §4.1 вход с f1. Закрытие chess-gate AutoPlay — отдельный баланс, не этот патч.
+
 ## D-089 · 2026-12-08 · Shop currencies: золото (soft) + рыбки (IAP premium)
 
 - **Status:** Accepted
