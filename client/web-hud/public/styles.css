@@ -20236,3 +20236,334 @@ html.mf-in-live-fight #viewPvpFight #pvHand {
   background: rgba(12, 24, 32, 0.35);
   border: 1px solid rgba(184, 107, 50, 0.28);
 }
+
+/* ============================================================================
+ * D-094 · transparent fight load/victory plates + fit cutouts (Andrew)
+ * ============================================================================ */
+
+/* —— 1) Practice / raid load: no cream HUD plates over arena art —— */
+html.mf-shell-mobile #viewPractice > .dojo-load,
+html.mf-shell-mobile .raid-load {
+  background: transparent !important;
+  color: #f2f7f8 !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-art,
+html.mf-shell-mobile .raid-load .dojo-load-art {
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-shade,
+html.mf-shell-mobile .raid-load .dojo-load-shade {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 28, 0.45) 0%, transparent 38%, rgba(8, 20, 26, 0.5) 100%) !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-head-l,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-head-r,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-bar-wrap,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-meta,
+html.mf-shell-mobile .raid-load .dojo-load-head-l,
+html.mf-shell-mobile .raid-load .dojo-load-head-r,
+html.mf-shell-mobile .raid-load .dojo-load-bar-wrap,
+html.mf-shell-mobile .raid-load .dojo-load-meta {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #f2f7f8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-title,
+html.mf-shell-mobile .raid-load .dojo-load-title {
+  color: #fdba45 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 16px rgba(245, 175, 43, 0.45) !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-matchup,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-tier,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-energy,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-rule,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-status,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-tip,
+html.mf-shell-mobile .raid-load .dojo-load-matchup,
+html.mf-shell-mobile .raid-load .dojo-load-tier,
+html.mf-shell-mobile .raid-load .dojo-load-status,
+html.mf-shell-mobile .raid-load .dojo-load-tip {
+  color: #e7e0d6 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-sync-line,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-sync-line b,
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-status b,
+html.mf-shell-mobile #viewPractice > .dojo-load #dojoLoadPct,
+html.mf-shell-mobile .raid-load .dojo-load-sync-line,
+html.mf-shell-mobile .raid-load .dojo-load-status b {
+  color: #6ee7b7 !important;
+}
+html.mf-shell-mobile #viewPractice > .dojo-load .dojo-load-bar,
+html.mf-shell-mobile .raid-load .dojo-load-bar {
+  background: rgba(12, 24, 32, 0.55) !important;
+  border: 1px solid rgba(184, 107, 50, 0.45) !important;
+}
+
+/* —— PvP load: clear cream stage/banners —— */
+html.mf-shell-mobile #viewPvpLoad,
+html.mf-shell-mobile #viewPvpLoad.mf-ox-pvp-load {
+  background: transparent !important;
+  color: #f2f7f8 !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-stage,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-banner,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-vs,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-league,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-back {
+  background: transparent !important;
+  border-color: rgba(184, 107, 50, 0.45) !important;
+  box-shadow: none !important;
+  color: #f2f7f8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-art {
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-shade {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 28, 0.5) 0%, transparent 40%, rgba(8, 20, 26, 0.55) 100%) !important;
+}
+
+/* —— 2) Victory forms: transparent head/foot + kill cream wash over arena art —— */
+html.mf-shell-mobile #viewVictoryHall,
+html.mf-shell-mobile #viewPveVictory,
+html.mf-shell-mobile #viewPvpVictory {
+  background: transparent !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__shade,
+html.mf-shell-mobile #viewPveVictory .mf-vic__shade,
+html.mf-shell-mobile #viewPveVictory .pve-vic-shade,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__shade {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 28, 0.35) 0%, transparent 40%, rgba(8, 20, 26, 0.45) 100%) !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__bg img,
+html.mf-shell-mobile #viewPveVictory .mf-vic__bg img,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__bg img {
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__head,
+html.mf-shell-mobile #viewVictoryHall .mf-vic__foot,
+html.mf-shell-mobile #viewPveVictory .mf-vic__head,
+html.mf-shell-mobile #viewPveVictory .mf-vic__foot,
+html.mf-shell-mobile #viewPveVictory .pve-vic-head,
+html.mf-shell-mobile #viewPveVictory .pve-vic-foot,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__head,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__foot {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fff8f0 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__title,
+html.mf-shell-mobile #viewPveVictory .mf-vic__title,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__title {
+  color: #ffe7a3 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9) !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__badge,
+html.mf-shell-mobile #viewPveVictory .mf-vic__badge,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__badge {
+  background: rgba(12, 24, 32, 0.45) !important;
+  border-color: rgba(184, 107, 50, 0.65) !important;
+  color: #fde68a !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__tab,
+html.mf-shell-mobile #viewPveVictory .mf-vic__tab,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__tab {
+  background: rgba(12, 24, 32, 0.4) !important;
+  border-color: rgba(184, 107, 50, 0.45) !important;
+  color: #e7e0d6 !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__tab.is-on,
+html.mf-shell-mobile #viewPveVictory .mf-vic__tab.is-on,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__tab.is-on {
+  background: rgba(184, 107, 50, 0.55) !important;
+  color: #fff8f0 !important;
+}
+/* Victory cutouts: full body visible between head/foot */
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb img,
+html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb img,
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb img {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  max-height: 100% !important;
+  width: auto !important;
+  max-width: 100% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__body,
+html.mf-shell-mobile #viewPveVictory .mf-vic-card__body,
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__body {
+  background: rgba(12, 24, 32, 0.55) !important;
+  border: 1px solid rgba(184, 107, 50, 0.35) !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic__squad,
+html.mf-shell-mobile #viewPveVictory .mf-vic__squad,
+html.mf-shell-mobile #viewPvpVictory .mf-vic__squad {
+  min-height: 0 !important;
+}
+
+/* —— Live fight top chrome: stay transparent (beat earlier opaque polish) —— */
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90,
+html.mf-shell-mobile #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90,
+html.mf-in-live-fight #viewPracticeFight .pf-top,
+html.mf-shell-mobile #viewPracticeFight .pf-top,
+html.mf-in-live-fight #viewPvpFight .pv-top,
+html.mf-shell-mobile #viewPvpFight .pv-top {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+/* —— Fit cutouts: beat earlier shell-land / min-height:500px enlargers —— */
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(6.2rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(5.8rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame {
+  height: calc(5.8rem * var(--mf-role-h, 1)) !important;
+}
+@media (min-height: 500px) {
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+    height: calc(6.8rem * var(--mf-role-h, 1)) !important;
+  }
+  html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+  html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+  html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+    width: calc(6.2rem * var(--mf-role-w, 1)) !important;
+  }
+}
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+html.mf-in-live-fight #viewPracticeFight #pfHand,
+html.mf-in-live-fight #viewPvpFight #pvHand {
+  --mf-hand-h: clamp(6.2rem, 28vh, 8.5rem) !important;
+}
+html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-arena {
+  padding-top: clamp(1.8rem, 6vh, 2.4rem) !important;
+}
+/* Victory heroes: leave headroom under title / above stats */
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb,
+html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb,
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+  max-height: min(42vh, 14rem) !important;
+}
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb img,
+html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb img,
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb img {
+  max-height: min(40vh, 13rem) !important;
+}
+
+/* D-094b · PvE/PvP load leftover cream plates (mode smoke) */
+html.mf-shell-mobile:has(#viewPveLoad:not(.hidden)) #mfShellTop,
+html.mf-shell-mobile:has(#viewPveLoad:not(.hidden)) #mfShellDock,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #mfShellTop,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #mfShellDock {
+  display: none !important;
+}
+html.mf-shell-mobile:has(#viewPveLoad:not(.hidden)) #app,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #app {
+  padding-top: 0 !important;
+  --mf-shell-chrome: 0px;
+}
+html.mf-shell-mobile #viewPveLoad {
+  background: transparent !important;
+  color: #f2f7f8 !important;
+}
+html.mf-shell-mobile #viewPveLoad .pve-load-sync-line,
+html.mf-shell-mobile #viewPveLoad .pve-load-pill.is-faction,
+html.mf-shell-mobile #viewPveLoad .pve-load-back {
+  background: transparent !important;
+  border-color: rgba(184, 107, 50, 0.5) !important;
+  color: #f2f7f8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  box-shadow: none !important;
+}
+html.mf-shell-mobile #viewPveLoad .pve-load-kicker,
+html.mf-shell-mobile #viewPveLoad .pve-load-sync-line,
+html.mf-shell-mobile #viewPveLoad .pve-load-server {
+  color: #e7e0d6 !important;
+}
+html.mf-shell-mobile #viewPveLoad .pve-load-bar {
+  background: rgba(12, 24, 32, 0.55) !important;
+  border: 1px solid rgba(184, 107, 50, 0.45) !important;
+}
+
+html.mf-shell-mobile #viewPvpLoad .pvp-load-teams,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-team,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-team li,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-team li.pvp-load-cat,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-team figure,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-stage,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-banner,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-vs,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-back,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-league {
+  background: transparent !important;
+  border-color: rgba(184, 107, 50, 0.4) !important;
+  box-shadow: none !important;
+  color: #f2f7f8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-teams-shade,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-shade {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 28, 0.4) 0%, transparent 45%, rgba(8, 20, 26, 0.5) 100%) !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-art,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-teams-art {
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-kicker,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-sync-line,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-build-label,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-mid span,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-banner strong,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-banner em,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-banner small,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-vs strong,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-vs em,
+html.mf-shell-mobile #viewPvpLoad .pvp-load-foot {
+  color: #e7e0d6 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
