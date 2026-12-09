@@ -14539,20 +14539,16 @@ function syncMythfelPveShell() {
   }
   const nodes = $("mfOxPveNodes");
   const soon = ch >= 6;
-  const chWord = loc("Глава", "Chapter");
-  const chapterFoot = soon
-    ? `${chWord} ${ch} · ${loc("Скоро", "Soon")}`
-    : `${chWord} ${ch} · ${pveChapterTitle(ch)}`;
   const stages = soon
     ? [
-        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
-        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
-        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
+        { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: "", soon: true },
+        { id: `soon_${ch}_f2`, name: loc("Скоро", "Soon"), tip: "", soon: true },
+        { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: "", soon: true },
       ]
     : [
-        { id: `mythmir_${ch}_f1`, name: loc("Часть I — солдаты", "Part I — soldiers"), tip: chapterFoot },
-        { id: `mythmir_${ch}_f2`, name: loc("Часть II — солдаты", "Part II — soldiers"), tip: chapterFoot },
-        { id: `mythmir_${ch}_f3`, name: loc("Часть III — питбосс", "Part III — pitboss"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f1`, name: loc("Часть I — солдаты", "Part I — soldiers"), tip: "" },
+        { id: `mythmir_${ch}_f2`, name: loc("Часть II — солдаты", "Part II — soldiers"), tip: "" },
+        { id: `mythmir_${ch}_f3`, name: loc("Часть III — питбосс", "Part III — pitboss"), tip: "" },
       ];
   // D-090: always lock chapter entry to wave 1; nodes are preview only.
   if (!soon) {
@@ -14581,9 +14577,10 @@ function syncMythfelPveShell() {
           ? PVE_SOON_NODE_BG
           : data?.stages?.[sk]?.art || `/stitch-assets/pve-fight/ch${ch}-${sk}.webp?v=cel25`;
         // Preview tiles — not selectable (start always from node 1).
+        const tipHtml = s.tip ? `<em>${s.tip}</em>` : "";
         return `<div class="mf-ox-node${i === 0 && !soon ? " is-on" : ""}${i === 2 && !soon ? " is-boss" : ""}${soon ? " is-soon" : ""}" data-ox-pve-node="${s.id}" aria-disabled="true" style="--mf-ox-node-bg:url('${bg}')">
           <span class="mf-ox-node__badge">${i + 1}</span>
-          <span class="mf-ox-node__txt"><strong>${s.name}</strong><em>${s.tip}</em></span>
+          <span class="mf-ox-node__txt"><strong>${s.name}</strong>${tipHtml}</span>
         </div>`;
       })
       .join("");
