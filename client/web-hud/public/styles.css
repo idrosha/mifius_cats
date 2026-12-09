@@ -2041,18 +2041,24 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   line-height: 1.15;
   padding: 0 0.35rem;
 }
-/* Combat status HUD — unified practice / PvE / PvP (FULL-SPEC §3.5, D-032). */
+/* Combat status HUD — unified practice / PvE / PvP (FULL-SPEC §3.5, D-032 / D-095).
+   Chips sit ABOVE the cutout head — never over the hero body/face. */
 .mf-status-row {
   position: absolute;
-  top: 0.3rem;
-  right: 0.3rem;
-  z-index: 4;
+  top: auto;
+  /* Clear ears/helmet crest — bottom chip must not touch the silhouette. */
+  bottom: calc(100% + 0.7rem);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  z-index: 6;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  align-content: flex-start;
+  flex-direction: row;
+  justify-content: center;
+  align-content: flex-end; /* stack upward: last wrap line nearest head still clears */
   gap: 3px;
-  max-width: min(92%, 9.5rem);
+  max-width: min(100%, 10rem);
   pointer-events: auto;
 }
 .mf-status-row--inline {
@@ -7569,10 +7575,11 @@ body:has(#viewRaidBattle:not(.hidden)) #app {
 }
 #viewRaidBattle .raid-unit .mf-status-row {
   position: absolute;
-  top: 0.15rem;
+  top: auto;
+  bottom: calc(100% + 0.7rem);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 3;
+  z-index: 6;
 }
 .raid-form-row,
 .raid-battle-row {
@@ -20471,13 +20478,7 @@ html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .mf-battle-uni
     width: calc(6.2rem * var(--mf-role-w, 1)) !important;
   }
 }
-html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-console,
-html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPvpFight .pv-foot,
-html.mf-in-live-fight #viewPracticeFight .pf-console-row,
-html.mf-in-live-fight #viewPracticeFight #pfHand,
-html.mf-in-live-fight #viewPvpFight #pvHand {
-  --mf-hand-h: clamp(6.2rem, 28vh, 8.5rem) !important;
-}
+/* Hand height: keep cards = act column (do NOT shrink --mf-hand-h here; D-094 fit is cutouts only). */
 html.mf-shell-mobile.mf-shell-land.mf-in-live-fight #viewPracticeFight .pf-arena {
   padding-top: clamp(1.8rem, 6vh, 2.4rem) !important;
 }
@@ -20566,4 +20567,41 @@ html.mf-shell-mobile #viewPvpLoad .pvp-load-vs em,
 html.mf-shell-mobile #viewPvpLoad .pvp-load-foot {
   color: #e7e0d6 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* D-095 · status chips above heads — room + no clip (all live modes) */
+html.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies,
+html.mf-in-live-fight #viewPvpFight .pv-units,
+html.mf-in-live-fight #viewBattle .lane-row,
+html.mf-in-live-fight #viewRaidBattle .raid-battle-row {
+  padding-top: 2.4rem !important;
+  overflow: visible !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout,
+html.mf-in-live-fight #viewBattle .unit.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewRaidBattle .raid-unit {
+  overflow: visible !important;
+}
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewBattle .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight #viewRaidBattle .mf-battle-unit--cutout .mf-unit-frame {
+  overflow: visible !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena,
+html.mf-in-live-fight #viewPracticeFight .pf-stage > .pf-arena,
+html.mf-in-live-fight #viewPvpFight .pv-field {
+  overflow: visible !important;
+}
+html.mf-in-live-fight .mf-status-row {
+  top: auto !important;
+  bottom: calc(100% + 0.7rem) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  justify-content: center !important;
+  z-index: 6 !important;
 }

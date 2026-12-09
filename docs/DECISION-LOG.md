@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-095 · 2026-12-09 · Status chips above heads (never cover hero)
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** docs/FULL-SPEC.md §3.5
+- **Owner:** Andrew · web-hud
+- **Patches:** `.mf-status-row` above cutout; live overflow/padding; `fight-status-hud.mdc`
+
+### Context
+Buff/debuff chips sat inside the unit frame top and covered hero faces (practice screenshot).
+
+### Decision
+1. `.mf-status-row` anchors **above** `.mf-unit-frame` (`bottom: calc(100% + …)`, centered) in practice / PvE / PvP / raid.
+2. Live lanes pad top + `overflow: visible` so chips are not clipped.
+3. Rule: UI chrome must not cover the hero cutout body/face.
+
+### Consequences
+Status readability stays; art silhouette clear. Numbers still from server `statuses` (D-032).
+
 ## D-094 · 2026-12-09 · Fight load/victory plates transparent + cutout fit
 - **Status:** Accepted
 - **Area:** hud | battle
