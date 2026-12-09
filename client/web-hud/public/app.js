@@ -13491,9 +13491,9 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "23"; // yarn covers token slot · Start stays free
+const ORIGIN_BREED_V = "24"; // yarn kit webp (bust stale jpg 404 cache)
 const BREED_TOKEN_COST = 1;
-const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.jpg?v=byk1";
+const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
