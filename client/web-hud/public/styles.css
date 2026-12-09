@@ -18079,44 +18079,102 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 /* Chapter lore (ch 1–5) replaces the old 1·2·3 wave strip. */
 .mf-ox-pve-lore {
   flex: 0 0 auto;
-  margin: 0.05rem 0.15rem 0.3rem;
-  padding: 0.35rem 0.55rem 0.4rem;
-  border-radius: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.05rem 0.2rem 0.35rem;
+  padding: 0.15rem 0.1rem 0.2rem;
   border: 0;
   box-shadow: none;
-  outline: none;
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.55), rgba(240, 220, 180, 0.28));
-  color: #3a2812;
+  background: transparent;
+  color: #2b1a0a;
   font-family: Rubik, sans-serif;
-  line-height: 1.25;
 }
 .mf-ox-pve-lore[hidden] {
   display: none !important;
 }
-.mf-ox-pve-lore__row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  margin: 0.1rem 0 0;
-  font-size: clamp(0.66rem, 1.5vw, 0.8rem);
+.mf-ox-pve-lore__block {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: 0.35rem 0.55rem;
+  align-items: start;
 }
-.mf-ox-pve-lore__row:first-child {
-  margin-top: 0;
-}
-.mf-ox-pve-lore__row span {
-  flex: 0 0 auto;
-  min-width: 3.4rem;
-  font-weight: 800;
+.mf-ox-pve-lore__k {
+  margin-top: 0.28rem;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #7a5a2e;
-  font-size: 0.62rem;
+  color: #8a5a28;
+  line-height: 1.1;
 }
-.mf-ox-pve-lore__row strong {
-  font-weight: 750;
-  color: #2b1a0a;
+.mf-ox-pve-lore__body {
   min-width: 0;
-  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.mf-ox-pve-lore__verb {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #5a3a14;
+}
+.mf-ox-pve-lore__chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+.mf-ox-pve-lore__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  max-width: 100%;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, 0.92);
+  border: 1px solid rgba(184, 107, 50, 0.28);
+  color: #2b1a0a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  box-shadow: 0 1px 0 rgba(80, 48, 16, 0.06);
+}
+.mf-ox-pve-lore__chip.is-boss {
+  background: linear-gradient(180deg, #fff0d4, #f2c27a);
+  border-color: rgba(180, 72, 24, 0.55);
+  color: #5a2208;
+  font-weight: 850;
+}
+.mf-ox-pve-lore__chip.is-boss i {
+  font-style: normal;
+  font-size: 0.55rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(180, 72, 24, 0.92);
+  color: #fff8ec;
+}
+.mf-ox-pve-lore__chip--prize {
+  gap: 0.35rem;
+  background: rgba(236, 247, 244, 0.95);
+  border-color: rgba(42, 140, 120, 0.28);
+}
+.mf-ox-pve-lore__chip--prize b {
+  font-weight: 800;
+  color: #1f3a32;
+}
+.mf-ox-pve-lore__chip--prize em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 850;
+  color: #0f6b58;
+  letter-spacing: 0.01em;
 }
 /* Chapters 6–10: no lore — node tiles stretch the panel height. */
 #mfOxPvePanel.is-soon-tall .mf-ox-nodes {

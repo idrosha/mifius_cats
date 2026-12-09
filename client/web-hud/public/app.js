@@ -22344,16 +22344,56 @@ function pveChapterLobbyTargets(data) {
   return out;
 }
 
-/** Lobby blurb (ch 1–5): Задача + Приз (§4.1 fish/xp/scrap/jar keys — preview chances). */
+/** Parse «name 100% · name ~18%» into chips. */
+function pveChapterLobbyPrizeChips(prizeLine) {
+  return String(prizeLine || "")
+    .split(/\s*[·•|]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const m = part.match(/^(.+?)\s+([~≈]?\d+%)\s*$/);
+      if (!m) return { name: part, chance: "" };
+      return { name: m[1].trim(), chance: m[2].trim() };
+    });
+}
+
+/** Lobby blurb (ch 1–5): Задача chips (+босс) + Приз chips (§4.1 preview). */
 function pveChapterLobbyLoreHtml(chapter) {
   const data = pveChapterData(chapter);
-  const targets = pveChapterLobbyTargets(data).join(", ");
-  const prize = loc(
+  const boss = String(data.bossName || "").trim();
+  const foes = pveChapterLobbyTargets(data)
+    .map((name) => {
+      const isBoss = boss && name === boss;
+      return `<li class="mf-ox-pve-lore__chip${isBoss ? " is-boss" : ""}">${escapeCardHtml(name)}${
+        isBoss ? `<i>${loc("босс", "boss")}</i>` : ""
+      }</li>`;
+    })
+    .join("");
+  const prizeLine = loc(
     data.lobbyPrize || "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
     data.lobbyPrizeEn || "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
   );
-  return `<p class="mf-ox-pve-lore__row"><span>${loc("Задача", "Task")}</span><strong>${loc("Уничтожить", "Destroy")} — ${targets}</strong></p>
-    <p class="mf-ox-pve-lore__row"><span>${loc("Приз", "Prize")}</span><strong>${prize}</strong></p>`;
+  const prizes = pveChapterLobbyPrizeChips(prizeLine)
+    .map(
+      (p) =>
+        `<li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${escapeCardHtml(p.name)}</b>${
+          p.chance ? `<em>${escapeCardHtml(p.chance)}</em>` : ""
+        }</li>`,
+    )
+    .join("");
+  return `<div class="mf-ox-pve-lore__block">
+      <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
+      <div class="mf-ox-pve-lore__body">
+        <em class="mf-ox-pve-lore__verb">${loc("Уничтожить", "Destroy")}</em>
+        <ul class="mf-ox-pve-lore__chips">${foes}</ul>
+      </div>
+    </div>
+    <div class="mf-ox-pve-lore__block">
+      <span class="mf-ox-pve-lore__k">${loc("Приз", "Prize")}</span>
+      <div class="mf-ox-pve-lore__body">
+        <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">${prizes}</ul>
+      </div>
+    </div>`;
 }
 
 function pveNormalizeStage(stage) {
