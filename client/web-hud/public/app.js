@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "17"; // empty label in pad · mid stack even
+const ORIGIN_BREED_V = "18"; // pads+mid full height · stats in columns
 const BREED_TOKEN_COST = 1;
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
@@ -13792,16 +13792,19 @@ function ensureMythfelBreedingShell() {
     <div class="mf-ox-world mf-ox-world--breed">
       <div id="mfOxBreedStrip" class="mf-ox-breed__strip mf-shell-roster" role="list" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-ox-breed__stage">
-        <button type="button" class="mf-ox-breed__parent is-empty" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
-          <span class="mf-ox-breed__pad">
-            <img id="mfOxBreedFatherArt" alt="" hidden/>
-            <span class="mf-ox-breed__pad-hint" id="mfOxBreedFatherHint">
-              <em id="mfOxBreedFatherPlus">+</em>
-              <strong id="mfOxBreedFatherName">${loc("выберите котика", "pick a cat")}</strong>
+        <div class="mf-ox-breed__col">
+          <button type="button" class="mf-ox-breed__parent is-empty" data-ox-breed-pick="father" aria-label="${loc("Выберите котика", "Pick a cat")}">
+            <span class="mf-ox-breed__pad">
+              <img id="mfOxBreedFatherArt" alt="" hidden/>
+              <span class="mf-ox-breed__pad-hint" id="mfOxBreedFatherHint">
+                <em id="mfOxBreedFatherPlus">+</em>
+                <strong id="mfOxBreedFatherName">${loc("выберите котика", "pick a cat")}</strong>
+              </span>
             </span>
-          </span>
-          <strong class="mf-ox-breed__caption" id="mfOxBreedFatherCaption" hidden></strong>
-        </button>
+            <strong class="mf-ox-breed__caption" id="mfOxBreedFatherCaption" hidden></strong>
+          </button>
+          <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
+        </div>
         <aside class="mf-ox-breed__mid" aria-label="${loc("О скрещивании", "About breeding")}">
           <div class="mf-ox-breed__banner">
             <strong class="mf-ox-breed__title">${loc("Скрещевание", "Breeding")}</strong>
@@ -13816,20 +13819,19 @@ function ensureMythfelBreedingShell() {
           </div>
           <div class="mf-ox-breed__action" id="mfOxBreedAction" aria-live="polite"></div>
         </aside>
-        <button type="button" class="mf-ox-breed__parent is-empty" data-ox-breed-pick="mother" aria-label="${loc("Выберите котика", "Pick a cat")}">
-          <span class="mf-ox-breed__pad">
-            <img id="mfOxBreedMotherArt" alt="" hidden/>
-            <span class="mf-ox-breed__pad-hint" id="mfOxBreedMotherHint">
-              <em id="mfOxBreedMotherPlus">+</em>
-              <strong id="mfOxBreedMotherName">${loc("выберите котика", "pick a cat")}</strong>
+        <div class="mf-ox-breed__col">
+          <button type="button" class="mf-ox-breed__parent is-empty" data-ox-breed-pick="mother" aria-label="${loc("Выберите котика", "Pick a cat")}">
+            <span class="mf-ox-breed__pad">
+              <img id="mfOxBreedMotherArt" alt="" hidden/>
+              <span class="mf-ox-breed__pad-hint" id="mfOxBreedMotherHint">
+                <em id="mfOxBreedMotherPlus">+</em>
+                <strong id="mfOxBreedMotherName">${loc("выберите котика", "pick a cat")}</strong>
+              </span>
             </span>
-          </span>
-          <strong class="mf-ox-breed__caption" id="mfOxBreedMotherCaption" hidden></strong>
-        </button>
-      </div>
-      <div class="mf-ox-breed__meta" aria-label="${loc("Статы родителей", "Parent stats")}">
-        <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
-        <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
+            <strong class="mf-ox-breed__caption" id="mfOxBreedMotherCaption" hidden></strong>
+          </button>
+          <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
+        </div>
       </div>
     </div>`,
   );
