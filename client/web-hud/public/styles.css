@@ -13595,10 +13595,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   box-sizing: border-box;
 }
 .mf-ox-breed__yarn img {
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 5.25rem;
+  height: 5.25rem;
   object-fit: cover;
-  border-radius: 0.55rem;
+  border-radius: 0.65rem;
   border: 1.5px solid rgba(201, 149, 74, 0.55);
   background: #fff8ec;
 }
