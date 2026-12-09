@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-093 · 2026-12-09 · Fight board IP distance (ink arena · tray · no pedestals)
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** docs/FULL-SPEC.md §0 · D-074 / D-075 / D-092
+- **Owner:** Andrew · web-hud
+- **Patches:** `styles.css` live-fight overrides under `html.mf-in-live-fight`
+
+### Context
+IP follow-up after D-092 chrome: live fight still read as pastoral free-standing cutouts on a meadow board (Axie-board silhouette). Need visual distance without changing combat SoT / facing / cutout arts.
+
+### Decision
+1. **Arena:** dusk ink/ember wash + desaturated stage art (no green pastoral ground tint).
+2. **Units:** denser even 3-slot lanes; **no** copper pedestals / foot rings (Andrew rejected wells — noise under cutouts).
+3. **Hand tray:** Mythfel ink panel + copper top rail; AP/end CTAs teal-ember (not competitor blue glass).
+
+### Consequences
+Screenshot-test vs competitor fight board should fail first glance via arena + tray, not floor chrome. Home composition + breeding C remain separate. Combat rules / server SoT / D-047 facing unchanged.
+
 ## D-092 · 2026-12-09 · Mythfel shell reskin + drop Axie/Origin naming
 
 - **Status:** Accepted
@@ -29,7 +47,7 @@ IP review: highest risk was intentional 1:1 Axie Infinity Origin pastoral chrome
 3. Docs/skills describe «Mythfel mobile shell», not competitor Origin.
 
 ### Consequences
-Screenshot-test vs Axie Origin should read different chrome first. Further home/fight/breeding composition changes are separate follow-ups (points C/D from IP review).
+Screenshot-test vs Axie Origin should read different chrome first. Fight composition distance → `D-093`. Home + breeding C remain separate follow-ups.
 
 ## D-091 · 2026-12-09 · Origin breeding interactive local demo (strip · yarn reveal)
 

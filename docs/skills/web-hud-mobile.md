@@ -4,7 +4,8 @@
 Роль: `web-hud` (+ android packaging). SSOT механики — `docs/FULL-SPEC.md`; IA меню — `D-025` / `D-033` / `D-067`.  
 Арт MVP — `docs/skills/art-cel-mvp.md` (`D-069`).  
 Ориентация — **landscape-first** (`D-070`).  
-Визуал chrome — **Mythfel ink/ember shell** (`D-092`; не копировать чужой pastoral cream UI).
+Визуал chrome — **Mythfel ink/ember shell** (`D-092`; не копировать чужой pastoral cream UI).  
+Live fight board — ink arena / tray, no foot pedestals (`D-093`; не pastoral free-standing Axie-board).
 
 ## Architecture (locked · D-069 / D-070 / D-092)
 

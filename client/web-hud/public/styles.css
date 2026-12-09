@@ -20124,3 +20124,115 @@ html.mf-shell-mobile #viewPvpFight .pv-side > h2 {
   display: none !important;
 }
 /* D-085: cats and monsters share one role well — do not shrink #pfAllies separately. */
+
+/* ============================================================================
+ * D-093 · Fight board IP distance — ink/ember arena, copper pedestals,
+ * denser 3-slot lanes, Mythfel hand tray (not pastoral Axie-board read).
+ * ============================================================================ */
+
+html.mf-in-live-fight #viewPracticeFight:not(.hidden),
+html.mf-in-live-fight #viewPvpFight:not(.hidden) {
+  background: #102028 !important;
+}
+
+/* Arena: dusk ink veil on the real stage plate (D-076b · .pf-stage paints art).
+   No filter on .pf-stage — it would tint cutouts too. Overlay only. */
+html.mf-in-live-fight #viewPracticeFight .pf-stage[data-mf-stage-bg="1"],
+html.mf-in-live-fight #viewPracticeFight .pf-stage {
+  position: relative;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(165deg, rgba(10, 22, 28, 0.82) 0%, rgba(16, 36, 44, 0.55) 38%, rgba(8, 20, 26, 0.88) 100%),
+    radial-gradient(ellipse 85% 48% at 50% 100%, rgba(184, 107, 50, 0.38), transparent 58%);
+}
+/* Desaturate stage art without filtering cutouts (blend on plate only via extra layer). */
+html.mf-in-live-fight #viewPracticeFight .pf-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(16, 32, 40, 0.45);
+  mix-blend-mode: multiply;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-stage > * {
+  position: relative;
+  z-index: 1;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-arena {
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 92%, rgba(184, 107, 50, 0.22), transparent 68%),
+    linear-gradient(180deg, transparent 45%, rgba(12, 28, 36, 0.55) 100%) !important;
+}
+html.mf-in-live-fight .pv-shade {
+  background:
+    linear-gradient(180deg, rgba(16, 32, 40, 0.62) 0%, rgba(16, 32, 40, 0.18) 40%, rgba(20, 48, 56, 0.62) 100%),
+    radial-gradient(ellipse 70% 38% at 50% 88%, rgba(184, 107, 50, 0.22), transparent 70%) !important;
+}
+
+/* No foot rings / pedestals / soft-ground ellipses (Andrew: drop D-093 wells). */
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame::after,
+html.mf-in-live-fight #viewPracticeFight .mf-battle-unit--cutout .relative.w-full::after,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::after,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .relative.w-full::after,
+html.mf-in-live-fight #viewPvpFight .mf-battle-unit--cutout .mf-unit-frame::after {
+  content: none !important;
+  display: none !important;
+}
+/* Kill enemy mid-body silhouette plate */
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame::before,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Denser 3-slot lanes */
+html.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies {
+  gap: 0.12rem !important;
+  justify-content: space-evenly !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-units {
+  gap: 0.2rem !important;
+  justify-content: space-evenly !important;
+}
+
+/* Hand tray — Mythfel ink panel + copper rail */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-shell-mobile #viewPracticeFight .pf-console,
+html.mf-shell-mobile #viewPvpFight .pv-foot {
+  background: linear-gradient(180deg, rgba(26, 48, 60, 0.78), rgba(16, 32, 40, 0.96)) !important;
+  border-top: 2.5px solid #b86b32 !important;
+  box-shadow: 0 -8px 28px rgba(8, 20, 28, 0.5) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act,
+html.mf-shell-mobile #viewPracticeFight .pf-cmd,
+html.mf-shell-mobile #viewPvpFight .pv-act {
+  background: linear-gradient(180deg, rgba(30, 58, 68, 0.85), rgba(18, 36, 44, 0.95)) !important;
+  border: 2px solid rgba(184, 107, 50, 0.65) !important;
+  box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
+}
+html.mf-in-live-fight #viewPracticeFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end {
+  border-color: rgba(184, 107, 50, 0.75) !important;
+  background: linear-gradient(180deg, rgba(42, 157, 143, 0.55), rgba(26, 90, 88, 0.85)) !important;
+  color: #f2f7f8 !important;
+  box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
+}
+html.mf-in-live-fight #viewPracticeFight #pfHand,
+html.mf-in-live-fight #viewPvpFight #pvHand {
+  padding: 0.2rem 0.35rem !important;
+  border-radius: 0.55rem;
+  background: rgba(12, 24, 32, 0.35);
+  border: 1px solid rgba(184, 107, 50, 0.28);
+}
