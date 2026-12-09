@@ -19835,7 +19835,12 @@ html.mf-in-live-fight #viewPracticeFight .pf-arena > .relative.z-10.flex.flex-co
 html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout[src*="ghost-"],
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout[src*="ghost-"] {
   opacity: 1 !important;
-  filter: contrast(1.38) saturate(1.22) brightness(1.14) !important;
+  filter: contrast(1.42) saturate(1.28) brightness(1.18) !important;
+}
+/* Support cloak was near-black and vanished on dark arenas — extra punch. */
+html.mf-in-live-fight #viewPracticeFight #pfEnemies img.mf-battle-cutout[src*="ghost-support"],
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout img.mf-battle-cutout[src*="ghost-support"] {
+  filter: contrast(1.5) saturate(1.35) brightness(1.28) !important;
 }
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(img[src*="ghost-"]) .mf-unit-frame,
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(img[src*="ghost-"]) .relative.w-full {
@@ -19843,6 +19848,11 @@ html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(
     drop-shadow(0 0 1.5px #0a1018)
     drop-shadow(0 0 2px rgba(180, 230, 255, 0.55))
     drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) !important;
+}
+/* Don't put a dark radial behind ghosts — it eats thin dark robes (support). */
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout:has(img[src*="ghost-"]) .mf-unit-frame::before,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout:has(img[src*="ghost-"]) .mf-unit-frame::before {
+  background: radial-gradient(ellipse at center, rgba(40, 70, 90, 0.22), transparent 70%) !important;
 }
 html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
