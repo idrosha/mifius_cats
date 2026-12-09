@@ -14375,7 +14375,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "7"; // chapter lore blurb · no 1·2·3 strip
+const ORIGIN_PVE_V = "8"; // no «Узлы главы» · lore without border
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -14401,7 +14401,7 @@ function ensureMythfelPveShell() {
         </button>
       </div>
       <section class="mf-ox-panel mf-ox-panel--grow" id="mfOxPvePanel">
-        <div class="mf-ox-panel__head"><span>${loc("Узлы главы", "Chapter nodes")}</span><span id="mfOxPveChapterLabel">1</span></div>
+        <div class="mf-ox-panel__head mf-ox-panel__head--pve"><span id="mfOxPveChapterLabel">1</span></div>
         <div class="mf-ox-pve-lore" id="mfOxPveLore" hidden></div>
         <div id="mfOxPveNodes" class="mf-ox-nodes"></div>
       </section>

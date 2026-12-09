@@ -18077,13 +18077,21 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 
 /* PvE nodes: art full-bleed; labels on edges (no opaque plate). D-090 */
 /* Chapter lore (ch 1–5) replaces the old 1·2·3 wave strip. */
+.mf-ox-panel__head--pve {
+  justify-content: flex-end;
+}
+.mf-ox-panel__head--pve #mfOxPveChapterLabel {
+  margin-left: auto;
+}
 .mf-ox-pve-lore {
   flex: 0 0 auto;
-  margin: 0.1rem 0.15rem 0.35rem;
-  padding: 0.45rem 0.65rem 0.5rem;
-  border-radius: 0.65rem;
-  border: 1.5px solid rgba(184, 107, 50, 0.35);
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72), rgba(240, 220, 180, 0.45));
+  margin: 0.05rem 0.15rem 0.3rem;
+  padding: 0.35rem 0.55rem 0.4rem;
+  border-radius: 0.55rem;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.55), rgba(240, 220, 180, 0.28));
   color: #3a2812;
   font-family: Rubik, sans-serif;
   line-height: 1.25;
