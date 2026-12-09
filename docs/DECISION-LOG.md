@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-092 · 2026-12-09 · Mythfel shell reskin + drop Axie/Origin naming
+
+- **Status:** Accepted
+- **Area:** hud | process
+- **SSOT:** docs/FULL-SPEC.md §0 · D-069 / D-088
+- **Owner:** Andrew · web-hud
+- **Patches:** `--mf-shell-*` ink/ember tokens; `mf-origin*`/`mfAx*`/`wantsAxie*` → `mf-shell*`/`mfShell*`/`wantsMythfelShell`; skills + kickoff prompt de-Axie
+
+### Context
+IP review: highest risk was intentional 1:1 Axie Infinity Origin pastoral chrome (`D-069` kickoff). Need visual distance + remove Axie/Origin identifiers from code/docs while keeping dock/home IA.
+
+### Decision
+1. **Reskin chrome** to Mythfel **ink/ember**: dusk teal sky, copper borders, dark top bar, teal accent (not pastel blue→green→gold cream).
+2. **Rename** public shell APIs/classes/ids away from Axie/Origin (`mf-shell-mobile`, `#mfShellTop`, `wantsMythfelShell`, …). Content `data-shell-x-*` / `mf-ox-*` screen BEM may remain until a later pass.
+3. Docs/skills describe «Mythfel mobile shell», not competitor Origin.
+
+### Consequences
+Screenshot-test vs Axie Origin should read different chrome first. Further home/fight/breeding composition changes are separate follow-ups (points C/D from IP review).
+
 ## D-091 · 2026-12-09 · Origin breeding interactive local demo (strip · yarn reveal)
 
 - **Status:** Accepted
