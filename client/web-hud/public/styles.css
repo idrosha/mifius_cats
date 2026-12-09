@@ -2042,23 +2042,25 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   padding: 0 0.35rem;
 }
 /* Combat status HUD — unified practice / PvE / PvP (FULL-SPEC §3.5, D-032 / D-095).
-   Chips sit ABOVE the cutout head — never over the hero body/face. */
+   Chips sit ABOVE the cutout head in one horizontal row — never over the hero. */
 .mf-status-row {
   position: absolute;
   top: auto;
-  /* Clear ears/helmet crest — bottom chip must not touch the silhouette. */
+  /* Clear ears/helmet crest — row must not touch the silhouette. */
   bottom: calc(100% + 0.7rem);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* horizontal row only */
   flex-direction: row;
   justify-content: center;
-  align-content: flex-end; /* stack upward: last wrap line nearest head still clears */
+  align-items: center;
+  align-content: center;
   gap: 3px;
-  max-width: min(100%, 10rem);
+  max-width: none; /* don't force wrap into a column */
+  width: max-content;
   pointer-events: auto;
 }
 .mf-status-row--inline {
@@ -2154,7 +2156,7 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   .mf-status .material-symbols-outlined { font-size: 17px; }
   .mf-status em,
   .mf-status b.mf-status__stacks { font-size: 11px; }
-  .mf-status-row { max-width: min(96%, 8.75rem); gap: 2px; }
+  .mf-status-row { max-width: none; width: max-content; gap: 2px; flex-wrap: nowrap; }
 }
 .is-stunned .mf-unit-frame::after,
 [data-slot].is-stunned .mf-unit-frame::after {
@@ -20603,5 +20605,9 @@ html.mf-in-live-fight .mf-status-row {
   right: auto !important;
   transform: translateX(-50%) !important;
   justify-content: center !important;
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+  width: max-content !important;
+  max-width: none !important;
   z-index: 6 !important;
 }
