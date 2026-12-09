@@ -13489,9 +13489,20 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   box-sizing: border-box;
   flex: 0 0 auto;
 }
-.mf-ox-breed__token {
-  margin: 0 auto;
+.mf-ox-breed__mid-slot {
   flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.mf-ox-breed__mid-slot .mf-ox-breed__token {
+  margin: 0 auto;
+}
+.mf-ox-breed__mid-slot .mf-ox-breed__yarn {
+  width: min(100%, 14rem);
+  max-width: 100%;
 }
 .mf-ox-breed__action {
   width: 100%;

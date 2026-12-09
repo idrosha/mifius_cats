@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "22"; // clear nameplate · larger token
+const ORIGIN_BREED_V = "23"; // yarn covers token slot · Start stays free
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.jpg?v=byk1";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -13825,10 +13825,7 @@ function ensureMythfelBreedingShell() {
             <em class="mf-ox-breed__tagline">${loc("Из обычных — в мификов", "From common to mythic")}</em>
             <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешиваются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding mixes parent cards: the offspring keeps the strongest cards and gains power bonuses.")}</p>
           </div>
-          <div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
-            <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1" decoding="async"/>
-            <em id="mfOxBreedTokenQty">0</em>
-          </div>
+          <div class="mf-ox-breed__mid-slot" id="mfOxBreedMidSlot"></div>
           <div class="mf-ox-breed__action" id="mfOxBreedAction" aria-live="polite"></div>
         </aside>
         <div class="mf-ox-breed__col">
@@ -13961,12 +13958,27 @@ function syncMythfelBreedingShell() {
   const mother = breedCatById(state.breedMotherId);
   const ev = evaluateBreedingPair(father, mother);
   const canStart = !!ev.canBreed && barnMatQty("breed_token") >= BREED_TOKEN_COST;
-  const qtyEl = $("mfOxBreedTokenQty");
-  if (qtyEl) qtyEl.textContent = String(barnMatQty("breed_token"));
+  const tokenQty = String(barnMatQty("breed_token"));
+  const res = state.breedResult;
+  const midSlot = $("mfOxBreedMidSlot");
+  if (midSlot) {
+    if (res?.ok && !res.opened) {
+      // Yarn sits in the token slot so Start stays free at the foot.
+      midSlot.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
+        <img alt="" src="${BREED_YARN_KIT_URL}" decoding="async"/>
+        <strong>${loc("Мифический котёнок", "Mythic kitten")}${res.element ? ` · ${catElementLabel(res.element)}` : ""}</strong>
+        <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
+      </button>`;
+    } else {
+      midSlot.innerHTML = `<div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
+        <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1" decoding="async"/>
+        <em id="mfOxBreedTokenQty">${tokenQty}</em>
+      </div>`;
+    }
+  }
 
   const action = $("mfOxBreedAction");
   if (action) {
-    const res = state.breedResult;
     const why = !father || !mother
       ? loc("выберите двух разных котиков", "pick two different cats")
       : !ev.canBreed
@@ -13977,13 +13989,7 @@ function syncMythfelBreedingShell() {
     const startHtml = `<button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}${
       why ? ` title="${escapeCardHtml(why)}"` : ""
     }>${loc("Начать скрещевание", "Start breeding")}</button>`;
-    if (res?.ok && !res.opened) {
-      action.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
-        <img alt="" src="${BREED_YARN_KIT_URL}" decoding="async"/>
-        <strong>${loc("Мифический котёнок", "Mythic kitten")}${res.element ? ` · ${catElementLabel(res.element)}` : ""}</strong>
-        <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
-      </button>${startHtml}`;
-    } else if (res && !res.ok) {
+    if (res && !res.ok) {
       action.innerHTML = `<div class="mf-ox-breed__result-fail" role="status">
         <strong>${loc("Скрещивание не удалось", "Breeding failed")}</strong>
         <button type="button" class="mf-ox-breed__result-fail-close" data-ox-breed-dismiss="1" aria-label="${loc("Закрыть", "Close")}">×</button>
