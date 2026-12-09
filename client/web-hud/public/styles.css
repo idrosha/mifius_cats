@@ -13450,36 +13450,9 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   flex: 0 0 auto;
   min-width: 0;
 }
-.mf-ox-breed__chance {
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.12rem;
-  text-align: center;
-  padding: 0.28rem 0.4rem;
-  border-radius: 0.7rem;
-  border: 2px solid var(--mf-shell-border);
-  background: rgba(255, 248, 236, 0.95);
-  color: #2b1a0a;
-  flex: 0 0 auto;
-}
-.mf-ox-breed__chance strong {
-  font-size: 0.7rem;
-  font-weight: 900;
-}
-.mf-ox-breed__chance em,
-.mf-ox-breed__chance span {
-  font-style: normal;
-  font-size: 0.52rem;
-  font-weight: 700;
-  color: #6b4a22;
-  line-height: 1.25;
-}
 .mf-ox-breed__action .mf-ox-breed__start {
   width: 100%;
-  min-height: 2.2rem;
+  min-height: 2.35rem;
   align-self: stretch;
 }
 .mf-ox-breed__action .mf-ox-breed__yarn {
@@ -13730,10 +13703,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
 .mf-ox-breed__start {
   flex: 0 0 auto;
   align-self: stretch;
-  min-height: 2.2rem;
+  min-height: 2.35rem;
   border-radius: 0.75rem;
   border: 2.5px solid var(--mf-shell-border);
-  background: var(--mf-shell-chrome);
+  background: linear-gradient(180deg, #fff4dc 0%, #e0b86a 55%, #c9954a 100%);
   color: #2b1a0a;
   font-size: 0.86rem;
   font-weight: 900;

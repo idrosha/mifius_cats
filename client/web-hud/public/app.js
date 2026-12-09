@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "15"; // drop banner-sub token/mythic/N=6 line
+const ORIGIN_BREED_V = "16"; // Start alone in mid action (no chance block)
 const BREED_TOKEN_COST = 1;
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
@@ -13936,18 +13936,16 @@ function syncMythfelBreedingShell() {
     } else if (res?.opened) {
       action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${loc("новый котик в ростере Коты", "new cat is on the Cats roster")}</em></div>`;
     } else {
-      let chanceHtml = "";
-      if (!father || !mother) {
-        chanceHtml = `<strong>${loc("Шанс", "Chance")}</strong><em>${loc("выберите двух разных котиков", "pick two different cats")}</em>`;
-      } else if (!ev.canBreed) {
-        chanceHtml = `<strong>${loc("Шанс", "Chance")}</strong><em>${ev.reason}</em>`;
-      } else {
-        chanceHtml = `<strong>${loc("Шанс успеха", "Success")} ${ev.successChance}%</strong>
-          <em>${loc("мифик", "mythic")} ${ev.mythicChance}% · ${ev.modeLabel} · ${loc("гены", "genes")} ${ev.avgGene}%</em>
-          <span>${loc("локальный демо-ритуал · Phase 6 = сервер", "local demo ritual · Phase 6 = server")}</span>`;
-      }
-      action.innerHTML = `<div class="mf-ox-breed__chance" aria-label="${loc("Шанс скрещивания", "Breeding chance")}">${chanceHtml}</div>
-        <button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}>${loc("Начать скрещевание", "Start breeding")}</button>`;
+      const why = !father || !mother
+        ? loc("выберите двух разных котиков", "pick two different cats")
+        : !ev.canBreed
+          ? ev.reason
+          : barnMatQty("breed_token") < BREED_TOKEN_COST
+            ? loc("Нужен жетон скрещевания", "Need a breed token")
+            : "";
+      action.innerHTML = `<button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}${
+        why ? ` title="${escapeCardHtml(why)}"` : ""
+      }>${loc("Начать скрещевание", "Start breeding")}</button>`;
     }
   }
 
