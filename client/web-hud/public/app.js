@@ -13499,7 +13499,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "24"; // yarn kit webp (bust stale jpg 404 cache)
+const ORIGIN_BREED_V = "25"; // mid order: token · banner · start
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -13826,6 +13826,7 @@ function ensureMythfelBreedingShell() {
           <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
         </div>
         <aside class="mf-ox-breed__mid" aria-label="${loc("О скрещивании", "About breeding")}">
+          <div class="mf-ox-breed__mid-slot" id="mfOxBreedMidSlot"></div>
           <div class="mf-ox-breed__banner">
             <strong class="mf-ox-breed__title">${loc("Скрещевание", "Breeding")}</strong>
             <span class="mf-ox-breed__rules">${loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token")}</span>
@@ -13833,7 +13834,6 @@ function ensureMythfelBreedingShell() {
             <em class="mf-ox-breed__tagline">${loc("Из обычных — в мификов", "From common to mythic")}</em>
             <p id="mfOxBreedPairTip">${loc("При скрещивании карты котиков смешиваются: потомок получит сильнейшие карты родителей и доп. бонусы к силе.", "Breeding mixes parent cards: the offspring keeps the strongest cards and gains power bonuses.")}</p>
           </div>
-          <div class="mf-ox-breed__mid-slot" id="mfOxBreedMidSlot"></div>
           <div class="mf-ox-breed__action" id="mfOxBreedAction" aria-live="polite"></div>
         </aside>
         <div class="mf-ox-breed__col">
