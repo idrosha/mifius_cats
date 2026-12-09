@@ -13491,8 +13491,9 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "20"; // fail banner above Start · dismiss · no chance copy
+const ORIGIN_BREED_V = "21"; // yarn↑Start · kitten icon · mythic kit name+element
 const BREED_TOKEN_COST = 1;
+const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.jpg?v=byk1";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
@@ -13528,7 +13529,8 @@ function oxBreedResolveChild(father, mother) {
     const mi = BREED_ROLE_DOM.indexOf(mRole);
     role = fi >= 0 && (mi < 0 || fi < mi) ? fRole : mRole;
   }
-  const element = Math.random() < 0.5 ? fEl : mEl;
+  // Same element → inherit; cross (9+) → 50/50 parent element (wiki §7 / BREEDING-GENETICS).
+  const element = fEl && mEl && fEl === mEl ? fEl : Math.random() < 0.5 ? fEl : mEl;
   const want = `shop_${role}_${element}`;
   const templateId = HERO_CHEST_POOL.includes(want)
     ? want
@@ -13536,6 +13538,12 @@ function oxBreedResolveChild(father, mother) {
       ? father.templateId
       : mother.templateId;
   return { role, element, templateId };
+}
+
+function oxBreedKitName(element, { mythic = false } = {}) {
+  const el = catElementLabel(element);
+  // Player-facing kit name (D-091 demo): mythical kitten + resolved element.
+  return `${loc("Мифический котёнок", "Mythic kitten")} · ${el}`;
 }
 
 function oxBreedStripHtml() {
@@ -13678,10 +13686,11 @@ function oxBreedRunRitual() {
   const mythic = Math.random() * 100 < ev.mythicChance;
   const child = oxBreedResolveChild(father, mother);
   const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
+  const kitName = oxBreedKitName(child.element, { mythic });
   const newCat = {
     catId,
     templateId: child.templateId,
-    name: `${mythic ? loc("Мифик", "Mythic") + " " : ""}${loc("Котёнок", "Kit")} · ${catElementLabel(child.element)}`,
+    name: kitName,
     role: child.role,
     element: child.element,
     level: 1,
@@ -13706,7 +13715,7 @@ function oxBreedRunRitual() {
     mythic,
     catId,
     templateId: child.templateId,
-    name: newCat.name,
+    name: kitName,
     role: child.role,
     element: child.element,
     fatherId: father.catId,
@@ -13717,7 +13726,7 @@ function oxBreedRunRitual() {
   };
   syncMythfelTopbar();
   syncMythfelBreedingShell();
-  toast(mythic ? loc("Успех · мифик в клубке!", "Success · mythic in the yarn!") : loc("Успех · котёнок в клубке", "Success · kit in the yarn"));
+  toast(loc("Успех · мифический котёнок в клубке", "Success · mythic kitten in the yarn"));
 }
 
 function oxBreedOpenYarn() {
@@ -13727,6 +13736,9 @@ function oxBreedOpenYarn() {
   const father = breedCatById(res.fatherId);
   const mother = breedCatById(res.motherId);
   const child = breedCatById(res.catId);
+  const el = res.element || child?.element;
+  const role = res.role || child?.role;
+  const title = res.name || oxBreedKitName(el, { mythic: !!res.mythic });
   const art = catHeroListArt(res.templateId) || catHeroArt(res.templateId);
   const overlay = document.createElement("div");
   overlay.id = "mfOxBreedReveal";
@@ -13738,8 +13750,8 @@ function oxBreedOpenYarn() {
       <div class="mf-ox-breed-reveal__hero">
         ${art ? `<img alt="" src="${art}"/>` : ""}
         <div>
-          <strong>${res.name || catSheetName(child)}</strong>
-          <em>${res.mythic ? loc("Мифический герой", "Mythic hero") : loc("Обычный котёнок", "Common kit")} · ${catRoleLabel(res.role || child?.role)} · ${catElementLabel(res.element || child?.element)} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
+          <strong>${title}</strong>
+          <em>${loc("Мифический котёнок", "Mythic kitten")} · ${catRoleLabel(role)} · ${catElementLabel(el)} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
         </div>
       </div>
       <p class="mf-ox-breed-reveal__deck-label">${loc("N=6 сильнейшие карты родителей", "N=6 strongest parent cards")}</p>
@@ -13967,10 +13979,10 @@ function syncMythfelBreedingShell() {
     }>${loc("Начать скрещевание", "Start breeding")}</button>`;
     if (res?.ok && !res.opened) {
       action.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
-        <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1"/>
-        <strong>${res.mythic ? loc("Мифик в клубке", "Mythic in yarn") : loc("Клубок с котёнком", "Kit yarn")}</strong>
+        <img alt="" src="${BREED_YARN_KIT_URL}" decoding="async"/>
+        <strong>${loc("Мифический котёнок", "Mythic kitten")}${res.element ? ` · ${catElementLabel(res.element)}` : ""}</strong>
         <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
-      </button>`;
+      </button>${startHtml}`;
     } else if (res && !res.ok) {
       action.innerHTML = `<div class="mf-ox-breed__result-fail" role="status">
         <strong>${loc("Скрещивание не удалось", "Breeding failed")}</strong>

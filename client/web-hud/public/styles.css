@@ -13560,29 +13560,38 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.18rem;
   border: 2.5px solid var(--mf-shell-border);
   border-radius: 0.85rem;
   background: linear-gradient(180deg, #fff8ec, #f0d7a8);
-  padding: 0.4rem 0.9rem;
+  padding: 0.45rem 0.75rem 0.5rem;
   cursor: pointer;
   box-shadow: 0 3px 0 rgba(80, 48, 16, 0.12);
   animation: mfOxBreedYarnPulse 1.4s ease-in-out infinite;
+  width: 100%;
+  box-sizing: border-box;
 }
 .mf-ox-breed__yarn img {
-  width: 2.4rem;
-  height: 2.4rem;
-  object-fit: contain;
+  width: 3.6rem;
+  height: 3.6rem;
+  object-fit: cover;
+  border-radius: 0.55rem;
+  border: 1.5px solid rgba(201, 149, 74, 0.55);
+  background: #fff8ec;
 }
 .mf-ox-breed__yarn strong {
   font-size: 0.72rem;
   color: #2b1a0a;
+  text-align: center;
 }
 .mf-ox-breed__yarn em {
   font-style: normal;
   font-size: 0.52rem;
   font-weight: 700;
   color: #6b4a22;
+}
+.mf-ox-breed__action .mf-ox-breed__yarn + .mf-ox-breed__start {
+  margin-top: 0.1rem;
 }
 @keyframes mfOxBreedYarnPulse {
   0%, 100% { transform: scale(1); }
