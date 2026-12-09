@@ -19741,7 +19741,7 @@ function isHandCardSelected(c) {
 function handSelectionCommitLabel(ru = state.locale === "ru") {
   const n = (state.handSelection || []).length;
   const ap = handSelectionReservedAp();
-  return ru ? `ВЫБРАНО: ${n} · ${ap} AP` : `SELECTED: ${n} · ${ap} AP`;
+  return ru ? `ВЫБРАНО: ${n} · ${ap}` : `SELECTED: ${n} · ${ap}`;
 }
 
 /** Tap toggles selection; cards stay in hand until ЗАВЕРШИТЬ ХОД (D-053). */
@@ -21108,7 +21108,7 @@ function renderPvpApPips(energy, energyMax) {
   if (num) num.textContent = String(energy);
   if (row) {
     const em = row.querySelector(".pv-ap-num em");
-    if (em) em.textContent = `/${energyMax} AP`;
+    if (em) em.textContent = `/${energyMax}`;
   }
   if (!pips) return;
   const max = Math.max(1, Math.min(6, energyMax || 4));
