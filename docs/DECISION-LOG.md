@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-091 · 2026-12-09 · Origin breeding interactive local demo (strip · yarn reveal)
+
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §4.4.1 · wiki §7 · supersedes D-086 Soon-locked empty pads
+- **Owner:** Andrew · web-hud
+- **Patches:** `#mfOriginBreed` v10 — cat strip; pick→pads no dup; narrower pads; mid lore/token/chance; result yarn→fireworks+N=6 reveal
+
+### Context
+Andrew: сделать рабочей страницу «Скрещевание» — ряд героев как на Котах; клик заполняет ячейки без дублей; ячейки уже; центр lore → жетон → шанс; снизу результат; при успехе клубок → салют + карточка героя с N=6 (мифик по wiki).
+
+### Decision
+1. Remount Origin breed shell v10 with home-style 18-thumb strip; pick fills father then mother; duplicate toast; pad click clears.
+2. Mid column: lore banner raised, `breed_token` qty, chance from `evaluateBreedingPair` (wiki §7 %).
+3. Start spends `breed_token` and runs **local** success/mythic rolls (not Phase 6 SoT). Fail → result fail block; success → yarn; yarn open → overlay fireworks + hero + N=6 strongest parent cards (`card_power` ≈ atk+shield); mythic badge only if mythic.
+4. Soft-launch QA still bumps owned commons to rank 8 + seeds tokens (`breedEnsureSlDemoRanks`). Child kit = one parent template + rarity/mythic flags; server resolve remains Phase 6.
+
+### Consequences
+D-086 Soon toast UI superseded. Client rolls are presentation-only — must not be treated as economy/nursery SoT. LiveOps `nursery_mythic_chance` / Breed RPC still Phase 6.
+
 ## D-090 · 2026-12-08 · PvE lobby: no node pick · wave strip · splash clear
 
 - **Status:** Accepted
@@ -111,7 +131,7 @@ Player recommended preset stays §3 (`tank + DPS + support`). Bot-only compositi
 
 ## D-086 · 2026-12-03 · Origin breeding Soon-locked layout (empty pads)
 
-- **Status:** Accepted
+- **Status:** Superseded by D-091
 - **Area:** hud
 - **SSOT:** docs/FULL-SPEC.md §4.4.1 · supersedes D-084 interactive pick UI
 - **Owner:** Andrew · web-hud
@@ -127,7 +147,7 @@ Andrew: center tip + mix description; drop info cards to CTA; one-row stats; big
 4. Keep token chip + fantasy tip copy (card mix → stronger + bonuses).
 
 ### Consequences
-QA layout only until live pick unlocks. Stitch nursery binds may still exist under the shell hide.
+Superseded by `D-091` interactive strip + local demo yarn reveal. Stitch nursery binds may still exist under the shell hide.
 
 ## D-085 · 2026-12-03 · Bright cats + shared role silhouette + ch2 wolf cel
 

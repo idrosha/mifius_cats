@@ -293,7 +293,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 | Мифик · карты | Пул = до **12** карт родителей (6+6). Из пула берутся **N=6 сильнейшие** → сет мифика |
 | Сила карты | LiveOps `card_power` (дефолт: `atk + shield`; tie-break `cardId` asc). Не клиент |
 | Мифик · прочее | `rarity: mythic`, `origin: nursery`; роль/стихия/части — серверный resolve Phase 6 (не выдумывать на SL) |
-| SL UI | Экран `breeding` / Origin «Скрещевание»: centered tip (смесь карт + бонусы) + крупные пустые пады «выберите котика» + блоки статов (АТК/ЗЩ/ЖИЗ/СК в ряд) над CTA; pick/start → tip «Скоро будет доступно» (`D-086`, supersedes interactive `D-084` UI). **Жетон** (`breed_token`, Shop) виден в шапке. **Не** Phase 6 SoT / live pick (`D-030`) |
+| SL UI | Экран `breeding` / Origin «Скрещевание» (`D-091`, supersedes `D-086`): ряд 18 котов сверху (как Коты) → заполняет два пада (без дублей); mid = lore · `breed_token` · шанс (wiki §7); CTA тратит жетон; итог fail/yarn → клик клубок = салют + карточка потомка + N=6 сильнейших карт родителей (мифик-бейдж только при mythic roll). **Локальный демо-ритуал**, не Phase 6 server SoT (`D-030`) |
 
 **MUST NOT:** клиент как SoT награды/набора карт мифика; NFT/mint язык; безлимитный free breed.
 
