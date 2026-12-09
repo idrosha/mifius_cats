@@ -10,7 +10,7 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 30,
+        "hp": 34,
         "atk": 6,
         "spd": 6,
         "skill": 2,
@@ -120,7 +120,7 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 65,
+        "hp": 73,
         "atk": 5,
         "spd": 3,
         "skill": 3,
@@ -219,7 +219,7 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 30,
+        "hp": 34,
         "atk": 6,
         "spd": 6,
         "skill": 2,

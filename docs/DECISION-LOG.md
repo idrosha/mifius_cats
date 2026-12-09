@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
+- **Status:** Accepted
+- **Area:** content | battle | liveops
+- **SSOT:** docs/FULL-SPEC.md §4.1
+- **Owner:** Andrew · content / battle
+- **Related:** `D-090` edge clears, `D-042` clear-on-starters
+
+### Context
+После shop ATK~10 главы Mythmir снова ощущались «в лёгкую» без банок: волны короткие, таунт/хил не обязательны. Нужна полоса «на тоненького» при тех же 4 shop-связках tank·DPS·support.
+
+### Decision
+1. HP-forward bump ch1–5 (~+10–16% по главе), лёгкий ATK/shield на ch3–5 (round, без ceil-oneshot).
+2. Hotspot soft: `mythmir_1_f2` HP ближе к baseline; `mythmir_5_f3` ATK cap 7 + HP trim — иначе AutoPlay mage/fighter/ranger теряют юнита.
+3. Gate без изменений: `TestMythmir_EdgeSquads_NoDeathClearAll` (fighter/assassin/ranger/mage) — clear без смертей и без банок; AI taunt+cleanse как в `D-090`.
+
+### Consequences
+Длиннее волны → пропуск таунта/хила больнее. Числа в `content/stages/mythmir_{1..5}_*`; строка LiveOps.
+
 ## D-095 · 2026-12-09 · Status chips above heads (never cover hero)
 - **Status:** Accepted
 - **Area:** hud | battle

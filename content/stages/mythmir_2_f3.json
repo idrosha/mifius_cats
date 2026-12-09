@@ -10,7 +10,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 35,
+        "hp": 39,
         "atk": 4,
         "spd": 3,
         "skill": 2,
@@ -106,7 +106,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 61,
+        "hp": 68,
         "atk": 7,
         "spd": 5,
         "skill": 3,
@@ -193,7 +193,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 35,
+        "hp": 39,
         "atk": 4,
         "spd": 3,
         "skill": 2,

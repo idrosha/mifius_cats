@@ -19893,13 +19893,14 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   const liveTitle = escapeCardHtml(title);
   const effectText = cardLiveEffect(def);
   const liveEffect = effectText ? escapeCardHtml(effectText) : "";
+  const costBadge = `<span class="mf-atk-card__cost" aria-hidden="true">${cost}</span>`;
   if (art) {
     // New-style illust plates (no baked chrome) — live bottom desc (D-078).
     b.classList.add("mf-atk-card--live-desc");
     const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
       liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
     }</div>`;
-    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
+    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${costBadge}${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
     const img = b.querySelector("img");
     img?.addEventListener("error", () => {
       // Missing/broken plate → text card instead of empty black tile.
@@ -19907,11 +19908,11 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
       b.classList.add("mf-atk-card--text");
       img.remove();
       const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
-      b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+      b.innerHTML = `${costBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
     });
   } else {
     const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
-    b.innerHTML = `<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+    b.innerHTML = `${costBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
   }
 
   b.addEventListener("click", () => {
