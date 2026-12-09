@@ -13491,7 +13491,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "18"; // pads+mid full height · stats in columns
+const ORIGIN_BREED_V = "19"; // nameplate inside pad · foot bars match Start
 const BREED_TOKEN_COST = 1;
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
@@ -13798,10 +13798,10 @@ function ensureMythfelBreedingShell() {
               <img id="mfOxBreedFatherArt" alt="" hidden/>
               <span class="mf-ox-breed__pad-hint" id="mfOxBreedFatherHint">
                 <em id="mfOxBreedFatherPlus">+</em>
-                <strong id="mfOxBreedFatherName">${loc("выберите котика", "pick a cat")}</strong>
+                <strong>${loc("выберите котика", "pick a cat")}</strong>
               </span>
+              <strong class="mf-ox-breed__nameplate" id="mfOxBreedFatherName" hidden></strong>
             </span>
-            <strong class="mf-ox-breed__caption" id="mfOxBreedFatherCaption" hidden></strong>
           </button>
           <div class="mf-ox-breed__info" id="mfOxBreedFatherInfo"></div>
         </div>
@@ -13825,10 +13825,10 @@ function ensureMythfelBreedingShell() {
               <img id="mfOxBreedMotherArt" alt="" hidden/>
               <span class="mf-ox-breed__pad-hint" id="mfOxBreedMotherHint">
                 <em id="mfOxBreedMotherPlus">+</em>
-                <strong id="mfOxBreedMotherName">${loc("выберите котика", "pick a cat")}</strong>
+                <strong>${loc("выберите котика", "pick a cat")}</strong>
               </span>
+              <strong class="mf-ox-breed__nameplate" id="mfOxBreedMotherName" hidden></strong>
             </span>
-            <strong class="mf-ox-breed__caption" id="mfOxBreedMotherCaption" hidden></strong>
           </button>
           <div class="mf-ox-breed__info" id="mfOxBreedMotherInfo"></div>
         </div>
@@ -13904,7 +13904,6 @@ function syncMythfelBreedingShell() {
     const art = $(side === "father" ? "mfOxBreedFatherArt" : "mfOxBreedMotherArt");
     const hint = $(side === "father" ? "mfOxBreedFatherHint" : "mfOxBreedMotherHint");
     const name = $(side === "father" ? "mfOxBreedFatherName" : "mfOxBreedMotherName");
-    const caption = $(side === "father" ? "mfOxBreedFatherCaption" : "mfOxBreedMotherCaption");
     const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
     const parentBtn = shell.querySelector(`[data-ox-breed-pick="${side}"]`);
     if (cat) {
@@ -13914,10 +13913,9 @@ function syncMythfelBreedingShell() {
         if (src) art.src = src;
       }
       if (hint) hint.hidden = true;
-      if (name) name.textContent = loc("выберите котика", "pick a cat");
-      if (caption) {
-        caption.hidden = false;
-        caption.innerHTML = `${catSheetName(cat)} <button type="button" class="mf-ox-breed__clear" data-ox-breed-clear="${side}" aria-label="${loc("Убрать", "Clear")}">×</button>`;
+      if (name) {
+        name.hidden = false;
+        name.innerHTML = `${catSheetName(cat)} <button type="button" class="mf-ox-breed__clear" data-ox-breed-clear="${side}" aria-label="${loc("Убрать", "Clear")}">×</button>`;
       }
       parentBtn?.classList.remove("is-empty");
       parentBtn?.classList.add("is-filled");
@@ -13928,10 +13926,9 @@ function syncMythfelBreedingShell() {
         art.removeAttribute("src");
       }
       if (hint) hint.hidden = false;
-      if (name) name.textContent = loc("выберите котика", "pick a cat");
-      if (caption) {
-        caption.hidden = true;
-        caption.innerHTML = "";
+      if (name) {
+        name.hidden = true;
+        name.innerHTML = "";
       }
       parentBtn?.classList.add("is-empty");
       parentBtn?.classList.remove("is-filled");
