@@ -14550,9 +14550,9 @@ function syncMythfelPveShell() {
         { id: `soon_${ch}_f3`, name: loc("Скоро", "Soon"), tip: chapterFoot, soon: true },
       ]
     : [
-        { id: `mythmir_${ch}_f1`, name: loc("Солдаты I", "Soldiers I"), tip: chapterFoot },
-        { id: `mythmir_${ch}_f2`, name: loc("Солдаты II", "Soldiers II"), tip: chapterFoot },
-        { id: `mythmir_${ch}_f3`, name: loc("Питбосс", "Pitboss"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f1`, name: loc("Часть I — солдаты", "Part I — soldiers"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f2`, name: loc("Часть II — солдаты", "Part II — soldiers"), tip: chapterFoot },
+        { id: `mythmir_${ch}_f3`, name: loc("Часть III — питбосс", "Part III — pitboss"), tip: chapterFoot },
       ];
   // D-090: always lock chapter entry to wave 1; nodes are preview only.
   if (!soon) {
