@@ -6,12 +6,14 @@ alwaysApply: false
 
 # Fight status HUD (D-095 · §3.5)
 
-Live practice / PvE / PvP / raid — **buff & debuff chips sit above the cutout head in one horizontal row**.
+Live practice / PvE / PvP / raid — **buff & debuff icons sit above the cutout head in one horizontal row**.
 
 - Use `.mf-status-row` on `.mf-unit-frame` with `bottom: calc(100% + …)` + centered — **not** `top` inside the art well.
-- `flex-wrap: nowrap` — chips stay **side by side**, never a vertical stack.
+- `flex-wrap: nowrap` — icons stay **side by side**, never a vertical stack.
+- **No plate** behind a status: transparent bg/border — only the glyph + digit.
+- Digit hugs the icon (`gap: 0`) so stacks/turns read as one unit; space between statuses is the row `gap`.
 - **Do not** place status/UI chrome over the hero (or dummy/monster) body or face.
 - Keep lane `overflow: visible` + top padding so chips are not clipped by the arena.
 - Icons still render server `statuses` only (`D-032`) — client is not SoT.
 
-Smoke: apply a buff/debuff in practice → chips clear above the head, face fully visible.
+Smoke: apply a buff/debuff in practice → icon+digit clear above the head, no box, face fully visible.
