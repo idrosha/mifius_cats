@@ -20238,12 +20238,14 @@ html.mf-in-live-fight #viewPvpFight .pv-end {
   color: #f2f7f8 !important;
   box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
 }
+/* Hand: no extra plate behind cards (Andrew — was fine without it). */
 html.mf-in-live-fight #viewPracticeFight #pfHand,
 html.mf-in-live-fight #viewPvpFight #pvHand {
-  padding: 0.2rem 0.35rem !important;
-  border-radius: 0.55rem;
-  background: rgba(12, 24, 32, 0.35);
-  border: 1px solid rgba(184, 107, 50, 0.28);
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* ============================================================================
