@@ -22403,18 +22403,15 @@ function pveChapterLobbyLoreHtml(chapter) {
         }</li>`,
     )
     .join("");
-  return `<div class="mf-ox-pve-lore__block">
+  // Two rows only: 1) Задача  2) Призы — label + chips on one line each.
+  return `<div class="mf-ox-pve-lore__row">
       <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
-      <div class="mf-ox-pve-lore__body">
-        <em class="mf-ox-pve-lore__verb">${loc("Уничтожить", "Destroy")}</em>
-        <ul class="mf-ox-pve-lore__chips">${foes}</ul>
-      </div>
+      <em class="mf-ox-pve-lore__verb">${loc("Уничтожить", "Destroy")}</em>
+      <ul class="mf-ox-pve-lore__chips">${foes}</ul>
     </div>
-    <div class="mf-ox-pve-lore__block">
-      <span class="mf-ox-pve-lore__k">${loc("Приз", "Prize")}</span>
-      <div class="mf-ox-pve-lore__body">
-        <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">${prizes}</ul>
-      </div>
+    <div class="mf-ox-pve-lore__row mf-ox-pve-lore__row--prize">
+      <span class="mf-ox-pve-lore__k">${loc("Призы", "Prizes")}</span>
+      <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">${prizes}</ul>
     </div>`;
 }
 
