@@ -23,6 +23,37 @@ func isHealCard(card content.CardDef) bool {
 	return false
 }
 
+func cardAppliesTaunt(card content.CardDef) bool {
+	if hasTag(card.Tags, "taunt") {
+		return true
+	}
+	for _, op := range card.EffectOps {
+		if op["op"] == "apply_status" && op["status"] == "taunt" {
+			return true
+		}
+	}
+	return false
+}
+
+// enemyThreatensBackline — pitboss / backline / center kits that punish no-taunt (D-090 edge clears).
+func enemyThreatensBackline(b *Battle, side Side) bool {
+	foe := SideP2
+	if side == SideP2 {
+		foe = SideP1
+	}
+	for _, u := range b.living(foe) {
+		if isPitbossUnit(u) {
+			return true
+		}
+		for _, c := range u.Deck {
+			if c.TargetRule == "backline" || c.TargetRule == "center" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func healAmount(card content.CardDef) int {
 	n := 0
 	for _, op := range card.EffectOps {
@@ -39,6 +70,24 @@ func healAmount(card content.CardDef) int {
 
 func allyNeedsHeal(b *Battle, side Side) bool {
 	return maxAllyMissingHP(b, side) > 0
+}
+
+func cardHasCleanse(card content.CardDef) bool {
+	for _, op := range card.EffectOps {
+		if op["op"] == "cleanse" || op["op"] == "mint" {
+			return true
+		}
+	}
+	return hasTag(card.Tags, "cleanse") || hasTag(card.Tags, "mint")
+}
+
+func allyNeedsCleanse(b *Battle, side Side) bool {
+	for _, u := range b.living(side) {
+		if u.hasStatus("stun") || u.hasStatus("sleep") || u.hasStatus("freeze") {
+			return true
+		}
+	}
+	return false
 }
 
 // maxAllyMissingHP — largest MaxHP−HP among living allies (0 if full).
@@ -172,6 +221,11 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 				if u.Role == "support" && card.TargetRule == "backline" && len(b.living(side)) == 1 {
 					p += 45
 				}
+				// Attack+taunt bash: still raise taunt before swinging into backline bosses.
+				if u.Role == "tank" && !isPitbossUnit(u) && cardAppliesTaunt(card) &&
+					enemyThreatensBackline(b, side) && !u.hasStatus("taunt") {
+					p = 145 + card.Atk
+				}
 			} else if u.Role == "support" && isHealCard(card) && allyNeedsHeal(b, side) {
 				// Heal with leftover E after boss, but never starve a living pitboss attack.
 				// Soften overheal: small chips don't dump all E into heal (lets REF burn healers).
@@ -184,10 +238,20 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 				} else {
 					p = 160 + healAmt
 				}
-			} else if card.Shield > 0 {
+				// Pitboss taunt→stun: cleanse before the next leap ignores tank (D-051 / D-090).
+				if cardHasCleanse(card) && allyNeedsCleanse(b, side) {
+					p = 200 + healAmt
+				}
+			} else if u.Role == "support" && cardHasCleanse(card) && allyNeedsCleanse(b, side) {
+				p = 195 // cleanse stun even when HP is full
+			} else if card.Shield > 0 || cardAppliesTaunt(card) {
 				p = 50 + card.Shield
 				if u.Role == "tank" && !isPitbossUnit(u) {
 					p += 10 // tanks spend their 1E on defend or attack
+					// Keep taunt up vs backline/center/pitboss so support·DPS survive (edge clears).
+					if cardAppliesTaunt(card) && enemyThreatensBackline(b, side) && !u.hasStatus("taunt") {
+						p = 135 + card.Shield
+					}
 				}
 			} else {
 				p = 40 // buff / other
