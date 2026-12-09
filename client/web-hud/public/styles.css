@@ -18077,12 +18077,6 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 
 /* PvE nodes: art full-bleed; labels on edges (no opaque plate). D-090 */
 /* Chapter lore (ch 1–5) replaces the old 1·2·3 wave strip. */
-.mf-ox-panel__head--pve {
-  justify-content: flex-end;
-}
-.mf-ox-panel__head--pve #mfOxPveChapterLabel {
-  margin-left: auto;
-}
 .mf-ox-pve-lore {
   flex: 0 0 auto;
   margin: 0.05rem 0.15rem 0.3rem;
@@ -18169,10 +18163,10 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   text-align: left !important;
   order: 2;
   margin-top: auto;
-  gap: 0.1rem;
+  gap: 0.12rem;
   background: transparent !important;
   padding: 0 !important;
-  max-width: 72%;
+  max-width: 92%;
 }
 .mf-ox-node__txt strong {
   color: #fff8f0 !important;
@@ -18184,8 +18178,12 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-node__txt em {
   color: #ffe6b8 !important;
   font-family: Rubik, sans-serif !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.85);
   background: transparent !important;
+  white-space: normal !important;
 }
 .mf-ox-node__art {
   display: none !important;
