@@ -2046,15 +2046,17 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
 .mf-status-row {
   position: absolute;
   top: auto;
-  bottom: calc(100% + 0.2rem);
+  /* Clear ears/helmet crest — bottom chip must not touch the silhouette. */
+  bottom: calc(100% + 0.7rem);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;
   flex-wrap: wrap;
+  flex-direction: row;
   justify-content: center;
-  align-content: flex-start;
+  align-content: flex-end; /* stack upward: last wrap line nearest head still clears */
   gap: 3px;
   max-width: min(100%, 10rem);
   pointer-events: auto;
@@ -7574,7 +7576,7 @@ body:has(#viewRaidBattle:not(.hidden)) #app {
 #viewRaidBattle .raid-unit .mf-status-row {
   position: absolute;
   top: auto;
-  bottom: calc(100% + 0.2rem);
+  bottom: calc(100% + 0.7rem);
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
@@ -20579,7 +20581,7 @@ html.mf-in-live-fight #viewPracticeFight #pfEnemies,
 html.mf-in-live-fight #viewPvpFight .pv-units,
 html.mf-in-live-fight #viewBattle .lane-row,
 html.mf-in-live-fight #viewRaidBattle .raid-battle-row {
-  padding-top: 1.85rem !important;
+  padding-top: 2.4rem !important;
   overflow: visible !important;
 }
 html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
@@ -20602,7 +20604,7 @@ html.mf-in-live-fight #viewPvpFight .pv-field {
 }
 html.mf-in-live-fight .mf-status-row {
   top: auto !important;
-  bottom: calc(100% + 0.2rem) !important;
+  bottom: calc(100% + 0.7rem) !important;
   left: 50% !important;
   right: auto !important;
   transform: translateX(-50%) !important;
