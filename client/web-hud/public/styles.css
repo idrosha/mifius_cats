@@ -13727,10 +13727,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   line-height: 1.25;
   color: #6b4a22;
 }
-.mf-ox-breed__banner-sub {
-  font-size: 0.5rem !important;
-  opacity: 0.92;
-}
 .mf-ox-breed__start {
   flex: 0 0 auto;
   align-self: stretch;
