@@ -13103,11 +13103,12 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__parts {
   flex: 0 0 auto;
-  background: rgba(255, 248, 234, 0.94);
-  border: 3px solid var(--mf-shell-border);
-  border-radius: 0.85rem;
-  padding: 0.3rem 0.4rem 0.35rem;
-  box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
+  /* Board chrome off — cards keep their own plate art. */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0.3rem 0.15rem 0.2rem;
+  box-shadow: none;
 }
 .mf-shell-home__parts-head {
   display: flex;
@@ -20392,7 +20393,7 @@ html.mf-in-live-fight #viewPvpFight .pv-end {
   color: #f2f7f8 !important;
   box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
 }
-/* Hand: no extra plate behind cards (Andrew — was fine without it). */
+/* Hand tray: no nested plate behind the row of cards (board chrome off). */
 html.mf-in-live-fight #viewPracticeFight #pfHand,
 html.mf-in-live-fight #viewPvpFight #pvHand {
   padding: 0 !important;
@@ -20401,31 +20402,7 @@ html.mf-in-live-fight #viewPvpFight #pvHand {
   border: 0 !important;
   box-shadow: none !important;
 }
-/* Attack cards: drop dark plate chrome — art + live text only (no border/fill/shadow). */
-html.mf-in-live-fight #viewPracticeFight #pfHand > .mf-atk-card,
-html.mf-in-live-fight #viewPracticeFight #pfHand > .pf-card,
-html.mf-in-live-fight #viewPvpFight #pvHand > .mf-atk-card,
-html.mf-in-live-fight #viewBattle #hand.mythfel-hand > .mf-atk-card {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0.35rem !important;
-}
-html.mf-in-live-fight #viewPracticeFight #pfHand > .mf-atk-card img,
-html.mf-in-live-fight #viewPvpFight #pvHand > .mf-atk-card img,
-html.mf-in-live-fight #viewBattle #hand.mythfel-hand > .mf-atk-card img {
-  background: transparent !important;
-}
-html.mf-in-live-fight #viewPracticeFight #pfHand .mf-atk-card__live,
-html.mf-in-live-fight #viewPvpFight #pvHand .mf-atk-card__live,
-html.mf-in-live-fight #viewBattle #hand.mythfel-hand .mf-atk-card__live {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 8, 12, 0) 0%,
-    rgba(6, 8, 12, 0.25) 28%,
-    rgba(6, 8, 12, 0.62) 100%
-  ) !important;
-}
+/* Attack card faces keep their dark plate art + chrome (restored). */
 
 /* ============================================================================
  * D-094 · transparent fight load/victory plates + fit cutouts (Andrew)

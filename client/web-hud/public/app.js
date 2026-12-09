@@ -19606,7 +19606,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel32"; // attack cards: dark plate → alpha cutout
+const STITCH_ASSET_V = "cel33"; // attack card dark plates restored
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
