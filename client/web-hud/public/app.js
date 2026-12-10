@@ -13499,7 +13499,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "27"; // start pinned bottom; yarn fills mid-slot
+const ORIGIN_BREED_V = "28"; // strip = home 18-col grid + scroll when roster grows
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -13562,24 +13562,49 @@ function oxBreedStripHtml() {
     const tid = deckShopTemplate(c.templateId) || c.templateId;
     if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
   }
-  const pool = [...HERO_CHEST_POOL].sort(compareHeroTemplateOrder);
   const picked = new Set([state.breedFatherId, state.breedMotherId].filter(Boolean));
-  return pool
-    .map((tid, i) => {
-      const owned = ownedByTpl.get(tid);
-      const art = catHeroListArt(tid);
-      const name = (owned && catSheetName(owned)) || catNameByTid(tid);
-      if (!owned) {
-        return `<button type="button" class="mf-shell-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
+  // Like Коты: one thumb per shop template. Extra owned cats (breeds) append after, so strip can scroll.
+  const pool = [...HERO_CHEST_POOL].sort(compareHeroTemplateOrder);
+  const seen = new Set();
+  const thumbs = [];
+  let i = 0;
+  for (const tid of pool) {
+    const owned = ownedByTpl.get(tid);
+    const art = catHeroListArt(tid);
+    const name = (owned && catSheetName(owned)) || catNameByTid(tid);
+    if (!owned) {
+      thumbs.push(`<button type="button" class="mf-shell-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
           ${art ? mfImgHtml(art, { lazy: i > 2 }) : `<span>🐾</span>`}
-        </button>`;
-      }
-      const on = picked.has(owned.catId);
-      return `<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
+        </button>`);
+      i += 1;
+      continue;
+    }
+    seen.add(owned.catId);
+    const on = picked.has(owned.catId);
+    thumbs.push(`<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
         ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
-      </button>`;
-    })
-    .join("");
+      </button>`);
+    i += 1;
+  }
+  // Offspring / duplicates beyond the primary 18 — keep pickable, scroll when they wrap.
+  const extras = cats
+    .filter((c) => !seen.has(c.catId))
+    .sort((a, b) => {
+      const ta = deckShopTemplate(a.templateId) || a.templateId;
+      const tb = deckShopTemplate(b.templateId) || b.templateId;
+      const o = compareHeroTemplateOrder(ta, tb);
+      return o || String(a.catId).localeCompare(String(b.catId));
+    });
+  for (const owned of extras) {
+    const tid = deckShopTemplate(owned.templateId) || owned.templateId;
+    const art = catHeroListArt(tid);
+    const name = catSheetName(owned) || catNameByTid(tid);
+    const on = picked.has(owned.catId);
+    thumbs.push(`<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
+        ${art ? mfImgHtml(art, { lazy: true, high: on }) : `<span>🐾</span>`}
+      </button>`);
+  }
+  return thumbs.join("");
 }
 
 function oxBreedResolveOwned(catId, templateId) {
