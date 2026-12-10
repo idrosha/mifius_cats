@@ -12,8 +12,29 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
-## D-100 · 2026-12-10 · Hearth Ember menus + CTA (variant A)
+## D-101 · 2026-12-10 · Frost Light menus (светло-синее + единый color)
 - **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation) · continues `D-092` · **supersedes `D-100`** for menu chrome
+- **Owner:** Andrew · web-hud
+- **Patches:** `--mf-shell-*` light sky-blue stage; steel-blue borders; sky CTA; dark ink on light panels; chip/active = brighter sky
+
+### Context
+After Hearth Ember (`D-100`), Бои still felt broken (yellow raid + cyan prizes on brown). Andrew: main menus **light blue**, rest of chrome follows the same color system (not Axie cream).
+
+### Decision
+1. **Menu sky:** soft daylight blue `#d4e5f7 → #eaf3fb` (cool, not cream `#fffaf0`).
+2. **Panels/surfaces:** white-blue `#f5f9fd / #e3eef8 / #ffffff`; text ink `#1a2a3c`, muted `#5a7a96`.
+3. **Primary CTA:** sky `#4aa3ef → #2f7fd4`, text white, steel border, tablet radius (keep `D-100` shape).
+4. **Ghost:** transparent + steel-blue border + dark ink.
+5. **Chip / tab / toggle on:** brighter sky `#7ec8ff` family — same hue family as CTA (no orange/yellow candy on menus).
+6. **Top chrome:** deeper blue `#1a3a58` so dock stays readable on light stage.
+
+### Consequences
+Menus read as one frost system. Live fight act yellow / board (`D-093`) unchanged. Hardcoded ember leftovers on individual screens get swept to tokens in the same pass.
+
+## D-100 · 2026-12-10 · Hearth Ember menus + CTA (variant A)
+- **Status:** Superseded by D-101
 - **Area:** hud
 - **SSOT:** none (presentation) · continues `D-092`
 - **Owner:** Andrew · web-hud
@@ -30,7 +51,7 @@ Andrew chose redesign variant **A · Hearth Ember** for all menu backgrounds + b
 5. **Chip / toggle on / lang active:** teal `--mf-shell-accent` only — not primary CTA blue/green candy.
 
 ### Consequences
-Screenshot distance from Axie Origin menus. Fight act yellow candy / live board (`D-093`) unchanged. Further art-heavy screens (home/breed plates) may still need follow-up passes.
+Screenshot distance from Axie Origin menus. Fight act yellow candy / live board (`D-093`) unchanged. Further art-heavy screens (home/breed plates) may still need follow-up passes. **Superseded by D-101** (Frost Light).
 
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted
