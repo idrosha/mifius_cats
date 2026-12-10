@@ -13621,8 +13621,17 @@ function oxBreedResolveOwned(catId, templateId) {
   return breedCatById(catId);
 }
 
+function oxBreedYarnPending() {
+  const res = state.breedResult;
+  return !!(res?.ok && !res.opened);
+}
+
 function oxBreedPickCat(catId, templateId) {
   if (!catId && !templateId) return;
+  if (oxBreedYarnPending()) {
+    toast(loc("Сначала откройте клубок", "Open the yarn first"));
+    return;
+  }
   const cat = oxBreedResolveOwned(catId, templateId);
   if (!cat) {
     toast(loc("Котик не найден", "Cat not found"));
@@ -13649,6 +13658,10 @@ function oxBreedPickCat(catId, templateId) {
 }
 
 function oxBreedClearParent(side) {
+  if (oxBreedYarnPending()) {
+    toast(loc("Сначала откройте клубок", "Open the yarn first"));
+    return;
+  }
   if (side === "father") state.breedFatherId = null;
   else if (side === "mother") state.breedMotherId = null;
   state.breedResult = null;
@@ -13697,6 +13710,10 @@ function oxBreedMythicDeckHtml(father, mother, { mythic = false } = {}) {
 }
 
 function oxBreedRunRitual() {
+  if (oxBreedYarnPending()) {
+    toast(loc("Сначала откройте клубок", "Open the yarn first"));
+    return;
+  }
   const father = breedCatById(state.breedFatherId);
   const mother = breedCatById(state.breedMotherId);
   const ev = evaluateBreedingPair(father, mother);
@@ -13768,6 +13785,8 @@ function oxBreedOpenYarn() {
   const res = state.breedResult;
   if (!res?.ok || res.opened) return;
   res.opened = true;
+  // Unlock Start as soon as the kitten is revealed (not only on overlay close).
+  syncMythfelBreedingShell();
   const father = breedCatById(res.fatherId);
   const mother = breedCatById(res.motherId);
   const child = breedCatById(res.catId);
@@ -13992,13 +14011,15 @@ function syncMythfelBreedingShell() {
   const father = breedCatById(state.breedFatherId);
   const mother = breedCatById(state.breedMotherId);
   const ev = evaluateBreedingPair(father, mother);
-  const canStart = !!ev.canBreed && barnMatQty("breed_token") >= BREED_TOKEN_COST;
-  const tokenQty = String(barnMatQty("breed_token"));
   const res = state.breedResult;
+  const yarnPending = !!(res?.ok && !res.opened);
+  const canStart =
+    !!ev.canBreed && barnMatQty("breed_token") >= BREED_TOKEN_COST && !yarnPending;
+  const tokenQty = String(barnMatQty("breed_token"));
   const midSlot = $("mfOxBreedMidSlot");
   if (midSlot) {
-    if (res?.ok && !res.opened) {
-      // Yarn sits in the token slot so Start stays free at the foot.
+    if (yarnPending) {
+      // Yarn sits in the token slot; Start stays disabled until opened (D-091).
       midSlot.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
         <img alt="" src="${BREED_YARN_KIT_URL}" decoding="async"/>
         <strong>${loc("Мифический котёнок", "Mythic kitten")}${res.element ? ` · ${catElementLabel(res.element)}` : ""}</strong>
@@ -14014,13 +14035,15 @@ function syncMythfelBreedingShell() {
 
   const action = $("mfOxBreedAction");
   if (action) {
-    const why = !father || !mother
-      ? loc("выберите двух разных котиков", "pick two different cats")
-      : !ev.canBreed
-        ? ev.reason
-        : barnMatQty("breed_token") < BREED_TOKEN_COST
-          ? loc("Нужен жетон скрещевания", "Need a breed token")
-          : "";
+    const why = yarnPending
+      ? loc("Сначала откройте клубок", "Open the yarn first")
+      : !father || !mother
+        ? loc("выберите двух разных котиков", "pick two different cats")
+        : !ev.canBreed
+          ? ev.reason
+          : barnMatQty("breed_token") < BREED_TOKEN_COST
+            ? loc("Нужен жетон скрещевания", "Need a breed token")
+            : "";
     const startHtml = `<button type="button" class="mf-ox-breed__start" data-ox-breed="start"${canStart ? "" : " disabled"}${
       why ? ` title="${escapeCardHtml(why)}"` : ""
     }>${loc("Начать скрещевание", "Start breeding")}</button>`;

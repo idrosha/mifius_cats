@@ -14106,8 +14106,11 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   cursor: pointer;
 }
 .mf-ox-breed__start:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
+  filter: grayscale(0.55);
+  box-shadow: none;
+  pointer-events: none;
 }
 html.mf-shell-mobile #viewBreeding .breed-parent-picker__card {
   width: min(34rem, 96vw);
