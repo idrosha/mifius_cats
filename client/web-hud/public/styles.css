@@ -15586,9 +15586,10 @@ html.mf-shell-mobile #viewPracticeFight .pv-foot,
 html.mf-shell-mobile #viewPvpFight .pv-foot,
 html.mf-shell-mobile #viewPracticeFight .pf-console,
 html.mf-shell-mobile #viewPracticeFight .pf-console-row {
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.72), rgba(240, 215, 168, 0.94)) !important;
-  border-top: 3px solid var(--mf-shell-border) !important;
-  box-shadow: 0 -6px 0 rgba(80, 48, 16, 0.1) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
 }
 html.mf-shell-mobile #viewPracticeFight .pf-cmd,
 html.mf-shell-mobile #viewPvpFight .pv-act {
@@ -17161,8 +17162,9 @@ html.mf-shell-mobile #viewPracticeFight .pf-console,
 html.mf-shell-mobile #viewPvpFight .pv-foot,
 html.mf-in-live-fight #viewPracticeFight .pf-console,
 html.mf-in-live-fight #viewPvpFight .pv-foot {
-  background: linear-gradient(180deg, rgba(20, 28, 40, 0.55), rgba(16, 22, 34, 0.88)) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
   box-shadow: none !important;
 }
 html.mf-shell-mobile #viewPracticeFight .pf-cmd,
@@ -17613,9 +17615,10 @@ html.mf-in-live-fight #viewPracticeFight .pf-console,
 html.mf-in-live-fight #viewPvpFight .pv-foot,
 html.mf-shell-mobile #viewPracticeFight .pf-console,
 html.mf-shell-mobile #viewPvpFight .pv-foot {
-  background: linear-gradient(180deg, rgba(28, 22, 16, 0.72), rgba(14, 11, 9, 0.92)) !important;
-  border-top: 1px solid rgba(201, 149, 74, 0.4) !important;
-  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.45) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
 }
 html.mf-in-live-fight #viewPracticeFight .pf-stage > .w-full .font-headline-md,
 html.mf-in-live-fight #viewPvpFight .pv-top .font-headline-md,
@@ -20503,14 +20506,28 @@ html.mf-in-live-fight #viewPvpFight .pv-units {
   justify-content: space-evenly !important;
 }
 
-/* Hand tray — Mythfel ink panel + copper rail */
+/* Hand tray / card table — clear so arena art shows through (all fight modes) */
 html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row,
 html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewRaidBattle .rb-foot.pv-foot,
 html.mf-shell-mobile #viewPracticeFight .pf-console,
-html.mf-shell-mobile #viewPvpFight .pv-foot {
-  background: linear-gradient(180deg, rgba(26, 48, 60, 0.78), rgba(16, 32, 40, 0.96)) !important;
-  border-top: 2.5px solid #b86b32 !important;
-  box-shadow: 0 -8px 28px rgba(8, 20, 28, 0.5) !important;
+html.mf-shell-mobile #viewPracticeFight .pf-console-row,
+html.mf-shell-mobile #viewPvpFight .pv-foot,
+html.mf-shell-mobile #viewRaidBattle .rb-foot.pv-foot {
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.pv-foot {
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
 }
 html.mf-in-live-fight #viewPracticeFight .pf-cmd,
 html.mf-in-live-fight #viewPvpFight .pv-act,
@@ -20904,4 +20921,24 @@ html.mf-in-live-fight .mf-status-row {
   width: max-content !important;
   max-width: none !important;
   z-index: 6 !important;
+}
+
+/* Fight card table: arena shows through (final override) */
+html.mf-in-live-fight #viewPracticeFight .pf-console,
+html.mf-in-live-fight #viewPracticeFight .pf-console-row,
+html.mf-in-live-fight #viewPvpFight .pv-foot,
+html.mf-in-live-fight #viewRaidBattle .pv-foot,
+html.mf-in-live-fight #viewRaidBattle .rb-foot,
+html.mf-shell-mobile #viewPracticeFight .pf-console,
+html.mf-shell-mobile #viewPracticeFight .pf-console-row,
+html.mf-shell-mobile #viewPvpFight .pv-foot,
+html.mf-shell-mobile #viewRaidBattle .pv-foot {
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  border-top-color: transparent !important;
+  border-top-width: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
