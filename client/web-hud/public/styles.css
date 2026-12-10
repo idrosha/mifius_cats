@@ -19858,15 +19858,17 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   gap: 0.18rem;
 }
 .mf-ox-settings__head {
+  /* One row: avatar · tag · nick+save(+tip) · lang */
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 0.35rem;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 0.3rem;
   align-items: center;
   flex: 0 0 auto;
+  min-height: 2.4rem;
 }
 .mf-ox-settings__avatar {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: 999px;
   border: 3px solid var(--mf-shell-border, #5b8ab8);
   overflow: hidden;
@@ -19882,31 +19884,28 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   object-position: center top;
   display: block;
 }
-.mf-ox-settings__who {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.08rem;
-}
-.mf-ox-settings__who strong {
-  font-size: 1rem;
-  font-weight: 900;
-  line-height: 1.15;
-}
-.mf-ox-settings__who > em {
+.mf-ox-settings__tag {
   font-style: normal;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 800;
   color: var(--mf-shell-muted, #5a7a96);
+  white-space: nowrap;
+  max-width: 4.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mf-ox-settings__nick {
   display: flex;
-  gap: 0.3rem;
-  margin-top: 0.1rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
 }
 .mf-ox-settings__nick input {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 0 1 7.5rem;
+  width: 7.5rem;
+  max-width: 42%;
+  min-width: 4.5rem;
   min-height: 1.35rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   border-radius: 0.35rem;
@@ -19914,11 +19913,36 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   color: var(--mf-shell-ink, #1a2a3c);
   font-weight: 700;
   padding: 0.1rem 0.35rem;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+}
+.mf-ox-settings__nick .mf-ox-btn--tiny {
+  flex: 0 0 auto;
+  min-height: 1.35rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+.mf-ox-settings__nick-tip {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--mf-shell-muted, #5a7a96);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mf-ox-settings__nick-tip.is-err {
+  color: #b42318;
+}
+.mf-ox-settings__nick-tip.is-ok {
+  color: #1a7a4a;
 }
 .mf-ox-settings__lang {
   display: flex;
   gap: 0.25rem;
+  flex-shrink: 0;
 }
 .mf-ox-settings__lang .mf-ox-chip--inline {
   min-height: 1.55rem !important;
