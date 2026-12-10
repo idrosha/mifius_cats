@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-099 · 2026-12-10 · Fight board full-width even lanes
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** none (presentation) · continues `D-093`
+- **Owner:** Andrew · web-hud
+- **Patches:** live `#pfAllies`/`#pfEnemies` + `.pv-side`/`pv-units` grow to board edges; `space-between` slots
+
+### Context
+Practice/PvE/PvP 3v3 clustered at center (`flex: 0 1 auto` sides + board `justify-content: center`), leaving empty margins at screen edges.
+
+### Decision
+1. Arena/field: full width, no max-width cap, `space-between` around VS.
+2. Each side `flex: 1 1 0`; unit slots `flex: 1` + `space-between` (cap ~9.5rem so cutouts don’t balloon).
+3. Raid board stays full-width grid (already stretch).
+
+### Consequences
+Same facing / SoT / no pedestals (`D-093`). Gaps between cats grow on wide screens by design.
+
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted
 - **Area:** content | battle | liveops
