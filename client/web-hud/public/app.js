@@ -8047,12 +8047,21 @@ function paintRaidFightTray(snap) {
   if (endBtn) {
     paintFightEndTurnMainLabel(endBtn, { voting, toBattle: !live && !voting });
     if (sub) {
-      if (voting) sub.textContent = loc("Выберите короткий или длинный путь", "Pick short or long path");
-      else if (live) sub.textContent = mine ? handSelectionCommitLabel() : loc("бот…", "bot…");
-      else if (state.raidPathLocked) {
+      // D-098: hide hand «Выбрано» during live; keep raid path / lobby hints.
+      if (voting) {
+        sub.hidden = false;
+        sub.textContent = loc("Выберите короткий или длинный путь", "Pick short or long path");
+      } else if (live) {
+        sub.hidden = true;
+        sub.textContent = "";
+      } else if (state.raidPathLocked) {
         const nodeN = ((snap?.nodeIndex | 0) + 1) || 1;
+        sub.hidden = false;
         sub.textContent = `Строй 12 · узел ${nodeN}`;
-      } else sub.textContent = "Входной отряд · путь после победы";
+      } else {
+        sub.hidden = false;
+        sub.textContent = "Входной отряд · путь после победы";
+      }
     }
     endBtn.disabled =
       voting ||
@@ -20886,14 +20895,11 @@ function renderPracticeFight() {
       state.actionBusy ||
       state.turnCommitPlaying ||
       state.pvpAutoBattle;
-    const hint = end.querySelector(".pv-end-sub, :scope > span:last-of-type");
-    if (hint) {
-      hint.textContent = mine
-        ? handSelectionCommitLabel()
-        : diff.result
-          ? String(diff.result)
-          : loc("бот…", "bot…");
-    }
+    // D-098: no «Выбрано» / selection sub under ЗАВЕРШИТЬ ХОД
+    end.querySelectorAll(".pv-end-sub").forEach((el) => {
+      el.hidden = true;
+      el.textContent = "";
+    });
   }
   const autoBtn = $("pfAutoBattle");
   if (autoBtn) {
@@ -21264,13 +21270,11 @@ function renderPvpFight() {
       state.actionBusy ||
       state.turnCommitPlaying ||
       state.pvpAutoBattle;
+    // D-098: no «Выбрано» / selection sub under ЗАВЕРШИТЬ ХОД
     const sub = $("pvEndSub");
     if (sub) {
-      sub.textContent = mine
-        ? handSelectionCommitLabel()
-        : diff.result
-          ? String(diff.result)
-          : loc("ход соперника…", "opponent's turn…");
+      sub.hidden = true;
+      sub.textContent = "";
     }
   }
   const autoBtn = $("pvAutoBattle");

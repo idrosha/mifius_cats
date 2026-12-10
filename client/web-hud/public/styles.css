@@ -21228,3 +21228,63 @@ html.mf-in-live-fight .pv-ap-num em,
 html.mf-shell-mobile .pv-ap-num em {
   color: #7a5a2e !important;
 }
+
+/* D-098 · act panel: no «Выбрано» sub; potion icons aligned, no dark plates */
+html.mf-in-live-fight .pv-end-sub,
+html.mf-shell-mobile .pv-end-sub,
+html.mf-in-live-fight #pfEndTurn .pv-end-sub,
+html.mf-in-live-fight #pvEndTurn .pv-end-sub,
+html.mf-shell-mobile #pfEndTurn .pv-end-sub,
+html.mf-shell-mobile #pvEndTurn .pv-end-sub,
+#viewPracticeFight #pfEndTurn .pv-end-sub,
+#viewPvpFight #pvEndTurn .pv-end-sub {
+  display: none !important;
+}
+html.mf-in-live-fight .pv-pots,
+html.mf-shell-mobile .pv-pots,
+#viewPracticeFight .pf-cmd > .pv-pots,
+#viewPvpFight .pv-act > .pv-pots,
+#viewRaidBattle .pv-act > .pv-pots {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 0.35rem !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+html.mf-in-live-fight .pv-pot,
+html.mf-shell-mobile .pv-pot,
+#viewPracticeFight .pv-pot,
+#viewPvpFight .pv-pot,
+#viewRaidBattle .pv-pot {
+  width: 2.1rem !important;
+  height: 2.1rem !important;
+  min-height: 0 !important;
+  max-height: 2.1rem !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html.mf-in-live-fight .pv-pot img,
+html.mf-shell-mobile .pv-pot img,
+#viewPracticeFight .pv-pot img,
+#viewPvpFight .pv-pot img,
+#viewRaidBattle .pv-pot img,
+.stitch-view .pv-pot img {
+  width: 1.65rem !important;
+  height: 1.65rem !important;
+  min-height: 0 !important;
+  max-height: 1.65rem !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  background-image: none !important;
+}
