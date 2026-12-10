@@ -19606,7 +19606,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel33"; // attack card dark plates restored
+const STITCH_ASSET_V = "cel34"; // PvP load arena = Mythfel cats on colosseum
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
