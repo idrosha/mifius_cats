@@ -19631,7 +19631,7 @@ const ATTACK_CARD_ART_ALIAS = {
 };
 
 /** Bust Amvera/browser max-age after in-place rebakes. */
-const STITCH_ASSET_V = "cel33"; // attack card dark plates restored
+const STITCH_ASSET_V = "cel34"; // PvP load arena = Mythfel cats on colosseum
 
 function attackCardArtUrl(cardId) {
   if (!cardId) return "";
@@ -20413,7 +20413,7 @@ const SCREEN_BG = {
   dojo: `/stitch-assets/fight-arenas/practice.webp?v=dojo1`,
   dojoLoad: `/stitch-assets/fight-arenas/practice.webp?v=ox2`,
   raidLoad: `/stitch-assets/modes/raid-lair-bg.webp?v=${STITCH_ASSET_V}`,
-  pvpLoad: `/stitch-assets/pvp-battles/load-bg.webp?v=${STITCH_ASSET_V}`,
+  pvpLoad: `/stitch-assets/pvp-load-arena.webp?v=${STITCH_ASSET_V}`,
   pvpLoadTeams: `/stitch-assets/pvp-battles/teams-bg.webp?v=${STITCH_ASSET_V}`,
   pveVictory: `/stitch-assets/victory/hall-cel.webp?v=${STITCH_ASSET_V}`,
   victoryHall: `/stitch-assets/fight-arenas/practice.webp?v=ox2`,
@@ -22950,10 +22950,12 @@ function setPvpLoadProgress(pct) {
   const n = Math.max(0, Math.min(100, Math.round(pct)));
   const bar = $("pvpLoadBar");
   const label = $("pvpLoadBarLabel");
-  const arena = $("pvpLoadArenaPct");
-  if (bar) bar.style.width = `${n}%`;
+  if (bar) {
+    bar.style.width = `${n}%`;
+    const wrap = bar.parentElement;
+    if (wrap?.getAttribute("role") === "progressbar") wrap.setAttribute("aria-valuenow", String(n));
+  }
   if (label) label.textContent = loc(`Синхронизация колод: ${n}%`, `Syncing decks: ${n}%`);
-  if (arena) arena.textContent = `${n}%`;
   state.pvpLoadPct = n;
 }
 
@@ -22992,78 +22994,9 @@ function pvpLoadCardHtml(c, desiredFace = "right") {
 function renderPvpLoad() {
   const root = $("viewPvpLoad");
   if (root) root.classList.add("mf-ox-pvp-load");
-  const ally = $("pvpLoadAllyList");
-  const enemy = $("pvpLoadEnemyList");
-  const { ally: allyRoster, foe: foeRoster } = pvpLoadRosters();
-  if (ally) ally.innerHTML = allyRoster.map((c) => pvpLoadCardHtml(c, "right")).join("");
-  if (enemy) enemy.innerHTML = foeRoster.map((c) => pvpLoadCardHtml(c, "left")).join("");
-  const sumBm = (rows) => rows.reduce((n, c) => n + (c.bm || 0), 0);
-  const allyName = `«${pvpActiveSquadName()}»`;
-  const foeName = `«${state.pvpOpponentName || loc("Свора Гладиаторов", "Gladiator Pack")}»`;
-  const allyBmTxt = `${formatSheetNum(sumBm(allyRoster))} ${loc("БМ", "BP")}`;
-  const foeBmTxt = `${formatSheetNum(sumBm(foeRoster))} ${loc("БМ", "BP")}`;
-  const setText = (id, text) => {
-    const el = $(id);
-    if (el) el.textContent = text;
-  };
-  setText("pvpLoadAllyName", allyName);
-  setText("pvpLoadEnemyName", foeName);
-  setText("pvpLoadAllyBm", allyBmTxt);
-  setText("pvpLoadEnemyBm", foeBmTxt);
-  const allyKeep = root?.querySelector(".pvp-load-banner.is-ally small");
-  if (allyKeep) {
-    const nick =
-      (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
-      state.profile?.name ||
-      state.login ||
-      loc("Хранитель", "Keeper");
-    allyKeep.textContent = `${loc("Хранитель", "Keeper")}: ${nick}`;
-  }
-  const foeKeep = root?.querySelector(".pvp-load-banner.is-enemy small");
-  if (foeKeep) foeKeep.textContent = `${loc("Хранитель", "Keeper")}: ${loc("Клык", "Fang")}`;
-  const kicker = root?.querySelector(".pvp-load-kicker");
-  if (kicker) kicker.textContent = loc("⚔ Загрузка PvP · Рейтинг 3v3 ⚔", "⚔ Loading PvP · Ranked 3v3 ⚔");
-  const syncLine = root?.querySelector(".pvp-load-sync-line");
-  if (syncLine) {
-    const dot = syncLine.querySelector(".pvp-load-dot");
-    syncLine.textContent = "";
-    if (dot) syncLine.appendChild(dot);
-    syncLine.append(` ${loc("Синхронизация арены…", "Syncing arena…")}`);
-  }
-  const allyLbl = root?.querySelector(".pvp-load-banner.is-ally .pvp-load-banner-label");
-  if (allyLbl) allyLbl.textContent = loc("Союзный отряд", "Allied squad");
-  const foeLbl = root?.querySelector(".pvp-load-banner.is-enemy .pvp-load-banner-label");
-  if (foeLbl) foeLbl.textContent = loc("Соперник", "Opponent");
-  const vsStrong = root?.querySelector(".pvp-load-vs strong");
-  if (vsStrong) vsStrong.textContent = loc("Раунд 1 · Дуэль 3v3", "Round 1 · Duel 3v3");
-  const vsEm = root?.querySelector(".pvp-load-vs em");
-  if (vsEm) {
-    vsEm.innerHTML = loc(
-      `Награда: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
-      `Reward: <b class="is-up">+28</b> / <b class="is-down">−18</b> pts`,
-    );
-  }
-  root?.querySelectorAll(".pvp-load-build-label").forEach((el, i) => {
-    el.innerHTML = `<i></i>${i === 0 ? loc("Ваша команда", "Your team") : loc("Враг", "Enemy")}`;
-  });
-  root?.querySelectorAll(".pvp-load-syn").forEach((el) => {
-    el.hidden = true;
-  });
-  const midSpan = root?.querySelector(".pvp-load-mid span");
-  const midB = root?.querySelector(".pvp-load-mid b");
-  if (midSpan) midSpan.textContent = "3×3";
-  if (midB) midB.textContent = loc("Арена", "Arena");
-  const footCrumb = root?.querySelector(".pvp-load-foot > span:first-child");
-  if (footCrumb) footCrumb.textContent = loc("Бои › PvP Колизей", "Battles › PvP Colosseum");
-  const league = root?.querySelector(".pvp-load-league");
-  if (league) league.textContent = loc("Золотая лига II", "Gold League II");
-  const back = $("pvpLoadBack");
-  if (back) back.textContent = loc("Назад", "Back");
-  const go = $("pvpLoadGo");
-  if (go) {
-    go.hidden = true;
-    go.setAttribute("aria-hidden", "true");
-  }
+  // Warm foe roster for the live fight; load UI itself is art + bar only.
+  pvpLoadRosters();
+  setPvpLoadProgress(state.pvpLoadPct || 0);
   bindPvpLoad();
   if (!state.pvpLoadTimer) startPvpLoadSync();
 }
@@ -23071,7 +23004,7 @@ function startPvpLoadSync() {
   clearInterval(state.pvpLoadTimer);
   setPvpLoadProgress(0);
   state.battleMode = "pvp";
-  preloadScreenBgs("pvpLoad", "pvpLoadTeams", "arenaInterior");
+  preloadScreenBgs("pvpLoad", "arenaInterior");
   prefetchSquadCardArt(combatSquadForPrefetch());
   let pct = 0;
   state.pvpLoadTimer = setInterval(() => {
@@ -23091,18 +23024,19 @@ function startPvpLoadSync() {
   }, 120);
 }
 
+function leavePvpLoad() {
+  clearInterval(state.pvpLoadTimer);
+  state.pvpLoadTimer = null;
+  state.pvpStarting = false;
+  state.pvpOpponentTeam = null;
+  navigate("pvp", { primary: "combat" });
+}
+
 function bindPvpLoad() {
   const root = $("viewPvpLoad");
   if (!root || root.dataset.bound === "1") return;
   root.dataset.bound = "1";
-  $("pvpLoadGo")?.addEventListener("click", () => pvpStart());
-  $("pvpLoadBack")?.addEventListener("click", () => {
-    clearInterval(state.pvpLoadTimer);
-    state.pvpLoadTimer = null;
-    state.pvpStarting = false;
-    state.pvpOpponentTeam = null;
-    navigate("pvp", { primary: "combat" });
-  });
+  $("pvpLoadBack")?.addEventListener("click", () => leavePvpLoad());
   document.addEventListener("keydown", (ev) => {
     if (state.tab !== "pvp_load") return;
     if (ev.target.closest("input, textarea")) return;
@@ -23111,7 +23045,7 @@ function bindPvpLoad() {
       pvpStart();
     } else if (ev.code === "Escape") {
       ev.preventDefault();
-      $("pvpLoadBack")?.click();
+      leavePvpLoad();
     }
   });
 }
