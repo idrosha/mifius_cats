@@ -12746,12 +12746,10 @@ function ensureMythfelHomeShell(root) {
         </div>
         <div id="mfShellHomeDeck" class="mf-shell-home__deck"></div>
       </section>
-      <button type="button" class="mf-shell-home__play" id="mfShellHomePlay">${loc("В бой", "To battle")}</button>
     </div>
   `;
   main.insertBefore(shell, main.firstChild);
   root.classList.add("mf-has-ax-home");
-  shell.querySelector("#mfShellHomePlay")?.addEventListener("click", () => navigate("battle_hub", { primary: "combat" }));
   return shell;
 }
 
