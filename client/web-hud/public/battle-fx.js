@@ -17,6 +17,8 @@ import { HERO_CLIPS, resolveRoleClipName } from "./hero-anim-clips.js";
 
 let audioCtx = null;
 let soundEnabled = true;
+/** When false, playCombatEvents is a no-op (settings → Анимация в бою). */
+let combatFxEnabled = true;
 /** 1 = normal, 1.5 = faster, 2 = snappy. */
 let fxSpeed = 1;
 let fxToken = 0;
@@ -65,6 +67,13 @@ const TRANSIENT_SPRITE_CLASSES = [
 try {
   const raw = localStorage.getItem("mythfel_sfx");
   if (raw === "0") soundEnabled = false;
+} catch {
+  /* ignore */
+}
+
+try {
+  const fx = localStorage.getItem("mythfel_combat_fx");
+  if (fx === "0") combatFxEnabled = false;
 } catch {
   /* ignore */
 }
@@ -995,6 +1004,21 @@ export function getFxSpeed() {
   return fxSpeed;
 }
 
+/** Settings toggle: battle action FX on/off (idle breathe stays). */
+export function setCombatFxEnabled(on) {
+  combatFxEnabled = !!on;
+  try {
+    localStorage.setItem("mythfel_combat_fx", combatFxEnabled ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+  if (!combatFxEnabled) skipCombatFx();
+}
+
+export function isCombatFxEnabled() {
+  return combatFxEnabled;
+}
+
 /** Cancel pending combat presentation timers / floating nodes / motion. */
 export function skipCombatFx() {
   fxToken += 1;
@@ -1613,6 +1637,7 @@ function groupEventsBySource(events) {
  * Groups by sourceId into readable role clips (practice / PvE / PvP / raid).
  */
 export function playCombatEvents(diff) {
+  if (!combatFxEnabled) return;
   const events = diff?.events;
   if (!Array.isArray(events) || !events.length) return;
   initAudioContext();

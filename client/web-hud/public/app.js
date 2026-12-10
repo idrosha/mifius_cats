@@ -13,14 +13,18 @@ import {
   skipCombatFx,
   setFxSpeed,
   getFxSpeed,
+  setCombatFxEnabled,
+  isCombatFxEnabled,
   SoundFX,
-} from "./battle-fx.js?v=combatfx3";
+} from "./battle-fx.js?v=combatfx4";
 
 /** Debug / settings: `MythfelBattleFx.setFxSpeed(1.5)`, `.skipCombatFx()`. */
 window.MythfelBattleFx = {
   skipCombatFx,
   setFxSpeed,
   getFxSpeed,
+  setCombatFxEnabled,
+  isCombatFxEnabled,
   SoundFX,
   playCombatEvents,
   findBattleUnitEl,
@@ -26885,10 +26889,10 @@ const SETTINGS_AVATARS = [
 const DEFAULT_SETTINGS = {
   nickname: "",
   avatarIdx: 0,
-  email: "keeper.m***@mifius.realm",
+  email: "",
   locale: "ru",
-  runeGlow: true,
-  hearthParticles: true,
+  soundOn: true,
+  battleAnim: true,
   musicVol: 65,
   sfxVol: 90,
   notifyFarm: true,
@@ -26910,6 +26914,8 @@ function loadSettingsState() {
     saved = {};
   }
   state.settings = { ...DEFAULT_SETTINGS, ...saved };
+  if (state.settings.soundOn == null) state.settings.soundOn = true;
+  if (state.settings.battleAnim == null) state.settings.battleAnim = true;
   return state.settings;
 }
 
@@ -26922,7 +26928,13 @@ function saveSettingsState() {
   }
 }
 
-const ORIGIN_SETTINGS_V = "8";
+/** Push sound / battle-FX prefs into battle-fx runtime. */
+function applySettingsRuntime(s = loadSettingsState()) {
+  SoundFX.setEnabled(!!s.soundOn);
+  setCombatFxEnabled(!!s.battleAnim);
+}
+
+const ORIGIN_SETTINGS_V = "9";
 
 function ensureMythfelSettingsShell() {
   if (!mythfelShellReady()) return null;
@@ -26968,12 +26980,12 @@ function ensureMythfelSettingsShell() {
               <em id="mfOxSetSfxVal">90%</em>
             </label>
             <div class="mf-ox-settings__toggles">
-              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="runeGlow">
-                <span>${loc("Свечение рун", "Rune glow")}</span>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="soundOn">
+                <span>${loc("Звук", "Sound")}</span>
                 <i class="mf-ox-switch" aria-hidden="true"></i>
               </button>
-              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="hearthParticles">
-                <span>${loc("Частицы очага", "Hearth particles")}</span>
+              <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="battleAnim">
+                <span>${loc("Анимация в бою", "Battle anim")}</span>
                 <i class="mf-ox-switch" aria-hidden="true"></i>
               </button>
               <button type="button" class="mf-ox-settings__row mf-ox-settings__toggle" data-ox-set-toggle="notifyColosseum">
@@ -26989,8 +27001,9 @@ function ensureMythfelSettingsShell() {
               <strong id="mfOxSetEmail">—</strong>
             </div>
             <div class="mf-ox-settings__email-edit">
-              <input id="mfOxSetEmailInput" type="email" placeholder="${loc("новый email…", "new email…")}" autocomplete="email" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">${loc("Привязать", "Link")}</button>
+              <input id="mfOxSetEmailCurrent" type="email" placeholder="${loc("текущий", "current")}" autocomplete="email" />
+              <input id="mfOxSetEmailNew" type="email" placeholder="${loc("новый", "new")}" autocomplete="email" />
+              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">${loc("Сменить", "Change")}</button>
             </div>
             <div class="mf-ox-settings__email mf-ox-settings__pass-head">
               <span>${loc("Пароль", "Password")}</span>
@@ -27070,6 +27083,7 @@ function renderSettings() {
   shell.querySelectorAll("[data-ox-set-lang]").forEach((btn) => {
     btn.classList.toggle("is-on", btn.getAttribute("data-ox-set-lang") === state.locale);
   });
+  applySettingsRuntime(s);
   syncMythfelTopbar();
 }
 
@@ -27101,15 +27115,36 @@ function wireSettings() {
       const s = loadSettingsState();
       s[toggle] = !s[toggle];
       saveSettingsState();
+      applySettingsRuntime(s);
       renderSettings();
       return;
     }
     if (e.target.closest("#mfOxSetEmailSave")) {
-      const inp = $("mfOxSetEmailInput");
-      const email = (inp?.value || "").trim().toLowerCase();
+      const curInp = $("mfOxSetEmailCurrent");
+      const newInp = $("mfOxSetEmailNew");
+      const cur = (curInp?.value || "").trim().toLowerCase();
+      const email = (newInp?.value || "").trim().toLowerCase();
+      const s = loadSettingsState();
+      const linked = String(state.profile?.linkedEmail || s.email || "")
+        .trim()
+        .toLowerCase();
       if (!email || !email.includes("@")) {
-        toast(state.locale === "ru" ? "Укажите корректный email" : "Enter a valid email");
+        toast(state.locale === "ru" ? "Укажите корректный новый email" : "Enter a valid new email");
         return;
+      }
+      if (linked) {
+        if (!cur || !cur.includes("@")) {
+          toast(state.locale === "ru" ? "Введите текущий email" : "Enter current email");
+          return;
+        }
+        if (cur !== linked) {
+          toast(state.locale === "ru" ? "Неверный текущий email" : "Wrong current email");
+          return;
+        }
+        if (cur === email) {
+          toast(state.locale === "ru" ? "Новый email совпадает со старым" : "New email matches old");
+          return;
+        }
       }
       const uid = state.session?.userId || state.profile?.userId;
       if (uid) {
@@ -27122,10 +27157,10 @@ function wireSettings() {
           })
           .catch(() => {});
       }
-      const s = loadSettingsState();
       s.email = email;
       saveSettingsState();
-      if (inp) inp.value = "";
+      if (curInp) curInp.value = "";
+      if (newInp) newInp.value = "";
       renderSettings();
       toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
       return;
@@ -27600,6 +27635,7 @@ async function main() {
     const s = loadSettingsState();
     const saved = s.locale || localStorage.getItem("mf_locale");
     if (saved === "en" || saved === "ru") state.locale = saved;
+    applySettingsRuntime(s);
   } catch {
     /* settings may be unavailable */
   }
