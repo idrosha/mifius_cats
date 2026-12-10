@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-098 · 2026-12-10 · Fight act: no «Выбрано» · bare potion icons
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** none (presentation)
+- **Owner:** Andrew · web-hud
+- **Patches:** hide `.pv-end-sub` on live end-turn; `.pv-pot` square transparent + no stitch img dark plate; pots row `flex:0` aligned
+
+### Context
+Live act column showed «ВЫБРАНО: n · ap» under ЗАВЕРШИТЬ ХОД and tall black plates behind potion icons (stretched cells + `.stitch-view img` dark gradient).
+
+### Decision
+1. Hide selection sub on practice/PvP/raid-live end-turn (raid path/lobby hints stay).
+2. Potion buttons: fixed square, transparent, no height stretch; potion imgs override stitch dark fallback.
+3. Replace `barn-icons/potion-{nature,energy,cleanse}` with transparent cutouts (from pass-icons).
+
+### Consequences
+Selection count still drives AP reserve / commit; only the label is gone. Shop/barn potion thumbs also lose baked dark plates.
+
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted
 - **Area:** content | battle | liveops
