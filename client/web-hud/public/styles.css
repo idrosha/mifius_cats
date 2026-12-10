@@ -19471,7 +19471,8 @@ html.mf-shell-mobile .mf-vic-log__head h2 {
 }
 html.mf-shell-mobile .mf-vic-log__list {
   margin: 0;
-  padding: 0.35rem 0.45rem 0.45rem 1.25rem;
+  padding: 0.4rem 0.5rem 0.5rem;
+  list-style: none;
   overflow: auto;
   flex: 1 1 auto;
   min-height: 0;
@@ -19483,12 +19484,31 @@ html.mf-shell-mobile .mf-vic-log__list {
   color: #3b2a12;
   line-height: 1.35;
 }
-html.mf-shell-mobile .mf-vic-log__list li {
-  margin: 0.2rem 0;
+html.mf-shell-mobile .mf-vic-log__turn {
+  margin: 0.35rem 0 0.55rem;
+}
+html.mf-shell-mobile .mf-vic-log__turn:first-child {
+  margin-top: 0.1rem;
+}
+html.mf-shell-mobile .mf-vic-log__turn > strong {
+  display: block;
+  margin: 0 0 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #6b4a22;
+  letter-spacing: 0.02em;
+}
+html.mf-shell-mobile .mf-vic-log__turn > ul {
+  margin: 0;
+  padding: 0 0 0 0.85rem;
+  list-style: disc;
+}
+html.mf-shell-mobile .mf-vic-log__turn > ul > li {
+  margin: 0.12rem 0;
+  font-weight: 700;
 }
 html.mf-shell-mobile .mf-vic-log__empty {
   list-style: none;
-  margin-left: -0.85rem;
   opacity: 0.75;
   font-weight: 600;
 }

@@ -18738,8 +18738,25 @@ function fillPvpVicLogList() {
     list.innerHTML = `<li class="mf-vic-log__empty">Ходов не записано — лог собирается из событий боя.</li>`;
     return;
   }
-  list.innerHTML = rows
-    .map((row) => `<li data-turn="${Number(row.turn) || 0}">${escapeHtml(String(row.text || ""))}</li>`)
+  // Group by turn — one «Ход N» header, actions underneath (no per-line turn spam).
+  const groups = [];
+  let cur = null;
+  for (const row of rows) {
+    const turn = Math.max(1, Number(row.turn) || 1);
+    let text = String(row.text || "").trim();
+    text = text.replace(/^Ход\s+\d+\s*:\s*/i, "");
+    if (!text) continue;
+    if (!cur || cur.turn !== turn) {
+      cur = { turn, lines: [] };
+      groups.push(cur);
+    }
+    cur.lines.push(text);
+  }
+  list.innerHTML = groups
+    .map((g) => {
+      const body = g.lines.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      return `<li class="mf-vic-log__turn" data-turn="${g.turn}"><strong>Ход ${g.turn}</strong><ul>${body}</ul></li>`;
+    })
     .join("");
 }
 
@@ -21842,15 +21859,15 @@ function accumulateFightTally(events, turnHint) {
       if (absorb) bits.push(`щит ${absorb}`);
       if (ev.crit) bits.push("крит");
       if (ev.kill) bits.push("смерть");
-      line = `Ход ${turn}: ${fightUnitShortName(src, units)} → ${fightUnitShortName(tgt, units)} (${bits.join(", ")})`;
+      line = `${fightUnitShortName(src, units)} → ${fightUnitShortName(tgt, units)} (${bits.join(", ")})`;
     } else if (kind === "heal") {
       bump(src, "heal", amt);
-      line = `Ход ${turn}: ${fightUnitShortName(src || tgt, units)} лечит ${fightUnitShortName(tgt, units)} +${amt}`;
+      line = `${fightUnitShortName(src || tgt, units)} лечит ${fightUnitShortName(tgt, units)} +${amt}`;
     } else if (kind === "status" && String(ev.statusOp || "") === "shield") {
       bump(tgt || src, "blocked", amt);
-      line = `Ход ${turn}: ${fightUnitShortName(tgt || src, units)} щит +${amt}`;
+      line = `${fightUnitShortName(tgt || src, units)} щит +${amt}`;
     } else if (kind === "dodge") {
-      line = `Ход ${turn}: ${fightUnitShortName(tgt, units)} уклонение`;
+      line = `${fightUnitShortName(tgt, units)} уклонение`;
     }
     if (line) state.fightTurnLog.push({ turn, text: line });
     if (state.fightTurnLog.length > 120) state.fightTurnLog.splice(0, state.fightTurnLog.length - 120);
