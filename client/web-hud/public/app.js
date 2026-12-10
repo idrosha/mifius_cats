@@ -22948,22 +22948,23 @@ function openPvpLoad() {
 
 function setPvpLoadProgress(pct) {
   const n = Math.max(0, Math.min(100, Math.round(pct)));
-  const bar = $("pvpLoadBar");
-  const pctEl = $("pvpLoadPct");
-  const ready = $("pvpLoadReady");
-  const status = $("pvpLoadStatus");
-  if (bar) {
+  const fill = (id) => {
+    const bar = $(id);
+    if (!bar) return;
     bar.style.width = `${n}%`;
     const wrap = bar.parentElement;
     if (wrap?.getAttribute("role") === "progressbar") wrap.setAttribute("aria-valuenow", String(n));
-  }
+  };
+  fill("pvpLoadBar");
+  fill("pvpLoadBarFoot");
+  const pctEl = $("pvpLoadPct");
+  const ready = $("pvpLoadReady");
+  const status = $("pvpLoadStatus");
   if (pctEl) pctEl.textContent = `${n}%`;
-  if (ready) ready.textContent = loc(`${n}% ГОТОВО`, `${n}% READY`);
+  if (ready) ready.textContent = `${n}%`;
   if (status) {
     status.textContent =
-      n >= 100
-        ? loc("Арена подтверждена", "Arena confirmed")
-        : loc("Ожидание подтверждения арены…", "Waiting for arena confirmation…");
+      n >= 100 ? loc("Бой готов", "Battle ready") : loc("Загрузка боя…", "Loading battle…");
   }
   state.pvpLoadPct = n;
 }
@@ -23057,9 +23058,6 @@ function renderPvpLoad() {
   setText("pvpLoadRound", loc("РАУНД 1 · ДУЭЛЬ 3v3", "ROUND 1 · DUEL 3v3"));
   setText("pvpLoadVsTip", loc("БОЙ СКОРО НАЧНЁТСЯ", "BATTLE STARTING SOON"));
   setText("pvpLoadMidArena", loc("АРЕНА", "ARENA"));
-  setText("pvpLoadKeyFight", loc("В бой", "Fight"));
-  setText("pvpLoadKeyBack", loc("Назад", "Back"));
-  setText("pvpLoadKeyHand", loc("Карты руки", "Hand cards"));
   const stake = $("pvpLoadStake");
   if (stake) {
     stake.innerHTML = loc(

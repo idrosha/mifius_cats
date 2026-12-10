@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-<link rel="stylesheet" href="/styles.css?v=chrome144" />
+<link rel="stylesheet" href="/styles.css?v=chrome146" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
   <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
@@ -5804,20 +5804,14 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <div class="pvp-load-cards" id="pvpLoadEnemyList"></div>
 </div>
 </div>
-<footer class="pvp-load-foot">
-<div class="pvp-load-foot__status">
-<span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-<span id="pvpLoadStatus">Ожидание подтверждения арены…</span>
-<span class="pvp-load-foot__dot" aria-hidden="true">·</span>
-<strong id="pvpLoadReady">0% ГОТОВО</strong>
-</div>
-<div class="pvp-load-foot__keys" aria-hidden="true">
-<span><kbd>[ПРОБЕЛ]</kbd> <em id="pvpLoadKeyFight">В бой</em></span>
-<span><kbd>[ESC]</kbd> <em id="pvpLoadKeyBack">Назад</em></span>
-<span><kbd>[TAB]</kbd> <em id="pvpLoadKeyHand">Карты руки</em></span>
-</div>
-</footer>
 </section>
+<footer class="pvp-load-foot">
+<span class="pvp-load-foot__label" id="pvpLoadStatus">Загрузка боя…</span>
+<div class="pvp-load-bar pvp-load-bar--foot" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadStatus">
+<i id="pvpLoadBarFoot" style="width:0%"></i>
+</div>
+<strong class="pvp-load-foot__pct" id="pvpLoadReady">0%</strong>
+</footer>
 <button type="button" class="pvp-load-back" id="pvpLoadBack" hidden aria-hidden="true">Назад</button>
 </main>
 </section>
@@ -12363,7 +12357,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-<script type="module" src="/app.js?v=chrome100"></script>
+<script type="module" src="/app.js?v=chrome102"></script>
 </body>
 </html>
 
