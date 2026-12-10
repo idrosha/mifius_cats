@@ -11101,7 +11101,7 @@ const CAT_ROLE_RU = {
   fighter: "Боец",
   assassin: "Убийца",
   ranger: "Следопыт",
-  mage: "Чародей",
+  mage: "Маг",
   support: "Поддержка",
   farm: "Двор",
 };
@@ -12879,7 +12879,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "8";
+const ORIGIN_TEAM_V = "9";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
