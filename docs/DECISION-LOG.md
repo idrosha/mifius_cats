@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-100 · 2026-12-10 · Hearth Ember menus + CTA (variant A)
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation) · continues `D-092`
+- **Owner:** Andrew · web-hud
+- **Patches:** `--mf-shell-*` dusk hearth sky/panels; `--mf-shell-cta*` copper primary; `.mf-ox-btn` tablet (not pill); chip/active = teal accent only
+
+### Context
+Andrew chose redesign variant **A · Hearth Ember** for all menu backgrounds + buttons — drop residual Axie cream `#fffaf0` / blue `#2f6fd6` CTA that survived `D-092` tokens.
+
+### Decision
+1. **Menu sky:** warm dusk `#1e2a32 → #2a1f1a` (not pastoral teal-green cream).
+2. **Panels/surfaces:** `#3a3028 / #2f2620 / #352a24`; text `#f2e8d8`, muted `#c4a882`.
+3. **Primary CTA (`.mf-ox-btn`):** copper ember `#e07a3a → #c45c28`, text `#fff4e8`, border copper, **border-radius ~0.65rem** + thick bottom shadow (not Axie capsule).
+4. **Ghost:** transparent + copper border + light ink text.
+5. **Chip / toggle on / lang active:** teal `--mf-shell-accent` only — not primary CTA blue/green candy.
+
+### Consequences
+Screenshot distance from Axie Origin menus. Fight act yellow candy / live board (`D-093`) unchanged. Further art-heavy screens (home/breed plates) may still need follow-up passes.
+
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted
 - **Area:** content | battle | liveops
