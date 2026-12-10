@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-<link rel="stylesheet" href="/styles.css?v=chrome143" />
+<link rel="stylesheet" href="/styles.css?v=chrome144" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
   <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
@@ -5729,20 +5729,95 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </main>
 </section>
 <section id="viewPvpLoad" class="stitch-view mythfel-form hidden" data-stitch="pvp_load" data-layout="landscape">
-<!-- PvP load = full-bleed 3v3 art + progress bar only (MF-161 pattern). Address: /pvp-load. -->
+<!-- PvP load · Stitch ranked duel 3v3 (header / cinematic / roster cards). Address: /pvp-load. -->
 <main class="pvp-load mythfel-form-body" data-purpose="pvp-load" data-purpose-route="pvp-load">
+<header class="pvp-load-head">
+<div class="pvp-load-head__left">
+<span class="pvp-load-pulse" aria-hidden="true"></span>
+<div>
+<span class="pvp-load-kicker" id="pvpLoadKicker">РЕЙТИНГОВАЯ ДУЭЛЬ 3v3</span>
+<h1 class="pvp-load-title">
+<span id="pvpLoadTitle">ЗАГРУЗКА PVP БОЯ</span>
+<em class="pvp-load-arena-tag" id="pvpLoadArenaName">АРЕНА ТЕНЕЙ</em>
+</h1>
+</div>
+</div>
+<div class="pvp-load-head__mid">
+<span class="pvp-load-pill" id="pvpLoadRoundPill"><span class="material-symbols-outlined" aria-hidden="true">shield</span><b id="pvpLoadRound">РАУНД 1 · ДУЭЛЬ 3v3</b></span>
+<span class="pvp-load-pill pvp-load-pill--stake" id="pvpLoadStakePill"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span><span id="pvpLoadStake">СТАВКА: <b class="is-up">+28</b> / <b class="is-down">−18</b> PTS</span></span>
+</div>
+<div class="pvp-load-head__right">
+<div class="pvp-load-sync">
+<div class="pvp-load-sync__row"><span id="pvpLoadBarLabel">Синхронизация колод:</span><b id="pvpLoadPct">0%</b></div>
+<div class="pvp-load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadBarLabel"><i id="pvpLoadBar" style="width:0%"></i></div>
+</div>
+<span class="pvp-load-ping"><span class="material-symbols-outlined" aria-hidden="true">wifi</span><em id="pvpLoadPing">18ms</em></span>
+</div>
+</header>
+
+<section class="pvp-load-stage">
 <img class="pvp-load-art" alt="" decoding="async" fetchpriority="high" data-mf-src="/stitch-assets/pvp-load-arena.webp?v=cel34">
 <div class="pvp-load-shade" aria-hidden="true"></div>
-<div class="pvp-load-ui">
-<footer class="pvp-load-foot">
-<div class="pvp-load-bar-wrap">
-<span id="pvpLoadBarLabel">Синхронизация колод: 0%</span>
-<div class="pvp-load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadBarLabel">
-<i id="pvpLoadBar" style="width:0%"></i>
+<aside class="pvp-load-banner is-ally" id="pvpLoadAllyBanner">
+<span class="pvp-load-banner__ico material-symbols-outlined" aria-hidden="true">pets</span>
+<div>
+<span class="pvp-load-banner__label" id="pvpLoadAllyLbl">СОЮЗНЫЙ ОТРЯД</span>
+<div class="pvp-load-banner__row"><strong id="pvpLoadAllyName">«Мурр-Оплот»</strong><b id="pvpLoadAllyBm">18 450 БМ</b></div>
+<small id="pvpLoadAllyKeep">Хранитель: —</small>
 </div>
+</aside>
+<aside class="pvp-load-banner is-enemy" id="pvpLoadEnemyBanner">
+<span class="pvp-load-banner__ico material-symbols-outlined" aria-hidden="true">swords</span>
+<div>
+<span class="pvp-load-banner__label" id="pvpLoadEnemyLbl">СОПЕРНИК</span>
+<div class="pvp-load-banner__row"><b id="pvpLoadEnemyBm">17 980 БМ</b><strong id="pvpLoadEnemyName">«Свора Гладиаторов»</strong></div>
+<small id="pvpLoadEnemyKeep">Хранитель: —</small>
+</div>
+</aside>
+<div class="pvp-load-vs" aria-hidden="true">
+<span class="pvp-load-vs__mark">VS</span>
+<em id="pvpLoadVsTip">БОЙ СКОРО НАЧНЁТСЯ</em>
+</div>
+</section>
+
+<section class="pvp-load-roster">
+<img class="pvp-load-roster-art" alt="" decoding="async" loading="lazy" data-mf-src="/stitch-assets/pvp-battles/teams-bg.webp?v=cel34" aria-hidden="true">
+<div class="pvp-load-roster-shade" aria-hidden="true"></div>
+<div class="pvp-load-roster__grid">
+<div class="pvp-load-side is-ally">
+<div class="pvp-load-side__head">
+<span><i></i><b id="pvpLoadAllyBuild">Сборка команды</b></span>
+<em class="pvp-load-syn is-ally" id="pvpLoadAllySyn">Плазма &amp; Пар (+25% урона)</em>
+</div>
+<div class="pvp-load-cards" id="pvpLoadAllyList"></div>
+</div>
+<div class="pvp-load-mid" aria-hidden="true">
+<span class="material-symbols-outlined">sports_kabaddi</span>
+<small>3×3</small>
+<b id="pvpLoadMidArena">АРЕНА</b>
+</div>
+<div class="pvp-load-side is-enemy">
+<div class="pvp-load-side__head is-enemy">
+<span><b id="pvpLoadEnemyBuild">Сборка врага</b><i></i></span>
+<em class="pvp-load-syn is-enemy" id="pvpLoadEnemySyn">Кровавый Шторм (+15% крита)</em>
+</div>
+<div class="pvp-load-cards" id="pvpLoadEnemyList"></div>
+</div>
+</div>
+<footer class="pvp-load-foot">
+<div class="pvp-load-foot__status">
+<span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+<span id="pvpLoadStatus">Ожидание подтверждения арены…</span>
+<span class="pvp-load-foot__dot" aria-hidden="true">·</span>
+<strong id="pvpLoadReady">0% ГОТОВО</strong>
+</div>
+<div class="pvp-load-foot__keys" aria-hidden="true">
+<span><kbd>[ПРОБЕЛ]</kbd> <em id="pvpLoadKeyFight">В бой</em></span>
+<span><kbd>[ESC]</kbd> <em id="pvpLoadKeyBack">Назад</em></span>
+<span><kbd>[TAB]</kbd> <em id="pvpLoadKeyHand">Карты руки</em></span>
 </div>
 </footer>
-</div>
+</section>
 <button type="button" class="pvp-load-back" id="pvpLoadBack" hidden aria-hidden="true">Назад</button>
 </main>
 </section>
@@ -12288,7 +12363,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-<script type="module" src="/app.js?v=chrome99"></script>
+<script type="module" src="/app.js?v=chrome100"></script>
 </body>
 </html>
 
