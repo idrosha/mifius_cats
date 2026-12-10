@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-097 · 2026-12-10 · Ember primary buttons (shell CTA)
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation) · continues `D-092`
+- **Owner:** Andrew · web-hud
+- **Patches:** `--mf-btn-ember-*` / `--mf-btn-parchment-*`; `.mf-ox-btn` / `--amber` / `--ghost`; settings switch/slider; chips on-state teal
+
+### Context
+Shell chrome is ink/ember (`D-092`), but CTAs still used generic app-blue `#2f6fd6` + candy orange — looked like other mobile battlers and clashed with parchment settings/menus.
+
+### Decision
+1. **Primary** (`.mf-ox-btn`): copper ember gradient `#e09a3a → #c45c28`, ink text, deep copper border/shadow.
+2. **Secondary** (`.mf-ox-btn--amber` class kept): parchment fill + copper border (was orange).
+3. **Ghost / exit**: parchment plate, same copper edge.
+4. **On chips / toggles / sliders**: shell teal `#2a9d8f` (not iOS green / app blue).
+
+### Consequences
+Arena · settings · shop · team · victory CTAs share one recipe. Leftover blue on non-button chrome (AP gems, some fight HUD) can follow in a later pass.
+
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted
 - **Area:** content | battle | liveops
