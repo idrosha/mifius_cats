@@ -14428,16 +14428,17 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   flex: 0 0 auto;
 }
 .mf-ox-banner--team .mf-ox-chip.is-on {
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f));
   color: #fff;
-  border-color: #2f6fd6;
-  box-shadow: 0 2px 0 rgba(29, 79, 154, 0.22);
+  border-color: #1a6b62;
+  box-shadow: 0 2px 0 rgba(16, 70, 64, 0.28);
 }
 .mf-ox-banner--team .mf-ox-chip.is-on em { color: rgba(255,255,255,0.9); }
 .mf-ox-btn--ghost {
-  border-color: var(--mf-shell-border) !important;
-  background: var(--mf-shell-thumb, #e8f2f4) !important;
-  color: #6b4a22 !important;
+  border-color: var(--mf-btn-parchment-border, var(--mf-shell-border)) !important;
+  background: var(--mf-btn-parchment, #fff6e4) !important;
+  color: var(--mf-btn-parchment-text, #3b2a12) !important;
+  box-shadow: 0 3px 0 var(--mf-btn-parchment-shadow, #8a5a28) !important;
 }
 .mf-ox-row--team-actions {
   flex-wrap: nowrap;
@@ -14546,8 +14547,8 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-team-left .mf-ox-row--team-actions {
   min-height: 2.4rem;
 }
 .mf-ox-chip.is-on {
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
-  border-color: #2f6fd6;
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f));
+  border-color: #1a6b62;
   color: #fff;
 }
 .mf-ox-slots,
@@ -14627,15 +14628,16 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-thumb.is-locked small {
   color: #7a5a2e;
 }
 .mf-ox-btn {
+  /* D-097 primary · ember copper (Искать бой / Сохранить / В бой) */
   min-height: 2.75rem;
   border-radius: 999px;
-  border: 3px solid #2f6fd6;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
-  color: #fff;
+  border: 3px solid var(--mf-btn-ember-border, #8a3f18);
+  background: linear-gradient(180deg, var(--mf-btn-ember-top, #e09a3a), var(--mf-btn-ember-bot, #c45c28));
+  color: var(--mf-btn-ember-text, #2b1a0c);
   font-weight: 900;
   font-size: 0.9rem;
   padding: 0.35rem 1rem;
-  box-shadow: 0 4px 0 #1d4f9a;
+  box-shadow: 0 4px 0 var(--mf-btn-ember-shadow, #6e3010);
 }
 .mf-ox-btn:disabled,
 .mf-ox-btn.is-disabled {
@@ -14643,10 +14645,11 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-thumb.is-locked small {
   pointer-events: none;
 }
 .mf-ox-btn--amber {
-  border-color: var(--mf-shell-border);
-  background: linear-gradient(180deg, #ffd45a, #e67e22);
-  color: #3a2712;
-  box-shadow: 0 4px 0 #a65f12;
+  /* D-097 secondary · parchment (class name kept; was candy orange) */
+  border-color: var(--mf-btn-parchment-border, #b86b32);
+  background: linear-gradient(180deg, var(--mf-btn-parchment-hi, #fffaf0), var(--mf-btn-parchment, #fff6e4));
+  color: var(--mf-btn-parchment-text, #3b2a12);
+  box-shadow: 0 4px 0 var(--mf-btn-parchment-shadow, #8a5a28);
 }
 .mf-ox-btn--wide {
   width: 100%;
@@ -14655,7 +14658,7 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-thumb.is-locked small {
   min-height: 1.7rem;
   font-size: 0.62rem;
   padding: 0.15rem 0.45rem;
-  box-shadow: 0 2px 0 #1d4f9a;
+  box-shadow: 0 2px 0 var(--mf-btn-ember-shadow, #6e3010);
 }
 .mf-ox-vs {
   display: grid !important;
@@ -15274,12 +15277,12 @@ html.mf-shell-mobile #btnArenaSearch,
 html.mf-shell-mobile #viewCollection [data-col-act="apply"] {
   min-height: 3.15rem !important;
   border-radius: 999px !important;
-  border: 3px solid #2f6fd6 !important;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
-  color: #fff !important;
+  border: 3px solid var(--mf-btn-ember-border, #8a3f18) !important;
+  background: linear-gradient(180deg, var(--mf-btn-ember-top, #e09a3a), var(--mf-btn-ember-bot, #c45c28)) !important;
+  color: var(--mf-btn-ember-text, #2b1a0c) !important;
   font-weight: 900 !important;
   font-size: 1rem !important;
-  box-shadow: 0 4px 0 #1d4f9a !important;
+  box-shadow: 0 4px 0 var(--mf-btn-ember-shadow, #6e3010) !important;
   text-transform: none !important;
   letter-spacing: 0.01em !important;
 }
@@ -15321,9 +15324,9 @@ html.mf-shell-mobile #viewCollection [data-col-role] {
 }
 html.mf-shell-mobile #viewCollection [data-col-role].bg-primary,
 html.mf-shell-mobile #viewCollection [data-col-role].text-on-primary {
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f)) !important;
   color: #fff !important;
-  border-color: #2f6fd6 !important;
+  border-color: #1a6b62 !important;
 }
 html.mf-shell-mobile #viewCollection .collection-stage {
   display: flex !important;
@@ -15592,8 +15595,8 @@ html.mf-shell-mobile #viewPvp .arena-mode {
 }
 html.mf-shell-mobile #viewPvp .arena-mode.is-on {
   color: #fff !important;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
-  border-color: #2f6fd6 !important;
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f)) !important;
+  border-color: #1a6b62 !important;
 }
 html.mf-shell-mobile #viewPvp #btnArenaSearch {
   min-height: 3.25rem !important;
@@ -15801,6 +15804,17 @@ html.mf-shell-mobile {
   --mf-shell-accent-hi: #3ec4b3;
   --mf-shell-thumb: #e8f2f4;
   --mf-shell-shadow: rgba(8, 20, 28, 0.35);
+  /* D-097 · Ember primary / parchment secondary buttons (no app-blue / candy-orange) */
+  --mf-btn-ember-top: #e09a3a;
+  --mf-btn-ember-bot: #c45c28;
+  --mf-btn-ember-border: #8a3f18;
+  --mf-btn-ember-shadow: #6e3010;
+  --mf-btn-ember-text: #2b1a0c;
+  --mf-btn-parchment: #fff6e4;
+  --mf-btn-parchment-hi: #fffaf0;
+  --mf-btn-parchment-border: #b86b32;
+  --mf-btn-parchment-shadow: #8a5a28;
+  --mf-btn-parchment-text: #3b2a12;
 }
 
 /* ============================================================================
@@ -18704,8 +18718,8 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   font-family: Rubik, sans-serif;
 }
 .mf-ox-chip.is-on {
-  border-color: #2f6fd6;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6);
+  border-color: #1a6b62;
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f));
   color: #fff;
 }
 .mf-ox-chip.is-on em { color: rgba(255,255,255,0.88); }
@@ -19409,13 +19423,14 @@ html.mf-shell-mobile .mf-vic__actions .pve-vic-next {
   min-height: 2.1rem !important;
   padding: 0.35rem 0.55rem !important;
   border-radius: 999px !important;
-  border: 2px solid #2f6fd6 !important;
-  background: linear-gradient(180deg, #6ec1ff, #2f6fd6) !important;
-  color: #fff !important;
+  border: 2px solid var(--mf-btn-parchment-border, #b86b32) !important;
+  background: linear-gradient(180deg, var(--mf-btn-parchment-hi, #fffaf0), var(--mf-btn-parchment, #fff6e4)) !important;
+  color: var(--mf-btn-parchment-text, #3b2a12) !important;
   font-size: 0.68rem !important;
   font-weight: 900 !important;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  box-shadow: 0 3px 0 var(--mf-btn-parchment-shadow, #8a5a28) !important;
 }
 html.mf-shell-mobile .mf-vic__btn .material-symbols-outlined,
 html.mf-shell-mobile .mf-vic__actions .material-symbols-outlined {
@@ -19424,9 +19439,10 @@ html.mf-shell-mobile .mf-vic__actions .material-symbols-outlined {
 html.mf-shell-mobile .mf-vic__btn.is-primary,
 html.mf-shell-mobile .mf-vic__actions .pve-vic-next,
 html.mf-shell-mobile .mf-vic__actions #pveVicNext {
-  border-color: var(--mf-shell-border) !important;
-  background: linear-gradient(180deg, #ffd27a, #e09a2f) !important;
-  color: #3b2a12 !important;
+  border-color: var(--mf-btn-ember-border, #8a3f18) !important;
+  background: linear-gradient(180deg, var(--mf-btn-ember-top, #e09a3a), var(--mf-btn-ember-bot, #c45c28)) !important;
+  color: var(--mf-btn-ember-text, #2b1a0c) !important;
+  box-shadow: 0 3px 0 var(--mf-btn-ember-shadow, #6e3010) !important;
 }
 
 /* Kill leftover Stitch/desktop victory chrome inside shell compact form */
@@ -19852,7 +19868,7 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 999px;
-  border: 3px solid #2f6fd6;
+  border: 3px solid var(--mf-shell-border, #b86b32);
   overflow: hidden;
   padding: 0;
   background: #fffaf0;
@@ -19944,7 +19960,7 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
 }
 .mf-ox-settings__row input[type="range"] {
   width: 100%;
-  accent-color: #2f6fd6;
+  accent-color: var(--mf-shell-accent, #2a9d8f);
 }
 .mf-ox-settings__toggles {
   display: flex;
@@ -19986,11 +20002,11 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .mf-ox-settings__toggle.is-on {
-  border-color: #2f6fd6;
+  border-color: var(--mf-shell-accent, #2a9d8f);
 }
 .mf-ox-settings__toggle.is-on .mf-ox-switch {
-  background: linear-gradient(180deg, #89d98c, #3d8f4a);
-  border-color: #2f6a38;
+  background: linear-gradient(180deg, var(--mf-shell-accent-hi, #3ec4b3), var(--mf-shell-accent, #2a9d8f));
+  border-color: #1a6b62;
 }
 .mf-ox-settings__toggle.is-on .mf-ox-switch::after {
   transform: translateX(1rem);
@@ -21227,4 +21243,27 @@ html.mf-shell-mobile .pv-ap-num b {
 html.mf-in-live-fight .pv-ap-num em,
 html.mf-shell-mobile .pv-ap-num em {
   color: #7a5a2e !important;
+}
+
+/* D-097 · reinforce Ember / parchment CTAs (beat leftover blue !important) */
+html.mf-shell-mobile .mf-ox-btn:not(.mf-ox-btn--amber):not(.mf-ox-btn--ghost) {
+  border-color: var(--mf-btn-ember-border, #8a3f18) !important;
+  background: linear-gradient(180deg, var(--mf-btn-ember-top, #e09a3a), var(--mf-btn-ember-bot, #c45c28)) !important;
+  color: var(--mf-btn-ember-text, #2b1a0c) !important;
+  box-shadow: 0 4px 0 var(--mf-btn-ember-shadow, #6e3010) !important;
+}
+html.mf-shell-mobile .mf-ox-btn--amber {
+  border-color: var(--mf-btn-parchment-border, #b86b32) !important;
+  background: linear-gradient(180deg, var(--mf-btn-parchment-hi, #fffaf0), var(--mf-btn-parchment, #fff6e4)) !important;
+  color: var(--mf-btn-parchment-text, #3b2a12) !important;
+  box-shadow: 0 4px 0 var(--mf-btn-parchment-shadow, #8a5a28) !important;
+}
+html.mf-shell-mobile .mf-ox-btn--tiny:not(.mf-ox-btn--amber):not(.mf-ox-btn--ghost) {
+  box-shadow: 0 2px 0 var(--mf-btn-ember-shadow, #6e3010) !important;
+}
+html.mf-shell-mobile .mf-ox-btn--ghost {
+  border-color: var(--mf-btn-parchment-border, #b86b32) !important;
+  background: var(--mf-btn-parchment, #fff6e4) !important;
+  color: var(--mf-btn-parchment-text, #3b2a12) !important;
+  box-shadow: 0 3px 0 var(--mf-btn-parchment-shadow, #8a5a28) !important;
 }
