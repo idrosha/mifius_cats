@@ -13559,8 +13559,8 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  /* Pack token · banner · start — no tall empty gaps between them */
-  justify-content: center;
+  /* Slot fills free height · banner · start pinned to foot */
+  justify-content: flex-start;
   gap: 0.35rem;
   min-width: 0;
   min-height: 0;
@@ -13572,11 +13572,19 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   width: 100%;
   box-sizing: border-box;
 }
-.mf-ox-breed__mid > .mf-ox-breed__mid-slot,
-.mf-ox-breed__mid > .mf-ox-breed__banner,
+.mf-ox-breed__mid > .mf-ox-breed__mid-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+.mf-ox-breed__mid > .mf-ox-breed__banner {
+  flex: 0 0 auto;
+  margin: 0;
+}
 .mf-ox-breed__mid > .mf-ox-breed__action {
   flex: 0 0 auto;
   margin: 0;
+  margin-top: 0;
 }
 .mf-ox-breed__banner {
   display: flex;
@@ -13598,19 +13606,43 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   flex: 0 0 auto;
 }
 .mf-ox-breed__mid-slot {
-  flex: 0 0 auto;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.mf-ox-breed__mid-slot:has(.mf-ox-breed__token) {
+  align-items: flex-start;
+  padding-top: 0.2rem;
 }
 .mf-ox-breed__mid-slot .mf-ox-breed__token {
   margin: 0 auto;
+  flex: 0 0 auto;
 }
+.mf-ox-breed__mid-slot:has(.mf-ox-breed__yarn) {
+  align-items: stretch;
+}
+/* Success yarn fills the free mid-slot so banner/start stay put */
 .mf-ox-breed__mid-slot .mf-ox-breed__yarn {
-  width: min(100%, 14rem);
+  width: 100%;
   max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  justify-content: center;
+  overflow: hidden;
+}
+.mf-ox-breed__mid-slot .mf-ox-breed__yarn img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 6.5rem);
+  max-height: min(5.5rem, 55%);
+  flex: 0 1 auto;
+  object-fit: contain;
 }
 .mf-ox-breed__action {
   width: 100%;
