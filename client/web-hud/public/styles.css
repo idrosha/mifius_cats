@@ -5467,8 +5467,13 @@ body:has(#viewPvpFight:not(.hidden)) #app {
 .pv-keep,
 #pfKeep,
 #btnKeep { display: none !important; }
+/* Disabled = not clickable, keep candy chrome (no dim wash). */
 .pv-end:disabled,
-.pv-auto:disabled,
+.pv-auto:disabled {
+  opacity: 1;
+  cursor: default;
+  filter: none;
+}
 .pv-pot:disabled { opacity: 0.45; cursor: default; }
 .pv-end {
   border: 0;
@@ -15603,16 +15608,26 @@ html.mf-shell-mobile #viewPvpFight .pv-act {
   border-radius: 0.75rem;
 }
 html.mf-shell-mobile #viewPracticeFight .pv-ap,
-html.mf-shell-mobile #viewPvpFight .pv-ap,
+html.mf-shell-mobile #viewPvpFight .pv-ap {
+  border-color: #2f6fd6 !important;
+  background: linear-gradient(180deg, #fffdf6, #ffe7b0) !important;
+  color: #1a2740 !important;
+}
 html.mf-shell-mobile #viewPracticeFight .pv-end,
 html.mf-shell-mobile #viewPvpFight .pv-end {
-  border-color: #2f6fd6 !important;
-  background: linear-gradient(180deg, rgba(110, 193, 255, 0.35), rgba(47, 111, 214, 0.55)) !important;
-  color: #1a2740 !important;
+  border-color: var(--mf-shell-border) !important;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd45a 35%, #f0a12a 70%, #e67e22 100%) !important;
+  color: #3a2712 !important;
 }
 html.mf-shell-mobile #viewPracticeFight .pv-ap-num b,
 html.mf-shell-mobile #viewPvpFight .pv-ap-num b {
-  color: #1d4f9a !important;
+  color: #e67e22 !important;
+}
+.pv-end.opacity-50,
+#pfEndTurn.opacity-50,
+#pvEndTurn.opacity-50,
+#raidEndTurnBtn.opacity-50 {
+  opacity: 1 !important;
 }
 
 
@@ -17491,34 +17506,35 @@ html.mf-shell-mobile #viewPvpFight .pv-act {
   align-self: stretch !important;
   justify-content: space-between !important;
 }
+/* Energy row: same cream candy as Авто (no dark inset wash). */
 html.mf-in-live-fight #viewPracticeFight .pv-ap,
 html.mf-in-live-fight #viewPvpFight .pv-ap,
 html.mf-shell-mobile #viewPracticeFight .pv-ap,
 html.mf-shell-mobile #viewPvpFight .pv-ap {
-  background: linear-gradient(180deg, rgba(58, 46, 32, 0.95), rgba(36, 28, 20, 0.98)) !important;
-  border: 1px solid rgba(253, 186, 69, 0.55) !important;
-  color: #f3e6d2 !important;
-  border-radius: 0.65rem !important;
-  box-shadow: inset 0 1px 0 rgba(255, 222, 174, 0.12) !important;
+  background: linear-gradient(180deg, #fffdf6, #ffe7b0) !important;
+  border: 2px solid #2f6fd6 !important;
+  color: #1a2740 !important;
+  border-radius: 0.85rem !important;
+  box-shadow: 0 2px 0 #1d4f9a, inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
 html.mf-in-live-fight .pv-ap-label,
 html.mf-shell-mobile .pv-ap-label {
-  font-family: Cinzel, Rubik, serif !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  color: #d5c4af !important;
+  font-family: Rubik, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  color: #2f6fd6 !important;
   text-transform: uppercase !important;
 }
 html.mf-in-live-fight .pv-ap-num b,
 html.mf-shell-mobile .pv-ap-num b {
   font-family: Rubik, sans-serif !important;
-  color: #fdba45 !important;
-  font-size: 1.2rem !important;
+  color: #e67e22 !important;
+  font-size: 1.15rem !important;
 }
 html.mf-in-live-fight .pv-ap-num em,
 html.mf-shell-mobile .pv-ap-num em {
   font-family: Rubik, sans-serif !important;
-  color: #9d8f7b !important;
+  color: #7a5a2e !important;
 }
 html.mf-in-live-fight #viewPracticeFight .pv-end,
 html.mf-in-live-fight #viewPvpFight .pv-end,
@@ -17547,11 +17563,13 @@ html.mf-in-live-fight #viewPracticeFight .pv-auto,
 html.mf-in-live-fight #viewPvpFight .pv-auto,
 html.mf-shell-mobile #viewPracticeFight .pv-auto,
 html.mf-shell-mobile #viewPvpFight .pv-auto {
-  background: rgba(28, 22, 16, 0.95) !important;
-  border: 1px solid rgba(201, 149, 74, 0.4) !important;
-  color: #d5c4af !important;
-  border-radius: 0.65rem !important;
+  background: linear-gradient(180deg, #fffdf6, #f3e6c8) !important;
+  border: 2px solid #d7a35a !important;
+  color: #3a2712 !important;
+  border-radius: 0.85rem !important;
   font-family: Rubik, sans-serif !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 0 #a65f12, inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
 }
 html.mf-in-live-fight .pv-auto-left,
 html.mf-shell-mobile .pv-auto-left {
@@ -20535,22 +20553,60 @@ html.mf-shell-mobile #viewRaidBattle .rb-foot.pv-foot {
   border-top: 0 !important;
   box-shadow: none !important;
 }
+/* Act panel keeps cartoon shell candy chrome (cream / amber) — no D-093 teal wash. */
 html.mf-in-live-fight #viewPracticeFight .pf-cmd,
 html.mf-in-live-fight #viewPvpFight .pv-act,
 html.mf-shell-mobile #viewPracticeFight .pf-cmd,
 html.mf-shell-mobile #viewPvpFight .pv-act {
-  background: linear-gradient(180deg, rgba(30, 58, 68, 0.85), rgba(18, 36, 44, 0.95)) !important;
-  border: 2px solid rgba(184, 107, 50, 0.65) !important;
-  box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
+  background: var(--mf-shell-panel) !important;
+  border: 3px solid var(--mf-shell-border) !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    0 8px 16px rgba(80, 48, 16, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
 }
 html.mf-in-live-fight #viewPracticeFight .pv-ap,
-html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap {
+  background: linear-gradient(180deg, #fffdf6, #ffe7b0) !important;
+  border: 2px solid #2f6fd6 !important;
+  color: #1a2740 !important;
+  box-shadow: 0 2px 0 #1d4f9a, inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
 html.mf-in-live-fight #viewPracticeFight .pv-end,
-html.mf-in-live-fight #viewPvpFight .pv-end {
-  border-color: rgba(184, 107, 50, 0.75) !important;
-  background: linear-gradient(180deg, rgba(42, 157, 143, 0.55), rgba(26, 90, 88, 0.85)) !important;
-  color: #f2f7f8 !important;
-  box-shadow: 0 2px 0 rgba(8, 20, 28, 0.35);
+html.mf-in-live-fight #viewPvpFight .pv-end,
+html.mf-shell-mobile #viewPracticeFight .pv-end,
+html.mf-shell-mobile #viewPvpFight .pv-end {
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd45a 35%, #f0a12a 70%, #e67e22 100%) !important;
+  border: 3px solid var(--mf-shell-border) !important;
+  color: #3a2712 !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 12px rgba(166, 95, 18, 0.25) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-end .pv-end-label,
+html.mf-in-live-fight #viewPvpFight .pv-end .pv-end-label,
+html.mf-shell-mobile #viewPracticeFight .pv-end .pv-end-label,
+html.mf-shell-mobile #viewPvpFight .pv-end .pv-end-label {
+  color: #3a2712 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-end .pv-end-sub,
+html.mf-in-live-fight #viewPvpFight .pv-end .pv-end-sub,
+html.mf-shell-mobile #viewPracticeFight .pv-end .pv-end-sub,
+html.mf-shell-mobile #viewPvpFight .pv-end .pv-end-sub {
+  color: rgba(58, 39, 18, 0.78) !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-ap-label,
+html.mf-in-live-fight #viewPvpFight .pv-ap-label {
+  color: #2f6fd6 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-ap-num b,
+html.mf-in-live-fight #viewPvpFight .pv-ap-num b {
+  color: #e67e22 !important;
+}
+html.mf-in-live-fight #viewPracticeFight .pv-ap-num em,
+html.mf-in-live-fight #viewPvpFight .pv-ap-num em {
+  color: #7a5a2e !important;
 }
 /* Hand tray: no nested plate behind the row of cards (board chrome off). */
 html.mf-in-live-fight #viewPracticeFight #pfHand,
@@ -20947,4 +21003,99 @@ html.mf-shell-mobile #viewRaidBattle .pv-foot {
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* FINAL · fight act stack yellow candy (beat any later teal/ink wash) */
+html.mf-in-live-fight .pf-cmd,
+html.mf-in-live-fight .pv-act,
+html.mf-shell-mobile .pf-cmd,
+html.mf-shell-mobile .pv-act,
+html.mf-in-live-fight #viewPracticeFight .pf-cmd,
+html.mf-in-live-fight #viewPvpFight .pv-act,
+html.mf-in-live-fight #viewRaidBattle .pv-act,
+html.mf-shell-mobile #viewPracticeFight .pf-cmd,
+html.mf-shell-mobile #viewPvpFight .pv-act,
+html.mf-shell-mobile #viewRaidBattle .pv-act {
+  background: linear-gradient(180deg, #fff8e0 0%, #f5dfa8 100%) !important;
+  background-image: linear-gradient(180deg, #fff8e0 0%, #f5dfa8 100%) !important;
+  background-color: #fff3c4 !important;
+  border: 3px solid #b86b32 !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    0 8px 16px rgba(80, 48, 16, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+}
+html.mf-in-live-fight .pv-ap,
+html.mf-shell-mobile .pv-ap,
+html.mf-in-live-fight #viewPracticeFight .pv-ap,
+html.mf-in-live-fight #viewPvpFight .pv-ap,
+html.mf-in-live-fight #viewRaidBattle .pv-ap,
+html.mf-shell-mobile #viewPracticeFight .pv-ap,
+html.mf-shell-mobile #viewPvpFight .pv-ap,
+html.mf-shell-mobile #viewRaidBattle .pv-ap,
+html.mf-in-live-fight #pfApRow,
+html.mf-in-live-fight #pvApRow {
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd978 100%) !important;
+  background-image: linear-gradient(180deg, #fff6c8 0%, #ffd978 100%) !important;
+  background-color: #ffe28a !important;
+  border: 2px solid #2f6fd6 !important;
+  color: #1a2740 !important;
+  box-shadow: 0 2px 0 #1d4f9a, inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+html.mf-in-live-fight .pv-end,
+html.mf-shell-mobile .pv-end,
+html.mf-in-live-fight #viewPracticeFight .pv-end,
+html.mf-in-live-fight #viewPvpFight .pv-end,
+html.mf-in-live-fight #viewRaidBattle .pv-end,
+html.mf-shell-mobile #viewPracticeFight .pv-end,
+html.mf-shell-mobile #viewPvpFight .pv-end,
+html.mf-shell-mobile #viewRaidBattle .pv-end,
+html.mf-in-live-fight #pfEndTurn,
+html.mf-in-live-fight #pvEndTurn,
+html.mf-in-live-fight #raidEndTurnBtn,
+html.mf-shell-mobile #pfEndTurn,
+html.mf-shell-mobile #pvEndTurn,
+html.mf-shell-mobile #raidEndTurnBtn {
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd45a 35%, #f0a12a 70%, #e67e22 100%) !important;
+  background-image: linear-gradient(180deg, #ffe27a 0%, #ffd45a 35%, #f0a12a 70%, #e67e22 100%) !important;
+  background-color: #ffd45a !important;
+  border: 3px solid #b86b32 !important;
+  color: #3a2712 !important;
+  box-shadow:
+    0 4px 0 #a65f12,
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 12px rgba(166, 95, 18, 0.25) !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.mf-in-live-fight .pv-end .pv-end-label,
+html.mf-in-live-fight .pv-end .pv-end-sub,
+html.mf-shell-mobile .pv-end .pv-end-label,
+html.mf-shell-mobile .pv-end .pv-end-sub,
+html.mf-in-live-fight #pfEndTurn .pv-end-label,
+html.mf-in-live-fight #pvEndTurn .pv-end-label,
+html.mf-in-live-fight #pfEndTurn .pv-end-sub,
+html.mf-in-live-fight #pvEndTurn .pv-end-sub {
+  color: #3a2712 !important;
+}
+html.mf-in-live-fight .pv-auto,
+html.mf-shell-mobile .pv-auto {
+  background: linear-gradient(180deg, #fffdf6, #ffe9b0) !important;
+  background-image: linear-gradient(180deg, #fffdf6, #ffe9b0) !important;
+  background-color: #fff6d6 !important;
+  border: 2px solid #d7a35a !important;
+  color: #3a2712 !important;
+  box-shadow: 0 2px 0 #a65f12, inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+html.mf-in-live-fight .pv-ap-label,
+html.mf-shell-mobile .pv-ap-label {
+  color: #2f6fd6 !important;
+}
+html.mf-in-live-fight .pv-ap-num b,
+html.mf-shell-mobile .pv-ap-num b {
+  color: #e67e22 !important;
+}
+html.mf-in-live-fight .pv-ap-num em,
+html.mf-shell-mobile .pv-ap-num em {
+  color: #7a5a2e !important;
 }
