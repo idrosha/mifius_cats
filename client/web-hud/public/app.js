@@ -22990,15 +22990,7 @@ function pvpLoadRosters() {
   };
 }
 
-function pvpLoadBmSum(roster) {
-  return (Array.isArray(roster) ? roster : []).reduce((sum, c) => sum + (Number(c?.bm) || 0), 0);
-}
-
-function pvpLoadBmLabel(n) {
-  return `${Number(n || 0).toLocaleString("ru-RU")} БМ`;
-}
-
-/** Stitch load card — role / lvl / portrait / name / HP (D-037 portraits). */
+/** Stitch load card — role / lvl / full-body cutout / name / HP (D-037). */
 function pvpLoadCardHtml(c, desiredFace = "right") {
   const safeName = String(c.fullName || c.name || "").replace(/"/g, "&quot;");
   const label = String(c.fullName || c.name || "—");
