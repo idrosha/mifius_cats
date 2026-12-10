@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-<link rel="stylesheet" href="/styles.css?v=chrome145" />
+<link rel="stylesheet" href="/styles.css?v=chrome147" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
   <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
@@ -5729,20 +5729,71 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 </main>
 </section>
 <section id="viewPvpLoad" class="stitch-view mythfel-form hidden" data-stitch="pvp_load" data-layout="landscape">
-<!-- PvP load = full-bleed 3v3 art + progress bar only (MF-161 pattern). Address: /pvp-load. -->
+<!-- PvP load · Stitch ranked duel 3v3 (header / cinematic / roster cards). Address: /pvp-load. -->
 <main class="pvp-load mythfel-form-body" data-purpose="pvp-load" data-purpose-route="pvp-load">
 <img class="pvp-load-art" alt="" decoding="async" fetchpriority="high" data-mf-src="/stitch-assets/pvp-load-arena.webp?v=cel34">
 <div class="pvp-load-shade" aria-hidden="true"></div>
-<div class="pvp-load-ui">
+<header class="pvp-load-head">
+<div class="pvp-load-head__left">
+<span class="pvp-load-pulse" aria-hidden="true"></span>
+<div>
+<span class="pvp-load-kicker" id="pvpLoadKicker">РЕЙТИНГОВАЯ ДУЭЛЬ 3v3</span>
+<h1 class="pvp-load-title">
+<span id="pvpLoadTitle">ЗАГРУЗКА PVP БОЯ</span>
+<em class="pvp-load-arena-tag" id="pvpLoadArenaName">АРЕНА ТЕНЕЙ</em>
+</h1>
+</div>
+</div>
+<div class="pvp-load-head__mid">
+<span class="pvp-load-pill" id="pvpLoadRoundPill"><span class="material-symbols-outlined" aria-hidden="true">shield</span><b id="pvpLoadRound">РАУНД 1 · ДУЭЛЬ 3v3</b></span>
+<span class="pvp-load-pill pvp-load-pill--stake" id="pvpLoadStakePill"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span><span id="pvpLoadStake">СТАВКА: <b class="is-up">+28</b> / <b class="is-down">−18</b> PTS</span></span>
+</div>
+<div class="pvp-load-head__right">
+<div class="pvp-load-sync">
+<div class="pvp-load-sync__row"><span id="pvpLoadBarLabel">Синхронизация колод:</span><b id="pvpLoadPct">0%</b></div>
+<div class="pvp-load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadBarLabel"><i id="pvpLoadBar" style="width:0%"></i></div>
+</div>
+<span class="pvp-load-ping"><span class="material-symbols-outlined" aria-hidden="true">wifi</span><em id="pvpLoadPing">18ms</em></span>
+</div>
+</header>
+
+<section class="pvp-load-stage">
+<div class="pvp-load-vs" aria-hidden="true">
+<span class="pvp-load-vs__mark">VS</span>
+<em id="pvpLoadVsTip">БОЙ СКОРО НАЧНЁТСЯ</em>
+</div>
+</section>
+
+<section class="pvp-load-roster">
+<div class="pvp-load-roster__grid">
+<div class="pvp-load-side is-ally">
+<div class="pvp-load-side__head">
+<span><i></i><b id="pvpLoadAllyBuild">Сборка команды</b></span>
+<em class="pvp-load-syn is-ally" id="pvpLoadAllySyn">Плазма &amp; Пар (+25% урона)</em>
+</div>
+<div class="pvp-load-cards" id="pvpLoadAllyList"></div>
+</div>
+<div class="pvp-load-mid" aria-hidden="true">
+<span class="material-symbols-outlined">sports_kabaddi</span>
+<small>3×3</small>
+<b id="pvpLoadMidArena">АРЕНА</b>
+</div>
+<div class="pvp-load-side is-enemy">
+<div class="pvp-load-side__head is-enemy">
+<span><b id="pvpLoadEnemyBuild">Сборка врага</b><i></i></span>
+<em class="pvp-load-syn is-enemy" id="pvpLoadEnemySyn">Кровавый Шторм (+15% крита)</em>
+</div>
+<div class="pvp-load-cards" id="pvpLoadEnemyList"></div>
+</div>
+</div>
+</section>
 <footer class="pvp-load-foot">
-<div class="pvp-load-bar-wrap">
-<span id="pvpLoadBarLabel">Синхронизация колод: 0%</span>
-<div class="pvp-load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadBarLabel">
-<i id="pvpLoadBar" style="width:0%"></i>
+<span class="pvp-load-foot__label" id="pvpLoadStatus">Загрузка боя…</span>
+<div class="pvp-load-bar pvp-load-bar--foot" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="pvpLoadStatus">
+<i id="pvpLoadBarFoot" style="width:0%"></i>
 </div>
-</div>
+<strong class="pvp-load-foot__pct" id="pvpLoadReady">0%</strong>
 </footer>
-</div>
 <button type="button" class="pvp-load-back" id="pvpLoadBack" hidden aria-hidden="true">Назад</button>
 </main>
 </section>
@@ -12288,7 +12339,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-<script type="module" src="/app.js?v=chrome101"></script>
+<script type="module" src="/app.js?v=chrome103"></script>
 </body>
 </html>
 

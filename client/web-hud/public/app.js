@@ -22946,14 +22946,24 @@ function openPvpLoad() {
 
 function setPvpLoadProgress(pct) {
   const n = Math.max(0, Math.min(100, Math.round(pct)));
-  const bar = $("pvpLoadBar");
-  const label = $("pvpLoadBarLabel");
-  if (bar) {
+  const fill = (id) => {
+    const bar = $(id);
+    if (!bar) return;
     bar.style.width = `${n}%`;
     const wrap = bar.parentElement;
     if (wrap?.getAttribute("role") === "progressbar") wrap.setAttribute("aria-valuenow", String(n));
+  };
+  fill("pvpLoadBar");
+  fill("pvpLoadBarFoot");
+  const pctEl = $("pvpLoadPct");
+  const ready = $("pvpLoadReady");
+  const status = $("pvpLoadStatus");
+  if (pctEl) pctEl.textContent = `${n}%`;
+  if (ready) ready.textContent = `${n}%`;
+  if (status) {
+    status.textContent =
+      n >= 100 ? loc("Бой готов", "Battle ready") : loc("Загрузка боя…", "Loading battle…");
   }
-  if (label) label.textContent = loc(`Синхронизация колод: ${n}%`, `Syncing decks: ${n}%`);
   state.pvpLoadPct = n;
 }
 
@@ -22978,22 +22988,62 @@ function pvpLoadRosters() {
   };
 }
 
-/** Origin PvP load tile — full-body cat only (no role / HP / name chrome). */
+/** Stitch load card — role / lvl / full-body cutout / name / HP (D-037). */
 function pvpLoadCardHtml(c, desiredFace = "right") {
   const safeName = String(c.fullName || c.name || "").replace(/"/g, "&quot;");
+  const label = String(c.fullName || c.name || "—");
   const src = c.art || "";
+  const role = formationRoleMeta(c.roleKey);
+  const hp = Number(c.hp) || 0;
   const face = spriteFaceHtml(`<img alt="${safeName}" src="${src}"/>`, {
     artSrc: src,
     desiredFace,
   });
-  return `<li class="pvp-load-cat"><figure>${face}</figure></li>`;
+  return `<article class="pvp-load-card">
+<figure>
+${face}
+<span class="pvp-load-role"><span class="material-symbols-outlined" aria-hidden="true">${role.roleIcon}</span>${role.roleRu}</span>
+<span class="pvp-load-lvl">${c.lvl || 1}</span>
+</figure>
+<b title="${safeName}">${label}</b>
+<div class="pvp-load-hp"><span>HP</span><em>${hp.toLocaleString("ru-RU")}</em></div>
+<div class="pvp-load-hp-bar" aria-hidden="true"><i></i></div>
+</article>`;
 }
 
 function renderPvpLoad() {
   const root = $("viewPvpLoad");
   if (root) root.classList.add("mf-ox-pvp-load");
-  // Warm foe roster for the live fight; load UI itself is art + bar only.
-  pvpLoadRosters();
+  const { ally, foe } = pvpLoadRosters();
+  const allyList = $("pvpLoadAllyList");
+  const foeList = $("pvpLoadEnemyList");
+  if (allyList) {
+    allyList.innerHTML = ally.map((c) => pvpLoadCardHtml(c, "right")).join("");
+  }
+  if (foeList) {
+    foeList.innerHTML = foe.map((c) => pvpLoadCardHtml(c, "left")).join("");
+  }
+  const setText = (id, text) => {
+    const el = $(id);
+    if (el) el.textContent = text;
+  };
+  setText("pvpLoadAllyBuild", loc("Сборка команды", "Team build"));
+  setText("pvpLoadEnemyBuild", loc("Сборка врага", "Enemy build"));
+  setText("pvpLoadAllySyn", loc("Плазма & Пар (+25% урона)", "Plasma & Steam (+25% dmg)"));
+  setText("pvpLoadEnemySyn", loc("Кровавый Шторм (+15% крита)", "Blood Storm (+15% crit)"));
+  setText("pvpLoadKicker", loc("РЕЙТИНГОВАЯ ДУЭЛЬ 3v3", "RANKED DUEL 3v3"));
+  setText("pvpLoadTitle", loc("ЗАГРУЗКА PVP БОЯ", "PVP BATTLE LOADING"));
+  setText("pvpLoadArenaName", loc("АРЕНА ТЕНЕЙ", "SHADOW ARENA"));
+  setText("pvpLoadRound", loc("РАУНД 1 · ДУЭЛЬ 3v3", "ROUND 1 · DUEL 3v3"));
+  setText("pvpLoadVsTip", loc("БОЙ СКОРО НАЧНЁТСЯ", "BATTLE STARTING SOON"));
+  setText("pvpLoadMidArena", loc("АРЕНА", "ARENA"));
+  const stake = $("pvpLoadStake");
+  if (stake) {
+    stake.innerHTML = loc(
+      `СТАВКА: <b class="is-up">+28</b> / <b class="is-down">−18</b> PTS`,
+      `STAKE: <b class="is-up">+28</b> / <b class="is-down">−18</b> PTS`
+    );
+  }
   setPvpLoadProgress(state.pvpLoadPct || 0);
   bindPvpLoad();
   if (!state.pvpLoadTimer) startPvpLoadSync();
