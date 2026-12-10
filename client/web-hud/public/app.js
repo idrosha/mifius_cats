@@ -13757,6 +13757,8 @@ function oxBreedRunRitual() {
   };
   syncMythfelTopbar();
   syncMythfelBreedingShell();
+  if (typeof renderHome === "function") renderHome();
+  window.requestAnimationFrame(() => scrollShellRosterToCat(catId));
   toast(loc("Успех · мифический котёнок в клубке", "Success · mythic kitten in the yarn"));
 }
 
@@ -13794,6 +13796,8 @@ function oxBreedOpenYarn() {
     if (ev.target.closest("[data-ox-breed-reveal-close]") || ev.target === overlay) {
       overlay.remove();
       syncMythfelBreedingShell();
+      if (typeof renderHome === "function") renderHome();
+      window.requestAnimationFrame(() => scrollShellRosterToCat(res.catId));
     }
   });
 }
@@ -14959,36 +14963,68 @@ function renderHomeRoster(cat) {
     const count = list.closest(".col-span-3")?.querySelector(".font-stat.font-bold");
     if (count && /Герои/i.test(count.parentElement?.textContent || "")) count.textContent = String(cats.length);
   }
-  // Origin thumbs: D-077 = full 18 grid; D-087 QA trio = owned only (buy the rest in shop).
+  // Origin thumbs: D-077 = full 18; bred duplicates append after (scroll) — same as breed strip.
   if (axList) {
     const ownedByTpl = new Map();
     for (const c of cats) {
-      const tid = deckShopTemplate(c.templateId);
+      const tid = deckShopTemplate(c.templateId) || c.templateId;
       if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
-      ownedByTpl.set(c.templateId, c);
     }
-    const activeTid = cat ? deckShopTemplate(cat.templateId) : "";
     const ownedOnly = !!state.profile?.qaStartTrio;
     const pool = (ownedOnly ? cats.map((c) => deckShopTemplate(c.templateId) || c.templateId) : [...HERO_CHEST_POOL]).sort(
       compareHeroTemplateOrder,
     );
-    axList.innerHTML = pool.map((tid, i) => {
-      const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
+    const seen = new Set();
+    const thumbs = [];
+    let i = 0;
+    for (const tid of pool) {
+      const owned = ownedByTpl.get(tid);
       const art = catHeroListArt(tid);
       const name = (owned && catSheetName(owned)) || catNameByTid(tid);
-      const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
-        if (ownedOnly) return "";
-        // Fallback if grant missed — tap still unlocks (not disabled).
-        return `<button type="button" class="mf-shell-thumb" data-home-locked="${tid}" title="${name}">
+        if (ownedOnly) continue;
+        thumbs.push(`<button type="button" class="mf-shell-thumb" data-home-locked="${tid}" title="${name}">
           ${art ? mfImgHtml(art) : `<span>🐾</span>`}
-        </button>`;
+        </button>`);
+        i += 1;
+        continue;
       }
-      return `<button type="button" data-home-cat="${owned.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
+      seen.add(owned.catId);
+      const on = owned.catId === cat?.catId;
+      thumbs.push(`<button type="button" data-home-cat="${owned.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
         ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
-      </button>`;
-    }).join("");
+      </button>`);
+      i += 1;
+    }
+    const extras = cats
+      .filter((c) => !seen.has(c.catId))
+      .sort((a, b) => {
+        const ta = deckShopTemplate(a.templateId) || a.templateId;
+        const tb = deckShopTemplate(b.templateId) || b.templateId;
+        const o = compareHeroTemplateOrder(ta, tb);
+        return o || String(a.catId).localeCompare(String(b.catId));
+      });
+    for (const owned of extras) {
+      const tid = deckShopTemplate(owned.templateId) || owned.templateId;
+      const art = catHeroListArt(tid);
+      const name = catSheetName(owned) || catNameByTid(tid);
+      const on = owned.catId === cat?.catId;
+      thumbs.push(`<button type="button" data-home-cat="${owned.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
+        ${art ? mfImgHtml(art, { lazy: true, high: on }) : `<span>🐾</span>`}
+      </button>`);
+    }
+    axList.innerHTML = thumbs.join("");
   }
+}
+
+/** Scroll breed/home roster to a cat thumb after offspring appears. */
+function scrollShellRosterToCat(catId) {
+  const id = String(catId || "");
+  if (!id) return;
+  const el =
+    document.querySelector(`#mfOxBreedStrip [data-ox-breed-cat="${id}"]`) ||
+    document.querySelector(`#mfShellHomeRoster [data-home-cat="${id}"]`);
+  el?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
 }
 
 function renderHome() {

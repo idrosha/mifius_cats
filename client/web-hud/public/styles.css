@@ -13273,11 +13273,14 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-bubble--atk {
   border-color: #e67e22;
 }
+/* One row · 18 fit viewport; bred extras scroll right (match .mf-ox-breed__strip). */
 .mf-shell-home__thumbs {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-columns: none;
   grid-template-rows: 1fr;
+  grid-auto-columns: calc((100% - (17 * 0.22rem)) / 18);
   gap: 0.22rem;
   padding: 0.3rem 0.35rem;
   background: rgba(255, 248, 234, 0.94);
@@ -13285,6 +13288,17 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   border-radius: 0.85rem;
   box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
   box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.mf-shell-home__thumbs .mf-shell-thumb {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
 }
 .mf-shell-thumb {
   position: relative;
@@ -16500,9 +16514,12 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__world {
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-columns: none;
   grid-template-rows: 1fr;
-  overflow: visible;
+  grid-auto-columns: calc((100% - (17 * 0.18rem)) / 18);
+  overflow-x: auto;
+  overflow-y: hidden;
   gap: 0.18rem;
   padding: 0.22rem 0.3rem;
   position: relative;
