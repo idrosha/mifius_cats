@@ -4817,7 +4817,18 @@ body:has(#viewPvpVictory:not(.hidden)) #app { height: 100dvh !important; max-hei
 .col-chip.is-water { color: #9fd4ff; }
 .col-badge { left: 50%; transform: translateX(-50%); background: #e0a322; color: #1a1308; }
 .col-cats figure { margin: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #1a1613; }
-#viewPvpVictory .col-cats img { width: 118% !important; height: 190% !important; max-width: none !important; min-height: 0 !important; object-fit: cover !important; object-position: center 78% !important; margin: -22% 0 0 -9%; }
+/* Full-body cutouts stand on the floor toward the footer (no bust crop / lift). */
+#viewPvpVictory .col-cats img,
+#viewPvpVictory .mf-vic-card__thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  margin: 0 !important;
+  transform: none !important;
+}
 .col-cats li > div { flex: 0 0 auto; padding: 0.45rem 0.65rem 0.55rem; }
 .col-cats b { display: block; font-size: 16px; }
 .col-cats small { display: block; margin-top: 0.1rem; color: #b7a898; font-size: 12px; }
@@ -19473,8 +19484,7 @@ html.mf-shell-mobile #viewPveVictory .pve-vic-card {
 }
 html.mf-shell-mobile #viewPveVictory .pve-vic-art,
 html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb,
-html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb,
-html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb {
   position: relative !important;
   flex: 1 1 auto !important;
   width: 100% !important;
@@ -19485,6 +19495,22 @@ html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
   border: 0 !important;
   border-radius: 0 !important;
   overflow: hidden !important; /* keep cats inside center block */
+}
+/* PvP: thumb must consume leftover column height (absolute img otherwise collapses it). */
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card {
+  justify-content: flex-end !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+  position: relative !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
 }
 html.mf-shell-mobile #viewPveVictory .pve-vic-art img,
 html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb img,
@@ -19505,6 +19531,14 @@ html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb img {
   transform: none !important;
   transform-origin: center bottom !important;
 }
+/* PvP victory: feet on the bottom of the tall thumb, just above stats. */
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb img {
+  top: 0 !important;
+  bottom: 1.15rem !important;
+  height: auto !important;
+  max-height: calc(100% - 1.15rem) !important;
+  object-position: center bottom !important;
+}
 html.mf-shell-mobile #viewPveVictory .mf-vic-card__body,
 html.mf-shell-mobile #viewVictoryHall .mf-vic-card__body,
 html.mf-shell-mobile #viewPvpVictory .mf-vic-card__body {
@@ -19515,10 +19549,15 @@ html.mf-shell-mobile #viewPvpVictory .mf-vic-card__body {
 }
 html.mf-shell-mobile #viewPveVictory .pve-vic-stats,
 html.mf-shell-mobile #viewPveVictory .mf-vic-card__stats,
-html.mf-shell-mobile #viewVictoryHall .mf-vic-card__stats,
-html.mf-shell-mobile #viewPvpVictory .mf-vic-card__stats {
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__stats {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__stats,
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__stats--fight {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.2rem !important;
 }
 html.mf-shell-mobile #viewPveVictory .pve-vic-squad,
 html.mf-shell-mobile #viewPveVictory .mf-vic__squad,
@@ -19601,9 +19640,43 @@ html.mf-shell-mobile #viewPveVictory .pve-vic-squad,
 html.mf-shell-mobile #viewPveVictory .mf-vic__squad,
 html.mf-shell-mobile #viewVictoryHall .mf-vic__squad,
 html.mf-shell-mobile #viewPvpVictory .mf-vic__squad {
-  margin-top: 0.3rem !important;
-  margin-bottom: 0.3rem !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
   align-content: stretch !important;
+  align-items: stretch !important;
+}
+/* Drop cats toward the footer: shrink head, stretch squad into the gap. */
+html.mf-shell-mobile #viewPvpVictory .mf-vic__head {
+  flex: 0 0 auto !important;
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.15rem !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic__title {
+  font-size: clamp(1.15rem, 2.6vw, 1.55rem) !important;
+  margin: 0.1rem 0 !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic__lead {
+  margin: 0 !important;
+  font-size: 0.78rem !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic__squad.col-cats,
+html.mf-shell-mobile #viewPvpVictory #colVicSlots {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__body {
+  margin-top: 0 !important;
+  padding-bottom: 0.15rem !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic__foot {
+  margin-top: 0 !important;
+  padding-top: 0.25rem !important;
 }
 
 html.mf-shell-mobile #viewPveVictory .mf-vic__foot,
@@ -19651,13 +19724,22 @@ html.mf-shell-mobile #viewPvpVictory .mf-vic-card {
 }
 html.mf-shell-mobile #viewPveVictory .mf-vic-card__thumb,
 html.mf-shell-mobile #viewPveVictory .pve-vic-art,
-html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb,
-html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+html.mf-shell-mobile #viewVictoryHall .mf-vic-card__thumb {
   width: 100% !important;
   height: 100% !important;
   min-height: 6rem !important;
   max-height: none !important;
   flex: 1 1 auto !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card {
+  justify-content: flex-end !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic-card__thumb {
+  width: 100% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 1 1 0 !important;
 }
 
 

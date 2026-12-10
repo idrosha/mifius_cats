@@ -1351,6 +1351,8 @@ const state = {
   pvpLoadPct: 0,
   pvpLoadTimer: null,
   pvpStarting: false,
+  /** Aggregate hit/heal/shieldAbsorb from server CombatEvents (HUD only, not SoT). */
+  fightTally: null,
   /** PvE campaign (MF-151): chapter 1–5, stage entrance|tunnel|boss. */
   pveChapter: 1,
   pveChapterPage: 0,
@@ -18625,6 +18627,44 @@ function ruWins(n) {
   return `${n} ${word}`;
 }
 
+/** Live battle unit for a template on side (0 ally / 1 foe). */
+function battleUnitByTemplate(tid, side) {
+  const want = String(tid || "");
+  if (!want) return null;
+  return (
+    (state.battle?.units || []).find(
+      (u) => (u.side | 0) === (side | 0) && unitTemplateId(u) === want,
+    ) || null
+  );
+}
+
+/** Victory strip: роль · урон · хп · защита from fight events + end-state unit. */
+function pvpVictoryStatCells(tid, side, roleRu) {
+  const unit = battleUnitByTemplate(tid, side);
+  const tally = fightTallyForUnit(unit);
+  const sheet = typeof statsForCat === "function" ? statsForCat({ templateId: tid }) : null;
+  const fmt = (n) => (n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString("ru-RU"));
+  const hp =
+    unit && unit.maxHp
+      ? `${fmt(Math.max(0, unit.hp | 0))}/${fmt(unit.maxHp | 0)}`
+      : unit
+        ? fmt(Math.max(0, unit.hp | 0))
+        : "—";
+  const dmg = tally?.dmg > 0 ? fmt(tally.dmg) : "—";
+  const def =
+    tally?.blocked > 0
+      ? fmt(tally.blocked)
+      : unit && (unit.shield | 0) > 0
+        ? fmt(unit.shield | 0)
+        : sheet?.def != null
+          ? fmt(sheet.def)
+          : "—";
+  return `<div><span>РОЛЬ</span><b>${roleRu}</b></div>
+<div class="is-accent"><span>УРОН</span><b>${dmg}</b></div>
+<div><span>ХП</span><b>${hp}</b></div>
+<div><span>ЗАЩИТА</span><b>${def}</b></div>`;
+}
+
 function renderPvpVictory() {
   const win = pvpIWon(state.lastResult || state.battle);
   const turn = state.battle?.turn || state.battle?.round || 0;
@@ -18645,11 +18685,22 @@ function renderPvpVictory() {
   }
   const list = root?.querySelector(".col-cats, #colVicSlots, .mf-vic__squad");
   if (list) {
+    const side = win ? 0 : 1;
     const squad = win
       ? victorySideTemplateIds(0) || pvpSquadIds()
       : victoryFoeTemplateIds(state.pvpOpponentTeam) || [];
     const visual = PRACTICE_VISUAL_LANES.map((i) => squad[i]).filter(Boolean);
     const lanes = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
+    // MVP = highest fight damage among shown cats (fallback center).
+    let mvpIdx = 1;
+    let bestDmg = -1;
+    visual.forEach((tid, idx) => {
+      const d = fightTallyForUnit(battleUnitByTemplate(tid, side))?.dmg || 0;
+      if (d > bestDmg) {
+        bestDmg = d;
+        mvpIdx = idx;
+      }
+    });
     list.innerHTML = visual
       .map((tid, idx) => {
         const hero = practiceHeroByTemplate(tid);
@@ -18659,17 +18710,15 @@ function renderPvpVictory() {
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
           "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
-        const mvp = idx === 1;
+        const mvp = idx === mvpIdx;
         const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
-        return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
+        return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}" data-role="${role || ""}">
 ${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
 <div class="mf-vic-card__thumb"><img alt="" src="${art}" class="mf-battle-cutout"/><b>${name}</b></div>
 <div class="mf-vic-card__body">
 <div class="mf-vic-card__top"><strong>${lanes[idx] || "СЛОТ"}</strong><em>${roleRu}</em></div>
-<div class="mf-vic-card__stats">
-<div><span>РОЛЬ</span><b>${roleRu}</b></div>
-<div><span>ИТОГ</span><b>${win ? "Победа" : "Победа врага"}</b></div>
-<div><span>ХОДЫ</span><b>${turn || "—"}</b></div>
+<div class="mf-vic-card__stats mf-vic-card__stats--fight">
+${pvpVictoryStatCells(tid, side, roleRu)}
 </div>
 </div>
 </li>`;
@@ -21523,6 +21572,7 @@ async function usePvpFightPotion(slotKey) {
   );
   log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${applied.msg}`, "pvp");
   const fxKey = `${diff.battleId || ""}:${diff.seq}`;
+  accumulateFightTally(diff.events);
   renderAll();
   if (diff.events.length) {
     state.lastBattleFxKey = fxKey;
@@ -21723,6 +21773,42 @@ function prefetchHandCardArt(hand) {
   prefetchSquadCardArt(combatSquadForPrefetch());
 }
 
+/** Fold server CombatEvents into per-unit tallies for victory HUD. */
+function accumulateFightTally(events) {
+  if (!Array.isArray(events) || !events.length) return;
+  if (!state.fightTally) state.fightTally = Object.create(null);
+  for (const ev of events) {
+    if (!ev || typeof ev !== "object") continue;
+    const kind = String(ev.kind || "");
+    const src = String(ev.sourceId || "");
+    const tgt = String(ev.targetId || "");
+    const amt = Math.max(0, Number(ev.amount) || 0);
+    const absorb = Math.max(0, Number(ev.shieldAbsorb) || 0);
+    const bump = (id, key, n) => {
+      if (!id || !n) return;
+      const row = state.fightTally[id] || (state.fightTally[id] = { dmg: 0, blocked: 0, heal: 0 });
+      row[key] = (row[key] || 0) + n;
+    };
+    if (kind === "hit") {
+      bump(src, "dmg", amt + absorb);
+      bump(tgt, "blocked", absorb);
+    } else if (kind === "heal") {
+      bump(src, "heal", amt);
+    } else if (kind === "status" && String(ev.statusOp || "") === "shield") {
+      bump(tgt || src, "blocked", amt);
+    }
+  }
+}
+
+function resetFightTally() {
+  state.fightTally = Object.create(null);
+}
+
+function fightTallyForUnit(unit) {
+  if (!unit?.id || !state.fightTally) return null;
+  return state.fightTally[unit.id] || null;
+}
+
 async function applyDiff(diff, note = "") {
   // Quit mid-fight: never revive an abandoned live battle (practice reopen bug).
   if (state._abandonedBattleId && diff?.battleId === state._abandonedBattleId) {
@@ -21731,8 +21817,12 @@ async function applyDiff(diff, note = "") {
   if (diff?.battleId && diff.battleId !== state._abandonedBattleId) {
     state._abandonedBattleId = "";
   }
+  if (diff?.battleId && diff.battleId !== state.battle?.battleId) {
+    resetFightTally();
+  }
   state.battle = diff;
   state.lastResult = null;
+  accumulateFightTally(diff?.events);
   prefetchHandCardArt(diff?.hand);
   if (diff?.result || diff?.active === 0) {
     if (!state.oppThrowPlaying) hideOppThrow();
