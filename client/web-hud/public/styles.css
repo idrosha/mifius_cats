@@ -14620,6 +14620,21 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-thumb.is-locked small {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Team roster: show full cat name without growing thumb cells (steal ~1 line from art). */
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-right .mf-ox-thumb img {
+  height: clamp(3.05rem, 10.2vh, 4.35rem);
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-right .mf-ox-thumb em {
+  font-size: 0.48rem;
+  line-height: 1.05;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  width: 100%;
+  padding: 0 0.05rem;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
 .mf-ox-slot small,
 .mf-ox-thumb small {
   font-size: 0.55rem;
