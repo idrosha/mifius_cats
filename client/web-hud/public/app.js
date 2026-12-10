@@ -577,10 +577,10 @@ const BARN_MATS_SEED = [
   { id: "tool_axe", name: "Топор", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Лесопилка · износ ~7д.", iconSrc: "/barn-icons/tool-axe.png", durability: 7, durabilityMax: 7 },
   { id: "tool_pick", name: "Кирка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рудник / карьер · износ ~7д.", iconSrc: "/barn-icons/tool-pick.png", durability: 7, durabilityMax: 7 },
   { id: "tool_rod", name: "Удочка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рыбная заводя (+ наживка).", iconSrc: "/barn-icons/tool-rod.png", durability: 7, durabilityMax: 7 },
-  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.png" },
-  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png" },
-  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png" },
-  { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png" },
+  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.webp" },
+  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.webp" },
+  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.webp" },
+  { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.webp" },
   { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/kb-v3/items/item-1.webp" },
   { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
   { id: "rune_crest", name: "Гребень руны", kind: "rune", rarity: "epic", qty: 0, tag: "Заточка", desc: "Сильная руна точки · +28% шанс. Дроп из данжей/рейдов.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
@@ -1285,6 +1285,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
+  /** Origin Коты right pane: cards | inv | gear (default cards on navigate). */
+  homeShellPane: "cards",
   /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
   oxTeamRoleFilter: "all",
   homeBagFocus: null,
@@ -2863,6 +2865,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   }
   state.tab = tab;
   state.soon = soon;
+  if (tab === "home") state.homeShellPane = "cards";
   if (clearBattle && !state.battle) {
     if (tab === "practice") state.battleMode = "practice";
     else if (tab === "pve" || tab === "yard") state.battleMode = "pve";
@@ -11198,8 +11201,8 @@ const HOME_SLOT_LEFT = ["helm", "armor", "cloak", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
 const HOME_SLOT_RU = {
   helm: "Шлем",
-  armor: "Доспех",
-  cloak: "Плащ",
+  armor: "Броня",
+  cloak: "Перчатки", // slot key stays cloak (D-028 / catalog); label per Коты UX
   boots: "Сапоги",
   weapon: "Оружие",
   shield: "Щит",
@@ -12347,6 +12350,12 @@ function bindHomeEquipClicks() {
       renderHomeRoster(homeActiveCat());
       return;
     }
+    const paneBtn = event.target.closest("[data-home-pane]");
+    if (paneBtn && root.contains(paneBtn)) {
+      state.homeShellPane = paneBtn.getAttribute("data-home-pane") || "cards";
+      syncMythfelHomePanes(homeActiveCat());
+      return;
+    }
     const cat = homeActiveCat();
     if (!cat) return;
     const bagFilter = event.target.closest("[data-home-bag-filter]");
@@ -12715,11 +12724,29 @@ function syncMythfelDockActive() {
   });
 }
 
+const ORIGIN_HOME_V = "2";
+
+/** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
+const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
+
+function mfHomeEquipSlotHtml(slot) {
+  const label = HOME_SLOT_RU[slot] || slot;
+  return `<button type="button" class="home-equip-slot mf-shell-home__slot is-empty" data-home-slot="${slot}" title="${label}">
+    <span class="home-equip-ico mf-shell-home__slot-ico">
+      <img class="home-equip-img hidden opacity-30" alt="${label}"/>
+      <span class="home-equip-plus hidden"></span>
+      <span class="home-equip-tag hidden"></span>
+      <span class="home-equip-empty material-symbols-outlined">add</span>
+    </span>
+    <span class="home-equip-slot-name">${label}</span>
+  </button>`;
+}
+
 /** Origin inventory-detail Home (D-069). Legacy Stitch desk stays for desktop only. */
 function ensureMythfelHomeShell(root) {
   if (!root) return null;
   let shell = $("mfShellHome");
-  if (shell && shell.dataset.locale !== state.locale) {
+  if (shell && (shell.dataset.locale !== state.locale || shell.dataset.homeV !== ORIGIN_HOME_V)) {
     shell.remove();
     shell = null;
     root.classList.remove("mf-has-ax-home");
@@ -12727,29 +12754,51 @@ function ensureMythfelHomeShell(root) {
   if (shell) return shell;
   const main = root.querySelector(":scope > main");
   if (!main) return null;
+  const leftSlots = HOME_SLOT_LEFT.map(mfHomeEquipSlotHtml).join("");
+  const rightSlots = HOME_SLOT_RIGHT.map(mfHomeEquipSlotHtml).join("");
   shell = document.createElement("div");
   shell.id = "mfShellHome";
   shell.className = "mf-shell-home";
   shell.dataset.locale = state.locale;
+  shell.dataset.homeV = ORIGIN_HOME_V;
   shell.innerHTML = `
     <div class="mf-shell-home__world">
       <div id="mfShellHomeRoster" class="mf-shell-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
-      <div class="mf-shell-home__stage">
-        <div class="mf-shell-home__ground" aria-hidden="true"></div>
-        <img id="mfShellHomeArt" class="mf-shell-home__art" alt="" draggable="false"/>
-        <div id="mfShellHomeStats" class="mf-shell-home__bubbles"></div>
-        <div class="mf-shell-home__nameplate">
-          <strong id="mfShellHomeName"></strong>
-          <span id="mfShellHomeMeta"></span>
+      <div class="mf-shell-home__body">
+        <div class="mf-shell-home__stage">
+          <div class="mf-shell-home__gear-col is-left" aria-label="${loc("Слоты", "Slots")}">${leftSlots}</div>
+          <div class="mf-shell-home__hero">
+            <div class="mf-shell-home__ground" aria-hidden="true"></div>
+            <img id="mfShellHomeArt" class="mf-shell-home__art" alt="" draggable="false"/>
+            <div id="mfShellHomeStats" class="mf-shell-home__bubbles"></div>
+            <div class="mf-shell-home__nameplate">
+              <strong id="mfShellHomeName"></strong>
+              <span id="mfShellHomeMeta"></span>
+            </div>
+          </div>
+          <div class="mf-shell-home__gear-col is-right" aria-label="${loc("Слоты", "Slots")}">${rightSlots}</div>
         </div>
+        <nav class="mf-shell-home__rail" role="tablist" aria-label="${loc("Разделы", "Sections")}">
+          <button type="button" class="mf-shell-home__rail-btn is-on" data-home-pane="cards" role="tab" aria-selected="true">${loc("Карты", "Cards")}</button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false">${loc("Инв.", "Bag")}</button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false">${loc("Шмот", "Gear")}</button>
+        </nav>
+        <section class="mf-shell-home__parts">
+          <div class="mf-shell-home__parts-meta">
+            <em id="mfShellHomeDeckCost" class="mf-shell-home__ap"></em>
+            <em id="mfShellHomeInvCap" class="mf-shell-home__cap" hidden></em>
+          </div>
+          <div id="mfShellHomePaneCards" class="mf-shell-home__pane is-on" data-home-pane-panel="cards" role="tabpanel">
+            <div id="mfShellHomeDeck" class="mf-shell-home__deck"></div>
+          </div>
+          <div id="mfShellHomePaneInv" class="mf-shell-home__pane" data-home-pane-panel="inv" role="tabpanel" hidden>
+            <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
+          </div>
+          <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
+            <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
+          </div>
+        </section>
       </div>
-      <section class="mf-shell-home__parts">
-        <div class="mf-shell-home__parts-head">
-          <span>${loc("Карты атак", "Attack cards")}</span>
-          <span id="mfShellHomeDeckCost"></span>
-        </div>
-        <div id="mfShellHomeDeck" class="mf-shell-home__deck"></div>
-      </section>
     </div>
   `;
   main.insertBefore(shell, main.firstChild);
@@ -12795,40 +12844,126 @@ function syncMythfelHomeShell(cat) {
       .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
       .join("");
   }
-  const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat.templateId) : [];
+  ensureHomeStitchLoadout(cat.catId);
+  syncHomeEquipDom(cat.catId);
+  syncMythfelHomePanes(cat);
+  syncMythfelTopbar();
+}
+
+function syncMythfelHomePanes(cat) {
+  const pane = state.homeShellPane === "inv" || state.homeShellPane === "gear" ? state.homeShellPane : "cards";
+  state.homeShellPane = pane;
+  document.querySelectorAll("#mfShellHome [data-home-pane]").forEach((btn) => {
+    const on = btn.getAttribute("data-home-pane") === pane;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll("#mfShellHome [data-home-pane-panel]").forEach((panel) => {
+    const on = panel.getAttribute("data-home-pane-panel") === pane;
+    panel.classList.toggle("is-on", on);
+    panel.hidden = !on;
+  });
+  const costEl = $("mfShellHomeDeckCost");
+  const capEl = $("mfShellHomeInvCap");
+  if (costEl) costEl.hidden = pane !== "cards";
+  if (capEl) capEl.hidden = pane !== "inv";
+  if (pane === "cards") renderMythfelHomeDeck(cat);
+  else if (pane === "inv") renderMythfelHomeInv();
+  else renderMythfelHomeGear(cat);
+}
+
+function renderMythfelHomeDeck(cat) {
+  const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat?.templateId) : [];
   const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
   const costEl = $("mfShellHomeDeckCost");
   if (costEl) costEl.textContent = cycle ? `${cycle} AP` : "—";
   const deck = $("mfShellHomeDeck");
-  if (deck) {
-    if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
-    if (!cards.length) {
-      deck.innerHTML = Array.from({ length: 6 })
-        .map(() => `<div class="mf-shell-card is-empty">+</div>`)
-        .join("");
-    } else {
-      deck.innerHTML = cards
-        .map((c) => {
-          const def = cardEffectDef(c.cardId);
-          const title = cardLiveTitle(def, t(c.name_key, c.stem));
-          const liveTitle = escapeCardHtml(title);
-          const effectText = cardLiveEffect(def);
-          const liveEffect = effectText ? escapeCardHtml(effectText) : "";
-          const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
-          if (c.art) {
-            // New illust + live bottom desc (D-078) — Origin Коты uses this deck, not #homeDeckGrid.
-            return `<div class="mf-shell-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-shell-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
-              liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
-            }</div></div>`;
-          }
-          return `<div class="mf-shell-card mf-shell-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
-            liveEffect ? `<em>${liveEffect}</em>` : ""
-          }</div>`;
-        })
-        .join("");
-    }
+  if (!deck) return;
+  if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
+  if (!cards.length) {
+    deck.innerHTML = Array.from({ length: 6 })
+      .map(() => `<div class="mf-shell-card is-empty">+</div>`)
+      .join("");
+    return;
   }
-  syncMythfelTopbar();
+  deck.innerHTML = cards
+    .map((c) => {
+      const def = cardEffectDef(c.cardId);
+      const title = cardLiveTitle(def, t(c.name_key, c.stem));
+      const liveTitle = escapeCardHtml(title);
+      const effectText = cardLiveEffect(def);
+      const liveEffect = effectText ? escapeCardHtml(effectText) : "";
+      const tip = escapeCardHtml(attackCardTooltip(c.cardId, title, c.cost));
+      if (c.art) {
+        return `<div class="mf-shell-card mf-atk-card--live-desc" title="${tip}"><img alt="${liveTitle}" src="${c.art}"/><span class="mf-shell-card__cost">${c.cost}</span><div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
+          liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
+        }</div></div>`;
+      }
+      return `<div class="mf-shell-card mf-shell-card--text" title="${tip}"><b>${liveTitle}</b><span>${c.cost} AP</span>${
+        liveEffect ? `<em>${liveEffect}</em>` : ""
+      }</div>`;
+    })
+    .join("");
+}
+
+function renderMythfelHomeInv() {
+  const grid = $("mfShellHomeInv");
+  if (!grid) return;
+  const mats = (state.barnMats || []).filter(
+    (m) => HOME_INV_KINDS.has(m.kind) && (Number(m.qty) || 0) > 0,
+  );
+  const used = mats.length;
+  const cap = Math.max(24, Number(state.barnCapMax) || 256);
+  const slots = Math.min(cap, Math.max(24, used + 6));
+  const cells = [];
+  for (const m of mats) {
+    const qty = Number(m.qty) || 0;
+    const tip = escapeCardHtml(`${m.name} · ×${qty}${m.tag ? ` · ${m.tag}` : ""}`);
+    cells.push(
+      `<div class="mf-shell-home__cell" title="${tip}" data-home-inv="${m.id}">
+        <img alt="" src="${m.iconSrc || ""}" decoding="async"/>
+        <b>${escapeCardHtml(m.name)}</b>
+        <em>×${qty}</em>
+      </div>`,
+    );
+  }
+  while (cells.length < slots) {
+    cells.push(`<div class="mf-shell-home__cell is-empty" aria-hidden="true"></div>`);
+  }
+  grid.innerHTML = cells.join("");
+  const capEl = $("mfShellHomeInvCap");
+  if (capEl) capEl.textContent = `${used}/${formatSheetNum(cap)}`;
+}
+
+function renderMythfelHomeGear(cat) {
+  const grid = $("mfShellHomeGear");
+  if (!grid || !cat) return;
+  const lane = state.equipLane || "pve";
+  const items = (state.gearCatalog || []).filter((item) => {
+    if (gearLaneOf(item) !== lane) return false;
+    if (gearAvailableQty(item, lane) <= 0) return false;
+    return true;
+  });
+  if (!items.length) {
+    grid.innerHTML = `<div class="mf-shell-home__empty">${loc("Нет доступной экипировки", "No gear available")}</div>`;
+    return;
+  }
+  grid.innerHTML = items
+    .map((item) => {
+      const tone = homeBagTone(item);
+      const locked = !canEquipItem(cat, item);
+      const avail = gearAvailableQty(item, lane);
+      const bonuses = formatGearBonuses(item);
+      const tip = escapeCardHtml(
+        `${item.name}${bonuses ? ` · ${bonuses}` : ""} · ×${avail}${locked ? " · класс" : ""}`,
+      );
+      return `<div data-home-bag-item="${item.id}" role="button" tabindex="0" title="${tip}" class="mf-shell-home__cell${locked ? " is-locked" : ""}">
+        <img alt="" src="${item.iconSrc || ""}" decoding="async"/>
+        <b>${escapeCardHtml(item.name)}</b>
+        <em class="${tone.tag || ""}">×${avail}</em>
+      </div>`;
+    })
+    .join("");
 }
 
 /** Mythfel shell mount (D-069 / D-092): replace Stitch guts. Paint-over was not enough. */

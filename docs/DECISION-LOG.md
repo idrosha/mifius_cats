@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-102 · 2026-12-10 · Коты: rail panes + doll slots
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** docs/FULL-SPEC.md §6 / `D-028` (warehouse stub; client equip ≠ battle SoT)
+- **Owner:** Andrew · web-hud
+
+### Context
+Origin Коты was stage + attack-cards only. Need doll equip slots and switchable right pane (cards / inventory / gear) without title chrome.
+
+### Decision
+1. Narrow hero stage; **8 stub slots** left/right (`HOME_SLOT_*`, cloak labeled «Перчатки»).
+2. Vertical **rail**: Карты · Инв. · Шмот — no «Карты атак» / «Инвентарь» headers.
+3. Right pane: cards (default on `navigate(home)`); inv = potions/runes/tokens (+ empty cells to `barnCapMax`, scroll); gear = equippable catalog via `equipItem`.
+4. Reuse `equipItem` / `unequipSlot` / `syncHomeEquipDom` — no second warehouse.
+
+### Consequences
+SL presentation only. Battle still reads pendant/bow (§7.1), not HUD slots.
+
 ## D-100 · 2026-12-10 · Hearth Ember menus + CTA (variant A)
 - **Status:** Accepted
 - **Area:** hud
