@@ -42,7 +42,7 @@
 @keyframes mf-boot-spin{to{transform:rotate(360deg)}}
 body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!important}
 </style>
-<link rel="stylesheet" href="/styles.css?v=chrome147" />
+<link rel="stylesheet" href="/styles.css?v=chrome151" />
   <link rel="preload" as="image" href="/stitch-assets/boot-splash.webp?v=cel3" fetchpriority="high" />
   <link rel="preload" as="image" href="/stitch-assets/login-hero-origin-full.webp?v=opt1" fetchpriority="high" />
 </head>
@@ -5881,12 +5881,21 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
         <span class="is-dust"><span class="material-symbols-outlined">inventory_2</span><b>Сундук</b></span>
       </div>
     </div>
-    <div class="mf-vic__actions">
-      <button type="button" class="mf-vic__btn" data-col="lobby">В лобби</button>
-      <button type="button" class="mf-vic__btn" data-col="log">Лог</button>
-      <button type="button" class="mf-vic__btn is-primary" data-col="again">Следующий бой</button>
+    <div class="mf-vic__actions mf-vic__actions--pvp">
+      <button type="button" class="mf-ox-btn" data-col="log">Лог боя</button>
+      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-col="again">Следующий бой</button>
     </div>
   </footer>
+  <div id="pvpVicLogSheet" class="mf-vic-log" hidden>
+    <button type="button" class="mf-vic-log__backdrop" data-col="log-close" aria-label="Закрыть"></button>
+    <div class="mf-vic-log__card" role="dialog" aria-labelledby="pvpVicLogTitle">
+      <header class="mf-vic-log__head">
+        <h2 id="pvpVicLogTitle">Лог боя</h2>
+        <button type="button" class="mf-ox-btn mf-ox-btn--tiny" data-col="log-close">Закрыть</button>
+      </header>
+      <ol class="mf-vic-log__list" id="pvpVicLogList"></ol>
+    </div>
+  </div>
 </main>
 </section>
 <section id="viewGuildBattle" class="stitch-view mythfel-form hidden" data-stitch="guild_battle" data-layout="landscape">
@@ -12339,7 +12348,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
   </aside>
 
   <nav id="hubTabs" class="hidden" aria-hidden="true"></nav>
-<script type="module" src="/app.js?v=chrome103"></script>
+<script type="module" src="/app.js?v=chrome106"></script>
 </body>
 </html>
 
