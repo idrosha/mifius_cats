@@ -26957,7 +26957,7 @@ function applySettingsRuntime(s = loadSettingsState()) {
   setCombatFxEnabled(!!s.battleAnim);
 }
 
-const ORIGIN_SETTINGS_V = "10";
+const ORIGIN_SETTINGS_V = "11";
 
 /** Soft-launch reserved display names (demo collision). */
 const SETTINGS_RESERVED_NICKS = new Set(["хранитель", "keeper"]);
@@ -27030,7 +27030,7 @@ function ensureMythfelSettingsShell() {
           <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="${loc("Сменить аватар", "Change avatar")}">
             <img id="mfOxSetAvatarImg" alt="" decoding="async"/>
           </button>
-          <em id="mfOxSetTag" class="mf-ox-settings__tag">#—</em>
+          <em id="mfOxSetTag" class="mf-ox-settings__tag" aria-label="${loc("Текущий ник", "Current nick")}">—</em>
           <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
             <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Ник", "Nick")}" autocomplete="nickname" />
             <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetNickSave">${loc("Сохранить", "Save")}</button>
@@ -27093,7 +27093,6 @@ function ensureMythfelSettingsShell() {
         </div>
 
         <footer class="mf-ox-settings__foot">
-          <button type="button" class="mf-ox-btn" id="mfOxSetSave">${loc("Сохранить", "Save")}</button>
           <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">${loc("Выйти", "Log out")}</button>
         </footer>
       </section>
@@ -27117,15 +27116,14 @@ function renderSettings() {
   const shell = $("mfOxSettingsShell");
   if (!shell) return;
 
+  const currentNick =
+    String(s.nickname || state.profile?.name || "").trim() || loc("Хранитель", "Keeper");
   const nickInp = $("mfOxSetNickInput");
   if (nickInp && document.activeElement !== nickInp) {
-    nickInp.value = s.nickname || "";
+    nickInp.value = s.nickname || state.profile?.name || "";
   }
   const tagEl = $("mfOxSetTag");
-  if (tagEl) {
-    const pid = state.profile?.playerId || state.session?.userId || "";
-    tagEl.textContent = pid ? `#${String(pid).slice(0, 8).toUpperCase()}` : "#LOCAL";
-  }
+  if (tagEl) tagEl.textContent = currentNick;
   const avatarEl = $("mfOxSetAvatarImg");
   if (avatarEl) avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
 
@@ -27288,16 +27286,6 @@ function wireSettings() {
     }
     if (e.target.closest("#mfOxSetNickSave")) {
       trySaveSettingsNickname();
-      return;
-    }
-    if (e.target.closest("#mfOxSetSave")) {
-      const s = loadSettingsState();
-      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
-      s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
-      saveSettingsState();
-      renderSettings();
-      syncMythfelTopbar();
-      toast(state.locale === "ru" ? "Сохранено" : "Saved");
       return;
     }
     if (e.target.closest("#mfOxSetLogout")) {

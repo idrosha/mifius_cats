@@ -19886,11 +19886,11 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
 }
 .mf-ox-settings__tag {
   font-style: normal;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  color: var(--mf-shell-muted, #5a7a96);
+  color: var(--mf-shell-ink, #1a2a3c);
   white-space: nowrap;
-  max-width: 4.8rem;
+  max-width: 7.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -20095,7 +20095,7 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
 }
 .mf-ox-settings__foot {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.25rem;
   flex: 0 0 auto;
   margin-top: 0.05rem;
