@@ -4953,29 +4953,69 @@ body:has(#viewPractice > .dojo-load:not([hidden])) #viewPractice > main {
   visibility: hidden !important;
 }
 
-/* Live PvP ranked duel load (/pvp-load). */
+/* Live PvP load (/pvp-load) — full-bleed 3v3 art + bar only (MF-161). */
 body:has(#viewPvpLoad:not(.hidden)) #appNav,
-body:has(#viewPvpLoad:not(.hidden)) #wireDock { display: none !important; }
-body:has(#viewPvpLoad:not(.hidden)) #app { height: 100dvh !important; max-height: 100dvh !important; }
-#viewPvpLoad { background: #100e0c; color: #eae1db; }
-#viewPvpLoad > .pvp-load {
-  flex: 1 1 auto !important; min-height: 0 !important; height: 100% !important; width: 100% !important;
-  display: flex !important; flex-direction: column; gap: 0.35rem;
-  padding: 0.35rem 0.55rem 0.3rem !important; background: #100e0c; overflow: hidden;
+body:has(#viewPvpLoad:not(.hidden)) #appSubTabs,
+body:has(#viewPvpLoad:not(.hidden)) #wireDock,
+body:has(#viewPvpLoad:not(.hidden)) #mfShellTop,
+body:has(#viewPvpLoad:not(.hidden)) #mfShellDock { display: none !important; }
+body:has(#viewPvpLoad:not(.hidden)) #app {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding-top: 0 !important;
+  --mf-shell-chrome: 0px;
 }
-#viewPvpLoad .pvp-load-stage {
-  position: relative; flex: 2.2 1 0; min-height: 15rem; border-radius: 0.55rem; overflow: hidden;
-  border: 1px solid rgba(180, 140, 70, 0.4);
+#viewPvpLoad,
+#viewPvpLoad.mf-ox-pvp-load {
+  background: #100e0c !important;
+  color: #eae1db;
+}
+#viewPvpLoad > .pvp-load {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+  display: block !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  background: #100e0c !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 #viewPvpLoad .pvp-load-art {
-  position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important;
-  object-fit: cover !important; object-position: center 38% !important; display: block;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  display: block !important;
+  opacity: 1 !important;
+  filter: none !important;
+  pointer-events: none;
+  z-index: 0;
 }
 #viewPvpLoad .pvp-load-shade {
-  position: absolute; inset: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10,8,6,0.72), rgba(10,8,6,0.18) 34%, rgba(10,8,6,0.82)),
-    radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(8,6,4,0.55) 100%);
+    linear-gradient(180deg, rgba(10, 8, 6, 0.35) 0%, transparent 28%, transparent 62%, rgba(10, 8, 6, 0.78) 100%);
+}
+#viewPvpLoad .pvp-load-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 1.25rem 1.1rem;
+  pointer-events: none;
 }
 #viewPvpLoad .pvp-load-head {
   position: absolute; z-index: 2; left: 0; right: 0; top: 0.55rem; text-align: center; pointer-events: none;
@@ -5048,28 +5088,58 @@ body:has(#viewPvpLoad:not(.hidden)) #app { height: 100dvh !important; max-height
 }
 #viewPvpLoad .pvp-load-team > footer em { font-style: normal; color: #9d8f7b; }
 #viewPvpLoad .pvp-load-foot {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
-  font-size: 11px; color: #9d8f7b; padding: 0.1rem 0.1rem 0;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: min(36rem, 92vw);
+  margin: 0 auto;
+  pointer-events: none;
 }
-#viewPvpLoad .pvp-load-league {
-  color: #fdba45; font-weight: 800; background: rgba(253,186,69,0.12);
-  border: 1px solid rgba(253,186,69,0.35); border-radius: 0.35rem; padding: 0.18rem 0.45rem;
+#viewPvpLoad .pvp-load-bar-wrap {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 auto;
 }
-#viewPvpLoad .pvp-load-ping { color: #89d98c; font-weight: 700; }
-#viewPvpLoad .pvp-load-bar-wrap { margin-left: auto; min-width: 14rem; max-width: 22rem; flex: 1 1 14rem; }
-#viewPvpLoad .pvp-load-bar-wrap > span { display: block; color: #89d98c; font-weight: 700; margin-bottom: 0.15rem; }
+#viewPvpLoad .pvp-load-bar-wrap > span {
+  display: block;
+  color: #e7e0d6;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
 #viewPvpLoad .pvp-load-bar {
-  height: 0.45rem; border-radius: 999px; background: #1f1b18; border: 1px solid rgba(80,69,53,0.7); overflow: hidden;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(20, 16, 12, 0.72);
+  border: 1px solid rgba(253, 186, 69, 0.45);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 #viewPvpLoad .pvp-load-bar i {
-  display: block; height: 100%; background: linear-gradient(90deg, #4ade80, #89d98c); border-radius: 999px;
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f0a12a, #fdba45 55%, #89d98c);
+  border-radius: 999px;
   transition: width 0.12s linear;
 }
-#viewPvpLoad .pvp-load-go, #viewPvpLoad .pvp-load-back {
-  border-radius: 0.45rem; font-size: 11px; font-weight: 800; padding: 0.35rem 0.7rem; cursor: pointer;
+#viewPvpLoad .pvp-load-go,
+#viewPvpLoad .pvp-load-back,
+#viewPvpLoad .pvp-load-stage,
+#viewPvpLoad .pvp-load-teams,
+#viewPvpLoad .pvp-load-banner,
+#viewPvpLoad .pvp-load-vs,
+#viewPvpLoad .pvp-load-head,
+#viewPvpLoad .pvp-load-mid,
+#viewPvpLoad .pvp-load-league,
+#viewPvpLoad .pvp-load-ping {
+  display: none !important;
 }
-#viewPvpLoad .pvp-load-go { border: 0; background: #d99b26; color: #1a1308; }
-#viewPvpLoad .pvp-load-back { border: 1px solid rgba(80,69,53,0.8); background: #1a1613; color: #eae1db; }
 
 /* PvP fight — immersive coliseum board (no chrome / no 16:9 letterbox) */
 body:has(#viewPvpFight:not(.hidden)) {
@@ -20941,4 +21011,39 @@ html.mf-shell-mobile #viewRaidBattle .pv-foot {
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* PvP load final: art + bar only — beat Origin cream / D-094 washes */
+html.mf-shell-mobile #viewPvpLoad,
+html.mf-shell-mobile #viewPvpLoad.mf-ox-pvp-load,
+#viewPvpLoad,
+#viewPvpLoad.mf-ox-pvp-load {
+  background: #100e0c !important;
+}
+html.mf-shell-mobile #viewPvpLoad > .pvp-load,
+#viewPvpLoad > .pvp-load {
+  background: #100e0c !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-art,
+#viewPvpLoad .pvp-load-art {
+  opacity: 1 !important;
+  filter: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+html.mf-shell-mobile #viewPvpLoad .pvp-load-shade,
+#viewPvpLoad .pvp-load-shade {
+  background:
+    linear-gradient(180deg, rgba(10, 8, 6, 0.35) 0%, transparent 28%, transparent 62%, rgba(10, 8, 6, 0.78) 100%) !important;
+}
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #appNav,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #appSubTabs,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #mfShellTop,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #mfShellDock,
+html.mf-shell-mobile:has(#viewPvpLoad:not(.hidden)) #wireDock {
+  display: none !important;
 }
