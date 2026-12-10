@@ -23033,21 +23033,10 @@ function renderPvpLoad() {
   if (foeList) {
     foeList.innerHTML = foe.map((c) => pvpLoadCardHtml(c, "left")).join("");
   }
-  const allyName = pvpActiveSquadName();
-  const foeName = state.pvpOpponentName || "Свора Гладиаторов";
-  const keeper = state.profile?.name || state.login || loc("Хранитель", "Keeper");
   const setText = (id, text) => {
     const el = $(id);
     if (el) el.textContent = text;
   };
-  setText("pvpLoadAllyName", `«${allyName}»`);
-  setText("pvpLoadEnemyName", `«${foeName}»`);
-  setText("pvpLoadAllyBm", pvpLoadBmLabel(pvpLoadBmSum(ally)));
-  setText("pvpLoadEnemyBm", pvpLoadBmLabel(pvpLoadBmSum(foe)));
-  setText("pvpLoadAllyKeep", loc(`Хранитель: ${keeper}`, `Keeper: ${keeper}`));
-  setText("pvpLoadEnemyKeep", loc(`Хранитель: ${foeName}`, `Keeper: ${foeName}`));
-  setText("pvpLoadAllyLbl", loc("СОЮЗНЫЙ ОТРЯД", "ALLY SQUAD"));
-  setText("pvpLoadEnemyLbl", loc("СОПЕРНИК", "OPPONENT"));
   setText("pvpLoadAllyBuild", loc("Сборка команды", "Team build"));
   setText("pvpLoadEnemyBuild", loc("Сборка врага", "Enemy build"));
   setText("pvpLoadAllySyn", loc("Плазма & Пар (+25% урона)", "Plasma & Steam (+25% dmg)"));
