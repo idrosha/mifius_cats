@@ -8064,7 +8064,7 @@ function paintRaidFightTray(snap) {
           state.actionBusy ||
           state.turnCommitPlaying ||
           state.pvpAutoBattle));
-    endBtn.classList.toggle("opacity-50", !!endBtn.disabled);
+    endBtn.classList.remove("opacity-50");
   }
 
   const autoBtn = $("rbAutoBattle");
