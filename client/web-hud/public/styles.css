@@ -19410,6 +19410,88 @@ html.mf-shell-mobile .mf-vic__actions {
   grid-template-columns: 1fr 1fr 1.35fr !important;
   gap: 0.3rem !important;
 }
+html.mf-shell-mobile .mf-vic__actions--pvp {
+  grid-template-columns: 1fr 1.25fr !important;
+  gap: 0.4rem !important;
+}
+html.mf-shell-mobile #viewPvpVictory .mf-vic__actions--pvp .mf-ox-btn {
+  width: 100%;
+  min-height: 2.35rem;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.7rem;
+}
+/* PvP victory turn log sheet */
+html.mf-shell-mobile .mf-vic-log {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+html.mf-shell-mobile .mf-vic-log[hidden] {
+  display: none !important;
+}
+html.mf-shell-mobile .mf-vic-log__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: rgba(18, 12, 8, 0.55);
+  cursor: pointer;
+}
+html.mf-shell-mobile .mf-vic-log__card {
+  position: relative;
+  z-index: 1;
+  width: min(22rem, 100%);
+  max-height: min(70vh, 28rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.75rem 0.65rem;
+  border-radius: 1rem;
+  border: 3px solid var(--mf-shell-border, #5a3a18);
+  background: linear-gradient(180deg, #fff6e4, #f0d9a8);
+  box-shadow: 0 10px 0 rgba(58, 36, 14, 0.35);
+}
+html.mf-shell-mobile .mf-vic-log__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+html.mf-shell-mobile .mf-vic-log__head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #3b2a12;
+  letter-spacing: 0.02em;
+}
+html.mf-shell-mobile .mf-vic-log__list {
+  margin: 0;
+  padding: 0.35rem 0.45rem 0.45rem 1.25rem;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(90, 58, 24, 0.2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #3b2a12;
+  line-height: 1.35;
+}
+html.mf-shell-mobile .mf-vic-log__list li {
+  margin: 0.2rem 0;
+}
+html.mf-shell-mobile .mf-vic-log__empty {
+  list-style: none;
+  margin-left: -0.85rem;
+  opacity: 0.75;
+  font-weight: 600;
+}
 html.mf-shell-mobile .mf-vic__btn,
 html.mf-shell-mobile .mf-vic__actions .pve-vic-btn,
 html.mf-shell-mobile .mf-vic__actions .pve-vic-next {

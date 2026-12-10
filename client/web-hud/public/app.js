@@ -1353,6 +1353,8 @@ const state = {
   pvpStarting: false,
   /** Aggregate hit/heal/shieldAbsorb from server CombatEvents (HUD only, not SoT). */
   fightTally: null,
+  /** Human-readable per-turn lines for victory log sheet. */
+  fightTurnLog: null,
   /** PvE campaign (MF-151): chapter 1–5, stage entrance|tunnel|boss. */
   pveChapter: 1,
   pveChapterPage: 0,
@@ -18728,6 +18730,42 @@ ${pvpVictoryStatCells(tid, side, roleRu)}
   bindPvpVictory();
 }
 
+function fillPvpVicLogList() {
+  const list = $("pvpVicLogList");
+  if (!list) return;
+  const rows = Array.isArray(state.fightTurnLog) ? state.fightTurnLog : [];
+  if (!rows.length) {
+    list.innerHTML = `<li class="mf-vic-log__empty">Ходов не записано — лог собирается из событий боя.</li>`;
+    return;
+  }
+  list.innerHTML = rows
+    .map((row) => `<li data-turn="${Number(row.turn) || 0}">${escapeHtml(String(row.text || ""))}</li>`)
+    .join("");
+}
+
+function setPvpVicLogOpen(open) {
+  const sheet = $("pvpVicLogSheet");
+  if (!sheet) return;
+  if (open) {
+    fillPvpVicLogList();
+    sheet.hidden = false;
+  } else {
+    sheet.hidden = true;
+  }
+}
+
+function leavePvpVictoryToArena() {
+  state.battle = null;
+  state.lastResult = null;
+  state.battleMode = "";
+  state.pvpOpponentTeam = null;
+  state.pvpLiveHuman = false;
+  state.pvpMatchId = "";
+  stopPvpLivePoll();
+  setPvpVicLogOpen(false);
+  navigate("pvp", { primary: "combat" });
+}
+
 function bindPvpVictory() {
   const root = $("viewPvpVictory");
   if (!root || root.dataset.bound === "1") return;
@@ -18739,9 +18777,12 @@ function bindPvpVictory() {
       if (!act) return;
       ev.preventDefault();
       ev.stopPropagation();
-      const battleId = state.battle?.battleId || state.lastResult?.battleId || "";
       if (act === "log") {
-        toast(battleId ? `Бой ${battleId}` : "Лог боя на сервере");
+        setPvpVicLogOpen(true);
+        return;
+      }
+      if (act === "log-close") {
+        setPvpVicLogOpen(false);
         return;
       }
       if (act === "cards") {
@@ -18749,19 +18790,8 @@ function bindPvpVictory() {
         toast(cards.length ? cards.map((c) => t(c.name_key, c.cardId)).join(" · ") : "Карты этого боя уже сыграны");
         return;
       }
-      state.battle = null;
-      state.lastResult = null;
-      state.battleMode = "";
-      state.pvpOpponentTeam = null;
-      state.pvpLiveHuman = false;
-      state.pvpMatchId = "";
-      stopPvpLivePoll();
-      if (act === "again") {
-        navigate("pvp", { primary: "combat" });
-        window.setTimeout(() => startPvpSearch(), 80);
-        return;
-      }
-      navigate("pvp", { primary: "combat" });
+      // again (and any leftover lobby) → arena lobby only, no auto matchmaking
+      leavePvpVictoryToArena();
     },
     true,
   );
@@ -18773,7 +18803,9 @@ function bindPvpVictory() {
       root.querySelector('[data-col="again"]')?.click();
     } else if (ev.code === "Escape") {
       ev.preventDefault();
-      root.querySelector('[data-col="lobby"]')?.click();
+      const sheet = $("pvpVicLogSheet");
+      if (sheet && !sheet.hidden) setPvpVicLogOpen(false);
+      else leavePvpVictoryToArena();
     } else if (ev.code === "KeyR") {
       ev.preventDefault();
       const cards = state.battle?.hand || [];
@@ -21572,7 +21604,7 @@ async function usePvpFightPotion(slotKey) {
   );
   log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${applied.msg}`, "pvp");
   const fxKey = `${diff.battleId || ""}:${diff.seq}`;
-  accumulateFightTally(diff.events);
+  accumulateFightTally(diff.events, diff.turn);
   renderAll();
   if (diff.events.length) {
     state.lastBattleFxKey = fxKey;
@@ -21773,10 +21805,23 @@ function prefetchHandCardArt(hand) {
   prefetchSquadCardArt(combatSquadForPrefetch());
 }
 
-/** Fold server CombatEvents into per-unit tallies for victory HUD. */
-function accumulateFightTally(events) {
+function fightUnitShortName(unitId, units) {
+  const id = String(unitId || "");
+  if (!id) return "?";
+  const u = (units || state.battle?.units || []).find((x) => x.id === id);
+  if (!u) return id;
+  const tid = unitTemplateId(u);
+  const hero = typeof practiceHeroByTemplate === "function" ? practiceHeroByTemplate(tid) : null;
+  return hero?.short || hero?.name || catSheetName({ templateId: tid }) || tid || id;
+}
+
+/** Fold server CombatEvents into per-unit tallies + turn log for victory HUD. */
+function accumulateFightTally(events, turnHint) {
   if (!Array.isArray(events) || !events.length) return;
   if (!state.fightTally) state.fightTally = Object.create(null);
+  if (!Array.isArray(state.fightTurnLog)) state.fightTurnLog = [];
+  const turn = Math.max(1, Number(turnHint) || Number(state.battle?.turn) || 1);
+  const units = state.battle?.units || [];
   for (const ev of events) {
     if (!ev || typeof ev !== "object") continue;
     const kind = String(ev.kind || "");
@@ -21789,19 +21834,32 @@ function accumulateFightTally(events) {
       const row = state.fightTally[id] || (state.fightTally[id] = { dmg: 0, blocked: 0, heal: 0 });
       row[key] = (row[key] || 0) + n;
     };
+    let line = "";
     if (kind === "hit") {
       bump(src, "dmg", amt + absorb);
       bump(tgt, "blocked", absorb);
+      const bits = [`−${amt + absorb}`];
+      if (absorb) bits.push(`щит ${absorb}`);
+      if (ev.crit) bits.push("крит");
+      if (ev.kill) bits.push("смерть");
+      line = `Ход ${turn}: ${fightUnitShortName(src, units)} → ${fightUnitShortName(tgt, units)} (${bits.join(", ")})`;
     } else if (kind === "heal") {
       bump(src, "heal", amt);
+      line = `Ход ${turn}: ${fightUnitShortName(src || tgt, units)} лечит ${fightUnitShortName(tgt, units)} +${amt}`;
     } else if (kind === "status" && String(ev.statusOp || "") === "shield") {
       bump(tgt || src, "blocked", amt);
+      line = `Ход ${turn}: ${fightUnitShortName(tgt || src, units)} щит +${amt}`;
+    } else if (kind === "dodge") {
+      line = `Ход ${turn}: ${fightUnitShortName(tgt, units)} уклонение`;
     }
+    if (line) state.fightTurnLog.push({ turn, text: line });
+    if (state.fightTurnLog.length > 120) state.fightTurnLog.splice(0, state.fightTurnLog.length - 120);
   }
 }
 
 function resetFightTally() {
   state.fightTally = Object.create(null);
+  state.fightTurnLog = [];
 }
 
 function fightTallyForUnit(unit) {
@@ -21822,7 +21880,7 @@ async function applyDiff(diff, note = "") {
   }
   state.battle = diff;
   state.lastResult = null;
-  accumulateFightTally(diff?.events);
+  accumulateFightTally(diff?.events, diff?.turn);
   prefetchHandCardArt(diff?.hand);
   if (diff?.result || diff?.active === 0) {
     if (!state.oppThrowPlaying) hideOppThrow();
