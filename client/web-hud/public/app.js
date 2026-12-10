@@ -12866,10 +12866,10 @@ const SHELL_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-/** Origin «Все котики» role chips — labels match roster role strip. */
+/** Origin «Все котики» role chips — first chip = all; labels match roster roles. */
 function oxTeamRoleFilters() {
   return [
-    { id: "all", label: loc("Все", "All") },
+    { id: "all", label: loc("Все котики", "All cats") },
     { id: "tank", label: catRoleLabel("tank") },
     { id: "fighter", label: catRoleLabel("fighter") },
     { id: "assassin", label: catRoleLabel("assassin") },
@@ -12879,7 +12879,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "7";
+const ORIGIN_TEAM_V = "8";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -12918,7 +12918,6 @@ function ensureMythfelTeamShell() {
         <div class="mf-ox-team-right">
           <section class="mf-ox-panel" style="flex:1;min-height:0;overflow:hidden">
             <div class="mf-ox-panel__head mf-ox-panel__head--roster">
-              <span>${loc("Все котики", "All cats")}</span>
               <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="${loc("Фильтр по роли", "Role filter")}"></div>
               <span id="mfOxTeamRosterCount">18</span>
             </div>
