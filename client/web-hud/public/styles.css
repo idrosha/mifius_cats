@@ -13312,7 +13312,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: inline-block;
   writing-mode: vertical-rl !important;
   text-orientation: upright !important;
-  letter-spacing: 0.12em;
+  letter-spacing: 0 !important; /* no gap between stacked letters */
   font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
