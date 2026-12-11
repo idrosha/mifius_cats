@@ -20300,21 +20300,34 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   width: 7.5rem;
   max-width: 42%;
   min-width: 4.5rem;
-  min-height: 1.35rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  box-sizing: border-box;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   border-radius: 0.35rem;
   background: var(--mf-shell-panel-solid, #f5f9fd);
   color: var(--mf-shell-ink, #1a2a3c);
   font-weight: 700;
-  padding: 0.1rem 0.35rem;
+  padding: 0 0.35rem;
   font-size: 0.72rem;
+  line-height: 1.2;
 }
 .mf-ox-settings__nick .mf-ox-btn--tiny {
   flex: 0 0 auto;
-  min-height: 1.35rem;
-  padding: 0.1rem 0.45rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  max-height: 1.55rem;
+  box-sizing: border-box;
+  border-width: 2px;
+  border-radius: 0.35rem;
+  box-shadow: none;
+  padding: 0 0.45rem;
   font-size: 0.62rem;
+  line-height: 1;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .mf-ox-settings__nick-tip {
   flex: 1 1 auto;
@@ -20472,20 +20485,33 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
 .mf-ox-settings__email-edit input,
 .mf-ox-settings__pass-edit input {
   min-width: 0;
-  min-height: 1.3rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  box-sizing: border-box;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
-  border-radius: 0.3rem;
+  border-radius: 0.35rem;
   background: var(--mf-shell-panel-solid, #f5f9fd);
   color: var(--mf-shell-ink, #1a2a3c);
   font-weight: 700;
-  padding: 0.08rem 0.3rem;
+  padding: 0 0.3rem;
   font-size: 0.72rem;
+  line-height: 1.2;
 }
 .mf-ox-settings__email-edit .mf-ox-btn--tiny,
 .mf-ox-settings__pass-edit .mf-ox-btn--tiny {
-  min-height: 1.3rem;
-  padding: 0.1rem 0.45rem;
-  font-size: 0.66rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  max-height: 1.55rem;
+  box-sizing: border-box;
+  border-width: 2px;
+  border-radius: 0.35rem;
+  box-shadow: none;
+  padding: 0 0.45rem;
+  font-size: 0.62rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .mf-ox-settings__foot {
   display: grid;
