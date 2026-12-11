@@ -12724,7 +12724,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "7";
+const ORIGIN_HOME_V = "8";
 
 /** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
@@ -12833,15 +12833,17 @@ function syncMythfelHomeShell(cat) {
     applySpriteFacing(artEl, { artSrc: art, desiredFace: "right" });
   }
   const s = statsForCat(cat);
+  const gene = typeof catGeneInfo === "function" ? catGeneInfo(cat) : { quality: 100 };
   const statsEl = $("mfShellHomeStats");
   if (statsEl) {
     statsEl.innerHTML = [
-      ["АТК", s.atk, "atk"],
-      ["HP", s.hp, "hp"],
-      ["ЗАЩ", s.def, "def"],
-      ["СКР", s.spd, "spd"],
+      ["АТК", formatSheetNum(s.atk), "atk"],
+      ["HP", formatSheetNum(s.hp), "hp"],
+      ["ЗАЩ", formatSheetNum(s.def), "def"],
+      ["СКР", formatSheetNum(s.spd), "spd"],
+      [loc("Генотип", "Genotype"), `${Math.round(Number(gene.quality) || 0)}%`, "gene"],
     ]
-      .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${formatSheetNum(v)}</b></span>`)
+      .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${v}</b></span>`)
       .join("");
   }
   ensureHomeStitchLoadout(cat.catId);

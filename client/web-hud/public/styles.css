@@ -1402,8 +1402,8 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
 .mf-shell-home__stage > .mf-sprite-face {
   width: auto;
   height: auto;
-  max-width: 58%;
-  max-height: 72%;
+  max-width: 50%;
+  max-height: 62%;
   margin-bottom: 0;
   display: flex;
   align-items: flex-end;
@@ -13456,8 +13456,8 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   z-index: 1;
   height: auto;
   width: auto;
-  max-width: 58%;
-  max-height: 72%;
+  max-width: 50%;
+  max-height: 62%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
@@ -13474,38 +13474,47 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   left: 50%;
   right: auto;
   top: auto;
-  bottom: 0.2rem;
+  bottom: 0.15rem;
   transform: translateX(-50%);
   display: flex;
   flex-direction: row;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: stretch;
   justify-content: center;
-  gap: 0.28rem;
+  gap: 0.22rem;
   z-index: 4;
   pointer-events: none;
+  max-width: calc(100% - 0.5rem);
 }
 .mf-shell-bubble {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 999px;
+  flex: 0 0 auto;
+  min-width: 3.15rem;
+  width: auto;
+  height: 2.45rem;
+  padding: 0.12rem 0.32rem;
+  border-radius: 0.4rem; /* square tabs — text fits */
   background: var(--mf-shell-thumb, #e8f1fa);
   border: 2px solid var(--mf-shell-border);
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.15);
   line-height: 1.05;
+  box-sizing: border-box;
 }
 .mf-shell-bubble em {
   font-style: normal;
-  font-size: 0.48rem;
+  font-size: 0.5rem;
   color: var(--mf-shell-muted, #5a7a96);
   font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 .mf-shell-bubble b {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--mf-shell-ink, #1a2a3c);
+  white-space: nowrap;
 }
 .mf-shell-bubble--hp {
   border-color: #5ec28a;
@@ -13513,26 +13522,40 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-bubble--atk {
   border-color: #e67e22;
 }
+.mf-shell-bubble--def {
+  border-color: #5b8ab8;
+}
+.mf-shell-bubble--spd {
+  border-color: #7aa0c2;
+}
+.mf-shell-bubble--gene {
+  border-color: #9b6bdb;
+  min-width: 3.6rem;
+}
 .mf-shell-home__thumbs {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(18, minmax(0, 1fr));
-  grid-template-rows: 1fr;
-  gap: 0.22rem;
-  padding: 0.3rem 0.35rem;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.12rem;
+  padding: 0.2rem 0.22rem;
+  max-height: 4.6rem;
   background: rgba(227, 238, 248, 0.94);
   border: 3px solid var(--mf-shell-border);
   border-radius: 0.85rem;
   box-shadow: 0 4px 0 rgba(80, 48, 16, 0.12);
   box-sizing: border-box;
+  overflow: hidden;
 }
 .mf-shell-thumb {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
-  height: auto;
+  height: 100%;
+  min-width: 0;
   min-height: 0;
-  border-radius: 0.4rem;
+  aspect-ratio: 1;
+  max-height: 4rem;
+  border-radius: 0.35rem;
   border: 2px solid #d7a35a;
   background: var(--mf-shell-thumb, #e8f1fa);
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
@@ -13547,8 +13570,8 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center bottom;
-  border-radius: 0.28rem;
+  object-position: center center;
+  border-radius: 0.22rem;
 }
 .mf-shell-home__parts {
   flex: 1 1 auto;
@@ -16801,10 +16824,11 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
   grid-column: 1 / -1;
   grid-row: 1;
   grid-template-columns: repeat(18, minmax(0, 1fr));
-  grid-template-rows: 1fr;
-  overflow: visible;
-  gap: 0.18rem;
-  padding: 0.22rem 0.3rem;
+  grid-auto-rows: minmax(0, 1fr);
+  overflow: hidden;
+  gap: 0.12rem;
+  padding: 0.18rem 0.22rem;
+  max-height: 4.4rem;
   position: relative;
   z-index: 4; /* above stage art if anything still overflows */
 }
@@ -16848,28 +16872,32 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__art {
-  max-width: 52%;
-  max-height: 68%;
+  max-width: 48%;
+  max-height: 58%;
   height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__hero > .mf-sprite-face {
-  max-width: 52%;
-  max-height: 68%;
+  max-width: 48%;
+  max-height: 58%;
   height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__bubbles {
   left: 50%;
   right: auto;
-  bottom: 0.15rem;
+  bottom: 0.12rem;
   top: auto;
   transform: translateX(-50%);
   flex-direction: row;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-bubble {
-  width: 2.2rem;
-  height: 2.2rem;
-  font-size: 0.52rem;
+  min-width: 3rem;
+  height: 2.35rem;
+  border-radius: 0.4rem;
+  font-size: 0.5rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-bubble--gene {
+  min-width: 3.5rem;
 }
 .mf-shell-thumb.is-locked {
   opacity: 0.72;
