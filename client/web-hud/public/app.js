@@ -1045,13 +1045,14 @@ const PASS_ICON = {
   fruit: "/barn-icons/fruit.webp",
   milk: "/barn-icons/milk.webp",
   potions: "/barn-icons/potions.webp",
-  potionHeal: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
-  potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
-  potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
-  potionHealX3: "/stitch-assets/pass-icons/potion-heal-x3.webp?v=cut4",
-  potionEnergyX3: "/stitch-assets/pass-icons/potion-energy-x3.webp?v=cut4",
-  potionCleanseX3: "/stitch-assets/pass-icons/potion-cleanse-x3.webp?v=cut4",
-  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp?v=cut4",
+  potionHeal: "/stitch-assets/pass-icons/potion-heal.webp?v=cut5",
+  potionEnergy: "/stitch-assets/pass-icons/potion-energy.webp?v=cut5",
+  potionCleanse: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut5",
+  // shortcut: x3/trio plates still opaque; reuse single cutouts until unlocked rewrite
+  potionHealX3: "/barn-icons/potion-nature.webp?v=cut5",
+  potionEnergyX3: "/barn-icons/potion-energy.webp?v=cut5",
+  potionCleanseX3: "/barn-icons/potion-cleanse.webp?v=cut5",
+  potionTrio: "/barn-icons/potion-nature.webp?v=cut5",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
   catBox: "/stitch-assets/pass-icons/cat-box.webp",
@@ -13621,7 +13622,7 @@ const ORIGIN_POTION_OFFERS = [
     qty: 10,
     price: 100,
     currency: "fish",
-    img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut4",
+    img: "/stitch-assets/pass-icons/potion-heal.webp?v=cut5",
   },
   {
     id: "potion_cleanse_pack",
@@ -13633,7 +13634,7 @@ const ORIGIN_POTION_OFFERS = [
     qty: 10,
     price: 100,
     currency: "fish",
-    img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut4",
+    img: "/stitch-assets/pass-icons/potion-cleanse.webp?v=cut5",
   },
   {
     id: "potion_energy_pack",
@@ -13645,7 +13646,7 @@ const ORIGIN_POTION_OFFERS = [
     qty: 10,
     price: 100,
     currency: "fish",
-    img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut4",
+    img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut5",
   },
 ];
 /** @deprecated alias — Origin premium row used to be coin bags only. */
