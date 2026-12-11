@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "10";
+const ORIGIN_GUILDS_V = "11";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14972,7 +14972,7 @@ function syncMythfelGuildsShell() {
           const placeholder = loc("Лапка Очага", "Hearth Paw");
           body.innerHTML = `<div class="mf-shell-guild-empty">
             <figure class="mf-shell-guild-empty__art" aria-hidden="true">
-              ${mfImgHtml("/stitch-assets/mode-banners/guild-create.jpg?v=g5", { lazy: false, high: true, cls: "mf-shell-guild-empty__img" })}
+              ${mfImgHtml("/stitch-assets/mode-banners/guild-create.jpg?v=g6", { lazy: false, high: true, cls: "mf-shell-guild-empty__img" })}
             </figure>
             <div class="mf-shell-guild-empty__copy">
               <strong>${loc("Вы пока не в гильдии", "You are not in a guild yet")}</strong>
