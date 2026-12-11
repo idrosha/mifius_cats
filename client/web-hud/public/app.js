@@ -14585,7 +14585,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "25";
+const ORIGIN_GUILDS_V = "26";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14935,19 +14935,17 @@ function originGuildWarMatchHtml(match) {
       <i class="mf-vic__shade"></i>
     </div>
     <header class="mf-vic__head mf-shell-guild-war-detail__head">
-      <div class="mf-vic__tabs mf-shell-guild-war-detail__tabs" role="tablist">
-        <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
-        <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
+      <div class="mf-shell-guild-war-detail__chrome">
+        <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1"><span class="material-symbols-outlined">arrow_back</span> ${loc("К недавним боям", "Recent battles")}</button>
+        <div class="mf-vic__tabs mf-shell-guild-war-detail__tabs" role="tablist">
+          <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
+          <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
+        </div>
       </div>
       <p class="mf-shell-guild-war-detail__line">${match.us} <span>vs</span> ${match.them} · ${size}v${size}</p>
       <p class="mf-shell-guild-war-detail__line is-win">${loc("Победа", "Win")}: ${winnerName} · ${match.score} · ${sideGuild}</p>
     </header>
     <div class="mf-vic__squad mf-shell-guild-war-detail__squad--${size}" data-vic-slots="1">${slots}</div>
-    <footer class="mf-vic__foot">
-      <div class="mf-vic__actions">
-        <button type="button" class="mf-vic__btn" data-guild-war-back="1"><span class="material-symbols-outlined">arrow_back</span> ${loc("К недавним боям", "Recent battles")}</button>
-      </div>
-    </footer>
   </div>`;
 }
 
