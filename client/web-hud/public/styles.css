@@ -2023,7 +2023,8 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(20, 4, 4, 0.55);
+  /* No black plate — only dimmed cutout + red label */
+  background: transparent;
   pointer-events: none;
 }
 .mf-fatality[hidden] { display: none !important; }
@@ -17608,17 +17609,15 @@ html.mf-in-live-fight #viewRaidBattle:not(.hidden) {
   background: #1a2740 !important;
 }
 
-/* Practice / PvE arena: soft pastoral plane, not crushed dark Stitch vignette */
+/* Practice / PvE arena: no mute film over stage art */
 #viewPracticeFight .pf-arena > .absolute.inset-0.pointer-events-none:not([data-mf-bg]):not(.bg-cover) {
-  opacity: 0.22 !important;
-  background: linear-gradient(180deg, rgba(26, 39, 64, 0.32) 0%, transparent 45%, rgba(20, 28, 40, 0.4) 100%) !important;
+  display: none !important;
 }
 #viewPracticeFight .pf-arena {
   align-items: flex-end !important;
   padding-bottom: clamp(0.5rem, 2vh, 1.25rem) !important;
-  background:
-    radial-gradient(ellipse 80% 40% at 50% 88%, rgba(90, 160, 90, 0.22), transparent 70%),
-    linear-gradient(180deg, transparent 55%, rgba(40, 70, 40, 0.18) 100%);
+  background: transparent !important;
+  background-image: none !important;
 }
 #viewPracticeFight .pf-stage > .w-full.bg-surface-container-lowest\/90 {
   background: rgba(16, 22, 34, 0.55) !important;
@@ -17995,15 +17994,13 @@ html.mf-in-live-fight #viewPvpFight .pv-act {
   }
 }
 
-/* Soft shell arena overlays — less dark crush */
+/* Soft shell arena overlays — off (stage art shows through) */
 html.mf-in-live-fight #viewPracticeFight .pf-arena > .absolute.inset-0.pointer-events-none:not([data-mf-bg]):not(.bg-cover) {
-  opacity: 0.12 !important;
-  background: linear-gradient(180deg, rgba(20, 40, 70, 0.18) 0%, transparent 50%, rgba(20, 40, 50, 0.22) 100%) !important;
+  display: none !important;
 }
 html.mf-in-live-fight .pv-shade {
-  background:
-    linear-gradient(180deg, rgba(20, 40, 70, 0.28) 0%, transparent 40%, rgba(20, 40, 50, 0.3) 100%),
-    radial-gradient(ellipse 70% 35% at 50% 88%, rgba(80, 150, 90, 0.2), transparent 70%) !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 
 
@@ -18487,7 +18484,8 @@ html.mf-shell-mobile #viewPvpFight .pv-top {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 html.mf-in-live-fight #viewPvpFight .pv-shade {
-  background: linear-gradient(180deg, rgba(12, 18, 28, 0.28) 0%, rgba(12, 18, 28, 0.05) 40%, rgba(12, 18, 28, 0.35) 100%) !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 html.mf-in-live-fight #viewPvpFight .pv-foes img.mf-battle-cutout {
   filter: brightness(1.12) contrast(1.18) saturate(1.08) !important;
@@ -21138,45 +21136,24 @@ html.mf-in-live-fight #viewPvpFight:not(.hidden) {
   background: #102028 !important;
 }
 
-/* Arena: dusk ink veil on the real stage plate (D-076b · .pf-stage paints art).
-   No filter on .pf-stage — it would tint cutouts too. Overlay only. */
+/* Arena: stage art shows through — no dusk/multiply film over the board. */
 html.mf-in-live-fight #viewPracticeFight .pf-stage[data-mf-stage-bg="1"],
 html.mf-in-live-fight #viewPracticeFight .pf-stage {
   position: relative;
 }
-html.mf-in-live-fight #viewPracticeFight .pf-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(165deg, rgba(10, 22, 28, 0.82) 0%, rgba(16, 36, 44, 0.55) 38%, rgba(8, 20, 26, 0.88) 100%),
-    radial-gradient(ellipse 85% 48% at 50% 100%, rgba(184, 107, 50, 0.38), transparent 58%);
-}
-/* Desaturate stage art without filtering cutouts (blend on plate only via extra layer). */
+html.mf-in-live-fight #viewPracticeFight .pf-stage::before,
 html.mf-in-live-fight #viewPracticeFight .pf-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: rgba(16, 32, 40, 0.45);
-  mix-blend-mode: multiply;
-}
-html.mf-in-live-fight #viewPracticeFight .pf-stage > * {
-  position: relative;
-  z-index: 1;
+  content: none !important;
+  display: none !important;
+  background: none !important;
 }
 html.mf-in-live-fight #viewPracticeFight .pf-arena {
-  background:
-    radial-gradient(ellipse 85% 42% at 50% 92%, rgba(184, 107, 50, 0.22), transparent 68%),
-    linear-gradient(180deg, transparent 45%, rgba(12, 28, 36, 0.55) 100%) !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 html.mf-in-live-fight .pv-shade {
-  background:
-    linear-gradient(180deg, rgba(16, 32, 40, 0.62) 0%, rgba(16, 32, 40, 0.18) 40%, rgba(20, 48, 56, 0.62) 100%),
-    radial-gradient(ellipse 70% 38% at 50% 88%, rgba(184, 107, 50, 0.22), transparent 70%) !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 
 /* No foot rings / pedestals / soft-ground ellipses (Andrew: drop D-093 wells). */
