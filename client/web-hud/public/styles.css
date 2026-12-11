@@ -1395,26 +1395,29 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   object-fit: contain;
   object-position: center bottom;
 }
-/* Shell home stage: facing wrap must keep full-body contain (not 100%×100% cover crop).
- * Parent needs a definite height — height:auto + max-height:% on img overflows thumbs (Andrew). */
+/* Shell home hero: facing wrap keeps full-body contain; shrink so ears clear the stage clip. */
+.mf-shell-home__hero > .mf-sprite-face:has(#mfShellHomeArt),
+.mf-shell-home__hero > .mf-sprite-face,
 .mf-shell-home__stage > .mf-sprite-face:has(#mfShellHomeArt),
 .mf-shell-home__stage > .mf-sprite-face {
   width: auto;
-  height: 100%; /* stage padding-bottom clears nameplate */
-  max-width: 72%;
-  max-height: 100%;
+  height: auto;
+  max-width: 68%;
+  max-height: 88%;
   margin-bottom: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  align-self: stretch;
-  overflow: hidden;
+  align-self: flex-end;
+  overflow: visible;
   background: transparent !important;
 }
+.mf-shell-home__hero > .mf-sprite-face > #mfShellHomeArt,
+.mf-shell-home__hero > .mf-sprite-face > .mf-shell-home__art,
 .mf-shell-home__stage > .mf-sprite-face > #mfShellHomeArt,
 .mf-shell-home__stage > .mf-sprite-face > .mf-shell-home__art {
   width: auto !important;
-  height: 100% !important;
+  height: auto !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
@@ -13222,7 +13225,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0.1rem 0.1rem 1.85rem;
+  padding: 0.35rem 0.1rem 1.85rem; /* top room so ears aren't clipped */
   overflow: hidden;
 }
 .mf-shell-home__gear-col {
@@ -13427,10 +13430,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__art {
   position: relative;
   z-index: 1;
-  height: 100%;
+  height: auto;
   width: auto;
-  max-width: 78%;
-  max-height: 100%;
+  max-width: 68%;
+  max-height: 88%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
@@ -16818,13 +16821,14 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__art {
-  max-width: 78%;
-  max-height: 100%;
+  max-width: 62%;
+  max-height: 86%;
+  height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__hero > .mf-sprite-face {
-  max-width: 78%;
-  max-height: 100%;
-  height: 100%;
+  max-width: 62%;
+  max-height: 86%;
+  height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__bubbles {
   right: 0.05rem;
