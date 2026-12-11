@@ -14588,7 +14588,8 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "3";
+const ORIGIN_GUILDS_V = "4";
+const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
   guild: "viewGuild",
@@ -14623,32 +14624,101 @@ function originGuildHubModes() {
 }
 
 function originGuildBrowseRows() {
-  const mine = state.clan?.name || "";
-  return [
-    { id: "g_hearth", name: loc("Лапка Очага", "Hearth Paw"), rank: 1, score: 4929, members: "28/30", mine: mine === "Лапка Очага" || !mine },
-    { id: "g_shadow", name: loc("Теневой Хвост", "Shadow Tail"), rank: 2, score: 4810, members: "30/30" },
-    { id: "g_spark", name: loc("Искрящий Клан", "Spark Clan"), rank: 3, score: 4702, members: "24/30" },
-    { id: "g_fort", name: loc("Мурр-Оплот", "Purr Hold"), rank: 4, score: 4488, members: "27/30" },
-    { id: "g_tide", name: loc("Прилив Лап", "Tide Paws"), rank: 5, score: 4320, members: "19/30" },
-  ].sort((a, b) => a.rank - b.rank);
+  const mineName = state.clan?.name || loc("Лапка Очага", "Hearth Paw");
+  const names = [
+    loc("Лапка Очага", "Hearth Paw"),
+    loc("Теневой Хвост", "Shadow Tail"),
+    loc("Искрящий Клан", "Spark Clan"),
+    loc("Мурр-Оплот", "Purr Hold"),
+    loc("Прилив Лап", "Tide Paws"),
+    loc("Пепельный Круг", "Ash Circle"),
+    loc("Звёздный Ус", "Star Whisker"),
+    loc("Бурелап", "Storm Paw"),
+    loc("Оскал Зари", "Dawn Fang"),
+    loc("Туманный Двор", "Mist Court"),
+    loc("Коготь Севера", "North Claw"),
+    loc("Янтарный Ход", "Amber March"),
+    loc("Сияние Руин", "Ruin Glow"),
+    loc("Пылающий Орден", "Blazing Order"),
+    loc("Лунная Стая", "Moon Pack"),
+    loc("Каменный Рык", "Stone Roar"),
+    loc("Шёпот Ветра", "Wind Whisper"),
+    loc("Искры Очага", "Hearth Sparks"),
+    loc("Чёрный Шрам", "Black Scar"),
+    loc("Золотой Ус", "Golden Whisker"),
+    loc("Алый Хвост", "Scarlet Tail"),
+    loc("Серебряный Клык", "Silver Fang"),
+  ];
+  const rows = [];
+  for (let i = 0; i < GUILD_BROWSE_LIST_SIZE; i++) {
+    const name = names[i] || `Order ${i + 1}`;
+    rows.push({
+      id: `g_${i + 1}`,
+      name,
+      rank: i + 1,
+      score: 5200 - i * 48,
+      members: `${Math.max(14, 30 - (i % 12))}/30`,
+      mine: name === mineName,
+    });
+  }
+  return rows;
 }
 
+const GUILD_MEMBER_LIST_SIZE = 20;
+const GUILD_STUB_MEMBER_NAMES = [
+  "Мяусер", "Тень", "Игниус", "Аурелия", "Рыжик", "Gale", "Vortex", "Lynx", "Ember", "Titan",
+  "Frostia", "Bagheera", "Venom", "Squall", "Storm", "Barsik", "Grom", "Leo", "Murka", "Nova",
+];
+
 function ensureOriginGuildClan() {
-  if (state.clan?.members?.length) return state.clan;
   const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
-  state.clan = {
-    name: loc("Лапка Очага", "Hearth Paw"),
-    leaderId: me,
-    members: [
-      { id: me, name: me, rating: 4850, leader: true },
-      { id: "m_mew", name: "Мяусер", rating: 4720 },
-      { id: "m_shadow", name: "Тень", rating: 4610 },
-      { id: "m_ignis", name: "Игниус", rating: 4505 },
-      { id: "m_aurelia", name: "Аурелия", rating: 4380 },
-      { id: "m_ryzhik", name: "Рыжик", rating: 4210 },
-    ],
-    createdAt: Date.now(),
-  };
+  if (!state.clan) {
+    state.clan = {
+      name: loc("Лапка Очага", "Hearth Paw"),
+      leaderId: me,
+      members: [],
+      createdAt: Date.now(),
+    };
+  }
+  if (!state.clan.leaderId) state.clan.leaderId = me;
+  const members = Array.isArray(state.clan.members) ? [...state.clan.members] : [];
+  const normalized = members.map((m, i) => {
+    if (typeof m === "string") {
+      return { id: `m_legacy_${i}`, name: m, rating: 4000 - i * 40, leader: i === 0 };
+    }
+    return {
+      id: m.id || `m_${i}`,
+      name: m.name || m.id,
+      rating: Number(m.rating) || 0,
+      leader: !!(m.leader || m.id === state.clan.leaderId),
+    };
+  });
+  if (!normalized.some((m) => m.id === me || m.name === me)) {
+    normalized.unshift({ id: me, name: me, rating: 4850, leader: true });
+  } else {
+    normalized.forEach((m) => {
+      if (m.id === me || m.name === me) {
+        m.leader = true;
+        m.id = me;
+        if (!m.rating) m.rating = 4850;
+      } else {
+        m.leader = false;
+      }
+    });
+  }
+  let n = 0;
+  while (normalized.length < GUILD_MEMBER_LIST_SIZE && n < GUILD_STUB_MEMBER_NAMES.length) {
+    const name = GUILD_STUB_MEMBER_NAMES[n];
+    n += 1;
+    if (normalized.some((m) => m.name === name || m.id === name)) continue;
+    normalized.push({
+      id: `m_stub_${name}`,
+      name,
+      rating: 4700 - normalized.length * 35,
+      leader: false,
+    });
+  }
+  state.clan.members = normalized.slice(0, GUILD_MEMBER_LIST_SIZE);
   return state.clan;
 }
 
@@ -14834,7 +14904,7 @@ function syncMythfelGuildsShell() {
     const body = $("mfOxGuildPaneBody");
     if (drill || tab === "guild_hub") {
       if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
-      if (leadEl) leadEl.textContent = loc("По рейтингу · заявка на вступление", "By rating · apply to join");
+      if (leadEl) leadEl.textContent = loc("Топ-20 · заявка на вступление", "Top-20 · apply to join");
       if (badge) {
         badge.hidden = false;
         badge.textContent = loc("Сезон IV", "Season IV");
