@@ -14925,59 +14925,129 @@ function syncMythfelGuildsShell() {
 }
 
 /** Origin «Рейтинги» (D-108) — chips + season + leaderboard stub. */
-const ORIGIN_RATINGS_V = "1";
+const ORIGIN_RATINGS_V = "2";
 const RATING_SHELL_VIEWS = {
   rating_players: "viewRatingPlayers",
   rating_dungeon: "viewRatingDungeon",
   rating_raid: "viewRatingRaid",
   rating_guilds: "viewRatingGuilds",
 };
+const RATING_LIST_SIZE = 20;
 
 function originRatingChips() {
+  // Order locked: ПВП · Гильдии · Данжи · Рейды
   return [
-    { id: "rating_players", label: loc("Игроки", "Players") },
-    { id: "rating_dungeon", label: loc("Данжи", "Dungeons") },
-    { id: "rating_raid", label: loc("Рейд", "Raid") },
+    { id: "rating_players", label: loc("ПВП", "PvP") },
     { id: "rating_guilds", label: loc("Гильдии", "Guilds") },
+    { id: "rating_dungeon", label: loc("Данжи", "Dungeons") },
+    { id: "rating_raid", label: loc("Рейды", "Raids") },
   ];
 }
 
-function originRatingStubRows(kind) {
-  const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
-  if (kind === "rating_guilds") {
-    return [
-      { rank: 1, name: "Лапка Очага", score: 4929, meta: "28/30" },
-      { rank: 2, name: "Теневой Хвост", score: 4810, meta: "30/30" },
-      { rank: 3, name: "Искрящий Клан", score: 4702, meta: "24/30" },
-      { rank: 4, name: me, score: 4550, meta: "22/30", me: true },
-      { rank: 5, name: "Мурр-Оплот", score: 4488, meta: "27/30" },
-    ];
-  }
-  if (kind === "rating_dungeon") {
-    return [
-      { rank: 1, name: "Vortex", score: "12:04", meta: "F12" },
-      { rank: 2, name: "Gale", score: "12:41", meta: "F12" },
-      { rank: 3, name: me, score: "13:18", meta: "F11", me: true },
-      { rank: 4, name: "Lynx", score: "13:55", meta: "F11" },
-      { rank: 5, name: "Ember", score: "14:22", meta: "F10" },
-    ];
-  }
-  if (kind === "rating_raid") {
-    return [
-      { rank: 1, name: "Titan", score: "8.2M", meta: "Boss" },
-      { rank: 2, name: me, score: "7.4M", meta: "Boss", me: true },
-      { rank: 3, name: "Ignis", score: "7.1M", meta: "Boss" },
-      { rank: 4, name: "Aurelia", score: "6.8M", meta: "Boss" },
-      { rank: 5, name: "Shadow", score: "6.2M", meta: "Boss" },
-    ];
-  }
-  return [
-    { rank: 1, name: "Мяусер", score: 5120, meta: "91%" },
-    { rank: 2, name: "Тень", score: 5010, meta: "88%" },
-    { rank: 3, name: "Игниус", score: 4920, meta: "86%" },
-    { rank: 48, name: me, score: 4850, meta: "83%", me: true },
-    { rank: 49, name: "Рыжик", score: 4820, meta: "81%" },
+function originRatingMeName() {
+  return state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
+}
+
+/** Stub board: top-N without me + my row (may be outside N). */
+function originRatingBoard(kind) {
+  const me = originRatingMeName();
+  const names = [
+    "Мяусер", "Тень", "Игниус", "Аурелия", "Рыжик", "Gale", "Vortex", "Lynx", "Ember", "Titan",
+    "Frostia", "Bagheera", "Venom", "Squall", "Storm", "Barsik", "Grom", "Leo", "Murka", "Shadow",
+    "Nova", "Cinder", "Purrlox", "Mistral",
   ];
+  const guilds = [
+    "Лапка Очага", "Теневой Хвост", "Искрящий Клан", "Мурр-Оплот", "Прилив Лап",
+    "Пепельный Круг", "Звёздный Ус", "Бурелап", "Оскал Зари", "Туманный Двор",
+    "Коготь Севера", "Янтарный Ход", "Сияние Руин", "Пылающий Орден", "Лунная Стая",
+    "Каменный Рык", "Шёпот Ветра", "Искры Очага", "Чёрный Шрам", "Золотой Ус",
+    "Алый Хвост", "Серебряный Клык", "Ночной Дозор", "Рассвет Лап",
+  ];
+
+  if (kind === "rating_guilds") {
+    const myGuild = state.clan?.name || loc("Лапка Очага", "Hearth Paw");
+    const pool = guilds.filter((g) => g !== myGuild);
+    const top = [];
+    for (let i = 0; i < RATING_LIST_SIZE; i++) {
+      top.push({
+        rank: i + 1,
+        name: pool[i] || `Order ${i + 1}`,
+        score: 5200 - i * 55,
+        meta: `${Math.max(12, 30 - (i % 10))}/30`,
+      });
+    }
+    return {
+      top,
+      me: { rank: 24, name: myGuild, score: 4010, meta: "22/30", me: true },
+    };
+  }
+
+  if (kind === "rating_dungeon") {
+    const top = [];
+    for (let i = 0; i < RATING_LIST_SIZE; i++) {
+      const mins = 11 + Math.floor(i / 3);
+      const secs = String((i * 7) % 60).padStart(2, "0");
+      top.push({
+        rank: i + 1,
+        name: names[i],
+        score: `${mins}:${secs}`,
+        meta: `F${12 - Math.floor(i / 5)}`,
+      });
+    }
+    return {
+      top,
+      me: { rank: 31, name: me, score: "14:52", meta: "F10", me: true },
+    };
+  }
+
+  if (kind === "rating_raid") {
+    const top = [];
+    for (let i = 0; i < RATING_LIST_SIZE; i++) {
+      const dmg = (9.5 - i * 0.18).toFixed(1);
+      top.push({
+        rank: i + 1,
+        name: names[i],
+        score: `${dmg}M`,
+        meta: loc("Босс", "Boss"),
+      });
+    }
+    return {
+      top,
+      me: { rank: 27, name: me, score: "5.1M", meta: loc("Босс", "Boss"), me: true },
+    };
+  }
+
+  // ПВП (rating_players)
+  const top = [];
+  for (let i = 0; i < RATING_LIST_SIZE; i++) {
+    const mmr = 5400 - i * 35;
+    const wr = 94 - i;
+    top.push({
+      rank: i + 1,
+      name: names[i],
+      score: mmr,
+      meta: `${wr}%`,
+    });
+  }
+  return {
+    top,
+    me: { rank: 48, name: me, score: 4850, meta: "83%", me: true },
+  };
+}
+
+/** Build visible rows: top 20, append my row at bottom if not in that top. */
+function originRatingVisibleRows(kind) {
+  const board = originRatingBoard(kind);
+  const meName = String(board.me?.name || "");
+  const inTop = board.top.some((r) => String(r.name) === meName);
+  const rows = board.top.map((r) => ({
+    ...r,
+    me: String(r.name) === meName,
+  }));
+  if (!inTop && board.me) {
+    rows.push({ ...board.me, me: true, appended: true });
+  }
+  return { rows, me: board.me, inTop };
 }
 
 function ensureMythfelRatingsShell() {
@@ -15062,38 +15132,35 @@ function syncMythfelRatingsShell() {
       .join("");
   }
   const leads = {
-    rating_players: loc("Арена 3v3 · MMR · винрейт", "Arena 3v3 · MMR · winrate"),
-    rating_dungeon: loc("Скорость этажа · данж", "Floor clear · dungeon"),
-    rating_raid: loc("Урон по боссу · рейд", "Boss damage · raid"),
-    rating_guilds: loc("Рейтинг орденов", "Order rankings"),
+    rating_players: loc("ПВП · MMR · винрейт · топ-20", "PvP · MMR · winrate · top-20"),
+    rating_dungeon: loc("Данжи · скорость этажа · топ-20", "Dungeons · floor clear · top-20"),
+    rating_raid: loc("Рейды · урон по боссу · топ-20", "Raids · boss damage · top-20"),
+    rating_guilds: loc("Гильдии · рейтинг орденов · топ-20", "Guilds · order ranks · top-20"),
   };
   const lead = $("mfOxRatingLead");
   if (lead) lead.textContent = leads[tab] || leads.rating_players;
+  const { rows, me: meRow, inTop } = originRatingVisibleRows(tab);
   const season = $("mfOxRatingSeason");
-  if (season) {
-    season.textContent =
-      tab === "rating_players"
-        ? loc("Ваш #48 · 4850 MMR", "You #48 · 4850 MMR")
-        : tab === "rating_guilds"
-          ? loc("Орден · Топ-12", "Order · Top-12")
-          : loc("Сезон IV", "Season IV");
+  if (season && meRow) {
+    season.textContent = loc(`Вы #${meRow.rank}`, `You #${meRow.rank}`);
   }
-  const rows = originRatingStubRows(tab);
-  const meRow = rows.find((r) => r.me) || rows[0];
+  // No pinned duplicate at top — if outside top-20, row is appended at list bottom.
   const you = $("mfOxRatingYou");
-  if (you && meRow) {
-    you.innerHTML = `<b>#${meRow.rank}</b><span>${meRow.name}</span><em>${meRow.score}</em><i>${meRow.meta}</i>`;
+  if (you) {
+    you.hidden = true;
+    you.innerHTML = "";
   }
   const list = $("mfOxRatingList");
   if (list) {
     list.innerHTML = rows
       .map(
         (r) =>
-          `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}" role="listitem">
+          `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}${r.appended ? " is-appended" : ""}" role="listitem">
             <b>#${r.rank}</b><span>${r.name}</span><em>${r.score}</em><i>${r.meta}</i>
           </div>`,
       )
       .join("");
+    list.dataset.inTop = inTop ? "1" : "0";
   }
   if (tab === "rating_players" && typeof renderMvpSeasonRatings === "function") {
     renderMvpSeasonRatings();

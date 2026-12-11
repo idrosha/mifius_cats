@@ -15046,6 +15046,13 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   background: linear-gradient(180deg, rgba(74, 163, 239, 0.22), rgba(47, 127, 212, 0.12));
   border-color: #2f7fd4;
 }
+.mf-shell-ratings__you[hidden] {
+  display: none !important;
+}
+.mf-shell-ratings__row.is-appended {
+  margin-top: 0.35rem;
+  border-style: dashed;
+}
 .mf-shell-ratings__list {
   flex: 1 1 auto;
   min-height: 0;
