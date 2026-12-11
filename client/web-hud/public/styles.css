@@ -12328,7 +12328,8 @@ html, body {
 
 /* Touch hit-area floor on coarse-pointer tablets & phones */
 @media (pointer: coarse) {
-  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]):not(.mf-ox-role-chip):not(.mf-shell-thumb),
+  /* Exclude settings field CTAs — must match 1.55rem inputs (not 36px touch floor). */
+  .stitch-view button:not(.mythfel-close-sm):not([aria-hidden="true"]):not(.mf-ox-role-chip):not(.mf-shell-thumb):not(.mf-ox-settings__field-btn),
   .stitch-view a.mythfel-portal,
   .stitch-view [role="button"] {
     min-height: 36px;
@@ -20392,24 +20393,26 @@ html.mf-shell-mobile #viewSettings.mf-has-shell #mfOxSettingsShell {
   font-size: 0.72rem;
   line-height: 1.2;
 }
-/* Field CTA — own class so .mf-ox-btn (2.75rem / 3px / drop-shadow) cannot win. */
-.mf-ox-settings__field-btn {
-  flex: 0 0 auto;
-  height: 1.55rem;
-  min-height: 1.55rem;
-  max-height: 1.55rem;
-  box-sizing: border-box;
-  border: 2px solid var(--mf-shell-border, #5b8ab8);
-  border-radius: 0.35rem;
-  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.62rem;
-  line-height: 1;
-  padding: 0 0.45rem;
-  box-shadow: none;
+/* Field CTA — match settings inputs; beat .stitch-view button min-height:36px (coarse). */
+.mf-ox-settings__field-btn,
+html.mf-shell-mobile .mf-ox-settings__field-btn,
+html.mf-shell-mobile .stitch-view .mf-ox-settings__field-btn {
+  flex: 0 0 auto !important;
+  height: 1.55rem !important;
+  min-height: 1.55rem !important;
+  max-height: 1.55rem !important;
+  box-sizing: border-box !important;
+  border: 2px solid var(--mf-shell-border, #5b8ab8) !important;
+  border-radius: 0.35rem !important;
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4)) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+  font-size: 0.62rem !important;
+  line-height: 1 !important;
+  padding: 0 0.45rem !important;
+  box-shadow: none !important;
   white-space: nowrap;
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
   cursor: pointer;

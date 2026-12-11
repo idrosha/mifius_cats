@@ -27272,7 +27272,7 @@ function applySettingsRuntime(s = loadSettingsState()) {
   setCombatFxEnabled(!!s.battleAnim);
 }
 
-const ORIGIN_SETTINGS_V = "12";
+const ORIGIN_SETTINGS_V = "13";
 
 /** Soft-launch reserved display names (demo collision). */
 const SETTINGS_RESERVED_NICKS = new Set(["хранитель", "keeper"]);
