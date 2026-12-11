@@ -15039,9 +15039,9 @@ html.mf-shell-mobile .mf-shell-guild-war-detail.mf-vic {
   height: 100% !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 0.3rem 0.4rem 0.35rem !important;
+  padding: 0 0.35rem 0.2rem !important;
   box-sizing: border-box !important;
-  gap: 0.3rem !important;
+  gap: 0 !important;
   overflow: hidden !important;
   border-radius: 0.7rem !important;
 }
@@ -15077,23 +15077,43 @@ html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__foot {
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__head.mf-shell-guild-war-detail__head {
   width: 100% !important;
-  align-items: center !important;
-  text-align: center !important;
-  gap: 0.2rem !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 0.06rem !important;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 0.1rem 0.35rem 0.15rem !important;
+  padding: 0.02rem 0.1rem 0 !important;
   flex: 0 0 auto !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail__tabs.mf-vic__tabs {
+  align-self: flex-start !important;
+  margin: 0 !important;
+  padding: 0.06rem !important;
+  border-radius: 999px !important;
+  background: rgba(245, 249, 253, 0.95) !important;
+  border: 1.5px solid var(--mf-shell-border, #5b8ab8) !important;
+  gap: 0.1rem !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail__tabs .mf-vic__tab {
+  padding: 0.16rem 0.45rem !important;
+  font-size: 0.58rem !important;
+  font-weight: 800 !important;
+  color: var(--mf-shell-ink, #1a2a3c) !important;
+  line-height: 1.1 !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail__tabs .mf-vic__tab.is-on {
+  background: var(--mf-shell-cta, #2f7fd4) !important;
+  color: #fff !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail__line {
   margin: 0 !important;
-  font-size: 0.78rem !important;
+  font-size: 0.7rem !important;
   font-weight: 800 !important;
   color: #fff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
-  line-height: 1.2 !important;
+  line-height: 1.15 !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail__line span {
   color: rgba(255, 255, 255, 0.75) !important;
@@ -15102,27 +15122,17 @@ html.mf-shell-mobile .mf-shell-guild-war-detail__line span {
 html.mf-shell-mobile .mf-shell-guild-war-detail__line.is-win {
   color: #9dffc0 !important;
 }
-html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__head .mf-vic__tabs {
-  margin-top: 0.1rem !important;
-  background: rgba(245, 249, 253, 0.95) !important;
-  border: 2px solid var(--mf-shell-border, #5b8ab8) !important;
-}
-html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__head .mf-vic__tab {
-  color: var(--mf-shell-ink, #1a2a3c) !important;
-}
-html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__head .mf-vic__tab.is-on {
-  background: var(--mf-shell-cta, #2f7fd4) !important;
-  color: #fff !important;
-}
 html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__squad {
   width: min(46rem, 100%) !important;
   max-width: min(46rem, 100%) !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  margin: 0 auto !important;
   justify-self: center !important;
+  align-self: start !important;
+  align-content: start !important;
   min-height: 0 !important;
   overflow: hidden !important;
-  align-self: stretch !important;
+  padding: 0 0.1rem !important;
+  margin-top: -0.35rem !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail__squad--12.mf-vic__squad {
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
@@ -15137,9 +15147,9 @@ html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__foot {
   width: 100% !important;
   background: rgba(245, 249, 253, 0.94) !important;
   border: 2px solid var(--mf-shell-border, #5b8ab8) !important;
-  border-radius: 0.75rem !important;
-  box-shadow: 0 3px 0 rgba(26, 90, 154, 0.1) !important;
-  padding: 0.3rem 0.45rem !important;
+  border-radius: 0.65rem !important;
+  box-shadow: 0 2px 0 rgba(26, 90, 154, 0.1) !important;
+  padding: 0.2rem 0.35rem !important;
   grid-template-columns: none !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__foot .mf-vic__actions {
@@ -15152,7 +15162,7 @@ html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic__btn {
 }
 .mf-shell-guild-pane__body:has(.mf-shell-guild-war-detail) {
   overflow: hidden;
-  padding: 0.25rem;
+  padding: 0.1rem 0.2rem 0.15rem;
   background: #0c1624;
 }
 .mf-shell-guild-pane__body {
