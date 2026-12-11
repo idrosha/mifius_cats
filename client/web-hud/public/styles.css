@@ -15058,15 +15058,19 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-pane__row--war {
   background: linear-gradient(180deg, rgba(12, 22, 36, 0.55) 0%, rgba(12, 22, 36, 0.2) 42%, rgba(12, 22, 36, 0.45) 100%);
 }
 .mf-shell-guild-war-detail__bar {
-  position: relative;
-  z-index: 5;
+  position: absolute;
+  top: 0.25rem;
+  left: 0.35rem;
+  right: 0.35rem;
+  z-index: 8;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   flex: 0 0 auto;
-  padding: 0.35rem 0.45rem 0.15rem;
+  padding: 0;
+  margin: 0;
   pointer-events: auto;
 }
 .mf-shell-guild-war-detail__back {
@@ -15112,9 +15116,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-pane__row--war {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
+  gap: 0.12rem;
   flex: 0 0 auto;
-  padding: 0 0.45rem 0.2rem;
+  padding: 2.35rem 0.45rem 0.15rem;
   background: transparent;
   pointer-events: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
