@@ -41,14 +41,15 @@ Atlas (`armor_sets` / `class_sets` / `equip_cards` / `heroes`) — из коде
 | `character` | Дом Хранителя | `home` | `home` (Персонаж), `collection` (Команды) |
 | `trade` | Магазин | `shop` | _(нет)_ |
 | `combat` | Бои | `pve` | `practice`, `pve` (Мифмир), `pvp` (Арена: Ranked · Unranked · Friendly) |
-| `ratings` | Рейтинги | `rating_players` | _(нет)_ |
+| `guilds` | Гильдии | `guild_hub` | `guild_hub`, `guild`, `chat_guild` (`D-108`) |
+| `ratings` | Рейтинги | `rating_players` | `rating_players`, `rating_dungeon`, `rating_raid`, `rating_guilds` (`D-108`) |
 | `friends` | Друзья | `chat_friends` | `chat_friends` (Друзья), `chat_global` (Общий чат) |
 | `knowledge` | База знаний | `codex` | _(нет; только MVP-темы)_ |
 | `news` | Новости | `news` (`/news`) | _(нет; Этап 2 / Full roadmap + закреп TG)_ |
 
-Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `trade_hub`, `tavern`, `market`, `auction`, `boss_dungeon`, `boss_raid`, `guild_battle`, `guild_hub`, `guild`, `chat_guild`, `rating_dungeon`, `rating_raid`, `rating_guilds`) перенаправляются в `news`.
+Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `trade_hub`, `tavern`, `market`, `auction`, `boss_dungeon`, `boss_raid`, `guild_battle`, `soon_clan`) перенаправляются в `news`. Guild/rating routes unlocked for Origin dock (`D-108`).
 
-**Origin dock exclusions (не `#appNav`):** `battle_hub` (`D-070`), `breeding` (`D-082` · HUD stub §4.4.1 / `D-030`) — открываются с Origin chrome; Full/SL `NAV` primary/subtabs не трогаем.
+**Origin dock (не `#appNav`, `D-108`):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс. Unlocks: `battle_hub` (`D-070`), `breeding` (`D-082`), `guild_hub`+subs / `rating_*` (`D-108`). Full/SL `NAV` primary/subtabs не трогаем (`D-033`).
 
 ## Правила правок IA
 

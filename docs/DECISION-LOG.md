@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-108 · 2026-12-11 · Origin dock: Гильдии + Рейтинги (full shells)
+- **Status:** Accepted
+- **Area:** web-hud | product
+- **SSOT:** docs/nav-ia.md · docs/skills/web-hud-mobile.md
+- **Owner:** Andrew · web-hud
+- **Related:** `D-033` NAV locked · `D-067` MVP slice · `D-070`/`D-082` dock unlocks · `D-088`/`D-092`/`D-101` shell chrome
+
+### Context
+Mobile `#mfShellDock` (Коты · Скрещивание · Отряд · Бои · Лавка · Пасс) не открывал уже существующие `guild_hub` / `rating_*`. Stitch desks не Origin density. При `mvp_beta` guild/rating subroutes сидели в `MVP_HIDDEN_TABS` → `news`.
+
+### Decision
+1. **Dock order A (8):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс. `#appNav` / `NAV` **не** трогаем (`D-033`).
+2. Unlock for Origin dock (как `D-070`/`D-082`): `guild_hub`, `guild`, `guild_members`, `guild_tech`, `guild_treasury`, `chat_guild`, `rating_dungeon`, `rating_raid`, `rating_guilds`. Leave `guild_battle` / `soon_clan` hidden.
+3. Full Origin shells (`#mfShellGuilds`, `#mfShellRatings` + thin subview panels) via `mountMythfelShell` / `mf-has-shell` — not CSS-fit over Stitch.
+4. MVP `visibleNav` adds primary `guilds` so soft-nav matches dock.
+
+### Consequences
+8-col dock density; guild/rating reachable on soft-launch mobile without desktop `#appNav`. Live guild war / clan-boss still Soon.
+
 ## D-107 · 2026-12-11 · Mythmir selective enemy ATK↑
 - **Status:** Accepted
 - **Area:** content | battle | liveops
