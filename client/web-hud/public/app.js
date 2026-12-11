@@ -13676,7 +13676,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "29"; // strip = one row, h-scroll when >18
+const ORIGIN_BREED_V = "30"; // right parent faces left (toward altar)
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -14156,6 +14156,8 @@ function syncMythfelBreedingShell() {
       if (art) {
         art.hidden = false;
         if (src) art.src = src;
+        // Left parent → right; right parent → left (face the altar).
+        applySpriteFacing(art, { artSrc: src, desiredFace: side === "mother" ? "left" : "right" });
       }
       if (hint) hint.hidden = true;
       if (name) {

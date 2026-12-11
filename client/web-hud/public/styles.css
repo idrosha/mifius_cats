@@ -13967,6 +13967,12 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   overflow: hidden;
   position: relative;
 }
+.mf-ox-breed__pad > .mf-sprite-face {
+  width: 100%;
+  height: 100%;
+  display: block;
+  min-height: 0;
+}
 .mf-ox-breed__pad img {
   width: 100%;
   height: 100%;
