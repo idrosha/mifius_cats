@@ -14,13 +14,17 @@ Live fight board — ink arena / tray, no foot pedestals (`D-093`); load/victory
 Палитра chrome: ink/ember tokens (`--mf-shell-*`), не pastel cream/sky конкурентов.  
 **Внутрь** — только арты/имена/карты Mythfel.
 
-Soft-launch chrome (`D-088` / `D-092`): `html.mf-shell-mobile` · `#mfShellTop` · `#mfShellDock` · `#mfShellHome` / `#mfShell*` на **web fullscreen + phone/APK**.  
+Soft-launch chrome (`D-088` / `D-092` / `D-108`): `html.mf-shell-mobile` · `#mfShellTop` · `#mfShellDock` · `#mfShellHome` / `#mfShell*` на **web fullscreen + phone/APK**.  
 `#appNav` / `#appSubTabs` **скрыты** (IA ids в `NAV` не ломаем — dock зовёт те же `navigate()`).
 
 **Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-shell-land`, full-bleed stage, **верхнее меню** (`#mfShellDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
-Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP = Mythfel shells.
+Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP · **Гильдии** · **Рейтинги** = Mythfel shells.
+
+**Dock order (`D-108`):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс (8 buttons).
 
 **«Бои» hub (`battle_hub` / `#mfShellBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
+**«Гильдии» (`guild_hub` / `#mfShellGuilds`):** 3 плашки с артом как Бои — **Гильдии** (список по рейтингу + заявка) · **Моя гильдия** (участники по рейтингу, лидер сверху, kick) · **Война** (статистика боёв).  
+**«Рейтинги» (`rating_*` / `#mfShellRatings`):** chips **ПВП · Гильдии · Данжи · Рейды**; топ-20; если игрок вне топа — его строка с номером снизу (stub).  
 **Practice:** выбор из **18** commons, без отдельного блока «Отряд». **Team:** слева отряды, справа 18. **Home:** thumbs сверху, nameplate на арте, full-body + карты.
 
 **Запрещено копировать:** чужие бренды/арты/крипту/NFT/классы/копирайт.  
@@ -46,6 +50,7 @@ Mobile UX: крупные touch-targets (~44px), без pinch-zoom как осн
 - Portrait: только rotate gate (не второй UI)
 - Home: hero + thumbs + deck 2×3 + «В бой»
 - «Бои»: 3 mode cards → practice / pve / pvp
+- Dock: 8 items incl. Гильдии + Рейтинги (`D-108`); Origin panels, not raw Stitch
 - нет ActionBar «Мифиус»
 - Smoke: `client/android-apk/scripts/mobile-fit-smoke.mjs` + скрины `artifacts/android-apk/mobile-fit/`
 
