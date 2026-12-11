@@ -14824,6 +14824,7 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
 .mf-ox-row--team-actions {
   flex-wrap: nowrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.3rem;
   width: 100%;
 }
@@ -14835,7 +14836,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   white-space: nowrap;
 }
 .mf-ox-row--team-actions .mf-ox-btn[data-ox-team="reorder"] {
-  margin-left: auto;
   max-width: 46%;
   overflow: hidden;
   text-overflow: ellipsis;
