@@ -13891,9 +13891,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   height: 4.6rem;
   border: 2.5px solid var(--mf-shell-border);
   border-radius: 0.85rem;
+  /* D-101 frost well — same family as parent pads */
   background:
-    radial-gradient(ellipse at 50% 18%, #fff9ef, #f0d7a8 55%, #c9a65a);
-  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
+    radial-gradient(ellipse at 50% 18%, #eaf4fc, #cfe4f6 55%, #9bb8d4);
+  box-shadow: 0 2px 0 rgba(26, 90, 154, 0.16);
   padding: 0.28rem;
   box-sizing: border-box;
 }
@@ -13905,7 +13906,7 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
 .mf-ox-breed__token em {
   font-style: normal;
   font-weight: 900;
-  color: #2b1a0a;
+  color: var(--mf-shell-ink, #1a2a3c);
   font-size: 0.9rem;
   line-height: 1;
 }
@@ -13957,9 +13958,10 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   align-self: stretch;
   border-radius: 0.85rem;
   border: 2.5px solid var(--mf-shell-border);
+  /* D-101 Frost Light well (not parchment beige) */
   background:
-    radial-gradient(ellipse at 50% 18%, #fff9ef, #f0d7a8 55%, #c9a65a);
-  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.12);
+    radial-gradient(ellipse at 50% 18%, #eaf4fc, #cfe4f6 55%, #9bb8d4);
+  box-shadow: 0 3px 0 rgba(26, 90, 154, 0.16);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -13996,7 +13998,7 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   font-style: normal;
   font-size: 2.4rem;
   font-weight: 900;
-  color: #8a6230;
+  color: var(--mf-shell-cta, #2f7fd4);
   line-height: 1;
 }
 .mf-ox-breed__pad-hint strong {
@@ -14020,8 +14022,8 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   box-shadow: none;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #2b1a0a;
-  text-shadow: 0 1px 2px rgba(255, 248, 236, 0.9), 0 0 6px rgba(255, 248, 236, 0.75);
+  color: var(--mf-shell-ink, #1a2a3c);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.92), 0 0 6px rgba(234, 244, 252, 0.85);
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -14042,8 +14044,8 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main {
   padding: 0.35rem 0.4rem;
   border-radius: 0.75rem;
   border: 2.5px solid var(--mf-shell-border);
-  background: rgba(255, 248, 236, 0.95);
-  color: #2b1a0a;
+  background: var(--mf-shell-panel-solid, #f5f9fd);
+  color: var(--mf-shell-ink, #1a2a3c);
   min-width: 0;
   min-height: 2.35rem;
   box-sizing: border-box;
