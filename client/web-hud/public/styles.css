@@ -15039,9 +15039,9 @@ html.mf-shell-mobile .mf-shell-guild-war-detail.mf-vic {
   height: 100% !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 0 0.35rem 0.2rem !important;
+  padding: 0.1rem 0.35rem 0.2rem !important;
   box-sizing: border-box !important;
-  gap: 0 !important;
+  gap: 0.1rem !important;
   overflow: hidden !important;
   border-radius: 0.7rem !important;
 }
@@ -15125,20 +15125,62 @@ html.mf-shell-mobile .mf-shell-guild-war-detail__line.is-win {
 html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__squad {
   width: min(46rem, 100%) !important;
   max-width: min(46rem, 100%) !important;
+  height: 100% !important;
   margin: 0 auto !important;
   justify-self: center !important;
-  align-self: start !important;
-  align-content: start !important;
+  align-self: stretch !important;
+  align-content: stretch !important;
+  align-items: stretch !important;
   min-height: 0 !important;
   overflow: hidden !important;
   padding: 0 0.1rem !important;
-  margin-top: -0.35rem !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail__squad--12.mf-vic__squad {
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  gap: 0.35rem !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.25rem !important;
   width: 100% !important;
   max-width: none !important;
+}
+/* Taller hero cards: art owns the card; compact stats under cutout. */
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card {
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 0.08rem !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__thumb {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__thumb > img,
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__thumb .mf-battle-cutout {
+  width: 118% !important;
+  left: -9% !important;
+  right: -9% !important;
+  height: calc(100% - 0.85rem) !important;
+  bottom: 0.85rem !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__thumb b {
+  padding: 0.06rem 0.1rem 0.1rem !important;
+  font-size: 0.52rem !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__body {
+  gap: 0.06rem !important;
+  padding: 0 !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__top {
+  font-size: 0.52rem !important;
+  line-height: 1.1 !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__stats {
+  gap: 0.05rem !important;
+  font-size: 0.5rem !important;
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__stats div {
+  padding: 0.04rem 0.2rem !important;
 }
 html.mf-shell-mobile .mf-shell-guild-war-detail > .mf-vic__foot {
   display: flex !important;
@@ -15162,7 +15204,7 @@ html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic__btn {
 }
 .mf-shell-guild-pane__body:has(.mf-shell-guild-war-detail) {
   overflow: hidden;
-  padding: 0.1rem 0.2rem 0.15rem;
+  padding: 0.2rem 0.25rem;
   background: #0c1624;
 }
 .mf-shell-guild-pane__body {
