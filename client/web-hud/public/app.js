@@ -1285,6 +1285,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
+  /** Origin Коты · Броня pane slot chip (all | helm | …). */
+  homeGearSlotFilter: "all",
   /** Origin Коты right pane: cards | inv | gear (default cards on navigate). */
   homeShellPane: "cards",
   /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
@@ -12361,6 +12363,13 @@ function bindHomeEquipClicks() {
     }
     const cat = homeActiveCat();
     if (!cat) return;
+    const gearSlotFilter = event.target.closest("[data-home-gear-filter]");
+    if (gearSlotFilter && root.contains(gearSlotFilter)) {
+      state.homeGearSlotFilter = gearSlotFilter.getAttribute("data-home-gear-filter") || "all";
+      syncMythfelHomeGearFilters();
+      renderMythfelHomeGear(cat);
+      return;
+    }
     const bagFilter = event.target.closest("[data-home-bag-filter]");
     if (bagFilter && root.contains(bagFilter)) {
       state.homeBagFilter = bagFilter.getAttribute("data-home-bag-filter") || "all";
@@ -12727,7 +12736,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "11";
+const ORIGIN_HOME_V = "15";
 
 /** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
@@ -12768,6 +12777,11 @@ function ensureMythfelHomeShell(root) {
     <div class="mf-shell-home__world">
       <div id="mfShellHomeRoster" class="mf-shell-home__thumbs" role="listbox" aria-label="${loc("Котики", "Cats")}"></div>
       <div class="mf-shell-home__body">
+        <nav class="mf-shell-home__rail" role="tablist" aria-label="${loc("Разделы", "Sections")}">
+          <button type="button" class="mf-shell-home__rail-btn is-on" data-home-pane="cards" role="tab" aria-selected="true"><span class="mf-shell-home__rail-txt">${loc("Карты", "Cards")}</span></button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Сумка", "Bag")}</span></button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Броня", "Armor")}</span></button>
+        </nav>
         <div class="mf-shell-home__stage">
           <div class="mf-shell-home__gear-col is-left" aria-label="${loc("Слоты", "Slots")}">${leftSlots}</div>
           <div class="mf-shell-home__hero">
@@ -12781,11 +12795,6 @@ function ensureMythfelHomeShell(root) {
           </div>
           <div class="mf-shell-home__gear-col is-right" aria-label="${loc("Слоты", "Slots")}">${rightSlots}</div>
         </div>
-        <nav class="mf-shell-home__rail" role="tablist" aria-label="${loc("Разделы", "Sections")}">
-          <button type="button" class="mf-shell-home__rail-btn is-on" data-home-pane="cards" role="tab" aria-selected="true"><span class="mf-shell-home__rail-txt">${loc("Карты", "Cards")}</span></button>
-          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Сумка", "Bag")}</span></button>
-          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Броня", "Armor")}</span></button>
-        </nav>
         <section class="mf-shell-home__parts">
           <div class="mf-shell-home__parts-meta">
             <em id="mfShellHomeDeckCost" class="mf-shell-home__ap"></em>
@@ -12798,6 +12807,7 @@ function ensureMythfelHomeShell(root) {
             <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
+            <div id="mfShellHomeGearFilters" class="mf-shell-home__gear-filters" role="toolbar" aria-label="${loc("Фильтр брони", "Armor filter")}"></div>
             <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
           </div>
         </section>
@@ -12874,7 +12884,35 @@ function syncMythfelHomePanes(cat) {
   if (capEl) capEl.hidden = pane !== "inv";
   if (pane === "cards") renderMythfelHomeDeck(cat);
   else if (pane === "inv") renderMythfelHomeInv();
-  else renderMythfelHomeGear(cat);
+  else {
+    syncMythfelHomeGearFilters();
+    renderMythfelHomeGear(cat);
+  }
+}
+
+function syncMythfelHomeGearFilters() {
+  const bar = $("mfShellHomeGearFilters");
+  if (!bar) return;
+  const cur = state.homeGearSlotFilter || "all";
+  const chips = [
+    { id: "all", label: loc("Все", "All") },
+    ...HOME_SLOT_ORDER.map((slot) => ({
+      id: slot,
+      label: loc(HOME_SLOT_RU[slot] || slot, slot),
+    })),
+  ];
+  if (!bar.dataset.ready) {
+    bar.innerHTML = chips
+      .map(
+        (c) =>
+          `<button type="button" class="mf-shell-home__gear-filter" data-home-gear-filter="${c.id}">${escapeCardHtml(c.label)}</button>`,
+      )
+      .join("");
+    bar.dataset.ready = "1";
+  }
+  bar.querySelectorAll("[data-home-gear-filter]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-home-gear-filter") === cur);
+  });
 }
 
 function renderMythfelHomeDeck(cat) {
@@ -12944,9 +12982,11 @@ function renderMythfelHomeGear(cat) {
   const grid = $("mfShellHomeGear");
   if (!grid || !cat) return;
   const lane = state.equipLane || "pve";
+  const slotFilter = state.homeGearSlotFilter || "all";
   const items = (state.gearCatalog || []).filter((item) => {
     if (gearLaneOf(item) !== lane) return false;
     if (gearAvailableQty(item, lane) <= 0) return false;
+    if (slotFilter !== "all" && item.slot !== slotFilter) return false;
     return true;
   });
   if (!items.length) {

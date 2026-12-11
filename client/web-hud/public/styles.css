@@ -1395,29 +1395,35 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   object-fit: contain;
   object-position: center bottom;
 }
-/* Shell home hero: facing wrap keeps full-body contain; shrink so ears clear the stage clip. */
+/* Shell home hero: one fixed well from nameplate → stats so every cat is the same size. */
 .mf-shell-home__hero > .mf-sprite-face:has(#mfShellHomeArt),
-.mf-shell-home__hero > .mf-sprite-face,
-.mf-shell-home__stage > .mf-sprite-face:has(#mfShellHomeArt),
-.mf-shell-home__stage > .mf-sprite-face {
-  width: auto;
-  height: auto;
-  max-width: 50%;
-  max-height: 62%;
-  margin-bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  align-self: flex-end;
-  overflow: visible;
-  background: transparent !important;
-}
-.mf-shell-home__hero > .mf-sprite-face > #mfShellHomeArt,
-.mf-shell-home__hero > .mf-sprite-face > .mf-shell-home__art,
-.mf-shell-home__stage > .mf-sprite-face > #mfShellHomeArt,
-.mf-shell-home__stage > .mf-sprite-face > .mf-shell-home__art {
+.mf-shell-home__hero > .mf-sprite-face {
+  position: absolute !important;
+  top: 1.35rem; /* under nameplate */
+  bottom: 2.7rem; /* above stat bubbles */
+  left: 6%;
+  right: 6%;
   width: auto !important;
   height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: stretch;
+  justify-content: center;
+  align-self: auto;
+  overflow: hidden;
+  background: transparent !important;
+  z-index: 1;
+  pointer-events: none;
+}
+.mf-shell-home__hero > .mf-sprite-face.is-flipped {
+  transform: scaleX(-1);
+}
+.mf-shell-home__hero > .mf-sprite-face > #mfShellHomeArt,
+.mf-shell-home__hero > .mf-sprite-face > .mf-shell-home__art {
+  width: 100% !important;
+  height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
@@ -13229,10 +13235,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   min-width: 0;
   min-height: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: center;
-  /* top: nameplate · bottom: stat bubbles */
-  padding: 1.55rem 0.1rem 2.35rem;
+  /* nameplate + bubbles are absolute; art fills the well between them */
+  padding: 0;
   overflow: hidden;
 }
 .mf-shell-home__gear-col {
@@ -13299,39 +13305,45 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: none;
 }
 .mf-shell-home__rail {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.35rem; /* separate Карты / Сумка / Броня pills */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.28rem;
   flex: 0 0 auto;
-  width: 2.85rem;
-  padding-top: 0;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  box-sizing: border-box;
 }
 .mf-shell-home__rail-btn {
-  flex: 1 1 0;
-  min-height: 0;
+  min-width: 0;
   width: 100%;
+  height: 2rem;
+  min-height: 2rem;
   display: flex !important;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0.1rem;
+  padding: 0 0.35rem;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-thumb, #e8f1fa);
   color: var(--mf-shell-ink, #1a2a3c);
   cursor: pointer;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.1);
+  box-sizing: border-box;
 }
 .mf-shell-home__rail-txt {
   display: inline-block;
-  writing-mode: vertical-rl !important;
-  text-orientation: upright !important;
-  /* upright em-boxes are tall — pull glyphs together */
-  letter-spacing: -0.32em !important;
-  font-size: 0.78rem;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  letter-spacing: 0.02em !important;
+  font-size: 0.72rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .mf-shell-home__rail-btn.is-on {
   background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
@@ -13369,6 +13381,47 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
+}
+/* Броня: slot chips — same chrome as pane tabs, equal-width grid. */
+.mf-shell-home__gear-filters {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.28rem;
+  min-height: 2rem;
+  margin: 0 0 0.28rem;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.mf-shell-home__gear-filter {
+  min-width: 0;
+  width: 100%;
+  height: 2rem;
+  min-height: 2rem;
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
+  background: var(--mf-shell-thumb, #e8f1fa);
+  color: var(--mf-shell-ink, #1a2a3c);
+  border-radius: 0.45rem;
+  padding: 0 0.12rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.1);
+}
+.mf-shell-home__gear-filter.is-on {
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
+  border-color: #fff;
+  color: #fff;
 }
 .mf-shell-home__grid {
   flex: 1 1 auto;
@@ -13477,10 +13530,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__art {
   position: relative;
   z-index: 1;
-  height: auto;
-  width: auto;
-  max-width: 50%;
-  max-height: 62%;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
@@ -16854,12 +16907,12 @@ html.mf-shell-mobile.mf-shell-land .mf-ox-hub-portals .mf-ox-mode__art {
   flex: 1 1 auto;
 }
 
-/* Home: thumbs · narrow hero+slots · rail · panes (cards/inv/gear) */
+/* Home: thumbs · tabs over hero · wider stage · panes (cards/inv/gear) */
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__world {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) auto minmax(0, 1.2fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0 0.35rem; /* no band under thumbs */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.28rem 0.35rem;
   padding: 0.25rem 0.45rem 0.3rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
@@ -16877,30 +16930,27 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__body {
   display: contents;
 }
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__stage {
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
   grid-column: 1;
   grid-row: 2;
+  width: 100%;
+  align-self: stretch;
+  gap: 0.28rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0 0.35rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__stage {
+  grid-column: 1;
+  grid-row: 3;
   min-height: 0;
   overflow: hidden;
 }
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
-  grid-column: 2;
-  grid-row: 2;
-  flex-direction: column;
-  justify-content: stretch;
-  align-self: stretch;
-  gap: 0.35rem;
-  width: 2.85rem;
-  padding-top: 0;
-}
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
-  flex: 1 1 0;
-  min-height: 0;
-  padding: 0.45rem 0.1rem;
-}
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
-  grid-column: 3;
-  grid-row: 2;
+  grid-column: 2;
+  grid-row: 2 / span 2; /* full height beside tabs + stage */
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -16921,13 +16971,19 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__art {
-  max-width: 48%;
-  max-height: 58%;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__hero > .mf-sprite-face {
-  max-width: 48%;
-  max-height: 58%;
+  top: 1.25rem;
+  bottom: 2.55rem;
+  left: 5%;
+  right: 5%;
+  max-width: none;
+  max-height: none;
+  width: auto;
   height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__bubbles {
