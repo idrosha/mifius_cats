@@ -14736,10 +14736,11 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   gap: 0.5rem;
   flex: 0 0 auto;
 }
-.mf-shell-guilds__head > div,
+.mf-shell-guilds__head > div:not(.mf-shell-guilds__actions),
 .mf-shell-ratings__head > div {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
   line-height: 1.15;
 }
@@ -14767,6 +14768,38 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   font-weight: 800;
   color: var(--mf-shell-ink, #1a2a3c);
   white-space: nowrap;
+}
+.mf-shell-guilds__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+.mf-shell-guilds__actions[hidden] {
+  display: none !important;
+}
+.mf-shell-guilds__action {
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
+  border-radius: 0.65rem;
+  background: var(--mf-shell-panel, #fff);
+  color: var(--mf-shell-cta, #2f7fd4);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.32rem 0.55rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mf-shell-guilds__action.is-on {
+  background: var(--mf-shell-cta, #2f7fd4);
+  color: #fff;
+  border-color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guilds__action--danger {
+  color: #a03030;
+  border-color: #d09090;
 }
 .mf-shell-guilds__back {
   flex: 0 0 auto;
@@ -14818,7 +14851,8 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   color: var(--mf-shell-cta, #2f7fd4);
 }
 .mf-shell-guild-pane__apply,
-.mf-shell-guild-pane__kick {
+.mf-shell-guild-pane__kick,
+.mf-shell-guild-pane__appoint {
   border: 0;
   border-radius: 0.55rem;
   padding: 0.28rem 0.5rem;
@@ -14835,6 +14869,11 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   background: rgba(180, 48, 48, 0.12);
   color: #a03030;
   border: 1px solid rgba(180, 48, 48, 0.35);
+}
+.mf-shell-guild-pane__appoint {
+  background: rgba(47, 127, 212, 0.14);
+  color: var(--mf-shell-cta, #2f7fd4);
+  border: 1px solid rgba(47, 127, 212, 0.35);
 }
 .mf-shell-guild-pane__row .is-mine,
 .mf-shell-guild-pane__row .is-leader {

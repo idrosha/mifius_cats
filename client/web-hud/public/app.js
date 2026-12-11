@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "11";
+const ORIGIN_GUILDS_V = "12";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14785,6 +14785,55 @@ function isOriginGuildLeader() {
   return clan.leaderId === me || clan.members?.some((m) => m.leader && (m.id === me || m.name === me));
 }
 
+function disbandOriginGuild() {
+  if (!hasOriginGuild()) {
+    toast(loc("Вы не в гильдии", "You are not in a guild"));
+    return false;
+  }
+  if (!isOriginGuildLeader()) {
+    toast(loc("Только лидер может удалить гильдию", "Only the leader can delete the guild"));
+    return false;
+  }
+  const name = state.clan?.name || "";
+  state.clan = null;
+  state.oxGuildAppoint = false;
+  toast(loc(`Гильдия «${name}» удалена`, `Guild “${name}” deleted`));
+  return true;
+}
+
+function appointOriginGuildLeader(memberId) {
+  if (!isOriginGuildLeader()) {
+    toast(loc("Только лидер может назначить лидера", "Only the leader can appoint a leader"));
+    return false;
+  }
+  const clan = ensureOriginGuildClan();
+  if (!clan) return false;
+  const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
+  if (!memberId || memberId === clan.leaderId || memberId === me) {
+    toast(loc("Выберите другого участника", "Pick another member"));
+    return false;
+  }
+  const target = (clan.members || []).find((m) => {
+    const id = typeof m === "string" ? m : m.id || m.name;
+    return id === memberId;
+  });
+  if (!target) {
+    toast(loc("Участник не найден", "Member not found"));
+    return false;
+  }
+  const targetName = typeof target === "string" ? target : target.name || target.id;
+  clan.leaderId = memberId;
+  clan.members = (clan.members || []).map((m) => {
+    if (typeof m === "string") {
+      return { id: m, name: m, rating: 4000, leader: m === memberId };
+    }
+    return { ...m, leader: (m.id || m.name) === memberId };
+  });
+  state.oxGuildAppoint = false;
+  toast(loc(`Лидер: ${targetName}`, `Leader: ${targetName}`));
+  return true;
+}
+
 function ensureMythfelGuildsShell() {
   if (!mythfelShellReady()) return null;
   const tab = String(state.tab || "guild_hub");
@@ -14827,6 +14876,7 @@ function ensureMythfelGuildsShell() {
           <strong id="mfOxGuildPaneTitle"></strong>
           <em id="mfOxGuildPaneLead"></em>
         </div>
+        <div class="mf-shell-guilds__actions" id="mfOxGuildPaneActions" hidden></div>
         <span class="mf-shell-guilds__badge" id="mfOxGuildPaneBadge" hidden></span>
       </header>
       <div class="mf-shell-guild-pane__body" id="mfOxGuildPaneBody"></div>
@@ -14892,6 +14942,30 @@ function ensureMythfelGuildsShell() {
         syncMythfelGuildsShell();
         return;
       }
+      const disbandBtn = ev.target.closest("[data-guild-disband]");
+      if (disbandBtn) {
+        if (disbandOriginGuild()) syncMythfelGuildsShell();
+        return;
+      }
+      const appointToggle = ev.target.closest("[data-guild-appoint-toggle]");
+      if (appointToggle) {
+        if (!isOriginGuildLeader()) {
+          toast(loc("Только лидер может назначить лидера", "Only the leader can appoint a leader"));
+          return;
+        }
+        state.oxGuildAppoint = !state.oxGuildAppoint;
+        if (state.oxGuildAppoint) {
+          toast(loc("Выберите участника в списке", "Pick a member in the list"));
+        }
+        syncMythfelGuildsShell();
+        return;
+      }
+      const appointBtn = ev.target.closest("[data-guild-appoint]");
+      if (appointBtn) {
+        const ok = appointOriginGuildLeader(appointBtn.getAttribute("data-guild-appoint"));
+        if (ok) syncMythfelGuildsShell();
+        return;
+      }
       const nav = ev.target.closest("[data-guild-nav]");
       if (!nav) return;
       const id = nav.getAttribute("data-guild-nav");
@@ -14938,8 +15012,14 @@ function syncMythfelGuildsShell() {
     const titleEl = $("mfOxGuildPaneTitle");
     const leadEl = $("mfOxGuildPaneLead");
     const badge = $("mfOxGuildPaneBadge");
+    const actions = $("mfOxGuildPaneActions");
     const body = $("mfOxGuildPaneBody");
+    if (actions) {
+      actions.hidden = true;
+      actions.innerHTML = "";
+    }
     if (drill || tab === "guild_hub") {
+      state.oxGuildAppoint = false;
       if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
       if (leadEl) leadEl.textContent = loc("Топ-20 · заявка на вступление", "Top-20 · apply to join");
       if (badge) {
@@ -14966,6 +15046,7 @@ function syncMythfelGuildsShell() {
     } else if (tab === "guild" || tab === "guild_members") {
       if (titleEl) titleEl.textContent = loc("Моя гильдия", "My guild");
       if (!clan) {
+        state.oxGuildAppoint = false;
         if (leadEl) leadEl.textContent = loc("Создайте орден или подайте заявку", "Create an order or apply to join");
         if (badge) badge.hidden = true;
         if (body) {
@@ -14993,15 +15074,26 @@ function syncMythfelGuildsShell() {
           badge.textContent = `${clan.members?.length || 0}/30`;
         }
         const leader = isOriginGuildLeader();
+        const appointMode = !!(leader && state.oxGuildAppoint);
+        if (actions && leader) {
+          actions.hidden = false;
+          actions.innerHTML = `<button type="button" class="mf-shell-guilds__action mf-shell-guilds__action--danger" data-guild-disband="1">${loc("Удалить гильдию", "Delete guild")}</button>
+            <button type="button" class="mf-shell-guilds__action${appointMode ? " is-on" : ""}" data-guild-appoint-toggle="1">${appointMode ? loc("Отмена", "Cancel") : loc("Назначить лидера", "Appoint leader")}</button>`;
+        } else {
+          state.oxGuildAppoint = false;
+        }
         const rows = originGuildMemberRows();
         if (body) {
           body.innerHTML = `<div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--members">${rows
             .map((m, i) => {
-              const role = m.leader
-                ? `<em class="is-leader">${loc("Лидер", "Leader")}</em>`
-                : leader
-                  ? `<button type="button" class="mf-shell-guild-pane__kick" data-guild-kick="${m.id}" title="${loc("Исключить", "Kick")}">${loc("Исключить", "Kick")}</button>`
-                  : "";
+              let role = "";
+              if (m.leader) {
+                role = `<em class="is-leader">${loc("Лидер", "Leader")}</em>`;
+              } else if (appointMode) {
+                role = `<button type="button" class="mf-shell-guild-pane__appoint" data-guild-appoint="${m.id}">${loc("Назначить", "Appoint")}</button>`;
+              } else if (leader) {
+                role = `<button type="button" class="mf-shell-guild-pane__kick" data-guild-kick="${m.id}" title="${loc("Исключить", "Kick")}">${loc("Исключить", "Kick")}</button>`;
+              }
               return `<div class="mf-shell-guild-pane__row${m.leader ? " is-leader" : ""}">
                 <b>#${i + 1}</b>
                 <span class="mf-shell-guild-pane__name">${m.name}</span>
@@ -15013,6 +15105,7 @@ function syncMythfelGuildsShell() {
         }
       }
     } else if (tab === "guild_battle") {
+      state.oxGuildAppoint = false;
       const war = originGuildWarStats();
       if (titleEl) titleEl.textContent = loc("Война", "War");
       if (leadEl) leadEl.textContent = loc("Статистика боёв гильдий", "Guild battle statistics");
