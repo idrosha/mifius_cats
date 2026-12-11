@@ -3667,6 +3667,7 @@ body:has(#viewGear:not(.hidden)) #app {
   height: 100%;
   object-fit: contain;
   border-radius: 0.5rem;
+  background: #fff;
 }
 #viewGear #barnGrid > [data-barn-item] .barn-cell-badge {
   position: absolute;
@@ -13481,9 +13482,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   cursor: pointer;
   box-sizing: border-box;
 }
+/* Beat #viewHome #mfShellHome img { background:transparent !important } — gear plates need white (D-111). */
 html.mf-shell-mobile .mf-shell-home__cell img,
 .mf-shell-home__cell img {
-  background: #fff;
+  background: #fff !important;
   position: static !important;
   inset: auto !important;
   width: 100% !important;
@@ -13558,12 +13560,16 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
 }
-/* Beat `.stitch-view img` dark gradient fallback — transparent cutouts need no plate. */
+/* Beat `.stitch-view img` dark gradient — hero art/thumbs stay cutout; gear cells keep white (D-111). */
 #viewHome #mfShellHome img,
 #viewHome .mf-shell-home__art,
 #viewHome .mf-shell-thumb img {
   background: transparent !important;
   min-height: 0 !important;
+}
+#viewHome #mfShellHome .mf-shell-home__cell img,
+#viewHome .mf-shell-home__cell img {
+  background: #fff !important;
 }
 .mf-shell-home__bubbles {
   position: absolute;

@@ -2015,14 +2015,6 @@ function mergeGearCatalogSeed() {
     if (seed.iconSrc) have.iconSrc = seed.iconSrc;
     if (seed.name) have.name = seed.name;
   }
-  // Drop fake gloves that borrowed belt art (D-110 shortcut).
-  state.gearCatalog = (state.gearCatalog || []).filter((g) => g.slot !== "gloves");
-  for (const lane of [state.equippedPveByCat, state.equippedPvpByCat, state.equippedByCat]) {
-    if (!lane || typeof lane !== "object") continue;
-    for (const eq of Object.values(lane)) {
-      if (eq && typeof eq === "object") eq.gloves = null;
-    }
-  }
 }
 
 function mergeBarnMatsSeed() {
@@ -2096,7 +2088,7 @@ function loadGearStub() {
         }
         // Belt-and-suspenders: rewrite leftover tavern thumbs to D-109 PNG cutouts.
         if (typeof g.iconSrc === "string" && /\/gear-sets\/thumbs\/.+\.webp/.test(g.iconSrc)) {
-          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=cut1");
+          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate1");
         }
       }
     }
