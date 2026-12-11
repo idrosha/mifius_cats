@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-107 · 2026-12-11 · Mythmir selective enemy ATK↑
+- **Status:** Accepted
+- **Area:** content | battle | liveops
+- **SSOT:** docs/FULL-SPEC.md §4.1
+- **Owner:** Andrew · content / battle
+- **Related:** `D-106` HP-forward · `D-090`/`D-096` edge no-death
+
+### Context
+`D-106` поднял HP/heal/shield и оставил ATK почти без изменений — после shop ATK~10 волны всё ещё «кусают слабо». Плоский ATK↑ на ch1–5 ломает `TestMythmir_EdgeSquads_NoDeathClearAll` (уже +1 на `1_f1`/`2_f3` валит танк/тыл на AutoPlay).
+
+### Decision
+1. ATK↑ **только** на волнах с CI-запасом: `mythmir_1_f3` +1 · `2_f1` +1 · `3_f2` +1 · `3_f3` +4 · `5_f1` +2 · `5_f2` +1 (card + `baseStats.atk`; heal-карты atk=0 не трогаем).
+2. Остальные волны ch1–5 без ATK-патча — давление там уже на грани edge no-death.
+3. Gates без изменений: edge no-death + SoloHero cannot clear.
+
+### Consequences
+Заметный урон на питбоссах/отдельных солдатских волнах; массовый ATK↑ откладывается, пока edge-gate или heal-kit не расширят полосу.
+
 ## D-106 · 2026-12-11 · Mythmir: solo hero cannot clear chapters
 - **Status:** Accepted
 - **Area:** content | battle | liveops
@@ -143,6 +161,24 @@ Andrew chose redesign variant **A · Hearth Ember** for all menu backgrounds + b
 
 ### Consequences
 Screenshot distance from Axie Origin menus. Fight act yellow candy / live board (`D-093`) unchanged. Further art-heavy screens (home/breed plates) may still need follow-up passes. **Superseded by D-101** (Frost Light).
+## D-099 · 2026-12-10 · Fight board full-width even lanes
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** none (presentation) · continues `D-093`
+- **Owner:** Andrew · web-hud
+- **Patches:** live `#pfAllies`/`#pfEnemies` + `.pv-side`/`pv-units` grow to board edges; `space-between` slots
+
+### Context
+Practice/PvE/PvP 3v3 clustered at center (`flex: 0 1 auto` sides + board `justify-content: center`), leaving empty margins at screen edges.
+
+### Decision
+1. Arena/field: full width, no max-width cap, `space-between` around VS.
+2. Each side `flex: 1 1 0`; unit slots `flex: 1` + `space-between` (cap ~9.5rem so cutouts don’t balloon).
+3. Raid board stays full-width grid (already stretch).
+
+### Consequences
+Same facing / SoT / no pedestals (`D-093`). Gaps between cats grow on wide screens by design.
+
 
 ## D-096 · 2026-12-09 · Mythmir tighter edge (HP-forward)
 - **Status:** Accepted

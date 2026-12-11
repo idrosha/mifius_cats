@@ -1787,92 +1787,6 @@
     "ru": "Добивающий порыв",
     "en": "Finishing Gust"
   },
-  "ru": {
-    "card.bot_bash": "Таранный удар",
-    "card.bot_claw": "Удар когтями",
-    "card.bot_ghost_sip": "Призрачный глоток",
-    "card.bot_ghost_slash": "Призрачный разрез",
-    "card.bot_heal": "Полевое исцеление",
-    "card.bot_redd_bite": "Алый укус",
-    "card.bot_redd_claw": "Алый коготь",
-    "card.bot_redd_cleave": "Алое рассечение",
-    "card.bot_redd_roar": "Рёв арены",
-    "card.bot_redd_stab": "Выпад пса",
-    "card.bot_shell": "Каменный панцирь",
-    "card.bot_wolf_claw": "Волчий коготь",
-    "card.bot_wolf_leap": "Ледяной прыжок",
-    "card.bot_wolf_pounce": "Наскок стаи",
-    "card.bot_wolf_rend": "Рваная рана",
-    "card.bot_wolf_shot": "Ледяной выстрел",
-    "card.bot_wolf_sip": "Глоток вьюги",
-    "card.bot_zomb_bash": "Удар костью",
-    "card.bot_zomb_bolt": "Стрела гнили",
-    "card.bot_zomb_cleave": "Размах склепа",
-    "card.bot_zomb_heal": "Тёмное заживление",
-    "card.bot_zomb_miasma": "Ядовитый миазм",
-    "card.bot_zomb_stab": "Укол тенью",
-    "card.raid_anchor": "Удар якорем",
-    "card.raid_glaive": "Огненная глефа",
-    "card.raid_kit_cinder": "Пепельный ожог",
-    "card.raid_kit_taunt": "Зов пепла",
-    "card.raid_kit_ward": "Пепельный оберег",
-    "card.raid_lynx_harpoon": "Гарпунный выпад",
-    "card.raid_lynx_surge": "Прилив бездны",
-    "card.raid_lynx_taunt": "Якорный вызов",
-    "card.raid_lynx_tide_shield": "Щит прилива",
-    "card.raid_masks": "Вихрь масок",
-    "card.raid_ray": "Солнечный луч",
-    "card.raid_solar_blessing": "Благословение солнца",
-    "card.raid_solar_flare": "Солнечная вспышка",
-    "card.raid_solar_pierce": "Пробитие светом",
-    "card.raid_solar_spark": "Искра двора",
-    "card.raid_solar_taunt": "Львиный вызов",
-    "card.raid_tide": "Волна Таласса",
-    "card.raid_verdict": "Вердикт Мяурры"
-  },
-  "en": {
-    "card.bot_bash": "Shield Bash",
-    "card.bot_claw": "Claw Strike",
-    "card.bot_ghost_sip": "Spectral Sip",
-    "card.bot_ghost_slash": "Phantom Slash",
-    "card.bot_heal": "Field Mend",
-    "card.bot_redd_bite": "Scarlet Bite",
-    "card.bot_redd_claw": "Scarlet Claw",
-    "card.bot_redd_cleave": "Scarlet Cleave",
-    "card.bot_redd_roar": "Arena Roar",
-    "card.bot_redd_stab": "Hound Lunge",
-    "card.bot_shell": "Stone Shell",
-    "card.bot_wolf_claw": "Frost Claw",
-    "card.bot_wolf_leap": "Glacier Leap",
-    "card.bot_wolf_pounce": "Pack Pounce",
-    "card.bot_wolf_rend": "Rending Fang",
-    "card.bot_wolf_shot": "Frost Shot",
-    "card.bot_wolf_sip": "Blizzard Sip",
-    "card.bot_zomb_bash": "Bone Bash",
-    "card.bot_zomb_bolt": "Blight Bolt",
-    "card.bot_zomb_cleave": "Crypt Cleave",
-    "card.bot_zomb_heal": "Dark Mend",
-    "card.bot_zomb_miasma": "Toxic Miasma",
-    "card.bot_zomb_stab": "Shadow Stab",
-    "card.raid_anchor": "Abyssal Anchor",
-    "card.raid_glaive": "Ashen Glaive",
-    "card.raid_kit_cinder": "Cinder Burn",
-    "card.raid_kit_taunt": "Ashen Taunt",
-    "card.raid_kit_ward": "Ashen Ward",
-    "card.raid_lynx_harpoon": "Harpoon Thrust",
-    "card.raid_lynx_surge": "Abyssal Surge",
-    "card.raid_lynx_taunt": "Anchor Taunt",
-    "card.raid_lynx_tide_shield": "Tide Shield",
-    "card.raid_masks": "Whirl of Masks",
-    "card.raid_ray": "Solar Ray",
-    "card.raid_solar_blessing": "Solar Blessing",
-    "card.raid_solar_flare": "Solar Flare",
-    "card.raid_solar_pierce": "Radiant Pierce",
-    "card.raid_solar_spark": "Court Spark",
-    "card.raid_solar_taunt": "Lion's Challenge",
-    "card.raid_tide": "Talass Tide",
-    "card.raid_verdict": "Myaurra's Verdict"
-  },
   "nav.primary.news": {
     "ru": "Новости",
     "en": "News"
@@ -2016,5 +1930,165 @@
   "stage.mythmir_10_f3": {
     "ru": "Цитадель Затмения · Волна 3/3",
     "en": "Eclipse Citadel · Wave 3/3"
+  },
+  "card.raid_solar_pierce": {
+    "ru": "Пробитие светом",
+    "en": "Radiant Pierce"
+  },
+  "card.bot_claw": {
+    "ru": "Удар когтями",
+    "en": "Claw Strike"
+  },
+  "card.raid_kit_ward": {
+    "ru": "Пепельный оберег",
+    "en": "Ashen Ward"
+  },
+  "card.raid_solar_flare": {
+    "ru": "Солнечная вспышка",
+    "en": "Solar Flare"
+  },
+  "card.raid_verdict": {
+    "ru": "Вердикт Мяурры",
+    "en": "Myaurra's Verdict"
+  },
+  "card.bot_wolf_shot": {
+    "ru": "Ледяной выстрел",
+    "en": "Frost Shot"
+  },
+  "card.raid_tide": {
+    "ru": "Волна Таласса",
+    "en": "Talass Tide"
+  },
+  "card.bot_zomb_miasma": {
+    "ru": "Ядовитый миазм",
+    "en": "Toxic Miasma"
+  },
+  "card.raid_lynx_tide_shield": {
+    "ru": "Щит прилива",
+    "en": "Tide Shield"
+  },
+  "card.raid_kit_cinder": {
+    "ru": "Пепельный ожог",
+    "en": "Cinder Burn"
+  },
+  "card.bot_ghost_slash": {
+    "ru": "Призрачный разрез",
+    "en": "Phantom Slash"
+  },
+  "card.bot_zomb_bolt": {
+    "ru": "Стрела гнили",
+    "en": "Blight Bolt"
+  },
+  "card.raid_glaive": {
+    "ru": "Огненная глефа",
+    "en": "Ashen Glaive"
+  },
+  "card.bot_redd_bite": {
+    "ru": "Алый укус",
+    "en": "Scarlet Bite"
+  },
+  "card.raid_kit_taunt": {
+    "ru": "Зов пепла",
+    "en": "Ashen Taunt"
+  },
+  "card.bot_wolf_leap": {
+    "ru": "Ледяной прыжок",
+    "en": "Glacier Leap"
+  },
+  "card.bot_zomb_cleave": {
+    "ru": "Размах склепа",
+    "en": "Crypt Cleave"
+  },
+  "card.raid_solar_spark": {
+    "ru": "Искра двора",
+    "en": "Court Spark"
+  },
+  "card.bot_zomb_heal": {
+    "ru": "Тёмное заживление",
+    "en": "Dark Mend"
+  },
+  "card.bot_redd_cleave": {
+    "ru": "Алое рассечение",
+    "en": "Scarlet Cleave"
+  },
+  "card.raid_lynx_harpoon": {
+    "ru": "Гарпунный выпад",
+    "en": "Harpoon Thrust"
+  },
+  "card.raid_lynx_taunt": {
+    "ru": "Якорный вызов",
+    "en": "Anchor Taunt"
+  },
+  "card.bot_wolf_pounce": {
+    "ru": "Наскок стаи",
+    "en": "Pack Pounce"
+  },
+  "card.raid_anchor": {
+    "ru": "Удар якорем",
+    "en": "Abyssal Anchor"
+  },
+  "card.bot_redd_roar": {
+    "ru": "Рёв арены",
+    "en": "Arena Roar"
+  },
+  "card.bot_wolf_sip": {
+    "ru": "Глоток вьюги",
+    "en": "Blizzard Sip"
+  },
+  "card.raid_lynx_surge": {
+    "ru": "Прилив бездны",
+    "en": "Abyssal Surge"
+  },
+  "card.raid_solar_blessing": {
+    "ru": "Благословение солнца",
+    "en": "Solar Blessing"
+  },
+  "card.raid_solar_taunt": {
+    "ru": "Львиный вызов",
+    "en": "Lion's Challenge"
+  },
+  "card.raid_ray": {
+    "ru": "Солнечный луч",
+    "en": "Solar Ray"
+  },
+  "card.bot_ghost_sip": {
+    "ru": "Призрачный глоток",
+    "en": "Spectral Sip"
+  },
+  "card.bot_wolf_claw": {
+    "ru": "Волчий коготь",
+    "en": "Frost Claw"
+  },
+  "card.bot_redd_stab": {
+    "ru": "Выпад пса",
+    "en": "Hound Lunge"
+  },
+  "card.bot_zomb_bash": {
+    "ru": "Удар костью",
+    "en": "Bone Bash"
+  },
+  "card.raid_masks": {
+    "ru": "Вихрь масок",
+    "en": "Whirl of Masks"
+  },
+  "card.bot_wolf_rend": {
+    "ru": "Рваная рана",
+    "en": "Rending Fang"
+  },
+  "card.bot_heal": {
+    "ru": "Полевое исцеление",
+    "en": "Field Mend"
+  },
+  "card.bot_zomb_stab": {
+    "ru": "Укол тенью",
+    "en": "Shadow Stab"
+  },
+  "card.bot_bash": {
+    "ru": "Таранный удар",
+    "en": "Shield Bash"
+  },
+  "card.bot_redd_claw": {
+    "ru": "Алый коготь",
+    "en": "Scarlet Claw"
   }
 }

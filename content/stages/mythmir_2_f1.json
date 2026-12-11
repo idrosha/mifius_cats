@@ -4,7 +4,7 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 8,
         "charm": 1,
         "hp": 84,
         "skill": 2,
@@ -12,7 +12,7 @@
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 8,
+          "atk": 9,
           "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -80,7 +80,7 @@
     },
     {
       "baseStats": {
-        "atk": 4,
+        "atk": 5,
         "charm": 1,
         "hp": 71,
         "skill": 2,
@@ -176,7 +176,7 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 8,
         "charm": 1,
         "hp": 75,
         "skill": 2,
@@ -184,7 +184,7 @@
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -198,7 +198,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -212,7 +212,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 8,
+          "atk": 9,
           "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -226,7 +226,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 8,
           "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],

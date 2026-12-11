@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-11: Mythmir selective enemy ATK↑ on headroom waves only — `1_f3`/`2_f1`/`3_f2` +1, `3_f3` +4, `5_f1` +2, `5_f2` +1 (`D-107`); edge no-death + SoloHero gates unchanged
 - 2026-12-11: Mythmir solo-hero gate — ch1–5 enemy HP/heal/shield ↑; soft hotspots 1_f2 / 4_f1 / 5_f3; one living shop DPS cannot clear a chapter (`D-106` / `TestMythmir_SoloHero_CannotClearChapter`); edge no-death kits still green
 - 2026-12-09: Mythmir tighter edge — ch1–5 HP ↑ (~+10–16%), mild ATK/shield on ch3–5; ch1 f2 / ch5 f3 softened so four shop kits still no-death clear (`D-096` / `TestMythmir_EdgeSquads_NoDeathClearAll`)
 - 2026-12-09: Mythmir edge band — four shop kits tank·DPS·support (fighter/assassin/ranger/mage) clear ch1–5 with no deaths / no potions on AutoPlay; ch2 f3 leap ATK↓; ch3 f1/f2 + ch4 f2 soft; AI taunt+cleanse priority (`D-090`)

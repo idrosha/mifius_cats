@@ -21753,3 +21753,99 @@ html.mf-in-live-fight .pv-ap-num em,
 html.mf-shell-mobile .pv-ap-num em {
   color: var(--mf-shell-muted, #5a7a96) !important;
 }
+
+/* D-099 · live fight board: cats span full width evenly (practice/PvE + PvP) */
+html.mf-in-live-fight #viewPracticeFight .pf-arena,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight .pf-arena {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-content: space-between !important;
+  gap: 0.25rem !important;
+  padding-left: 0.35rem !important;
+  padding-right: 0.35rem !important;
+  box-sizing: border-box !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfAllies,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfAllies,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfEnemies {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-content: space-between !important;
+  gap: 0.15rem !important;
+  align-items: flex-end !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfAllies > *,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies > *,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfAllies > *,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfEnemies > * {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: 9.5rem !important;
+  width: auto !important;
+}
+html.mf-in-live-fight #viewPracticeFight #pfAllies .w-40,
+html.mf-in-live-fight #viewPracticeFight #pfAllies .lg\:w-44,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .w-40,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .lg\:w-44,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfAllies .w-40,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfAllies .lg\:w-44,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfEnemies .w-40,
+html.mf-shell-mobile.mf-shell-land #viewPracticeFight #pfEnemies .lg\:w-44 {
+  width: 100% !important;
+  max-width: 9.5rem !important;
+}
+html.mf-in-live-fight #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: 100% !important;
+  max-width: 9.5rem !important;
+}
+
+html.mf-in-live-fight #viewPvpFight .pv-field,
+html.mf-shell-mobile.mf-shell-land #viewPvpFight .pv-field {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-content: space-between !important;
+  gap: 0.25rem !important;
+  padding-left: 0.35rem !important;
+  padding-right: 0.35rem !important;
+  box-sizing: border-box !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-side,
+html.mf-shell-mobile.mf-shell-land #viewPvpFight .pv-side {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-units,
+html.mf-shell-mobile.mf-shell-land #viewPvpFight .pv-units {
+  width: 100% !important;
+  justify-content: space-between !important;
+  gap: 0.15rem !important;
+}
+html.mf-in-live-fight #viewPvpFight .pv-units li,
+html.mf-shell-mobile.mf-shell-land #viewPvpFight .pv-units li {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 9.5rem !important;
+}
+
+/* Raid legion board already 4×N full width — keep stretch explicit */
+html.mf-in-live-fight #viewRaidBattle [data-raid-battle-board],
+html.mf-in-live-fight #viewRaidBattle .raid-legion-board,
+html.mf-shell-mobile #viewRaidBattle [data-raid-battle-board] {
+  width: 100% !important;
+  max-width: none !important;
+  justify-content: stretch !important;
+}
