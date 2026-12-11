@@ -13306,21 +13306,25 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__rail {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.35rem; /* separate Карты / Сумка / Броня pills */
+  flex-direction: row;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 0.35rem;
   flex: 0 0 auto;
-  width: 2.85rem;
-  padding-top: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 .mf-shell-home__rail-btn {
   flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
+  min-width: 0;
+  min-height: 2rem;
+  width: auto;
   display: flex !important;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0.1rem;
+  padding: 0.35rem 0.55rem;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-thumb, #e8f1fa);
@@ -13330,10 +13334,9 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__rail-txt {
   display: inline-block;
-  writing-mode: vertical-rl !important;
-  text-orientation: upright !important;
-  /* upright em-boxes are tall — pull glyphs together */
-  letter-spacing: -0.32em !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  letter-spacing: 0.02em !important;
   font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
@@ -16860,12 +16863,12 @@ html.mf-shell-mobile.mf-shell-land .mf-ox-hub-portals .mf-ox-mode__art {
   flex: 1 1 auto;
 }
 
-/* Home: thumbs · narrow hero+slots · rail · panes (cards/inv/gear) */
+/* Home: thumbs · tabs over hero · wider stage · panes (cards/inv/gear) */
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__world {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) auto minmax(0, 1.2fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0 0.35rem; /* no band under thumbs */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.28rem 0.35rem;
   padding: 0.25rem 0.45rem 0.3rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
@@ -16883,30 +16886,28 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__body {
   display: contents;
 }
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__stage {
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
   grid-column: 1;
   grid-row: 2;
-  min-height: 0;
-  overflow: hidden;
-}
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
-  grid-column: 2;
-  grid-row: 2;
-  flex-direction: column;
-  justify-content: stretch;
+  flex-direction: row;
+  width: 100%;
   align-self: stretch;
   gap: 0.35rem;
-  width: 2.85rem;
-  padding-top: 0;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
   flex: 1 1 0;
+  min-height: 2rem;
+  padding: 0.32rem 0.5rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__stage {
+  grid-column: 1;
+  grid-row: 3;
   min-height: 0;
-  padding: 0.45rem 0.1rem;
+  overflow: hidden;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
-  grid-column: 3;
-  grid-row: 2;
+  grid-column: 2;
+  grid-row: 2 / span 2; /* full height beside tabs + stage */
   min-height: 0;
   display: flex;
   flex-direction: column;
