@@ -13016,7 +13016,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "11";
+const ORIGIN_TEAM_V = "12";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -13047,7 +13047,6 @@ function ensureMythfelTeamShell() {
             <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
             <div class="mf-ox-row mf-ox-row--team-actions">
               <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-team="autopick">${loc("Авто", "Auto")}</button>
-              <button type="button" class="mf-ox-btn" data-ox-team="apply">${loc("Сохранить", "Save")}</button>
               <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="${loc("Тыл ↔ Авангард", "Rear ↔ Front")}">${loc("Изменить порядок", "Reorder")}</button>
             </div>
           </section>
@@ -13113,16 +13112,13 @@ function ensureMythfelTeamShell() {
           if (p === idx) continue;
           for (const id of state.profile.presets[p]?.catIds || []) if (id) used.add(id);
         }
-        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used);
+        // D-103: reshuffle each click — avoid current trio when alternatives exist.
+        const avoid = new Set((state.profile.presets[idx]?.catIds || []).filter(Boolean));
+        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used, avoid);
         collectionMarkAutopicked(idx);
         persistCollectionStub();
         syncMythfelTeamShell();
         toast(`Авто · ${state.profile.presets[idx]?.name || COL_SQUAD_NAMES[idx] || `команда ${idx + 1}`}`);
-        return;
-      }
-      if (act === "apply") {
-        persistCollectionStub();
-        toast("Отряды сохранены");
         return;
       }
       if (act === "reorder") {
@@ -24235,31 +24231,68 @@ function collectionParseDrag(ev) {
   }
 }
 
-/** Visual L→R catIds: тыл · центр · авангард (D-034). Sim flips via collectionPresetTemplateIds. */
-function collectionAutopickSquad(roster, usedIds) {
-  const used = usedIds || new Set();
-  const pick = [];
-  const take = (role, skipUsed) => {
-    const c = roster.find(
-      (x) =>
-        homeCatRole(x) === role &&
-        !pick.includes(x.catId) &&
-        (!skipUsed || !used.has(x.catId)),
-    );
-    if (c) pick.push(c.catId);
+/**
+ * Visual L→R catIds: тыл · центр · авангард (D-034).
+ * Lane pools (D-103): support|mage|ranger · mage|ranger|assassin|fighter · tank|fighter.
+ * @param {object[]} roster
+ * @param {Set<string>|string[]|null} usedIds — prefer skip (other presets)
+ * @param {Set<string>|string[]|null} avoidIds — prefer skip (current squad → new combo)
+ */
+function collectionAutopickSquad(roster, usedIds, avoidIds) {
+  const list = Array.isArray(roster) ? roster : [];
+  const used = usedIds instanceof Set ? usedIds : new Set(usedIds || []);
+  const avoid = avoidIds instanceof Set ? avoidIds : new Set(avoidIds || []);
+  const lanes = [
+    ["support", "mage", "ranger"],
+    ["mage", "ranger", "assassin", "fighter"],
+    ["tank", "fighter"],
+  ];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
   };
-  const fill = (skipUsed) => {
-    take("support", skipUsed);
-    take("fighter", skipUsed);
-    take("tank", skipUsed);
-    for (const c of roster) {
-      if (pick.length >= 3) break;
-      if (!pick.includes(c.catId) && (!skipUsed || !used.has(c.catId))) pick.push(c.catId);
+  const pick = [];
+  const taken = new Set();
+  const takeLane = (roles) => {
+    const filters = [
+      (x) => !used.has(x.catId) && !avoid.has(x.catId),
+      (x) => !avoid.has(x.catId),
+      (x) => !used.has(x.catId),
+      () => true,
+    ];
+    for (const ok of filters) {
+      const cands = shuffle(
+        list.filter(
+          (x) =>
+            x?.catId &&
+            roles.includes(homeCatRole(x)) &&
+            !taken.has(x.catId) &&
+            ok(x),
+        ),
+      );
+      if (cands[0]) {
+        pick.push(cands[0].catId);
+        taken.add(cands[0].catId);
+        return;
+      }
     }
   };
-  // Prefer cats not used in other squads; if roster too small, reuse.
-  fill(true);
-  if (pick.length < 3) fill(false);
+  for (const roles of lanes) takeLane(roles);
+  if (pick.length < 3) {
+    for (const c of shuffle(list)) {
+      if (pick.length >= 3) break;
+      if (c?.catId && !taken.has(c.catId)) {
+        pick.push(c.catId);
+        taken.add(c.catId);
+      }
+    }
+  }
   return pick.slice(0, 3);
 }
 
@@ -24452,7 +24485,8 @@ function bindCollectionRoster() {
         collectionEnsurePresets();
         const idx = state.colPresetIndex || 0;
         // Режимы независимы: один котик может стоять в нескольких командах.
-        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set());
+        const avoid = new Set((state.profile.presets[idx]?.catIds || []).filter(Boolean));
+        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set(), avoid);
         if (!state.profile.presets[idx].name || /^preset_|^squad_/.test(state.profile.presets[idx].name)) {
           state.profile.presets[idx].name = COL_SQUAD_NAMES[idx];
         }

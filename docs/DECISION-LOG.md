@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-103 · 2026-12-11 · Отряд: autosave + lane Auto pools
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (collection stub UX · `D-031` / `D-056`) · lane pools parallel bot `D-085`
+- **Owner:** Andrew · web-hud
+- **Patches:** Origin Team — drop Save CTA; `collectionAutopickSquad` lane pools + reshuffle
+
+### Context
+Save on Отряд duplicated persist already done on add/remove/clear. Auto always built the same support·fighter·tank trio.
+
+### Decision
+1. No «Сохранить» on Origin Team — lineup persists on add / remove / clear / reorder / Auto.
+2. Auto fills тыл·центр·авангард from pools: `support|mage|ranger` · `mage|ranger|assassin|fighter` · `tank|fighter`.
+3. Each Auto click prefers a new trio (avoid current ids, then shuffle within pools).
+
+### Consequences
+Player Auto can omit pure support or pure tank (same idea as bot `D-085`). §3 recommended tank+DPS+support unchanged for tactics copy.
+
 ## D-102 · 2026-12-10 · Коты: rail panes + doll slots
 - **Status:** Accepted
 - **Area:** hud
