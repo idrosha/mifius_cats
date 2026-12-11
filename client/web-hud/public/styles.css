@@ -15214,10 +15214,22 @@ html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__stats {
 html.mf-shell-mobile .mf-shell-guild-war-detail .mf-vic-card__stats div {
   padding: 0.04rem 0.2rem !important;
 }
+/* Match detail: drop «Война» chrome; result owns the pane. */
+.mf-shell-guild-pane:has(.mf-shell-guild-war-detail) {
+  padding: 0;
+  gap: 0;
+}
+.mf-shell-guild-pane:has(.mf-shell-guild-war-detail) > .mf-shell-guilds__head {
+  display: none !important;
+}
 .mf-shell-guild-pane__body:has(.mf-shell-guild-war-detail) {
   overflow: hidden;
-  padding: 0.2rem 0.25rem;
+  padding: 0;
   background: #0c1624;
+  border-radius: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
 .mf-shell-guild-pane__body {
   flex: 1 1 auto;
