@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "21";
+const ORIGIN_GUILDS_V = "22";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14928,20 +14928,14 @@ function originGuildWarMatchHtml(match) {
     .map((card, i) => victoryHeroCardHtml(card, originGuildWarSlotMeta(i, size)))
     .join("");
   const hallBg = `/stitch-assets/victory/hall-cel.webp?v=${typeof STITCH_ASSET_V !== "undefined" ? STITCH_ASSET_V : "cel30"}`;
-  const outcome = wonUs ? loc("Славная победа!", "Glorious victory!") : loc("Поражение", "Defeat");
   return `<div class="mf-shell-guild-war-detail mf-vic" data-gvg-size="${size}">
     <div class="mf-vic__bg" aria-hidden="true">
       <img class="col-bg" alt="" decoding="async" src="${hallBg}"/>
       <i class="mf-vic__shade"></i>
     </div>
-    <header class="mf-vic__head">
-      <div class="mf-vic__badge"><span class="material-symbols-outlined">military_tech</span><span>${loc("Бой гильдий", "Guild battle")} · ${size}v${size}</span></div>
-      <h1 class="mf-vic__title ${wonUs ? "is-win" : "is-loss"}">${outcome}</h1>
-      <p class="mf-vic__lead">${match.us} vs ${match.them} · ${loc("Победа", "Win")}: ${winnerName} · ${match.score}</p>
-      <div class="mf-vic__metrics">
-        <span><b>${sideGuild}</b></span>
-        <span><b>${size}</b> ${loc("котов", "cats")}</span>
-      </div>
+    <header class="mf-vic__head mf-shell-guild-war-detail__head">
+      <p class="mf-shell-guild-war-detail__line">${match.us} <span>vs</span> ${match.them} · ${size}v${size}</p>
+      <p class="mf-shell-guild-war-detail__line is-win">${loc("Победа", "Win")}: ${winnerName} · ${match.score} · ${sideGuild}</p>
       <div class="mf-vic__tabs" role="tablist">
         <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
         <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
