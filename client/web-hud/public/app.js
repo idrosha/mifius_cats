@@ -2011,6 +2011,17 @@ function mergeGearCatalogSeed() {
     have.crit = seed.crit || 0;
     if (seed.set) have.set = seed.set;
     if (seed.slot) have.slot = seed.slot;
+    // Always refresh art — stub often keeps tavern .webp after D-109 cutouts landed.
+    if (seed.iconSrc) have.iconSrc = seed.iconSrc;
+    if (seed.name) have.name = seed.name;
+  }
+  // Drop fake gloves that borrowed belt art (D-110 shortcut).
+  state.gearCatalog = (state.gearCatalog || []).filter((g) => g.slot !== "gloves");
+  for (const lane of [state.equippedPveByCat, state.equippedPvpByCat, state.equippedByCat]) {
+    if (!lane || typeof lane !== "object") continue;
+    for (const eq of Object.values(lane)) {
+      if (eq && typeof eq === "object") eq.gloves = null;
+    }
   }
 }
 
@@ -2082,6 +2093,10 @@ function loadGearStub() {
         if (g.set === "turquoise") g.set = "blue";
         if (String(g.id || "").includes("turquoise_")) {
           g.id = String(g.id).replace(/turquoise_/g, "blue_");
+        }
+        // Belt-and-suspenders: rewrite leftover tavern thumbs to D-109 PNG cutouts.
+        if (typeof g.iconSrc === "string" && /\/gear-sets\/thumbs\/.+\.webp/.test(g.iconSrc)) {
+          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=cut1");
         }
       }
     }
@@ -12769,7 +12784,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "17";
+const ORIGIN_HOME_V = "18";
 
 /** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest"]);

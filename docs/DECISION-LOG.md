@@ -18,18 +18,18 @@ Append-only. Новые записи — **сверху** (после шабло
 - **SSOT:** none (HUD stub warehouse · `D-028`)
 - **Owner:** Andrew / art + web-hud
 - **Related:** Supersedes D-109 on gloves UI only (cloak still out)
-- **Patches:** `gear-catalog-seed.js` v8 · `app.js` HOME_SLOT_* · thumbs `*.png`
+- **Patches:** `gear-catalog-seed.js` v9 · `app.js` HOME_SLOT_* · mergeGearCatalogSeed iconSrc · thumbs `*.png?v=cut1`
 
 ### Context
-D-109 снял `cloak` (в UI был лейбл «Перчатки») — слот пропал со склада. Seed всё ещё указывал на старые tavern `.webp`, хотя cutout-иконки лежат в `.png`.
+D-109 снял `cloak` (лейбл «Перчатки»). Seed/thumbs после cutout-заливки всё ещё отдавали tavern `.webp`; merge stub не обновлял `iconSrc`. Временный gloves→belt PNG путал слоты.
 
 ### Decision
-1. Вернуть слот `gloves` (4+4 кукла + фильтр «Перчатки»); `cloak` не возвращаем.
-2. Seed thumbs / weapon icons → `/gear-sets/thumbs/*.png` (cutouts). Gloves cutouts пока нет → временно belt PNG.
-3. GEAR_STUB_VERSION 8 сбрасывает local stub stock.
+1. Слот `gloves` на кукле/фильтре; `cloak` не возвращаем; seed gloves **не** стокить, пока нет authored cutouts.
+2. Thumbs/weapons → `/gear-sets/thumbs/*.png?v=cut1`; `mergeGearCatalogSeed` всегда пишет `iconSrc` из seed; v9 сбрасывает stub.
+3. Ячейки склада — белый фон под RGBA cutout.
 
 ### Consequences
-Перчатки снова на формах. Склад показывает cutout-арты. Нужны authored gloves thumbs/overlays.
+Склад показывает cutout на белом. Перчатки — пустой слот до арта.
 
 ---
 

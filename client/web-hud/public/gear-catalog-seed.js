@@ -3,13 +3,14 @@
  * Canon: docs/stitch-prompts-pve-pvp-gear-sets.md · gear-sets/README.md
  * HUD smoke stocks ×GEAR_HERO_STOCK so stitch sets show on склад; live economy grants still stack here.
  */
-export const GEAR_STUB_VERSION = 8;
+export const GEAR_STUB_VERSION = 9;
 /** Soft cap / smoke stock for identical stack size (18 combat heroes). */
 export const GEAR_HERO_STOCK = 18;
 
-const SLOTS = ["helm", "armor", "gloves", "belt", "boots", "ring"];
+/** Gloves slot is on the doll (D-110); no authored gloves cutouts yet — omit from seed stock. */
+const SLOTS = ["helm", "armor", "belt", "boots", "ring"];
 
-/** Per-set piece stats. Gloves restored (D-110); cloak stays out (D-109). Thumbs = PNG cutouts. */
+/** Per-set piece stats. Cloak out (D-109). Inventory thumbs = PNG cutouts (D-109/D-110). */
 const SET_DEFS = {
   grey: {
     rank: 1,
@@ -18,7 +19,6 @@ const SET_DEFS = {
     names: {
       helm: "Серый шлем Льва",
       armor: "Серая кираса Льва",
-      gloves: "Серые перчатки Льва",
       belt: "Серый пояс Льва",
       boots: "Серые когтистые сапоги",
       ring: "Серое кольцо Лапы",
@@ -26,7 +26,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       armor: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
@@ -39,7 +38,6 @@ const SET_DEFS = {
     names: {
       helm: "Зелёная шляпа Следопыта",
       armor: "Зелёная чешуя Рыси",
-      gloves: "Зелёные перчатки листвы",
       belt: "Зелёный пояс Рыси",
       boots: "Зелёные сапоги листвы",
       ring: "Зелёное кольцо Рыси",
@@ -47,7 +45,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
@@ -62,7 +59,6 @@ const SET_DEFS = {
     names: {
       helm: "Синий шлем Короны",
       armor: "Синяя кираса Короны",
-      gloves: "Синие перчатки Короны",
       belt: "Синий пояс Короны",
       boots: "Синие сапоги Короны",
       ring: "Синее кольцо Короны",
@@ -70,7 +66,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 1, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -83,7 +78,6 @@ const SET_DEFS = {
     names: {
       helm: "Жёлтая шляпа Чародея",
       armor: "Жёлтая кираса Солнца",
-      gloves: "Жёлтые перчатки Солнца",
       belt: "Жёлтый пояс Льва",
       boots: "Жёлтые когтистые сапоги",
       ring: "Жёлтое кольцо Льва",
@@ -91,7 +85,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
       ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 0 },
@@ -104,7 +97,6 @@ const SET_DEFS = {
     names: {
       helm: "Фиолетовый капюшон",
       armor: "Фиолетовая кираса Пантеры",
-      gloves: "Фиолетовые перчатки Пантеры",
       belt: "Фиолетовый пояс Пантеры",
       boots: "Фиолетовые когтистые сапоги",
       ring: "Фиолетовое кольцо Небулы",
@@ -112,7 +104,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 1 },
       armor: { atk: 1, hp: 4, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 1 },
       boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 1 },
       ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 1 },
@@ -125,7 +116,6 @@ const SET_DEFS = {
     names: {
       helm: "Красный шлем Дракона",
       armor: "Красная кираса Дракона",
-      gloves: "Красные перчатки Тигра",
       belt: "Красный пояс Тигра",
       boots: "Красные шипованные сапоги",
       ring: "Красное кольцо Дракона",
@@ -133,7 +123,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 5, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -146,7 +135,6 @@ const SET_DEFS = {
     names: {
       helm: "Солнечный шлем Пламени",
       armor: "Солнечная кираса Пламени",
-      gloves: "Солнечные перчатки Пламени",
       belt: "Солнечный пояс Пламени",
       boots: "Солнечные сапоги Пламени",
       ring: "Солнечное кольцо Пламени",
@@ -154,7 +142,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 6, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -167,7 +154,6 @@ const SET_DEFS = {
     names: {
       helm: "Мифик шлем OR",
       armor: "Мифик кираса OR",
-      gloves: "Мифик перчатки OR",
       belt: "Мифик пояс OR",
       boots: "Мифик сапоги OR",
       ring: "Мифик кольцо OR",
@@ -175,7 +161,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 7, def: 6, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 1 },
@@ -184,9 +169,8 @@ const SET_DEFS = {
 };
 
 function thumbFor(setId, slot) {
-  // shortcut: gloves cutouts not authored yet — reuse belt PNG until set gloves land
-  if (slot === "gloves") return `/gear-sets/thumbs/${setId}-belt.png`;
-  return `/gear-sets/thumbs/${setId}-${slot}.png`;
+  // D-109 cutouts live in thumbs/*.png (RGBA). Cache-bust so stub clients drop tavern webp.
+  return `/gear-sets/thumbs/${setId}-${slot}.png?v=cut1`;
 }
 
 function weaponRow(row) {
@@ -244,7 +228,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-staff.png",
+      iconSrc: "/gear-sets/thumbs/yellow-staff.png?v=cut1",
     }),
     weaponRow({
       id: "yellow_wand",
@@ -260,7 +244,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-wand.png",
+      iconSrc: "/gear-sets/thumbs/yellow-wand.png?v=cut1",
     }),
     weaponRow({
       id: "mage_book",
@@ -276,7 +260,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/mage-book.png",
+      iconSrc: "/gear-sets/thumbs/mage-book.png?v=cut1",
     }),
     weaponRow({
       id: "blue_staff",
@@ -292,7 +276,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "blue",
       roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/turquoise-staff.png",
+      iconSrc: "/gear-sets/thumbs/turquoise-staff.png?v=cut1",
     }),
     weaponRow({
       id: "support_scroll",
@@ -308,7 +292,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "blue",
       roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/support-scroll.png",
+      iconSrc: "/gear-sets/thumbs/support-scroll.png?v=cut1",
     }),
     weaponRow({
       id: "tank_mace",
@@ -324,7 +308,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-mace.png",
+      iconSrc: "/gear-sets/thumbs/tank-mace.png?v=cut1",
     }),
     weaponRow({
       id: "tank_spear",
@@ -340,7 +324,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-spear.png",
+      iconSrc: "/gear-sets/thumbs/tank-spear.png?v=cut1",
     }),
     weaponRow({
       id: "tank_shield_large",
@@ -356,7 +340,7 @@ function buildWeapons() {
       enhanceCap: 10,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-large.png",
+      iconSrc: "/gear-sets/thumbs/tank-shield-large.png?v=cut1",
     }),
     weaponRow({
       id: "tank_shield_small",
@@ -372,7 +356,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-small.png",
+      iconSrc: "/gear-sets/thumbs/tank-shield-small.png?v=cut1",
     }),
     weaponRow({
       id: "fighter_greatsword",
@@ -388,7 +372,7 @@ function buildWeapons() {
       enhanceCap: 10,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-greatsword.png",
+      iconSrc: "/gear-sets/thumbs/fighter-greatsword.png?v=cut1",
     }),
     weaponRow({
       id: "fighter_axe_a",
@@ -404,7 +388,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-a.png",
+      iconSrc: "/gear-sets/thumbs/fighter-axe-a.png?v=cut1",
     }),
     weaponRow({
       id: "fighter_axe_b",
@@ -420,7 +404,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-b.png",
+      iconSrc: "/gear-sets/thumbs/fighter-axe-b.png?v=cut1",
     }),
     weaponRow({
       id: "assassin_dagger_a",
@@ -436,7 +420,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "purple",
       roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-a.png",
+      iconSrc: "/gear-sets/thumbs/assassin-dagger-a.png?v=cut1",
     }),
     weaponRow({
       id: "assassin_dagger_b",
@@ -452,7 +436,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "purple",
       roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-b.png",
+      iconSrc: "/gear-sets/thumbs/assassin-dagger-b.png?v=cut1",
     }),
     weaponRow({
       id: "green_bow",
@@ -468,7 +452,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-bow.png",
+      iconSrc: "/gear-sets/thumbs/green-bow.png?v=cut1",
     }),
     weaponRow({
       id: "green_crossbow",
@@ -484,7 +468,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-crossbow.png",
+      iconSrc: "/gear-sets/thumbs/green-crossbow.png?v=cut1",
     }),
     weaponRow({
       id: "green_arrows",
@@ -500,7 +484,7 @@ function buildWeapons() {
       enhanceCap: 2,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-arrows.png",
+      iconSrc: "/gear-sets/thumbs/green-arrows.png?v=cut1",
     }),
   ];
 }
