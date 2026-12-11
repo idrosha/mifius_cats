@@ -12,8 +12,29 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
-## D-109 · 2026-12-11 · No cloak slot · inventory icons = cartoon cutouts
+## D-110 · 2026-12-11 · Gloves slot back · inventory thumbs = PNG cutouts
 - **Status:** Accepted
+- **Area:** content | hud
+- **SSOT:** none (HUD stub warehouse · `D-028`)
+- **Owner:** Andrew / art + web-hud
+- **Related:** Supersedes D-109 on gloves UI only (cloak still out)
+- **Patches:** `gear-catalog-seed.js` v8 · `app.js` HOME_SLOT_* · thumbs `*.png`
+
+### Context
+D-109 снял `cloak` (в UI был лейбл «Перчатки») — слот пропал со склада. Seed всё ещё указывал на старые tavern `.webp`, хотя cutout-иконки лежат в `.png`.
+
+### Decision
+1. Вернуть слот `gloves` (4+4 кукла + фильтр «Перчатки»); `cloak` не возвращаем.
+2. Seed thumbs / weapon icons → `/gear-sets/thumbs/*.png` (cutouts). Gloves cutouts пока нет → временно belt PNG.
+3. GEAR_STUB_VERSION 8 сбрасывает local stub stock.
+
+### Consequences
+Перчатки снова на формах. Склад показывает cutout-арты. Нужны authored gloves thumbs/overlays.
+
+---
+
+## D-109 · 2026-12-11 · No cloak slot · inventory icons = cartoon cutouts
+- **Status:** Accepted · partially superseded by D-110 (gloves UI)
 - **Area:** content | hud
 - **SSOT:** none (HUD stub warehouse · `D-028`; бой не читает cloak)
 - **Owner:** Andrew / art + web-hud
@@ -28,7 +49,7 @@ Append-only. Новые записи — **сверху** (после шабло
 3. Orphan `*/cloak.png` удалены.
 
 ### Consequences
-+ Единый cutout look на складе. − Статы бывшего cloak не перенесены (stub). Stitch-codex HTML «Плащ» может остаться декоративным.
++ Единый cutout look на складе. − Статы бывшего cloak не перенесены (stub). Stitch-codex HTML «Плащ» может остаться декоративным. D-110 вернул отдельный `gloves` и починил PNG thumbs.
 
 ---
 

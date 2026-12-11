@@ -3297,8 +3297,8 @@ function gearEnhanceFlat(item) {
   return { atk: Math.floor(n / 4), hp: n * per, def: Math.ceil((n * per) / 2), spd: Math.floor(n / 5) };
 }
 
-const ARMOR_SET_SLOTS = ["helm", "armor", "belt", "boots"];
-const DOLL_SLOT_ORDER = ["boots", "armor", "belt", "helm", "ring", "weapon", "shield"];
+const ARMOR_SET_SLOTS = ["helm", "armor", "gloves", "belt", "boots"];
+const DOLL_SLOT_ORDER = ["boots", "armor", "gloves", "belt", "helm", "ring", "weapon", "shield"];
 
 function gearBonusForCat(catId, lane = state.equipLane || "pve") {
   const eq = equipMapForLane(lane)[catId] || {};
@@ -3336,7 +3336,9 @@ function gearBonusForCat(catId, lane = state.equipLane || "pve") {
 function gearDollSrc(item) {
   if (!item?.slot) return "";
   const lane = gearLaneOf(item);
-  if (item.set && ["helm", "armor", "belt", "boots", "ring"].includes(item.slot)) {
+  if (item.set && ["helm", "armor", "gloves", "belt", "boots", "ring"].includes(item.slot)) {
+    // shortcut: gloves overlays not authored — skip doll paint for that slot
+    if (item.slot === "gloves") return item.iconSrc || "";
     return `/gear-sets/${lane}/${item.set}/${item.slot}.png`;
   }
   if (item.slot === "weapon" || item.slot === "shield") return item.iconSrc || "";
@@ -3394,7 +3396,7 @@ function ensureStarterPveGrey() {
     3,
     (state.profile?.cats || []).filter((c) => c.role !== "farm").length,
   );
-  for (const slot of ["helm", "armor", "belt", "boots", "ring"]) {
+  for (const slot of ["helm", "armor", "gloves", "belt", "boots", "ring"]) {
     const piece = state.gearCatalog.find((g) => g.lane === "pve" && g.set === "grey" && g.slot === slot);
     if (piece) piece.qty = Math.max(gearOwnedQty(piece), Math.min(GEAR_HERO_STOCK, combatN));
   }
@@ -3458,7 +3460,7 @@ function grantPveSetPiece(setId, preferredSlot = null, { silent = false } = {}) 
   if (!pool.length) return null;
   let piece = preferredSlot ? pool.find((g) => g.slot === preferredSlot) : null;
   if (!piece) {
-    const armorPool = pool.filter((g) => ["helm", "armor", "belt", "boots", "ring", "weapon", "shield"].includes(g.slot));
+    const armorPool = pool.filter((g) => ["helm", "armor", "gloves", "belt", "boots", "ring", "weapon", "shield"].includes(g.slot));
     const bag = armorPool.length ? armorPool : pool;
     piece = bag[Math.floor(Math.random() * bag.length)];
   }
@@ -3512,7 +3514,7 @@ function toastPveLoot(prefix, loot) {
 
 function grantFullPveSetForCat(cat, setId = PASS_GUARANTEED_SET_ID, { equip = true } = {}) {
   if (!cat?.catId) return { pieces: [], setId };
-  const armorSlots = ["helm", "armor", "belt", "boots", "ring"];
+  const armorSlots = ["helm", "armor", "gloves", "belt", "boots", "ring"];
   const pieces = [];
   for (const slot of armorSlots) {
     const piece = grantPveSetPiece(setId, slot, { silent: true });
@@ -8609,7 +8611,7 @@ function grantShopHero(templateId, { silent = false } = {}) {
 
 /** Shop chests sell a PvP piece. PvE armor stays dungeon/raid drop only. */
 function grantShopPvpPiece(setId) {
-  const slots = ["helm", "armor", "belt", "boots", "ring"];
+  const slots = ["helm", "armor", "gloves", "belt", "boots", "ring"];
   const pool = (state.gearCatalog || []).filter(
     (g) => g.lane === "pvp" && g.set === setId && slots.includes(g.slot),
   );
@@ -8630,7 +8632,7 @@ function grantShopArmorSet(setId) {
     (g) =>
       g.lane === "pvp" &&
       g.set === sid &&
-      ["helm", "armor", "belt", "boots", "ring"].includes(g.slot),
+      ["helm", "armor", "gloves", "belt", "boots", "ring"].includes(g.slot),
   );
   if (!pieces.length) {
     toast(state.locale === "ru" ? `Сет «${sid}» не найден` : `Set ${sid} missing`);
@@ -11112,6 +11114,7 @@ function spriteFaceHtml(imgHtml, { artSrc, desiredFace }) {
 const HOME_SLOT_PIN = {
   helm: "is-tl",
   armor: "is-ml",
+  gloves: "is-bl",
   boots: "is-bc",
   weapon: "is-tr",
   shield: "is-mr",
@@ -11215,12 +11218,13 @@ function catNameByTid(tid) {
   return CAT_SHEET_NAMES[tid] || tid;
 }
 
-const HOME_SLOT_ORDER = ["helm", "armor", "boots", "weapon", "shield", "belt", "ring"];
-const HOME_SLOT_LEFT = ["helm", "armor", "boots"];
+const HOME_SLOT_ORDER = ["helm", "armor", "gloves", "boots", "weapon", "shield", "belt", "ring"];
+const HOME_SLOT_LEFT = ["helm", "armor", "gloves", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
 const HOME_SLOT_RU = {
   helm: "Шлем",
   armor: "Доспех",
+  gloves: "Перчатки",
   boots: "Сапоги",
   weapon: "Оружие",
   shield: "Щит",
@@ -11254,7 +11258,7 @@ function armorSetTotals(setId) {
     (g) =>
       g.set === setId &&
       gearLaneOf(g) === lane &&
-      ["helm", "armor", "belt", "boots"].includes(g.slot),
+      ["helm", "armor", "gloves", "belt", "boots"].includes(g.slot),
   );
   const tot = { atk: 0, def: 0, hp: 0, spd: 0 };
   for (const p of pieces) {
@@ -11314,12 +11318,12 @@ function equipBest(catId) {
   renderAll();
 }
 
-/** Dress full color armor set (helm/armor/belt/boots). Weapons stay class-gated separately. */
+/** Dress full color armor set (helm/armor/gloves/belt/boots). Weapons stay class-gated separately. */
 function equipArmorSet(catId, setId) {
   if (!catId || !setId) return false;
   const map = equipMapForLane();
   if (!map[catId]) map[catId] = emptyEquipSlots();
-  const armorSlots = ["helm", "armor", "belt", "boots"];
+  const armorSlots = ["helm", "armor", "gloves", "belt", "boots"];
   let worn = 0;
   for (const slot of armorSlots) {
     const piece = state.gearCatalog.find(
@@ -12041,7 +12045,7 @@ function renderBarn() {
 
 
 /** Visual order on Stitch mannequin: left 4, then right 4. */
-const HOME_SLOT_VISUAL = ["weapon", "belt", "ring", "helm", "armor", "shield", "boots"];
+const HOME_SLOT_VISUAL = ["weapon", "belt", "ring", "helm", "armor", "gloves", "shield", "boots"];
 
 const HOME_SLOT_LABEL = {};
 
@@ -12094,8 +12098,9 @@ function homeActiveCat() {
 function migrateHomeEquipSlots(eq) {
   if (!eq || typeof eq !== "object") return eq;
   if (eq.offhand != null && eq.shield == null) eq.shield = eq.offhand;
+  if (eq.cloak != null && eq.gloves == null) eq.gloves = eq.cloak;
+  if (eq.amulet != null && eq.gloves == null) eq.gloves = eq.amulet;
   delete eq.amulet;
-  delete eq.gloves;
   delete eq.offhand;
   delete eq.cloak;
   for (const slot of HOME_SLOT_ORDER) {
@@ -12764,7 +12769,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "16";
+const ORIGIN_HOME_V = "17";
 
 /** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest"]);
