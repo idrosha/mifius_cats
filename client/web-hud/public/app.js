@@ -11101,7 +11101,7 @@ const CAT_ROLE_RU = {
   fighter: "Боец",
   assassin: "Убийца",
   ranger: "Следопыт",
-  mage: "Чародей",
+  mage: "Маг",
   support: "Поддержка",
   farm: "Двор",
 };
@@ -12866,10 +12866,10 @@ const SHELL_PRACTICE_DUMMIES = [
   { tid: "bot_practice_support_a", name: "Тотем", role: "Саппорт", hp: "80k" },
 ];
 
-/** Origin «Все котики» role chips — labels match roster role strip. */
+/** Origin «Все котики» role chips — first chip = all; labels match roster roles. */
 function oxTeamRoleFilters() {
   return [
-    { id: "all", label: loc("Все", "All") },
+    { id: "all", label: loc("Все котики", "All cats") },
     { id: "tank", label: catRoleLabel("tank") },
     { id: "fighter", label: catRoleLabel("fighter") },
     { id: "assassin", label: catRoleLabel("assassin") },
@@ -12879,7 +12879,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "7";
+const ORIGIN_TEAM_V = "9";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -12918,7 +12918,6 @@ function ensureMythfelTeamShell() {
         <div class="mf-ox-team-right">
           <section class="mf-ox-panel" style="flex:1;min-height:0;overflow:hidden">
             <div class="mf-ox-panel__head mf-ox-panel__head--roster">
-              <span>${loc("Все котики", "All cats")}</span>
               <div id="mfOxTeamRoleFilters" class="mf-ox-role-filters" role="group" aria-label="${loc("Фильтр по роли", "Role filter")}"></div>
               <span id="mfOxTeamRosterCount">18</span>
             </div>
@@ -26957,7 +26956,60 @@ function applySettingsRuntime(s = loadSettingsState()) {
   setCombatFxEnabled(!!s.battleAnim);
 }
 
-const ORIGIN_SETTINGS_V = "9";
+const ORIGIN_SETTINGS_V = "11";
+
+/** Soft-launch reserved display names (demo collision). */
+const SETTINGS_RESERVED_NICKS = new Set(["хранитель", "keeper"]);
+
+function settingsNickTaken(nick) {
+  const n = String(nick || "").trim().toLowerCase();
+  if (!n) return false;
+  if (SETTINGS_RESERVED_NICKS.has(n)) return true;
+  const mine = String(state.profile?.playerId || state.session?.userId || "").toLowerCase();
+  // Local roster collision: same display name on another stub profile in memory.
+  const others = Array.isArray(state._qaAccounts) ? state._qaAccounts : [];
+  for (const acc of others) {
+    const otherName = String(acc?.profile?.name || acc?.name || "").trim().toLowerCase();
+    const otherId = String(acc?.userId || acc?.login || "").toLowerCase();
+    if (otherName === n && otherId && otherId !== mine) return true;
+  }
+  return false;
+}
+
+function setSettingsNickTip(msg, kind = "") {
+  const tip = $("mfOxSetNickTip");
+  if (!tip) return;
+  tip.textContent = msg || "";
+  tip.hidden = !msg;
+  tip.classList.toggle("is-err", kind === "err");
+  tip.classList.toggle("is-ok", kind === "ok");
+}
+
+function trySaveSettingsNickname() {
+  const nick = ($("mfOxSetNickInput")?.value || "").trim();
+  if (!nick) {
+    setSettingsNickTip(loc("Введите ник", "Enter a nick"), "err");
+    toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
+    return false;
+  }
+  if (settingsNickTaken(nick)) {
+    setSettingsNickTip(
+      loc(`Ник «${nick}» занят`, `Nick “${nick}” is taken`),
+      "err",
+    );
+    toast(state.locale === "ru" ? "Этот ник уже занят" : "Nickname already taken");
+    return false;
+  }
+  const s = loadSettingsState();
+  s.nickname = nick;
+  saveSettingsState();
+  if (state.profile) state.profile.name = nick;
+  setSettingsNickTip(loc("Ник сохранён", "Nick saved"), "ok");
+  renderSettings();
+  syncMythfelTopbar();
+  toast(state.locale === "ru" ? "Ник сохранён" : "Nickname saved");
+  return true;
+}
 
 function ensureMythfelSettingsShell() {
   if (!mythfelShellReady()) return null;
@@ -26977,12 +27029,11 @@ function ensureMythfelSettingsShell() {
           <button type="button" class="mf-ox-settings__avatar" id="mfOxSetAvatar" title="${loc("Сменить аватар", "Change avatar")}">
             <img id="mfOxSetAvatarImg" alt="" decoding="async"/>
           </button>
-          <div class="mf-ox-settings__who">
-            <strong id="mfOxSetName">${loc("Хранитель", "Keeper")}</strong>
-            <em id="mfOxSetTag">#—</em>
-            <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
-              <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Никнейм", "Nickname")}" />
-            </div>
+          <em id="mfOxSetTag" class="mf-ox-settings__tag" aria-label="${loc("Текущий ник", "Current nick")}">—</em>
+          <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
+            <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Ник", "Nick")}" autocomplete="nickname" />
+            <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetNickSave">${loc("Сохранить", "Save")}</button>
+            <span id="mfOxSetNickTip" class="mf-ox-settings__nick-tip" hidden aria-live="polite"></span>
           </div>
           <div class="mf-ox-settings__lang" role="group" aria-label="${loc("Язык", "Language")}">
             <button type="button" class="mf-ox-chip mf-ox-chip--inline" data-ox-set-lang="ru">RU</button>
@@ -27041,7 +27092,6 @@ function ensureMythfelSettingsShell() {
         </div>
 
         <footer class="mf-ox-settings__foot">
-          <button type="button" class="mf-ox-btn" id="mfOxSetSave">${loc("Сохранить", "Save")}</button>
           <button type="button" class="mf-ox-btn mf-ox-btn--ghost" id="mfOxSetLogout">${loc("Выйти", "Log out")}</button>
         </footer>
       </section>
@@ -27065,18 +27115,14 @@ function renderSettings() {
   const shell = $("mfOxSettingsShell");
   if (!shell) return;
 
-  const fallbackName = state.profile?.name || state.login || "Хранитель";
-  const nameEl = $("mfOxSetName");
-  if (nameEl) nameEl.textContent = s.nickname || fallbackName;
+  const currentNick =
+    String(s.nickname || state.profile?.name || "").trim() || loc("Хранитель", "Keeper");
   const nickInp = $("mfOxSetNickInput");
   if (nickInp && document.activeElement !== nickInp) {
-    nickInp.value = s.nickname || fallbackName;
+    nickInp.value = s.nickname || state.profile?.name || "";
   }
   const tagEl = $("mfOxSetTag");
-  if (tagEl) {
-    const pid = state.profile?.playerId || state.session?.userId || "";
-    tagEl.textContent = pid ? `#${String(pid).slice(0, 8).toUpperCase()}` : "#LOCAL";
-  }
+  if (tagEl) tagEl.textContent = currentNick;
   const avatarEl = $("mfOxSetAvatarImg");
   if (avatarEl) avatarEl.src = SETTINGS_AVATARS[s.avatarIdx % SETTINGS_AVATARS.length];
 
@@ -27237,21 +27283,8 @@ function wireSettings() {
       }
       return;
     }
-    if (e.target.closest("#mfOxSetSave")) {
-      const s = loadSettingsState();
-      const nick = ($("mfOxSetNickInput")?.value || "").trim();
-      if (!nick) {
-        toast(state.locale === "ru" ? "Введите никнейм" : "Enter nickname");
-        return;
-      }
-      s.nickname = nick;
-      s.musicVol = Number($("mfOxSetMusic")?.value ?? s.musicVol);
-      s.sfxVol = Number($("mfOxSetSfx")?.value ?? s.sfxVol);
-      saveSettingsState();
-      if (state.profile) state.profile.name = nick;
-      renderSettings();
-      syncMythfelTopbar();
-      toast(state.locale === "ru" ? "Сохранено" : "Saved");
+    if (e.target.closest("#mfOxSetNickSave")) {
+      trySaveSettingsNickname();
       return;
     }
     if (e.target.closest("#mfOxSetLogout")) {
@@ -27260,6 +27293,10 @@ function wireSettings() {
   });
 
   root.addEventListener("input", (e) => {
+    if (e.target?.id === "mfOxSetNickInput") {
+      setSettingsNickTip("");
+      return;
+    }
     if (e.target?.id === "mfOxSetMusic" || e.target?.id === "mfOxSetSfx") {
       const s = loadSettingsState();
       s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
