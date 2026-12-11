@@ -13296,7 +13296,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 0.35rem;
+  gap: 0; /* joined tabs — no gutter between Карты/Сумка/Броня */
   flex: 0 0 auto;
   width: 2.85rem;
   padding-top: 0.1rem;
@@ -13308,19 +13308,28 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0.1rem;
-  border-radius: 0.45rem;
+  padding: 0.35rem 0.08rem;
+  border-radius: 0;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-thumb, #e8f1fa);
   color: var(--mf-shell-ink, #1a2a3c);
   cursor: pointer;
-  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.1);
+  box-shadow: none;
+  margin-top: -2px; /* collapse shared borders */
+}
+.mf-shell-home__rail-btn:first-child {
+  margin-top: 0;
+  border-radius: 0.45rem 0.45rem 0 0;
+}
+.mf-shell-home__rail-btn:last-child {
+  border-radius: 0 0 0.45rem 0.45rem;
 }
 .mf-shell-home__rail-txt {
   display: inline-block;
   writing-mode: vertical-rl !important;
   text-orientation: upright !important;
-  letter-spacing: 0 !important; /* no gap between stacked letters */
+  /* upright em-boxes are tall — pull glyphs together */
+  letter-spacing: -0.32em !important;
   font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
@@ -13330,6 +13339,8 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
   color: #fff;
   border-color: #fff;
+  z-index: 1;
+  position: relative;
 }
 .mf-shell-home__parts-meta {
   display: flex;
@@ -16847,14 +16858,14 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
   flex-direction: column;
   justify-content: stretch;
   align-self: stretch;
-  gap: 0.35rem;
+  gap: 0;
   width: 2.85rem;
   padding-top: 0.15rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
   flex: 1 1 0;
   min-height: 0;
-  padding: 0.45rem 0.1rem;
+  padding: 0.35rem 0.08rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
   grid-column: 3;
