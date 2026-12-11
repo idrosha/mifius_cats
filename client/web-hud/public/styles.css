@@ -14736,7 +14736,7 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   gap: 0.5rem;
   flex: 0 0 auto;
 }
-.mf-shell-guilds__head > div:not(.mf-shell-guilds__actions),
+.mf-shell-guilds__head > div:not(.mf-shell-guilds__actions):not(.mf-shell-guilds__war-stats),
 .mf-shell-ratings__head > div {
   display: flex;
   flex-direction: column;
@@ -14803,10 +14803,11 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
 }
 .mf-shell-guilds__war-stats {
   display: flex;
+  flex-direction: row;
   flex-wrap: nowrap;
   align-items: stretch;
   gap: 0.28rem;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   margin-left: auto;
 }
