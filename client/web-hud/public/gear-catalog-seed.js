@@ -3,13 +3,13 @@
  * Canon: docs/stitch-prompts-pve-pvp-gear-sets.md · gear-sets/README.md
  * HUD smoke stocks ×GEAR_HERO_STOCK so stitch sets show on склад; live economy grants still stack here.
  */
-export const GEAR_STUB_VERSION = 6;
+export const GEAR_STUB_VERSION = 7;
 /** Soft cap / smoke stock for identical stack size (18 combat heroes). */
 export const GEAR_HERO_STOCK = 18;
 
-const SLOTS = ["helm", "armor", "cloak", "belt", "boots", "ring"];
+const SLOTS = ["helm", "armor", "belt", "boots", "ring"];
 
-/** Per-set piece stat tables (combat scale). Totals match README armor 5/5 + ring. */
+/** Per-set piece stat tables (combat scale). Armor pieces + ring (no cloak · D-109). */
 const SET_DEFS = {
   grey: {
     rank: 1,
@@ -18,7 +18,6 @@ const SET_DEFS = {
     names: {
       helm: "Серый шлем Льва",
       armor: "Серая кираса Льва",
-      cloak: "Серый плащ Льва",
       belt: "Серый пояс Льва",
       boots: "Серые когтистые сапоги",
       ring: "Серое кольцо Лапы",
@@ -26,7 +25,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       armor: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      cloak: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
@@ -39,7 +37,6 @@ const SET_DEFS = {
     names: {
       helm: "Зелёная шляпа Следопыта",
       armor: "Зелёная чешуя Рыси",
-      cloak: "Зелёный плащ листвы",
       belt: "Зелёный пояс Рыси",
       boots: "Зелёные сапоги листвы",
       ring: "Зелёное кольцо Рыси",
@@ -47,7 +44,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      cloak: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
@@ -62,7 +58,6 @@ const SET_DEFS = {
     names: {
       helm: "Синий шлем Короны",
       armor: "Синяя кираса Короны",
-      cloak: "Синий плащ Короны",
       belt: "Синий пояс Короны",
       boots: "Синие сапоги Короны",
       ring: "Синее кольцо Короны",
@@ -70,7 +65,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      cloak: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 1, spd: 1, crit: 0 },
       ring: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -83,7 +77,6 @@ const SET_DEFS = {
     names: {
       helm: "Жёлтая шляпа Чародея",
       armor: "Жёлтая кираса Солнца",
-      cloak: "Жёлтый плащ Солнца",
       belt: "Жёлтый пояс Льва",
       boots: "Жёлтые когтистые сапоги",
       ring: "Жёлтое кольцо Льва",
@@ -91,7 +84,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
-      cloak: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
       ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 0 },
@@ -104,7 +96,6 @@ const SET_DEFS = {
     names: {
       helm: "Фиолетовый капюшон",
       armor: "Фиолетовая кираса Пантеры",
-      cloak: "Фиолетовый плащ Пантеры",
       belt: "Фиолетовый пояс Пантеры",
       boots: "Фиолетовые когтистые сапоги",
       ring: "Фиолетовое кольцо Небулы",
@@ -112,7 +103,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 1 },
       armor: { atk: 1, hp: 4, def: 4, spd: 0, crit: 0 },
-      cloak: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 1 },
       boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 1 },
       ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 1 },
@@ -125,7 +115,6 @@ const SET_DEFS = {
     names: {
       helm: "Красный шлем Дракона",
       armor: "Красная кираса Дракона",
-      cloak: "Красный плащ Тигра",
       belt: "Красный пояс Тигра",
       boots: "Красные шипованные сапоги",
       ring: "Красное кольцо Дракона",
@@ -133,7 +122,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 0, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 5, def: 4, spd: 0, crit: 0 },
-      cloak: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -146,7 +134,6 @@ const SET_DEFS = {
     names: {
       helm: "Солнечный шлем Пламени",
       armor: "Солнечная кираса Пламени",
-      cloak: "Солнечный плащ Пламени",
       belt: "Солнечный пояс Пламени",
       boots: "Солнечные сапоги Пламени",
       ring: "Солнечное кольцо Пламени",
@@ -154,7 +141,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 6, def: 4, spd: 0, crit: 0 },
-      cloak: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
@@ -167,7 +153,6 @@ const SET_DEFS = {
     names: {
       helm: "Мифик шлем OR",
       armor: "Мифик кираса OR",
-      cloak: "Мифик плащ OR",
       belt: "Мифик пояс OR",
       boots: "Мифик сапоги OR",
       ring: "Мифик кольцо OR",
@@ -175,7 +160,6 @@ const SET_DEFS = {
     stats: {
       helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
       armor: { atk: 1, hp: 7, def: 6, spd: 0, crit: 0 },
-      cloak: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
       belt: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
       boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
       ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 1 },
@@ -505,7 +489,7 @@ function buildWeapons() {
 
 export const PVE_SET_IDS = ["grey", "green", "blue", "yellow", "purple", "red", "solar", "or"];
 
-/** Flat bonus once 3+ of helm/armor/cloak/belt/boots share a set. Ring does not count. */
+/** Flat bonus once 3+ of helm/armor/belt/boots share a set. Ring does not count. */
 export const SET_BONUS_3 = {
   grey: { def: 1 },
   green: { atk: 1 },

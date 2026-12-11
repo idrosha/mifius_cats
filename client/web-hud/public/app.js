@@ -1063,7 +1063,6 @@ const PASS_ICON = {
   tome: "/barn-icons/seal-warehouse.webp",
   amulet: "/barn-icons/ring.webp",
   collar: "/barn-icons/collar.webp",
-  cloak: "/barn-icons/chest.webp",
   belt: "/barn-icons/collar.webp",
   helm: "/barn-icons/helmet.webp",
   boots: "/barn-icons/boots.webp",
@@ -3297,8 +3296,8 @@ function gearEnhanceFlat(item) {
   return { atk: Math.floor(n / 4), hp: n * per, def: Math.ceil((n * per) / 2), spd: Math.floor(n / 5) };
 }
 
-const ARMOR_SET_SLOTS = ["helm", "armor", "cloak", "belt", "boots"];
-const DOLL_SLOT_ORDER = ["cloak", "boots", "armor", "belt", "helm", "ring", "weapon", "shield"];
+const ARMOR_SET_SLOTS = ["helm", "armor", "belt", "boots"];
+const DOLL_SLOT_ORDER = ["boots", "armor", "belt", "helm", "ring", "weapon", "shield"];
 
 function gearBonusForCat(catId, lane = state.equipLane || "pve") {
   const eq = equipMapForLane(lane)[catId] || {};
@@ -3336,7 +3335,7 @@ function gearBonusForCat(catId, lane = state.equipLane || "pve") {
 function gearDollSrc(item) {
   if (!item?.slot) return "";
   const lane = gearLaneOf(item);
-  if (item.set && ["helm", "armor", "cloak", "belt", "boots", "ring"].includes(item.slot)) {
+  if (item.set && ["helm", "armor", "belt", "boots", "ring"].includes(item.slot)) {
     return `/gear-sets/${lane}/${item.set}/${item.slot}.png`;
   }
   if (item.slot === "weapon" || item.slot === "shield") return item.iconSrc || "";
@@ -3394,7 +3393,7 @@ function ensureStarterPveGrey() {
     3,
     (state.profile?.cats || []).filter((c) => c.role !== "farm").length,
   );
-  for (const slot of ["helm", "armor", "cloak", "belt", "boots", "ring"]) {
+  for (const slot of ["helm", "armor", "belt", "boots", "ring"]) {
     const piece = state.gearCatalog.find((g) => g.lane === "pve" && g.set === "grey" && g.slot === slot);
     if (piece) piece.qty = Math.max(gearOwnedQty(piece), Math.min(GEAR_HERO_STOCK, combatN));
   }
@@ -3458,7 +3457,7 @@ function grantPveSetPiece(setId, preferredSlot = null, { silent = false } = {}) 
   if (!pool.length) return null;
   let piece = preferredSlot ? pool.find((g) => g.slot === preferredSlot) : null;
   if (!piece) {
-    const armorPool = pool.filter((g) => ["helm", "armor", "cloak", "belt", "boots", "ring", "weapon", "shield"].includes(g.slot));
+    const armorPool = pool.filter((g) => ["helm", "armor", "belt", "boots", "ring", "weapon", "shield"].includes(g.slot));
     const bag = armorPool.length ? armorPool : pool;
     piece = bag[Math.floor(Math.random() * bag.length)];
   }
@@ -3512,7 +3511,7 @@ function toastPveLoot(prefix, loot) {
 
 function grantFullPveSetForCat(cat, setId = PASS_GUARANTEED_SET_ID, { equip = true } = {}) {
   if (!cat?.catId) return { pieces: [], setId };
-  const armorSlots = ["helm", "armor", "cloak", "belt", "boots", "ring"];
+  const armorSlots = ["helm", "armor", "belt", "boots", "ring"];
   const pieces = [];
   for (const slot of armorSlots) {
     const piece = grantPveSetPiece(setId, slot, { silent: true });
@@ -8609,7 +8608,7 @@ function grantShopHero(templateId, { silent = false } = {}) {
 
 /** Shop chests sell a PvP piece. PvE armor stays dungeon/raid drop only. */
 function grantShopPvpPiece(setId) {
-  const slots = ["helm", "armor", "cloak", "belt", "boots", "ring"];
+  const slots = ["helm", "armor", "belt", "boots", "ring"];
   const pool = (state.gearCatalog || []).filter(
     (g) => g.lane === "pvp" && g.set === setId && slots.includes(g.slot),
   );
@@ -8630,7 +8629,7 @@ function grantShopArmorSet(setId) {
     (g) =>
       g.lane === "pvp" &&
       g.set === sid &&
-      ["helm", "armor", "cloak", "belt", "boots", "ring"].includes(g.slot),
+      ["helm", "armor", "belt", "boots", "ring"].includes(g.slot),
   );
   if (!pieces.length) {
     toast(state.locale === "ru" ? `Сет «${sid}» не найден` : `Set ${sid} missing`);
@@ -11113,7 +11112,6 @@ function spriteFaceHtml(imgHtml, { artSrc, desiredFace }) {
 const HOME_SLOT_PIN = {
   helm: "is-tl",
   armor: "is-ml",
-  cloak: "is-bl",
   boots: "is-bc",
   weapon: "is-tr",
   shield: "is-mr",
@@ -11217,13 +11215,12 @@ function catNameByTid(tid) {
   return CAT_SHEET_NAMES[tid] || tid;
 }
 
-const HOME_SLOT_ORDER = ["helm", "armor", "cloak", "boots", "weapon", "shield", "belt", "ring"];
-const HOME_SLOT_LEFT = ["helm", "armor", "cloak", "boots"];
+const HOME_SLOT_ORDER = ["helm", "armor", "boots", "weapon", "shield", "belt", "ring"];
+const HOME_SLOT_LEFT = ["helm", "armor", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
 const HOME_SLOT_RU = {
   helm: "Шлем",
   armor: "Доспех",
-  cloak: "Перчатки", // slot key stays cloak (D-028 / catalog); label per Коты UX
   boots: "Сапоги",
   weapon: "Оружие",
   shield: "Щит",
@@ -11257,7 +11254,7 @@ function armorSetTotals(setId) {
     (g) =>
       g.set === setId &&
       gearLaneOf(g) === lane &&
-      ["helm", "armor", "cloak", "belt", "boots"].includes(g.slot),
+      ["helm", "armor", "belt", "boots"].includes(g.slot),
   );
   const tot = { atk: 0, def: 0, hp: 0, spd: 0 };
   for (const p of pieces) {
@@ -11317,12 +11314,12 @@ function equipBest(catId) {
   renderAll();
 }
 
-/** Dress full color armor set (helm/armor/cloak/belt/boots). Weapons stay class-gated separately. */
+/** Dress full color armor set (helm/armor/belt/boots). Weapons stay class-gated separately. */
 function equipArmorSet(catId, setId) {
   if (!catId || !setId) return false;
   const map = equipMapForLane();
   if (!map[catId]) map[catId] = emptyEquipSlots();
-  const armorSlots = ["helm", "armor", "cloak", "belt", "boots"];
+  const armorSlots = ["helm", "armor", "belt", "boots"];
   let worn = 0;
   for (const slot of armorSlots) {
     const piece = state.gearCatalog.find(
@@ -12044,7 +12041,7 @@ function renderBarn() {
 
 
 /** Visual order on Stitch mannequin: left 4, then right 4. */
-const HOME_SLOT_VISUAL = ["weapon", "cloak", "belt", "ring", "helm", "armor", "shield", "boots"];
+const HOME_SLOT_VISUAL = ["weapon", "belt", "ring", "helm", "armor", "shield", "boots"];
 
 const HOME_SLOT_LABEL = {};
 
@@ -12096,12 +12093,11 @@ function homeActiveCat() {
 
 function migrateHomeEquipSlots(eq) {
   if (!eq || typeof eq !== "object") return eq;
-  if (eq.amulet != null && eq.cloak == null) eq.cloak = eq.amulet;
-  if (eq.gloves != null && eq.cloak == null) eq.cloak = eq.gloves;
   if (eq.offhand != null && eq.shield == null) eq.shield = eq.offhand;
   delete eq.amulet;
   delete eq.gloves;
   delete eq.offhand;
+  delete eq.cloak;
   for (const slot of HOME_SLOT_ORDER) {
     if (!(slot in eq)) eq[slot] = null;
   }
@@ -12485,7 +12481,7 @@ function renderHomeBag(cat) {
     if (gearAvailableQty(item, lane) <= 0) return false;
     if (filter === "weapon" && item.slot !== "weapon" && item.slot !== "shield") return false;
     if (filter === "helm" && item.slot !== "helm") return false;
-    if (filter === "armor" && item.slot !== "armor" && item.slot !== "cloak") return false;
+    if (filter === "armor" && item.slot !== "armor") return false;
     if (filter === "boots" && item.slot !== "boots") return false;
     if (filter === "trinket" && item.slot !== "belt" && item.slot !== "ring") return false;
     if (rarity === "mythic" && item.rarity !== "mythic" && item.rarity !== "legendary") return false;

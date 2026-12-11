@@ -1,6 +1,7 @@
 # Gear color sets (R1–R8 · PvP × PvE)
 
-Slot model: **helm · armor · cloak · belt · boots · ring** + class **weapon** / tank **shield**.  
+Slot model: **helm · armor · belt · boots · ring** + class **weapon** / tank **shield** (`D-109`: no cloak).  
+Inventory art: cartoon RGBA cutouts (hero style) — no tavern / pedestal.
 
 **Lanes:** each set exists as **PvP** (shop) and **PvE** (`pve_` copies).  
 **Earn:** battle pass grants one full set for a cat; PvE / dungeons / raids drop pieces + runes at low chance.  
@@ -11,7 +12,7 @@ Combat: monster HP is fixed; higher DEF makes PvE easier (wiki §4.3).
 
 Combat scale (tank HP=50, card hit ≈5–6): armor → flat **DEF/HP**; rings → modest HP/DEF (+ optional ATK/SPD/crit).
 
-## Armor (5/5 totals)
+## Armor (piece totals · no cloak · D-109)
 | Set | Rank | DEF | HP | ATK | 3+ set | KB ref |
 |---|---|---|---|---|---|---|
 | grey | R1 | +6 | +8 | 0 | +1 DEF | r1-steel |

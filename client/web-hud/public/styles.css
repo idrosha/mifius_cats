@@ -1329,7 +1329,6 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   border-radius: 16%;
   pointer-events: none;
 }
-.gear-doll-layer[data-doll-slot="cloak"] { left: 4%; top: 16%; width: 36%; height: 48%; z-index: 1; }
 .gear-doll-layer[data-doll-slot="boots"] { left: 26%; bottom: 1%; width: 48%; height: 24%; z-index: 2; object-position: center 72%; }
 .gear-doll-layer[data-doll-slot="armor"] { left: 28%; top: 28%; width: 44%; height: 36%; z-index: 3; }
 .gear-doll-layer[data-doll-slot="belt"] { left: 30%; top: 54%; width: 40%; height: 16%; z-index: 4; }

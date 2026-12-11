@@ -12,6 +12,26 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-109 · 2026-12-11 · No cloak slot · inventory icons = cartoon cutouts
+- **Status:** Accepted
+- **Area:** content | hud
+- **SSOT:** none (HUD stub warehouse · `D-028`; бой не читает cloak)
+- **Owner:** Andrew / art + web-hud
+- **Patches:** `gear-catalog-seed.js` v7 · `app.js` slots · `gear-sets/**` · `barn-icons/potion-*.png`
+
+### Context
+Склад показывал tavern-plate иконки и слот плаща (label «Перчатки»). Продукт: плащей нет; иконки брони/оружия/баночек — мультяшные RGBA cutout как герои.
+
+### Decision
+1. Слот `cloak` снят из seed / куклы / home / shop filters.
+2. Inventory thumbs + pve/pvp overlays = cartoon cutouts без таверны/пьедестала; combat + ember potions тоже.
+3. Orphan `*/cloak.png` удалены.
+
+### Consequences
++ Единый cutout look на складе. − Статы бывшего cloak не перенесены (stub). Stitch-codex HTML «Плащ» может остаться декоративным.
+
+---
+
 ## D-108 · 2026-12-11 · Origin dock: Гильдии + Рейтинги (full shells)
 - **Status:** Accepted
 - **Area:** web-hud | product
