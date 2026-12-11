@@ -4,7 +4,7 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 4,
+        "atk": 6,
         "charm": 1,
         "hp": 107,
         "skill": 1,
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 4,
+          "atk": 6,
           "cardId": "bot_ghost_tank_m5f1_b1",
           "cost": 1,
           "effectOps": [],
@@ -68,7 +68,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 4,
+          "atk": 6,
           "cardId": "bot_ghost_tank_m5f1_b2",
           "cost": 1,
           "effectOps": [],
@@ -94,7 +94,7 @@
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 7,
         "charm": 1,
         "hp": 89,
         "skill": 2,
@@ -102,7 +102,7 @@
       },
       "deck": [
         {
-          "atk": 5,
+          "atk": 7,
           "cardId": "bot_ghost_fighter_m5f1_1",
           "cost": 1,
           "effectOps": [],
@@ -116,7 +116,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 7,
           "cardId": "bot_ghost_fighter_m5f1_2",
           "cost": 1,
           "effectOps": [],
@@ -130,7 +130,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 7,
           "cardId": "bot_ghost_fighter_m5f1_3",
           "cost": 1,
           "effectOps": [],
@@ -144,7 +144,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 7,
           "cardId": "bot_ghost_fighter_m5f1_4",
           "cost": 1,
           "effectOps": [],
@@ -170,7 +170,7 @@
     },
     {
       "baseStats": {
-        "atk": 4,
+        "atk": 6,
         "charm": 1,
         "hp": 69,
         "skill": 2,

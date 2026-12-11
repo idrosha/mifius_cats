@@ -4,7 +4,7 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 8,
         "charm": 1,
         "hp": 76,
         "skill": 2,
@@ -12,7 +12,7 @@
       },
       "deck": [
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_a_1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_a_2",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_a_3",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_a_4",
           "cost": 1,
           "effectOps": [],
@@ -80,7 +80,7 @@
     },
     {
       "baseStats": {
-        "atk": 4,
+        "atk": 5,
         "charm": 1,
         "hp": 56,
         "skill": 2,
@@ -176,7 +176,7 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 8,
         "charm": 1,
         "hp": 76,
         "skill": 2,
@@ -184,7 +184,7 @@
       },
       "deck": [
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_b_1",
           "cost": 1,
           "effectOps": [],
@@ -198,7 +198,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_b_2",
           "cost": 1,
           "effectOps": [],
@@ -212,7 +212,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_b_3",
           "cost": 1,
           "effectOps": [],
@@ -226,7 +226,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 6,
           "cardId": "bot_ghost_fighter_m5f2_b_4",
           "cost": 1,
           "effectOps": [],

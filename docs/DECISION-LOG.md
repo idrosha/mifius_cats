@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-107 · 2026-12-11 · Mythmir selective enemy ATK↑
+- **Status:** Accepted
+- **Area:** content | battle | liveops
+- **SSOT:** docs/FULL-SPEC.md §4.1
+- **Owner:** Andrew · content / battle
+- **Related:** `D-106` HP-forward · `D-090`/`D-096` edge no-death
+
+### Context
+`D-106` поднял HP/heal/shield и оставил ATK почти без изменений — после shop ATK~10 волны всё ещё «кусают слабо». Плоский ATK↑ на ch1–5 ломает `TestMythmir_EdgeSquads_NoDeathClearAll` (уже +1 на `1_f1`/`2_f3` валит танк/тыл на AutoPlay).
+
+### Decision
+1. ATK↑ **только** на волнах с CI-запасом: `mythmir_1_f3` +1 · `2_f1` +1 · `3_f2` +1 · `3_f3` +4 · `5_f1` +2 · `5_f2` +1 (card + `baseStats.atk`; heal-карты atk=0 не трогаем).
+2. Остальные волны ch1–5 без ATK-патча — давление там уже на грани edge no-death.
+3. Gates без изменений: edge no-death + SoloHero cannot clear.
+
+### Consequences
+Заметный урон на питбоссах/отдельных солдатских волнах; массовый ATK↑ откладывается, пока edge-gate или heal-kit не расширят полосу.
+
 ## D-106 · 2026-12-11 · Mythmir: solo hero cannot clear chapters
 - **Status:** Accepted
 - **Area:** content | battle | liveops
