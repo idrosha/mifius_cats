@@ -14891,6 +14891,54 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   box-shadow: 0 4px 0 rgba(26, 90, 154, 0.12);
   padding: 0.55rem 0.65rem;
 }
+.mf-shell-guild-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 100%;
+  padding: 0.35rem 0.15rem;
+}
+.mf-shell-guild-empty strong {
+  font-size: 1.05rem;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guild-empty > em {
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #5a7a96);
+  max-width: 28rem;
+}
+.mf-shell-guild-empty__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: min(100%, 18rem);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--mf-shell-muted, #5a7a96);
+}
+.mf-shell-guild-empty__field input {
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--mf-shell-ink, #1a2a3c);
+  background: #fff;
+}
+.mf-shell-guild-empty__link {
+  border: 0;
+  background: transparent;
+  color: var(--mf-shell-cta, #2f7fd4);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
 .mf-shell-guild-pane__list {
   list-style: none;
   margin: 0;
