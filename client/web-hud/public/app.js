@@ -25208,15 +25208,24 @@ function isApkLocal() {
 /** Loopback origin for battle/liveops/dev when HUD is served by Capacitor (not apkhost). */
 function apkApiOrigin() {
   try {
-    const fromShell = window.MYTHFEL_SHELL?.apiOrigin;
-    if (fromShell) return String(fromShell).replace(/\/$/, "");
+    const shell = window.MYTHFEL_SHELL;
+    // iOS solo web zip sets apiOrigin:"" — fixtures only, no 20s wait on a real phone.
+    if (shell && Object.prototype.hasOwnProperty.call(shell, "apiOrigin")) {
+      const raw = shell.apiOrigin;
+      if (raw == null || raw === "") return "";
+      return String(raw).replace(/\/$/, "");
+    }
   } catch (_) {}
   return "http://127.0.0.1:18765";
 }
 
 function apiUrl(path) {
   if (!isApkLocal() || typeof path !== "string") return path;
-  if (path.startsWith("/api/")) return apkApiOrigin() + path;
+  if (path.startsWith("/api/")) {
+    const origin = apkApiOrigin();
+    if (!origin) return path;
+    return origin + path;
+  }
   return path;
 }
 
@@ -25224,6 +25233,7 @@ function apiUrl(path) {
 async function waitForApkApi(ms = 20000) {
   if (!isApkLocal()) return true;
   const origin = apkApiOrigin();
+  if (!origin) return false;
   const deadline = Date.now() + ms;
   let lastErr = "";
   while (Date.now() < deadline) {

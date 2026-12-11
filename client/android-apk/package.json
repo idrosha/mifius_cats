@@ -6,6 +6,7 @@
   "scripts": {
     "sync": "node scripts/write-config.mjs && npx cap sync android",
     "build:apk": "node scripts/build-apk.mjs",
+    "build:ios-web": "node scripts/build-ios-web.mjs",
     "open": "npx cap open android"
   },
   "dependencies": {
