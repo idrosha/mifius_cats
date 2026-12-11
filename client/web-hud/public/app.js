@@ -11201,7 +11201,7 @@ const HOME_SLOT_LEFT = ["helm", "armor", "cloak", "boots"];
 const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
 const HOME_SLOT_RU = {
   helm: "Шлем",
-  armor: "Броня",
+  armor: "Доспех",
   cloak: "Перчатки", // slot key stays cloak (D-028 / catalog); label per Коты UX
   boots: "Сапоги",
   weapon: "Оружие",
@@ -12724,7 +12724,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "6";
+const ORIGIN_HOME_V = "7";
 
 /** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
