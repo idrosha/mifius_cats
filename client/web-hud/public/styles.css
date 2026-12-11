@@ -14801,6 +14801,43 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   color: #a03030;
   border-color: #d09090;
 }
+.mf-shell-guilds__war-stats {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.28rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+.mf-shell-guilds__war-stats[hidden] {
+  display: none !important;
+}
+.mf-shell-guilds__war-stats article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  min-width: 2.6rem;
+  padding: 0.22rem 0.32rem;
+  border-radius: 0.55rem;
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
+  background: rgba(74, 163, 239, 0.1);
+  line-height: 1.05;
+}
+.mf-shell-guilds__war-stats strong {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guilds__war-stats em {
+  font-style: normal;
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: var(--mf-shell-muted, #5a7a96);
+  white-space: nowrap;
+}
 .mf-shell-guilds__back {
   flex: 0 0 auto;
   width: 2.2rem;
@@ -14881,72 +14918,101 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   font-size: 0.68rem;
   color: var(--mf-shell-cta, #2f7fd4);
 }
-.mf-shell-guild-war__stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin-bottom: 0.45rem;
-}
-.mf-shell-guild-war__stats article {
+.mf-shell-guild-war {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.45rem 0.3rem;
-  border-radius: 0.7rem;
-  border: 2px solid var(--mf-shell-border, #5b8ab8);
-  background: rgba(74, 163, 239, 0.08);
+  min-height: 100%;
+  height: 100%;
 }
-.mf-shell-guild-war__stats strong {
-  font-size: 1.05rem;
-  color: var(--mf-shell-cta, #2f7fd4);
-}
-.mf-shell-guild-war__stats em {
-  font-style: normal;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--mf-shell-muted, #5a7a96);
+.mf-shell-guild-war__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.9rem;
+  border: 3px solid var(--mf-shell-border, #5b8ab8);
+  background: rgba(245, 249, 253, 0.96);
+  box-shadow: 0 4px 0 rgba(26, 90, 154, 0.1);
+  box-sizing: border-box;
 }
 .mf-shell-guild-war__h {
-  margin: 0.2rem 0 0.35rem;
-  font-size: 0.78rem;
+  margin: 0;
+  font-size: 0.82rem;
   font-weight: 900;
   color: var(--mf-shell-ink, #1a2a3c);
 }
+.mf-shell-guild-war__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
 .mf-shell-guild-pane__list--war {
+  flex: 1 1 auto;
   gap: 0.4rem;
+  min-height: 0;
+  overflow: auto;
 }
 .mf-shell-guild-pane__row--war {
+  display: grid;
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
   cursor: pointer;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
+  grid-template-columns: 1.6rem minmax(0, 1.6fr) 2.6rem minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0.45rem 0.55rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.7rem;
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
   font: inherit;
   color: inherit;
-  background: rgba(74, 163, 239, 0.06);
+  background: #fff;
 }
 .mf-shell-guild-pane__row--war .mf-shell-guild-pane__name {
-  grid-column: 2;
-  grid-row: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--mf-shell-ink, #1a2a3c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.mf-shell-guild-pane__row--war .mf-shell-guild-pane__score {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  align-self: center;
-}
-.mf-shell-guild-pane__row--war .mf-shell-guild-pane__winner {
-  grid-column: 2;
-  grid-row: 2;
-  font-style: normal;
-  font-size: 0.68rem;
+.mf-shell-guild-pane__row--war .mf-shell-guild-pane__vs {
   font-weight: 700;
   color: var(--mf-shell-muted, #5a7a96);
 }
+.mf-shell-guild-pane__row--war .mf-shell-guild-pane__score {
+  justify-self: center;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guild-pane__row--war .mf-shell-guild-pane__winner {
+  min-width: 0;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--mf-shell-muted, #5a7a96);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
 .mf-shell-guild-pane__row--war:hover,
 .mf-shell-guild-pane__row--war:focus-visible {
-  background: rgba(74, 163, 239, 0.14);
+  background: rgba(74, 163, 239, 0.1);
   outline: none;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-guilds__war-stats article {
+  min-width: 2.35rem;
+  padding: 0.18rem 0.28rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-guild-pane__row--war {
+  grid-template-columns: 1.5rem minmax(0, 1.8fr) 2.4rem minmax(0, 1.3fr);
 }
 .mf-shell-guild-pane__row .is-win {
   color: #1a8f5a;

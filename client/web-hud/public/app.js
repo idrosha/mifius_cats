@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "13";
+const ORIGIN_GUILDS_V = "14";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15004,6 +15004,7 @@ function ensureMythfelGuildsShell() {
           <em id="mfOxGuildPaneLead"></em>
         </div>
         <div class="mf-shell-guilds__actions" id="mfOxGuildPaneActions" hidden></div>
+        <div class="mf-shell-guilds__war-stats" id="mfOxGuildPaneWarStats" hidden></div>
         <span class="mf-shell-guilds__badge" id="mfOxGuildPaneBadge" hidden></span>
       </header>
       <div class="mf-shell-guild-pane__body" id="mfOxGuildPaneBody"></div>
@@ -15160,10 +15161,15 @@ function syncMythfelGuildsShell() {
     const leadEl = $("mfOxGuildPaneLead");
     const badge = $("mfOxGuildPaneBadge");
     const actions = $("mfOxGuildPaneActions");
+    const warStats = $("mfOxGuildPaneWarStats");
     const body = $("mfOxGuildPaneBody");
     if (actions) {
       actions.hidden = true;
       actions.innerHTML = "";
+    }
+    if (warStats) {
+      warStats.hidden = true;
+      warStats.innerHTML = "";
     }
     if (drill || tab === "guild_hub") {
       state.oxGuildAppoint = false;
@@ -15254,41 +15260,61 @@ function syncMythfelGuildsShell() {
       }
     } else if (tab === "guild_battle") {
       state.oxGuildAppoint = false;
+      const inGuild = !!clan;
       const war = originGuildWarStats();
       const openMatch = state.oxGuildWarMatch ? originGuildWarMatchById(state.oxGuildWarMatch) : null;
       if (titleEl) titleEl.textContent = loc("Война", "War");
-      if (badge) {
-        badge.hidden = false;
-        badge.textContent = war.season;
-      }
+      if (badge) badge.hidden = true;
       if (openMatch) {
         if (leadEl) {
           leadEl.textContent = `${openMatch.us} vs ${openMatch.them} · ${openMatch.score}`;
         }
         if (body) body.innerHTML = originGuildWarMatchHtml(openMatch);
-      } else {
-        if (leadEl) leadEl.textContent = loc("Статистика боёв гильдий", "Guild battle statistics");
+      } else if (!inGuild) {
+        state.oxGuildWarMatch = null;
+        if (leadEl) {
+          leadEl.textContent = loc("Результаты войны — для участников гильдии", "War results — for guild members");
+        }
         if (body) {
-          body.innerHTML = `<div class="mf-shell-guild-war">
-          <div class="mf-shell-guild-war__stats">
-            <article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
+          body.innerHTML = `<div class="mf-shell-guild-war mf-shell-guild-war--empty">
+            <div class="mf-shell-guild-war__panel">
+              <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
+              <p class="mf-shell-guild-pane__note">${loc("Вступите в гильдию или создайте свою — здесь появятся ваши бои и статистика сезона.", "Join or create a guild — your battles and season stats will show here.")}</p>
+              <div class="mf-shell-guild-war__empty-actions">
+                <button type="button" class="mf-shell-cta" data-guild-nav="guild">${loc("Моя гильдия", "My guild")}</button>
+                <button type="button" class="mf-shell-guild-empty__link" data-guild-nav="guild_browse">${loc("Список гильдий", "Guild list")}</button>
+              </div>
+            </div>
+          </div>`;
+        }
+      } else {
+        if (leadEl) {
+          leadEl.textContent = `${clan.name} · ${war.season} · ${loc("ваши результаты", "your results")}`;
+        }
+        if (warStats) {
+          warStats.hidden = false;
+          warStats.innerHTML = `<article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
             <article><strong>${war.losses}</strong><em>${loc("Поражения", "Losses")}</em></article>
             <article><strong>${war.sieges}</strong><em>${loc("Осады", "Sieges")}</em></article>
-            <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article>
-          </div>
-          <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
-          <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
-            .map((r) => {
-              const winner = r.result === "W" ? r.us : r.them;
-              return `<button type="button" class="mf-shell-guild-pane__row mf-shell-guild-pane__row--war" data-guild-war-open="${r.id}">
-              <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
-              <span class="mf-shell-guild-pane__name"><strong>${r.us}</strong> vs <strong>${r.them}</strong></span>
-              <em class="mf-shell-guild-pane__score">${r.score}</em>
-              <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
-            </button>`;
-            })
-            .join("")}</div>
-          <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2. Статистика боёв — stub.", "Live GvG matchmaking — Stage 2. Battle stats are stub.")}</p>
+            <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article>`;
+        }
+        if (body) {
+          body.innerHTML = `<div class="mf-shell-guild-war">
+          <section class="mf-shell-guild-war__panel">
+            <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
+            <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
+              .map((r) => {
+                const winner = r.result === "W" ? r.us : r.them;
+                return `<button type="button" class="mf-shell-guild-pane__row mf-shell-guild-pane__row--war" data-guild-war-open="${r.id}">
+                <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
+                <span class="mf-shell-guild-pane__name">${r.us} <span class="mf-shell-guild-pane__vs">vs</span> ${r.them}</span>
+                <em class="mf-shell-guild-pane__score">${r.score}</em>
+                <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
+              </button>`;
+              })
+              .join("")}</div>
+            <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2. Статистика боёв — stub.", "Live GvG matchmaking — Stage 2. Battle stats are stub.")}</p>
+          </section>
         </div>`;
         }
       }
