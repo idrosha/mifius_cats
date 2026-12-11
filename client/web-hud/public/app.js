@@ -15187,8 +15187,10 @@ function syncMythfelGuildsShell() {
   const drill = tab === "guild_hub" && state.oxGuildDrill === "browse";
   const clan = hasOriginGuild() ? ensureOriginGuildClan() : null;
 
+  // Query inside current shell — duplicate mfOxGuild* ids live across hidden guild views.
+  const q = (sel) => shell.querySelector(sel);
   if (tab === "guild_hub" && !drill) {
-    const modes = $("mfOxGuildModes");
+    const modes = q("#mfOxGuildModes");
     if (modes) {
       modes.innerHTML = originGuildHubModes()
         .map((m, i) => {
@@ -15203,12 +15205,12 @@ function syncMythfelGuildsShell() {
         .join("");
     }
   } else {
-    const titleEl = $("mfOxGuildPaneTitle");
-    const leadEl = $("mfOxGuildPaneLead");
-    const badge = $("mfOxGuildPaneBadge");
-    const actions = $("mfOxGuildPaneActions");
-    const warStats = $("mfOxGuildPaneWarStats");
-    const body = $("mfOxGuildPaneBody");
+    const titleEl = q("#mfOxGuildPaneTitle");
+    const leadEl = q("#mfOxGuildPaneLead");
+    const badge = q("#mfOxGuildPaneBadge");
+    const actions = q("#mfOxGuildPaneActions");
+    const warStats = q("#mfOxGuildPaneWarStats");
+    const body = q("#mfOxGuildPaneBody");
     if (actions) {
       actions.hidden = true;
       actions.innerHTML = "";
