@@ -12,8 +12,29 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
-## D-110 · 2026-12-11 · Gloves slot back · inventory thumbs = PNG cutouts
+## D-111 · 2026-12-11 · Gloves stocked · opaque white inventory plates
 - **Status:** Accepted
+- **Area:** content | hud
+- **SSOT:** none (HUD stub warehouse · `D-028`)
+- **Owner:** Andrew / art + web-hud
+- **Related:** Supersedes D-110 stock-hold; keeps gloves slot / no cloak
+- **Patches:** `gear-catalog-seed.js` v10 · thumbs `*-gloves.png` + `?v=plate1` flatten · home cell `background:#fff !important`
+
+### Context
+После D-110 перчатки не стокились (нет арта); `#viewHome #mfShellHome img { background:transparent !important }` съедал белую подложку под RGBA cutout — на складе арты выглядели «прозрачными».
+
+### Decision
+1. Seed снова стокит `gloves` по сетам со своими PNG (`thumbs/{set}-gloves.png`), не belt.
+2. Inventory thumbs — opaque white plates (`?v=plate1`); CSS ячеек склада форсит `#fff !important` поверх transparent-правила hero cutouts.
+3. Stub v10 сбрасывает старые каталоги без gloves / с cut1.
+
+### Consequences
+Перчатки в «Все» и фильтре. Иконки склада читаются на белом. Overlay `pvp/*/gloves.png` для куклы — tinted plate (не doll-cutout).
+
+---
+
+## D-110 · 2026-12-11 · Gloves slot back · inventory thumbs = PNG cutouts
+- **Status:** Accepted · partially superseded by D-111 (gloves stock + opaque plates)
 - **Area:** content | hud
 - **SSOT:** none (HUD stub warehouse · `D-028`)
 - **Owner:** Andrew / art + web-hud
@@ -29,7 +50,7 @@ D-109 снял `cloak` (лейбл «Перчатки»). Seed/thumbs после
 3. Ячейки склада — белый фон под RGBA cutout.
 
 ### Consequences
-Склад показывает cutout на белом. Перчатки — пустой слот до арта.
+Склад показывает cutout на белом. Перчатки — пустой слот до арта. → D-111 стокит gloves + opaque plates.
 
 ---
 
