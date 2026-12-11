@@ -14996,6 +14996,14 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-team-left .mf-ox-row--team-actions {
 .mf-ox-slot:not(.is-empty) img {
   border-color: var(--mf-shell-cta, #2f7fd4);
 }
+/* In-squad roster thumb — not pickable again (unique cat / shop twin). */
+.mf-ox-thumb.is-busy,
+.mf-ox-thumb.is-busy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  pointer-events: none;
+}
 /* Team roster: battle cutouts (cel, no navy plate) */
 html.mf-shell-mobile #mfShellTeam .mf-ox-thumb {
   padding: 0.16rem 0.18rem 0.12rem;

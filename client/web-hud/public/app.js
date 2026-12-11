@@ -13090,7 +13090,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "13";
+const ORIGIN_TEAM_V = "14";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -13188,7 +13188,9 @@ function ensureMythfelTeamShell() {
         }
         // D-103: reshuffle each click — avoid current trio when alternatives exist.
         const avoid = new Set((state.profile.presets[idx]?.catIds || []).filter(Boolean));
-        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, used, avoid);
+        state.profile.presets[idx].catIds = collectionDedupSquadCatIds(
+          collectionAutopickSquad(roster, used, avoid),
+        );
         collectionMarkAutopicked(idx);
         persistCollectionStub();
         syncMythfelTeamShell();
@@ -13237,6 +13239,10 @@ function ensureMythfelTeamShell() {
       }
       const catBtn = ev.target.closest("[data-ox-cat], [data-ox-tid]");
       if (catBtn) {
+        if (catBtn.disabled || catBtn.classList.contains("is-busy") || catBtn.getAttribute("aria-disabled") === "true") {
+          toast(loc("Уже в составе · убери слот слева", "Already in lineup · clear a slot on the left"));
+          return;
+        }
         let catId = catBtn.getAttribute("data-ox-cat");
         const tid = catBtn.getAttribute("data-ox-tid");
         // Soft-launch: locked elven-18 tap grants that shop hero, then adds to Состав.
@@ -13257,6 +13263,9 @@ function ensureMythfelTeamShell() {
         if (result === "full") {
           syncMythfelTeamShell();
           toast("Отряд полон · тапни слот слева, чтобы очистить");
+        } else if (result === "busy") {
+          syncMythfelTeamShell();
+          toast(loc("Этот котик уже в составе", "That cat is already in the lineup"));
         } else if (result === "removed") {
           syncMythfelTeamShell();
           toast(`${name} убран`);
@@ -13352,7 +13361,10 @@ function syncMythfelTeamShell() {
   }
   const roster = $("mfOxTeamRoster");
   if (roster) {
-    const active = new Set(slots.filter(Boolean));
+    const activeIds = new Set(slots.filter(Boolean));
+    const activeTids = new Set(
+      slots.filter(Boolean).map((id) => collectionCatShopTid(id)).filter(Boolean),
+    );
     // Starters are combat twins of shop_* — index both so elven-18 grid unlocks owned cats.
     const byTpl = new Map();
     for (const c of cats) {
@@ -13387,16 +13399,17 @@ function syncMythfelTeamShell() {
       const name = (c && catSheetName(c)) || catNameByTid(tid);
       const m = starterMeta(tid);
       const role = catRoleLabel(c?.role || m.role);
+      const shopTid = (typeof deckShopTemplate === "function" ? deckShopTemplate(tid) : null) || tid;
+      const seated = activeTids.has(shopTid) || (c && activeIds.has(c.catId));
       if (!c) {
         if (ownedOnly) return "";
         // D-077 should have granted; tap still grants then adds to Состав.
-        return `<button type="button" class="mf-ox-thumb" data-ox-tid="${tid}" title="${loc("Добавить в состав", "Add to lineup")}">
+        return `<button type="button" class="mf-ox-thumb${seated ? " is-on is-busy" : ""}" data-ox-tid="${tid}" ${seated ? "disabled aria-disabled=\"true\"" : ""} title="${seated ? loc("Уже в составе", "Already in lineup") : loc("Добавить в состав", "Add to lineup")}">
           ${art ? mfImgHtml(art) : `<span>🐾</span>`}
           <em>${name}</em><small>${role}</small>
         </button>`;
       }
-      const on = active.has(c.catId);
-      return `<button type="button" class="mf-ox-thumb${on ? " is-on" : ""}" data-ox-cat="${c.catId}">
+      return `<button type="button" class="mf-ox-thumb${seated ? " is-on is-busy" : ""}" data-ox-cat="${c.catId}" ${seated ? "disabled aria-disabled=\"true\"" : ""} title="${seated ? loc("Уже в составе · убери слот слева", "In lineup · clear slot on the left") : loc("Добавить в состав", "Add to lineup")}">
         ${art ? mfImgHtml(art) : `<span>🐾</span>`}
         <em>${name}</em><small>${role}</small>
       </button>`;
@@ -23757,6 +23770,32 @@ function collectionCatById(catId) {
   return (state.profile?.cats || []).find((c) => c.catId === catId) || null;
 }
 
+/** Shop twin tid for squad uniqueness (starter_* ↔ shop_* = one seat). */
+function collectionCatShopTid(catOrId) {
+  const cat = typeof catOrId === "string" ? collectionCatById(catOrId) : catOrId;
+  if (!cat?.templateId) return "";
+  return (typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : null) || cat.templateId;
+}
+
+/** Keep at most one cat per shop template; preserve lane indices (null stays null). */
+function collectionDedupSquadCatIds(catIds) {
+  const src = Array.isArray(catIds) ? catIds : [];
+  const out = [null, null, null];
+  const seenId = new Set();
+  const seenTid = new Set();
+  for (let i = 0; i < 3; i++) {
+    const id = src[i] || null;
+    if (!id) continue;
+    if (seenId.has(id)) continue;
+    const tid = collectionCatShopTid(id);
+    if (tid && seenTid.has(tid)) continue;
+    seenId.add(id);
+    if (tid) seenTid.add(tid);
+    out[i] = id;
+  }
+  return out;
+}
+
 /** Starter_* combat twins → shop_* so Origin team grid / presets match elven-18. */
 function collectionMigrateStarterCatsToShop() {
   if (!state.profile || !Array.isArray(state.profile.cats)) return;
@@ -23801,10 +23840,7 @@ function collectionEnsurePresets() {
       continue;
     }
     if (!Array.isArray(p.catIds)) p.catIds = [];
-    p.catIds = p.catIds.map((id) => twinId(id)).filter(Boolean);
-    const uniq = [];
-    for (const id of p.catIds) if (!uniq.includes(id)) uniq.push(id);
-    p.catIds = uniq;
+    p.catIds = collectionDedupSquadCatIds(p.catIds.map((id) => twinId(id)));
   }
   p0 = state.profile.presets[0];
   // One-shot in-session: old grant sim seed (no localStorage yet) → visual slots.
@@ -23816,8 +23852,8 @@ function collectionEnsurePresets() {
   if (!state._colAutopicked) state._colAutopicked = [];
   if (p0.catIds.filter(Boolean).length === 0 && roster.length && !state._colAutopicked[0]) {
     const ids = collectionAutopickSquad(roster, new Set());
-    if (ids.length) {
-      p0.catIds = ids;
+    if (ids.filter(Boolean).length) {
+      p0.catIds = collectionDedupSquadCatIds(ids);
       collectionMarkAutopicked(0);
     }
   } else if (
@@ -23829,8 +23865,8 @@ function collectionEnsurePresets() {
     // Heal: all squads empty but marked — reseed (mvp wipe / bad twin pass).
     state._colAutopicked = [];
     const ids = collectionAutopickSquad(roster, new Set());
-    if (ids.length) {
-      p0.catIds = ids;
+    if (ids.filter(Boolean).length) {
+      p0.catIds = collectionDedupSquadCatIds(ids);
       collectionMarkAutopicked(0);
     }
   }
@@ -23851,8 +23887,8 @@ function collectionEnsurePresets() {
         for (const id of state.profile.presets[pJ]?.catIds || []) if (id) used.add(id);
       }
       const ids = collectionAutopickSquad(roster, used);
-      if (ids.length) {
-        p.catIds = ids;
+      if (ids.filter(Boolean).length) {
+        p.catIds = collectionDedupSquadCatIds(ids);
         collectionMarkAutopicked(pi);
       }
     }
@@ -24282,7 +24318,8 @@ function collectionActiveSquadSlots() {
  * Practice-like pick into the active team (D-056):
  * already in squad → remove; else first empty slot;
  * full → replace focused lane (default центр) so presets 1–3 stay editable at 3/3.
- * @returns {"added"|"removed"|"replaced"|"full"|"missing"}
+ * Same shop template already seated → busy (no second copy).
+ * @returns {"added"|"removed"|"replaced"|"full"|"missing"|"busy"}
  */
 function collectionToggleCatInActive(catId) {
   if (!catId || !collectionCatById(catId)) return "missing";
@@ -24294,6 +24331,10 @@ function collectionToggleCatInActive(catId) {
     collectionMarkAutopicked(state.colPresetIndex || 0);
     persistCollectionStub();
     return "removed";
+  }
+  const tid = collectionCatShopTid(catId);
+  if (tid && slots.some((id) => id && collectionCatShopTid(id) === tid)) {
+    return "busy";
   }
   let empty = slots.findIndex((id) => !id);
   let replaced = false;
@@ -24307,7 +24348,7 @@ function collectionToggleCatInActive(catId) {
     if (slots[j] === catId) slots[j] = null;
   }
   slots[empty] = catId;
-  preset.catIds = slots;
+  preset.catIds = collectionDedupSquadCatIds(slots);
   state.colSelectedId = catId;
   state.oxTeamFocusSlot = empty;
   collectionMarkAutopicked(state.colPresetIndex || 0);
@@ -24355,6 +24396,19 @@ function collectionAutopickSquad(roster, usedIds, avoidIds) {
   };
   const pick = [];
   const taken = new Set();
+  const takenTid = new Set();
+  const free = (x) => {
+    if (!x?.catId || taken.has(x.catId)) return false;
+    const tid = collectionCatShopTid(x);
+    if (tid && takenTid.has(tid)) return false;
+    return true;
+  };
+  const claim = (c) => {
+    pick.push(c.catId);
+    taken.add(c.catId);
+    const tid = collectionCatShopTid(c);
+    if (tid) takenTid.add(tid);
+  };
   const takeLane = (roles) => {
     const filters = [
       (x) => !used.has(x.catId) && !avoid.has(x.catId),
@@ -24364,17 +24418,10 @@ function collectionAutopickSquad(roster, usedIds, avoidIds) {
     ];
     for (const ok of filters) {
       const cands = shuffle(
-        list.filter(
-          (x) =>
-            x?.catId &&
-            roles.includes(homeCatRole(x)) &&
-            !taken.has(x.catId) &&
-            ok(x),
-        ),
+        list.filter((x) => free(x) && roles.includes(homeCatRole(x)) && ok(x)),
       );
       if (cands[0]) {
-        pick.push(cands[0].catId);
-        taken.add(cands[0].catId);
+        claim(cands[0]);
         return;
       }
     }
@@ -24383,13 +24430,10 @@ function collectionAutopickSquad(roster, usedIds, avoidIds) {
   if (pick.length < 3) {
     for (const c of shuffle(list)) {
       if (pick.length >= 3) break;
-      if (c?.catId && !taken.has(c.catId)) {
-        pick.push(c.catId);
-        taken.add(c.catId);
-      }
+      if (free(c)) claim(c);
     }
   }
-  return pick.slice(0, 3);
+  return collectionDedupSquadCatIds(pick).filter(Boolean);
 }
 
 function renderCollectionTeams(cats) {
@@ -24582,7 +24626,9 @@ function bindCollectionRoster() {
         const idx = state.colPresetIndex || 0;
         // Режимы независимы: один котик может стоять в нескольких командах.
         const avoid = new Set((state.profile.presets[idx]?.catIds || []).filter(Boolean));
-        state.profile.presets[idx].catIds = collectionAutopickSquad(roster, new Set(), avoid);
+        state.profile.presets[idx].catIds = collectionDedupSquadCatIds(
+          collectionAutopickSquad(roster, new Set(), avoid),
+        );
         if (!state.profile.presets[idx].name || /^preset_|^squad_/.test(state.profile.presets[idx].name)) {
           state.profile.presets[idx].name = COL_SQUAD_NAMES[idx];
         }
@@ -24595,7 +24641,9 @@ function bindCollectionRoster() {
         const roster = collectionRosterCats();
         collectionEnsurePresets();
         for (let pi = 0; pi < COL_SQUADS; pi++) {
-          state.profile.presets[pi].catIds = collectionAutopickSquad(roster, new Set());
+          state.profile.presets[pi].catIds = collectionDedupSquadCatIds(
+            collectionAutopickSquad(roster, new Set()),
+          );
           if (
             !state.profile.presets[pi].name ||
             /^preset_|^squad_/.test(state.profile.presets[pi].name) ||
