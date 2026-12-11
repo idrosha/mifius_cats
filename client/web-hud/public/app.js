@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "17";
+const ORIGIN_GUILDS_V = "18";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14927,8 +14927,19 @@ function originGuildWarMatchHtml(match) {
   const slots = cards
     .map((card, i) => victoryHeroCardHtml(card, originGuildWarSlotMeta(i, size)))
     .join("");
+  const hallBg = `/stitch-assets/victory/hall-cel.webp?v=${typeof STITCH_ASSET_V !== "undefined" ? STITCH_ASSET_V : "cel30"}`;
   return `<div class="mf-shell-guild-war-detail mf-vic" data-gvg-size="${size}">
-    <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1">${loc("← К недавним боям", "← Recent battles")}</button>
+    <div class="mf-vic__bg mf-shell-guild-war-detail__bg" aria-hidden="true">
+      <img alt="" decoding="async" src="${hallBg}"/>
+      <i class="mf-vic__shade"></i>
+    </div>
+    <div class="mf-shell-guild-war-detail__bar">
+      <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1">${loc("← К недавним боям", "← Recent battles")}</button>
+      <div class="mf-vic__tabs" role="tablist">
+        <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
+        <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
+      </div>
+    </div>
     <header class="mf-vic__head mf-shell-guild-war-detail__head">
       <div class="mf-vic__badge"><span class="material-symbols-outlined">military_tech</span><span>${loc("Бой гильдий", "Guild battle")} · ${size}v${size}</span></div>
       <h2 class="mf-vic__title ${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Славная победа!", "Glorious victory!") : loc("Поражение", "Defeat")}</h2>
@@ -14937,10 +14948,6 @@ function originGuildWarMatchHtml(match) {
         <span><b>${loc("Победила", "Winner")}</b> ${winnerName}</span>
         <span><b>${loc("Счёт", "Score")}</b> ${match.score}</span>
         <span><b>${sideGuild}</b> · ${size}</span>
-      </div>
-      <div class="mf-vic__tabs mf-shell-guild-war-detail__chips" role="tablist">
-        <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
-        <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
       </div>
     </header>
     <div class="mf-vic__squad mf-shell-guild-war-detail__squad mf-shell-guild-war-detail__squad--${size}" data-vic-slots="1">${slots}</div>
