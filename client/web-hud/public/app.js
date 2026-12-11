@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "15";
+const ORIGIN_GUILDS_V = "16";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14768,7 +14768,31 @@ function originGuildWarOurName() {
     : loc("Лапка Очага", "Hearth Paw");
 }
 
-/** Stub GvG fighter for victory-style cards (D-108 · Stage 2 tip). */
+const GVG_ROSTER_POOL = [
+  { tid: "starter_tank_stone", nameRu: "Барсик Щит", nameEn: "Barsik Shield", role: "tank" },
+  { tid: "starter_fighter_fire", nameRu: "Рыжик Когти", nameEn: "Ryzhik Claws", role: "fighter" },
+  { tid: "starter_support_water", nameRu: "Мурка Родник", nameEn: "Murka Spring", role: "support" },
+  { tid: "shop_tank_fire", nameRu: "Жар Броня", nameEn: "Heat Armor", role: "tank" },
+  { tid: "shop_tank_water", nameRu: "Синий Утёс", nameEn: "Blue Crag", role: "tank" },
+  { tid: "shop_tank_wind", nameRu: "Пыль Щит", nameEn: "Dust Shield", role: "tank" },
+  { tid: "shop_fighter_fire", nameRu: "Пламя Клык", nameEn: "Flame Fang", role: "fighter" },
+  { tid: "shop_fighter_water", nameRu: "Волна Удар", nameEn: "Wave Strike", role: "fighter" },
+  { tid: "shop_fighter_wind", nameRu: "Вихрь Лап", nameEn: "Vortex Paw", role: "fighter" },
+  { tid: "shop_assassin_fire", nameRu: "Уголь Тень", nameEn: "Coal Shade", role: "assassin" },
+  { tid: "shop_assassin_water", nameRu: "Капля Клинок", nameEn: "Drop Blade", role: "assassin" },
+  { tid: "shop_assassin_wind", nameRu: "Ночной Коготь", nameEn: "Night Claw", role: "assassin" },
+  { tid: "shop_ranger_fire", nameRu: "Искра Стрела", nameEn: "Spark Arrow", role: "ranger" },
+  { tid: "shop_ranger_water", nameRu: "Роса Лук", nameEn: "Dew Bow", role: "ranger" },
+  { tid: "shop_ranger_wind", nameRu: "Ветерок Прицел", nameEn: "Breeze Aim", role: "ranger" },
+  { tid: "shop_mage_fire", nameRu: "Искра Гримуар", nameEn: "Spark Grimoire", role: "mage" },
+  { tid: "shop_mage_water", nameRu: "Капля Чары", nameEn: "Drop Charm", role: "mage" },
+  { tid: "shop_mage_wind", nameRu: "Шёпот Бури", nameEn: "Storm Whisper", role: "mage" },
+  { tid: "shop_support_fire", nameRu: "Пепел Мяу", nameEn: "Ash Meow", role: "support" },
+  { tid: "shop_support_water", nameRu: "Мята Лекарь", nameEn: "Mint Healer", role: "support" },
+  { tid: "shop_support_wind", nameRu: "Серый Шёпот", nameEn: "Grey Whisper", role: "support" },
+];
+
+/** Stub GvG fighter card (D-108 · Stage 2 tip). size 3 or 12 per §4.5. */
 function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) {
   const roleRu = CAT_ROLE_RU[role] || role;
   return {
@@ -14776,91 +14800,95 @@ function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) 
     name,
     art: catHeroArt(templateId) || CAT_HERO_ART[templateId] || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
     role,
-    roleRu: mvp ? `${roleRu} · MVP` : roleRu,
+    roleRu,
     mvp: !!mvp,
-    stats: [
-      { label: loc("Урон", "Damage"), value: String(dmg), tone: "tertiary" },
-      { label: loc("Щит", "Shield"), value: String(shield), tone: "secondary" },
-      { label: loc("Получено", "Taken"), value: String(taken), tone: "outline" },
-    ],
+    dmg,
+    shield,
+    taken,
   };
+}
+
+function originGuildWarRoster(size, seed, asWinner) {
+  const n = size === 12 ? 12 : 3;
+  const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const p = GVG_ROSTER_POOL[(seed + i * 3) % GVG_ROSTER_POOL.length];
+    const dmg = asWinner ? 8 + ((seed + i * 5) % 18) : 3 + ((seed + i * 4) % 12);
+    const shield = 2 + ((seed + i * 2) % 16);
+    const taken = asWinner ? 6 + ((seed + i) % 14) : 14 + ((seed + i * 3) % 16);
+    const mvp = asWinner && i === (n === 3 ? 1 : 5);
+    out.push(
+      originGuildWarFighter(
+        p.tid,
+        loc(p.nameRu, p.nameEn),
+        p.role,
+        dmg,
+        shield,
+        taken,
+        mvp,
+      ),
+    );
+  }
+  return out;
+}
+
+function originGuildWarCardHtml(card, idx) {
+  const role = CAT_ROLE_RU[card.role] || card.role || "";
+  return `<article class="mf-shell-gvg-card${card.mvp ? " is-mvp" : ""}" data-gvg-i="${idx}">
+    ${card.mvp ? `<span class="mf-shell-gvg-card__mvp">MVP</span>` : ""}
+    <img class="mf-shell-gvg-card__art" alt="" src="${card.art}" decoding="async" loading="lazy"/>
+    <strong class="mf-shell-gvg-card__name">${card.name}</strong>
+    <em class="mf-shell-gvg-card__role">${role}</em>
+    <div class="mf-shell-gvg-card__stats">
+      <span><i>${loc("Урон", "Dmg")}</i><b>${card.dmg}</b></span>
+      <span><i>${loc("Щит", "Shd")}</i><b>${card.shield}</b></span>
+      <span><i>${loc("Получ.", "Taken")}</i><b>${card.taken}</b></span>
+    </div>
+  </article>`;
 }
 
 function originGuildWarMatches() {
   const us = originGuildWarOurName();
-  const slots = VICTORY_SLOT_META;
   return [
     {
       id: "gvg_shadow",
+      size: 3,
       result: "W",
       us,
       them: loc("Теневой Хвост", "Shadow Tail"),
       score: "3:1",
-      winners: [
-        originGuildWarFighter("starter_support_water", loc("Мурка Родник", "Murka Spring"), "support", 6, 14, 11, false),
-        originGuildWarFighter("starter_fighter_fire", loc("Рыжик Когти", "Ryzhik Claws"), "fighter", 22, 4, 9, true),
-        originGuildWarFighter("starter_tank_stone", loc("Барсик Щит", "Barsik Shield"), "tank", 8, 18, 21, false),
-      ],
-      losers: [
-        originGuildWarFighter("shop_support_wind", loc("Серый Шёпот", "Grey Whisper"), "support", 4, 8, 19, false),
-        originGuildWarFighter("shop_assassin_fire", loc("Уголь Тень", "Coal Shade"), "assassin", 15, 2, 24, false),
-        originGuildWarFighter("shop_tank_water", loc("Синий Утёс", "Blue Crag"), "tank", 6, 12, 28, false),
-      ],
-      slots,
+      winners: originGuildWarRoster(3, 1, true),
+      losers: originGuildWarRoster(3, 4, false),
     },
     {
       id: "gvg_spark",
+      size: 12,
       result: "W",
       us,
       them: loc("Искрящий Клан", "Spark Clan"),
-      score: "2:0",
-      winners: [
-        originGuildWarFighter("shop_mage_water", loc("Капля Чары", "Drop Charm"), "mage", 18, 3, 7, false),
-        originGuildWarFighter("shop_fighter_wind", loc("Вихрь Лап", "Vortex Paw"), "fighter", 20, 5, 10, true),
-        originGuildWarFighter("shop_tank_fire", loc("Жар Броня", "Heat Armor"), "tank", 7, 16, 18, false),
-      ],
-      losers: [
-        originGuildWarFighter("shop_ranger_fire", loc("Искра Стрела", "Spark Arrow"), "ranger", 12, 2, 22, false),
-        originGuildWarFighter("shop_fighter_fire", loc("Пламя Клык", "Flame Fang"), "fighter", 14, 3, 20, false),
-        originGuildWarFighter("shop_tank_wind", loc("Пыль Щит", "Dust Shield"), "tank", 5, 11, 25, false),
-      ],
-      slots,
+      score: "8:4",
+      winners: originGuildWarRoster(12, 2, true),
+      losers: originGuildWarRoster(12, 7, false),
     },
     {
       id: "gvg_purr",
+      size: 3,
       result: "L",
       us,
       them: loc("Мурр-Оплот", "Purr Hold"),
       score: "1:2",
-      winners: [
-        originGuildWarFighter("shop_support_fire", loc("Пепел Мяу", "Ash Meow"), "support", 5, 12, 10, false),
-        originGuildWarFighter("shop_assassin_wind", loc("Ночной Коготь", "Night Claw"), "assassin", 21, 3, 8, true),
-        originGuildWarFighter("shop_tank_water", loc("Вал Прилива", "Tide Wall"), "tank", 9, 17, 16, false),
-      ],
-      losers: [
-        originGuildWarFighter("starter_support_water", loc("Мурка Родник", "Murka Spring"), "support", 3, 6, 20, false),
-        originGuildWarFighter("starter_fighter_fire", loc("Рыжик Когти", "Ryzhik Claws"), "fighter", 11, 2, 23, false),
-        originGuildWarFighter("starter_tank_stone", loc("Барсик Щит", "Barsik Shield"), "tank", 6, 10, 27, false),
-      ],
-      slots,
+      winners: originGuildWarRoster(3, 9, true),
+      losers: originGuildWarRoster(3, 11, false),
     },
     {
       id: "gvg_tide",
+      size: 12,
       result: "W",
       us,
       them: loc("Прилив Лап", "Tide Paws"),
-      score: "3:0",
-      winners: [
-        originGuildWarFighter("shop_ranger_water", loc("Роса Лук", "Dew Bow"), "ranger", 16, 4, 6, false),
-        originGuildWarFighter("shop_mage_fire", loc("Искра Гримуар", "Spark Grimoire"), "mage", 24, 2, 8, true),
-        originGuildWarFighter("shop_tank_fire", loc("Жар Броня", "Heat Armor"), "tank", 8, 15, 14, false),
-      ],
-      losers: [
-        originGuildWarFighter("shop_support_water", loc("Мята Лекарь", "Mint Healer"), "support", 2, 7, 18, false),
-        originGuildWarFighter("shop_fighter_water", loc("Волна Удар", "Wave Strike"), "fighter", 9, 3, 21, false),
-        originGuildWarFighter("shop_tank_wind", loc("Пыль Щит", "Dust Shield"), "tank", 4, 9, 26, false),
-      ],
-      slots,
+      score: "9:3",
+      winners: originGuildWarRoster(12, 3, true),
+      losers: originGuildWarRoster(12, 8, false),
     },
   ];
 }
@@ -14885,23 +14913,24 @@ function originGuildWarMatchHtml(match) {
   const wonUs = match.result === "W";
   const winnerName = wonUs ? match.us : match.them;
   const loserName = wonUs ? match.them : match.us;
+  const size = match.size === 12 ? 12 : 3;
   const side = state.oxGuildWarSide === "losers" ? "losers" : "winners";
-  const cards = side === "winners" ? match.winners : match.losers;
+  const cards = (side === "winners" ? match.winners : match.losers).slice(0, size);
   const sideGuild = side === "winners" ? winnerName : loserName;
-  const slots = cards.map((card, i) => victoryHeroCardHtml(card, match.slots[i] || match.slots[0])).join("");
-  return `<div class="mf-shell-guild-war-detail">
+  const slots = cards.map((card, i) => originGuildWarCardHtml(card, i)).join("");
+  return `<div class="mf-shell-guild-war-detail" data-gvg-size="${size}">
     <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1">${loc("← К недавним боям", "← Recent battles")}</button>
     <div class="mf-shell-guild-war-detail__head">
-      <strong class="${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Победа", "Victory") : loc("Поражение", "Defeat")}</strong>
+      <strong class="${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Победа", "Victory") : loc("Поражение", "Defeat")} · ${size}v${size}</strong>
       <em>${match.us} <span>vs</span> ${match.them}</em>
       <b>${loc("Победила", "Winner")}: ${winnerName} · ${match.score}</b>
     </div>
     <div class="mf-shell-guild-war-detail__chips" role="tablist">
-      <button type="button" class="mf-shell-guild-war-detail__chip${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")} · ${winnerName}</button>
-      <button type="button" class="mf-shell-guild-war-detail__chip${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")} · ${loserName}</button>
+      <button type="button" class="mf-shell-guild-war-detail__chip${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")} · ${winnerName} (${size})</button>
+      <button type="button" class="mf-shell-guild-war-detail__chip${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")} · ${loserName} (${size})</button>
     </div>
-    <p class="mf-shell-guild-war-detail__side">${sideGuild}</p>
-    <div class="mf-shell-guild-war-detail__grid mf-vic-slots">${slots}</div>
+    <p class="mf-shell-guild-war-detail__side">${sideGuild} · ${size} ${loc("котов", "cats")}</p>
+    <div class="mf-shell-guild-war-detail__grid mf-shell-guild-war-detail__grid--${size}">${slots}</div>
   </div>`;
 }
 
@@ -15296,9 +15325,10 @@ function syncMythfelGuildsShell() {
             <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
+                const size = r.size === 12 ? 12 : 3;
                 return `<button type="button" class="mf-shell-guild-pane__row mf-shell-guild-pane__row--war" data-guild-war-open="${r.id}">
                 <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
-                <span class="mf-shell-guild-pane__name">${r.us} <span class="mf-shell-guild-pane__vs">vs</span> ${r.them}</span>
+                <span class="mf-shell-guild-pane__name">${r.us} <span class="mf-shell-guild-pane__vs">vs</span> ${r.them} <span class="mf-shell-guild-pane__fmt">${size}v${size}</span></span>
                 <em class="mf-shell-guild-pane__score">${r.score}</em>
                 <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
               </button>`;

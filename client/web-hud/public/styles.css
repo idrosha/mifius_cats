@@ -14986,6 +14986,12 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   font-weight: 700;
   color: var(--mf-shell-muted, #5a7a96);
 }
+.mf-shell-guild-pane__row--war .mf-shell-guild-pane__fmt {
+  margin-left: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
 .mf-shell-guild-pane__row--war .mf-shell-guild-pane__score {
   justify-self: center;
   font-size: 0.82rem;
@@ -15096,84 +15102,104 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-pane__row--war {
 }
 .mf-shell-guild-war-detail__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex: 1 1 auto;
   min-height: 0;
   align-content: start;
+  overflow: auto;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card {
+.mf-shell-guild-war-detail__grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mf-shell-guild-war-detail__grid--12 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.mf-shell-gvg-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.12rem;
   min-width: 0;
-  padding: 0.35rem;
-  border-radius: 0.75rem;
+  padding: 0.35rem 0.3rem 0.4rem;
+  border-radius: 0.7rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
-  background: rgba(245, 249, 253, 0.96);
-  box-shadow: 0 3px 0 rgba(26, 90, 154, 0.1);
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(26, 90, 154, 0.1);
+  box-sizing: border-box;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card.is-mvp {
+.mf-shell-gvg-card.is-mvp {
   border-color: #e0a020;
-  background: rgba(253, 230, 170, 0.35);
+  background: rgba(253, 230, 170, 0.4);
 }
-.mf-shell-guild-war-detail__grid .mf-vic-mvp {
-  align-self: flex-start;
-  font-size: 0.62rem;
+.mf-shell-gvg-card__mvp {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  font-size: 0.55rem;
   font-weight: 900;
   color: #9a6a00;
   background: #fde6aa;
   border-radius: 999px;
-  padding: 0.1rem 0.4rem;
+  padding: 0.08rem 0.32rem;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__thumb {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  min-height: 5.5rem;
-}
-.mf-shell-guild-war-detail__grid .mf-vic-card__thumb img {
+.mf-shell-gvg-card__art {
   width: auto;
-  height: 4.8rem;
+  height: 3.6rem;
   max-width: 100%;
   object-fit: contain;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__thumb b {
+.mf-shell-guild-war-detail__grid--12 .mf-shell-gvg-card__art {
+  height: 2.6rem;
+}
+.mf-shell-gvg-card__name {
   font-size: 0.68rem;
+  font-weight: 800;
   text-align: center;
   line-height: 1.1;
+  color: var(--mf-shell-ink, #1a2a3c);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__top {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.25rem;
-  font-size: 0.62rem;
+.mf-shell-gvg-card__role {
+  font-style: normal;
+  font-size: 0.58rem;
   font-weight: 800;
   color: var(--mf-shell-muted, #5a7a96);
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__stats {
+.mf-shell-gvg-card__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.2rem;
+  gap: 0.15rem;
+  width: 100%;
+  margin-top: 0.1rem;
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__stats > div {
+.mf-shell-gvg-card__stats span {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.05rem;
-  padding: 0.2rem;
-  border-radius: 0.45rem;
-  background: rgba(74, 163, 239, 0.08);
+  gap: 0.02rem;
+  padding: 0.15rem 0.1rem;
+  border-radius: 0.4rem;
+  background: rgba(74, 163, 239, 0.1);
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__stats span {
-  font-size: 0.58rem;
+.mf-shell-gvg-card__stats i {
+  font-style: normal;
+  font-size: 0.5rem;
   font-weight: 700;
   color: var(--mf-shell-muted, #5a7a96);
 }
-.mf-shell-guild-war-detail__grid .mf-vic-card__stats b {
-  font-size: 0.78rem;
+.mf-shell-gvg-card__stats b {
+  font-size: 0.72rem;
   color: var(--mf-shell-ink, #1a2a3c);
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-guild-war-detail__grid--12 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-guild-war-detail__grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .mf-shell-guild-pane__body {
   flex: 1 1 auto;
