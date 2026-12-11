@@ -2281,8 +2281,7 @@ const MVP_HIDDEN_TABS = new Set([
   "boss_dungeon",
   "boss_raid",
   "raid_battle",
-  "guild_battle",
-  // guild_hub / guild / members / tech / treasury / chat_guild unlocked for Origin dock «Гильдии» (D-108)
+  // guild_hub / guild / guild_battle / members… unlocked for Origin dock «Гильдии» (D-108)
   "soon_clan",
   // rating_dungeon / rating_raid / rating_guilds unlocked for Origin dock «Рейтинги» (D-108)
   "armor_sets",
@@ -12575,7 +12574,8 @@ function ensureMythfelShellChrome() {
         tab === "guild_members" ||
         tab === "guild_tech" ||
         tab === "guild_treasury" ||
-        tab === "chat_guild"
+        tab === "chat_guild" ||
+        tab === "guild_battle"
       ) {
         if (typeof syncMythfelGuildsShell === "function") syncMythfelGuildsShell();
       } else if (
@@ -12755,6 +12755,7 @@ function syncMythfelDockActive() {
     guild_tech: "guilds",
     guild_treasury: "guilds",
     chat_guild: "guilds",
+    guild_battle: "guilds",
     rating_players: "ratings",
     rating_dungeon: "ratings",
     rating_raid: "ratings",
@@ -14586,83 +14587,147 @@ function syncMythfelBattlesShell() {
   syncMythfelTopbar();
 }
 
-/** Origin «Гильдии» hub + thin subview panels (D-108). */
-const ORIGIN_GUILDS_V = "1";
+/** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
+const ORIGIN_GUILDS_V = "2";
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
   guild: "viewGuild",
   guild_members: "viewGuildMembers",
+  guild_battle: "viewGuildBattle",
   guild_tech: "viewGuildTech",
   guild_treasury: "viewGuildTreasury",
   chat_guild: "viewChatGuild",
 };
 
-function originGuildHubTiles() {
+function originGuildHubModes() {
   return [
     {
-      id: "guild",
-      icon: "fireplace",
-      title: loc("Зал", "Hall"),
-      body: loc("Очаг ордена · вклад", "Order hearth · contribution"),
+      id: "browse",
+      title: loc("Гильдии", "Guilds"),
+      body: loc("Рейтинг орденов · заявка", "Order ranks · apply"),
+      art: "/stitch-assets/mode-banners/hub-season.webp?v=hub15",
     },
     {
-      id: "guild_members",
-      icon: "groups",
-      title: loc("Участники", "Members"),
-      body: loc("Ростер 28/30", "Roster 28/30"),
+      id: "mine",
+      title: loc("Моя гильдия", "My guild"),
+      body: loc("Участники · лидер · рейтинг", "Members · leader · rank"),
+      art: "/stitch-assets/mode-banners/guild.webp?v=opt1",
     },
     {
-      id: "guild_tech",
-      icon: "science",
-      title: loc("Технологии", "Tech"),
-      body: loc("Древо бонусов", "Bonus tree"),
-    },
-    {
-      id: "guild_treasury",
-      icon: "account_balance",
-      title: loc("Казна", "Treasury"),
-      body: loc("Общий пул", "Shared pool"),
-    },
-    {
-      id: "chat_guild",
-      icon: "forum",
-      title: loc("Чат гильдии", "Guild chat"),
-      body: loc("Канал ордена", "Order channel"),
-    },
-    {
-      id: "guild_battle",
-      icon: "swords",
+      id: "war",
       title: loc("Война", "War"),
-      body: loc("Осада · GvG", "Siege · GvG"),
-      soon: true,
+      body: loc("Статистика боёв гильдий", "Guild battle stats"),
+      art: "/stitch-assets/mode-banners/pvp.webp?v=opt1",
     },
   ];
+}
+
+function originGuildBrowseRows() {
+  const mine = state.clan?.name || "";
+  return [
+    { id: "g_hearth", name: loc("Лапка Очага", "Hearth Paw"), rank: 1, score: 4929, members: "28/30", mine: mine === "Лапка Очага" || !mine },
+    { id: "g_shadow", name: loc("Теневой Хвост", "Shadow Tail"), rank: 2, score: 4810, members: "30/30" },
+    { id: "g_spark", name: loc("Искрящий Клан", "Spark Clan"), rank: 3, score: 4702, members: "24/30" },
+    { id: "g_fort", name: loc("Мурр-Оплот", "Purr Hold"), rank: 4, score: 4488, members: "27/30" },
+    { id: "g_tide", name: loc("Прилив Лап", "Tide Paws"), rank: 5, score: 4320, members: "19/30" },
+  ].sort((a, b) => a.rank - b.rank);
+}
+
+function ensureOriginGuildClan() {
+  if (state.clan?.members?.length) return state.clan;
+  const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
+  state.clan = {
+    name: loc("Лапка Очага", "Hearth Paw"),
+    leaderId: me,
+    members: [
+      { id: me, name: me, rating: 4850, leader: true },
+      { id: "m_mew", name: "Мяусер", rating: 4720 },
+      { id: "m_shadow", name: "Тень", rating: 4610 },
+      { id: "m_ignis", name: "Игниус", rating: 4505 },
+      { id: "m_aurelia", name: "Аурелия", rating: 4380 },
+      { id: "m_ryzhik", name: "Рыжик", rating: 4210 },
+    ],
+    createdAt: Date.now(),
+  };
+  return state.clan;
+}
+
+function originGuildMemberRows() {
+  const clan = ensureOriginGuildClan();
+  const raw = (clan.members || []).map((m, i) => {
+    if (typeof m === "string") {
+      return { id: `m_${i}`, name: m, rating: 4000 - i * 40, leader: i === 0 };
+    }
+    return {
+      id: m.id || `m_${i}`,
+      name: m.name || m.id,
+      rating: Number(m.rating) || 0,
+      leader: !!(m.leader || m.id === clan.leaderId),
+    };
+  });
+  raw.sort((a, b) => {
+    if (a.leader !== b.leader) return a.leader ? -1 : 1;
+    return (b.rating || 0) - (a.rating || 0);
+  });
+  return raw;
+}
+
+function originGuildWarStats() {
+  return {
+    season: loc("Сезон IV", "Season IV"),
+    wins: 12,
+    losses: 4,
+    sieges: 3,
+    rank: 12,
+    recent: [
+      { vs: loc("Теневой Хвост", "Shadow Tail"), result: "W", score: "3:1" },
+      { vs: loc("Искрящий Клан", "Spark Clan"), result: "W", score: "2:0" },
+      { vs: loc("Мурр-Оплот", "Purr Hold"), result: "L", score: "1:2" },
+      { vs: loc("Прилив Лап", "Tide Paws"), result: "W", score: "3:0" },
+    ],
+  };
+}
+
+function isOriginGuildLeader() {
+  const clan = ensureOriginGuildClan();
+  const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
+  return clan.leaderId === me || clan.members?.some((m) => m.leader && (m.id === me || m.name === me));
 }
 
 function ensureMythfelGuildsShell() {
   if (!mythfelShellReady()) return null;
   const tab = String(state.tab || "guild_hub");
   const viewId = GUILD_SHELL_VIEWS[tab] || "viewGuildHub";
-  const shellId = tab === "guild_hub" ? "mfShellGuilds" : `mfShellGuild_${tab}`;
+  const drill = tab === "guild_hub" && state.oxGuildDrill === "browse";
+  const shellId =
+    tab === "guild_hub" && !drill
+      ? "mfShellGuilds"
+      : tab === "guild_hub" && drill
+        ? "mfShellGuild_browse"
+        : `mfShellGuild_${tab}`;
+  // Drop stale hub/browse shells when switching drill on same view.
+  if (tab === "guild_hub") {
+    const dropId = drill ? "mfShellGuilds" : "mfShellGuild_browse";
+    const stale = $(dropId);
+    if (stale) {
+      stale.remove();
+      $("viewGuildHub")?.classList.remove("mf-has-shell");
+    }
+  }
   let shell = $(shellId);
   if (shell && (shell.dataset.guildsV !== ORIGIN_GUILDS_V || shell.dataset.locale !== state.locale)) {
     shell.remove();
     shell = null;
     $(viewId)?.classList.remove("mf-has-shell");
   }
-  const html =
-    tab === "guild_hub"
-      ? `<div class="mf-shell-guilds">
-      <header class="mf-shell-guilds__head">
-        <div>
-          <strong>${loc("Гильдии", "Guilds")}</strong>
-          <em>${loc("Хаб ордена · Сезон IV", "Order hub · Season IV")}</em>
-        </div>
-        <span class="mf-shell-guilds__badge">${loc("Лапка Очага", "Hearth Paw")}</span>
-      </header>
-      <div class="mf-shell-guilds__grid" id="mfOxGuildModes"></div>
+  const isHub = tab === "guild_hub" && !drill;
+  const html = isHub
+    ? `<div class="mf-shell-guilds mf-shell-guilds--modes">
+      <div class="mf-ox-world mf-ox-battles mf-ox-guilds">
+        <div class="mf-ox-modes" id="mfOxGuildModes"></div>
+      </div>
     </div>`
-      : `<div class="mf-shell-guild-pane" data-guild-pane="${tab}">
+    : `<div class="mf-shell-guild-pane" data-guild-pane="${drill ? "browse" : tab}">
       <header class="mf-shell-guilds__head">
         <button type="button" class="mf-shell-guilds__back" data-guild-nav="guild_hub" aria-label="${loc("К хабу", "Back to hub")}">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -14671,6 +14736,7 @@ function ensureMythfelGuildsShell() {
           <strong id="mfOxGuildPaneTitle"></strong>
           <em id="mfOxGuildPaneLead"></em>
         </div>
+        <span class="mf-shell-guilds__badge" id="mfOxGuildPaneBadge" hidden></span>
       </header>
       <div class="mf-shell-guild-pane__body" id="mfOxGuildPaneBody"></div>
     </div>`;
@@ -14678,19 +14744,57 @@ function ensureMythfelGuildsShell() {
   if (shell) {
     shell.dataset.guildsV = ORIGIN_GUILDS_V;
     shell.dataset.locale = state.locale;
-    shell.dataset.guildTab = tab;
+    shell.dataset.guildTab = drill ? "browse" : tab;
   }
   if (shell && shell.dataset.bound !== "1") {
     shell.dataset.bound = "1";
     shell.addEventListener("click", (ev) => {
-      const nav = ev.target.closest("[data-guild-nav], [data-ox-guild]");
-      if (!nav) return;
-      const id = nav.getAttribute("data-guild-nav") || nav.getAttribute("data-ox-guild");
-      if (!id) return;
-      if (nav.classList.contains("is-soon") || nav.getAttribute("data-soon") === "1") {
-        toast(loc("Скоро", "Soon"));
+      const modeBtn = ev.target.closest("[data-ox-guild-mode]");
+      if (modeBtn) {
+        const mode = modeBtn.getAttribute("data-ox-guild-mode");
+        if (mode === "browse") {
+          state.oxGuildDrill = "browse";
+          navigate("guild_hub", { primary: "guilds" });
+        } else if (mode === "mine") {
+          state.oxGuildDrill = null;
+          navigate("guild", { primary: "guilds" });
+        } else if (mode === "war") {
+          state.oxGuildDrill = null;
+          navigate("guild_battle", { primary: "guilds" });
+        }
         return;
       }
+      const applyBtn = ev.target.closest("[data-guild-apply]");
+      if (applyBtn) {
+        const gName = applyBtn.getAttribute("data-guild-apply");
+        toast(loc(`Заявка в «${gName}» отправлена`, `Applied to “${gName}”`));
+        return;
+      }
+      const kickBtn = ev.target.closest("[data-guild-kick]");
+      if (kickBtn) {
+        if (!isOriginGuildLeader()) {
+          toast(loc("Только лидер может исключать", "Only the leader can kick"));
+          return;
+        }
+        const kid = kickBtn.getAttribute("data-guild-kick");
+        const clan = ensureOriginGuildClan();
+        if (kid === clan.leaderId) {
+          toast(loc("Нельзя исключить лидера", "Cannot kick the leader"));
+          return;
+        }
+        clan.members = (clan.members || []).filter((m) => {
+          const id = typeof m === "string" ? m : m.id;
+          return id !== kid;
+        });
+        toast(loc("Игрок исключён", "Player kicked"));
+        syncMythfelGuildsShell();
+        return;
+      }
+      const nav = ev.target.closest("[data-guild-nav]");
+      if (!nav) return;
+      const id = nav.getAttribute("data-guild-nav");
+      if (!id) return;
+      if (id === "guild_hub") state.oxGuildDrill = null;
       navigate(id, { primary: "guilds" });
     });
   }
@@ -14702,74 +14806,117 @@ function syncMythfelGuildsShell() {
   ensureMythfelShellChrome();
   const tab = String(state.tab || "guild_hub");
   if (!GUILD_SHELL_VIEWS[tab]) return;
+  if (tab !== "guild_hub") state.oxGuildDrill = null;
   const shell = ensureMythfelGuildsShell();
   if (!shell) return;
-  const clanName = state.clan?.name || loc("Лапка Очага", "Hearth Paw");
-  const members = state.clan?.members?.length || 28;
-  if (tab === "guild_hub") {
-    const grid = $("mfOxGuildModes");
-    if (grid) {
-      grid.innerHTML = originGuildHubTiles()
-        .map((m) => {
-          const soon = m.soon ? " is-soon" : "";
-          const soonMark = m.soon ? `<span class="mf-shell-guilds__soon">${loc("Скоро", "Soon")}</span>` : "";
-          return `<button type="button" class="mf-shell-guilds__card${soon}" data-ox-guild="${m.id}"${m.soon ? ' data-soon="1" aria-disabled="true"' : ""}>
-            <span class="material-symbols-outlined" aria-hidden="true">${m.icon}</span>
+  const drill = tab === "guild_hub" && state.oxGuildDrill === "browse";
+  const clan = ensureOriginGuildClan();
+
+  if (tab === "guild_hub" && !drill) {
+    const modes = $("mfOxGuildModes");
+    if (modes) {
+      modes.innerHTML = originGuildHubModes()
+        .map((m, i) => {
+          return `<button type="button" class="mf-ox-mode" data-ox-guild-mode="${m.id}">
+            <span class="mf-ox-mode__art-wrap">
+              ${mfImgHtml(m.art, { lazy: i > 0, high: i === 0, cls: "mf-ox-mode__art" })}
+            </span>
             <strong>${m.title}</strong>
             <em>${m.body}</em>
-            ${soonMark}
           </button>`;
         })
         .join("");
     }
-    const badge = shell.querySelector(".mf-shell-guilds__badge");
-    if (badge) badge.textContent = `${clanName} · ${members}/30`;
   } else {
-    const titles = {
-      guild: [loc("Зал гильдии", "Guild hall"), loc("Очаг · вклад сезона", "Hearth · season contrib")],
-      guild_members: [loc("Участники", "Members"), loc("Ростер ордена", "Order roster")],
-      guild_tech: [loc("Технологии", "Tech"), loc("Бонусы ордена", "Order bonuses")],
-      guild_treasury: [loc("Казна", "Treasury"), loc("Общий пул ресурсов", "Shared resource pool")],
-      chat_guild: [loc("Чат гильдии", "Guild chat"), loc("Канал ордена", "Order channel")],
-    };
-    const [title, lead] = titles[tab] || [loc("Гильдии", "Guilds"), ""];
     const titleEl = $("mfOxGuildPaneTitle");
     const leadEl = $("mfOxGuildPaneLead");
+    const badge = $("mfOxGuildPaneBadge");
     const body = $("mfOxGuildPaneBody");
-    if (titleEl) titleEl.textContent = title;
-    if (leadEl) leadEl.textContent = lead;
-    if (body) {
-      if (tab === "guild_members") {
-        const list = state.clan?.members?.length
-          ? state.clan.members
-          : [state.session?.userId || loc("Хранитель", "Keeper"), "Мяусер", "Тень", "Игниус", "Аурелия"];
-        body.innerHTML = `<ul class="mf-shell-guild-pane__list">${list
-          .map((n, i) => `<li><b>#${i + 1}</b><span>${n}</span>${i === 0 ? `<em>${loc("Лидер", "Leader")}</em>` : ""}</li>`)
-          .join("")}</ul>`;
-      } else if (tab === "guild_tech") {
-        body.innerHTML = `<div class="mf-shell-guild-pane__cards">
-          <article><strong>${loc("Щит очага", "Hearth shield")}</strong><em>+2% DEF</em></article>
-          <article><strong>${loc("Лапки скорости", "Swift paws")}</strong><em>+1% SPD</em></article>
-          <article class="is-locked"><strong>${loc("Рёв ордена", "Order roar")}</strong><em>${loc("Скоро", "Soon")}</em></article>
+    if (drill || tab === "guild_hub") {
+      if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
+      if (leadEl) leadEl.textContent = loc("По рейтингу · заявка на вступление", "By rating · apply to join");
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = loc("Сезон IV", "Season IV");
+      }
+      if (body) {
+        const rows = originGuildBrowseRows();
+        body.innerHTML = `<div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--guilds">${rows
+          .map((g) => {
+            const mine = g.mine
+              ? `<em class="is-mine">${loc("Ваша", "Yours")}</em>`
+              : `<button type="button" class="mf-shell-guild-pane__apply" data-guild-apply="${g.name}">${loc("Заявка", "Apply")}</button>`;
+            return `<div class="mf-shell-guild-pane__row" data-guild-id="${g.id}">
+              <b>#${g.rank}</b>
+              <span class="mf-shell-guild-pane__name">${g.name}</span>
+              <em class="mf-shell-guild-pane__score">${g.score}</em>
+              <i>${g.members}</i>
+              ${mine}
+            </div>`;
+          })
+          .join("")}</div>`;
+      }
+    } else if (tab === "guild" || tab === "guild_members") {
+      if (titleEl) titleEl.textContent = loc("Моя гильдия", "My guild");
+      if (leadEl) leadEl.textContent = `${clan.name} · ${loc("участники по рейтингу", "members by rating")}`;
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = `${clan.members?.length || 0}/30`;
+      }
+      const leader = isOriginGuildLeader();
+      const rows = originGuildMemberRows();
+      if (body) {
+        body.innerHTML = `<div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--members">${rows
+          .map((m, i) => {
+            const role = m.leader
+              ? `<em class="is-leader">${loc("Лидер", "Leader")}</em>`
+              : leader
+                ? `<button type="button" class="mf-shell-guild-pane__kick" data-guild-kick="${m.id}" title="${loc("Исключить", "Kick")}">${loc("Исключить", "Kick")}</button>`
+                : "";
+            return `<div class="mf-shell-guild-pane__row${m.leader ? " is-leader" : ""}">
+              <b>#${i + 1}</b>
+              <span class="mf-shell-guild-pane__name">${m.name}</span>
+              <em class="mf-shell-guild-pane__score">${m.rating}</em>
+              ${role}
+            </div>`;
+          })
+          .join("")}</div>`;
+      }
+    } else if (tab === "guild_battle") {
+      const war = originGuildWarStats();
+      if (titleEl) titleEl.textContent = loc("Война", "War");
+      if (leadEl) leadEl.textContent = loc("Статистика боёв гильдий", "Guild battle statistics");
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = war.season;
+      }
+      if (body) {
+        body.innerHTML = `<div class="mf-shell-guild-war">
+          <div class="mf-shell-guild-war__stats">
+            <article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
+            <article><strong>${war.losses}</strong><em>${loc("Поражения", "Losses")}</em></article>
+            <article><strong>${war.sieges}</strong><em>${loc("Осады", "Sieges")}</em></article>
+            <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article>
+          </div>
+          <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
+          <div class="mf-shell-guild-pane__list">${war.recent
+            .map(
+              (r) => `<div class="mf-shell-guild-pane__row">
+              <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
+              <span class="mf-shell-guild-pane__name">${loc("vs", "vs")} ${r.vs}</span>
+              <em class="mf-shell-guild-pane__score">${r.score}</em>
+            </div>`,
+            )
+            .join("")}</div>
+          <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2.", "Live GvG matchmaking — Stage 2.")}</p>
         </div>`;
-      } else if (tab === "guild_treasury") {
-        body.innerHTML = `<div class="mf-shell-guild-pane__wallet">
-          <span>🪙 12 400</span><span>🐟 86</span><span>⚡ 40</span>
-        </div>
-        <p class="mf-shell-guild-pane__note">${loc("Вклад и вывод — Этап 2 (сервер SoT).", "Deposit/withdraw — Stage 2 (server SoT).")}</p>`;
-      } else if (tab === "chat_guild") {
-        body.innerHTML = `<div class="mf-shell-guild-pane__chat">
-          <p><b>Мяусер</b> · ${loc("Кто на осаду в 21:00?", "Who's on for siege at 21:00?")}</p>
-          <p><b>${loc("Хранитель", "Keeper")}</b> · ${loc("Я готов.", "I'm ready.")}</p>
-          <p class="is-muted">${loc("Live chat — Soon.", "Live chat — Soon.")}</p>
-        </div>`;
-      } else {
-        body.innerHTML = `<div class="mf-shell-guild-pane__hall">
-          <strong>${clanName}</strong>
-          <em>${loc("Ур. 14 · Топ-12 · Готовность 86%", "Lv. 14 · Top-12 · Ready 86%")}</em>
-          <p>${loc("Зал очага. Вклад сезона и ритуалы — stub HUD.", "Hearth hall. Season contrib & rituals — HUD stub.")}</p>
-          <button type="button" class="mf-shell-cta" data-guild-nav="guild_members">${loc("Участники", "Members")}</button>
-        </div>`;
+      }
+    } else {
+      // Legacy soft-nav tabs → bounce to hub modes.
+      if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
+      if (leadEl) leadEl.textContent = loc("Откройте раздел с хаба", "Open a section from the hub");
+      if (body) {
+        body.innerHTML = `<button type="button" class="mf-shell-cta" data-guild-nav="guild_hub">${loc("К хабу гильдий", "Guilds hub")}</button>`;
       }
     }
   }
@@ -24135,16 +24282,16 @@ function renderAll() {
     case "guild_tech":
     case "guild_treasury":
     case "chat_guild":
+    case "guild_battle":
       if (mythfelShellReady()) {
         syncMythfelGuildsShell();
+      } else if (state.tab === "guild_battle") {
+        renderGuild();
+        bindBattleModeLobbies();
       } else {
         renderGuild();
         bindGuildHalls();
       }
-      break;
-    case "guild_battle":
-      renderGuild();
-      bindBattleModeLobbies();
       break;
     case "chat_friends":
       renderFriendsSocial();

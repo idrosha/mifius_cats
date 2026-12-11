@@ -23,7 +23,7 @@ Soft-launch chrome (`D-088` / `D-092` / `D-108`): `html.mf-shell-mobile` · `#mf
 **Dock order (`D-108`):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс (8 buttons).
 
 **«Бои» hub (`battle_hub` / `#mfShellBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
-**«Гильдии» (`guild_hub` / `#mfShellGuilds`):** Зал · Участники · Технологии · Казна · Чат; война/осада = Soon.  
+**«Гильдии» (`guild_hub` / `#mfShellGuilds`):** 3 плашки с артом как Бои — **Гильдии** (список по рейтингу + заявка) · **Моя гильдия** (участники по рейтингу, лидер сверху, kick) · **Война** (статистика боёв).  
 **«Рейтинги» (`rating_*` / `#mfShellRatings`):** chips Игроки · Данжи · Рейд · Гильдии + сезон + таблица топа (stub).  
 **Practice:** выбор из **18** commons, без отдельного блока «Отряд». **Team:** слева отряды, справа 18. **Home:** thumbs сверху, nameplate на арте, full-body + карты.
 

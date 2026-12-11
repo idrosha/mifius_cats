@@ -13822,12 +13822,13 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell > main > *:not(#mfShellBreed),
 html.mf-shell-mobile #viewBreeding.mf-has-shell > *:not(main):not(#mfShellBreed),
 html.mf-shell-mobile #viewNews.mf-has-shell > *:not(#mfShellHub),
 html.mf-shell-mobile #viewSettings.mf-has-shell > *:not(#mfOxSettingsShell),
-html.mf-shell-mobile #viewGuildHub.mf-has-shell > main > *:not(#mfShellGuilds),
+html.mf-shell-mobile #viewGuildHub.mf-has-shell > main > *:not(#mfShellGuilds):not(#mfShellGuild_browse),
 html.mf-shell-mobile #viewGuild.mf-has-shell > main > *:not(#mfShellGuild_guild),
 html.mf-shell-mobile #viewGuildMembers.mf-has-shell > main > *:not(#mfShellGuild_guild_members),
 html.mf-shell-mobile #viewGuildTech.mf-has-shell > main > *:not(#mfShellGuild_guild_tech),
 html.mf-shell-mobile #viewGuildTreasury.mf-has-shell > main > *:not(#mfShellGuild_guild_treasury),
 html.mf-shell-mobile #viewChatGuild.mf-has-shell > main > *:not(#mfShellGuild_chat_guild),
+html.mf-shell-mobile #viewGuildBattle.mf-has-shell > main > *:not(#mfShellGuild_guild_battle),
 html.mf-shell-mobile #viewRatingPlayers.mf-has-shell > main > *:not(#mfShellRatings),
 html.mf-shell-mobile #viewRatingDungeon.mf-has-shell > main > *:not(#mfShellRatings),
 html.mf-shell-mobile #viewRatingRaid.mf-has-shell > main > *:not(#mfShellRatings),
@@ -13864,6 +13865,7 @@ html.mf-shell-mobile #viewGuildMembers.mf-has-shell > main,
 html.mf-shell-mobile #viewGuildTech.mf-has-shell > main,
 html.mf-shell-mobile #viewGuildTreasury.mf-has-shell > main,
 html.mf-shell-mobile #viewChatGuild.mf-has-shell > main,
+html.mf-shell-mobile #viewGuildBattle.mf-has-shell > main,
 html.mf-shell-mobile #viewRatingPlayers.mf-has-shell > main,
 html.mf-shell-mobile #viewRatingDungeon.mf-has-shell > main,
 html.mf-shell-mobile #viewRatingRaid.mf-has-shell > main,
@@ -14783,60 +14785,101 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
 .mf-shell-guilds__back .material-symbols-outlined {
   font-size: 1.2rem;
 }
-.mf-shell-guilds__grid {
-  display: grid;
+.mf-shell-guilds--modes {
+  padding: 0.25rem 0.35rem 0.4rem;
+}
+.mf-ox-guilds .mf-ox-modes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.mf-shell-guild-pane__list--guilds .mf-shell-guild-pane__row,
+.mf-shell-guild-pane__list--members .mf-shell-guild-pane__row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto auto auto;
   gap: 0.4rem;
-  flex: 1 1 auto;
-  min-height: 0;
-  align-content: stretch;
+  align-items: center;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.7rem;
+  background: rgba(74, 163, 239, 0.1);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
-.mf-shell-guilds__card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.15rem;
-  padding: 0.65rem 0.7rem;
-  border-radius: 0.9rem;
-  border: 3px solid var(--mf-shell-border, #5b8ab8);
-  background: var(--mf-shell-panel, #fff);
-  box-shadow: 0 4px 0 rgba(26, 90, 154, 0.14);
-  color: inherit;
-  text-align: left;
-  min-height: 0;
-  cursor: pointer;
+.mf-shell-guild-pane__row.is-leader {
+  background: rgba(74, 163, 239, 0.2);
+  border: 1px solid rgba(47, 127, 212, 0.45);
 }
-.mf-shell-guilds__card .material-symbols-outlined {
-  font-size: 1.45rem;
+.mf-shell-guild-pane__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mf-shell-guild-pane__score {
+  font-style: normal;
   color: var(--mf-shell-cta, #2f7fd4);
-  font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 24;
 }
-.mf-shell-guilds__card strong {
-  font-size: 0.9rem;
-  font-weight: 900;
+.mf-shell-guild-pane__apply,
+.mf-shell-guild-pane__kick {
+  border: 0;
+  border-radius: 0.55rem;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
 }
-.mf-shell-guilds__card em {
+.mf-shell-guild-pane__apply {
+  background: linear-gradient(180deg, #4aa3ef, #2f7fd4);
+  color: #fff;
+}
+.mf-shell-guild-pane__kick {
+  background: rgba(180, 48, 48, 0.12);
+  color: #a03030;
+  border: 1px solid rgba(180, 48, 48, 0.35);
+}
+.mf-shell-guild-pane__row .is-mine,
+.mf-shell-guild-pane__row .is-leader {
   font-style: normal;
   font-size: 0.68rem;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guild-war__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+.mf-shell-guild-war__stats article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.45rem 0.3rem;
+  border-radius: 0.7rem;
+  border: 2px solid var(--mf-shell-border, #5b8ab8);
+  background: rgba(74, 163, 239, 0.08);
+}
+.mf-shell-guild-war__stats strong {
+  font-size: 1.05rem;
+  color: var(--mf-shell-cta, #2f7fd4);
+}
+.mf-shell-guild-war__stats em {
+  font-style: normal;
+  font-size: 0.65rem;
   font-weight: 700;
   color: var(--mf-shell-muted, #5a7a96);
 }
-.mf-shell-guilds__card.is-soon {
-  opacity: 0.85;
-  cursor: default;
-}
-.mf-shell-guilds__soon {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.4rem;
-  font-size: 0.62rem;
+.mf-shell-guild-war__h {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 0.78rem;
   font-weight: 900;
-  color: #fff;
-  background: rgba(26, 58, 88, 0.72);
-  border-radius: 999px;
-  padding: 0.12rem 0.4rem;
+  color: var(--mf-shell-ink, #1a2a3c);
+}
+.mf-shell-guild-pane__row .is-win {
+  color: #1a8f5a;
+}
+.mf-shell-guild-pane__row .is-loss {
+  color: #a03030;
 }
 .mf-shell-guild-pane__body {
   flex: 1 1 auto;
@@ -15032,6 +15075,7 @@ html.mf-shell-mobile #viewGuildMembers.mf-has-shell,
 html.mf-shell-mobile #viewGuildTech.mf-has-shell,
 html.mf-shell-mobile #viewGuildTreasury.mf-has-shell,
 html.mf-shell-mobile #viewChatGuild.mf-has-shell,
+html.mf-shell-mobile #viewGuildBattle.mf-has-shell,
 html.mf-shell-mobile #viewRatingPlayers.mf-has-shell,
 html.mf-shell-mobile #viewRatingDungeon.mf-has-shell,
 html.mf-shell-mobile #viewRatingRaid.mf-has-shell,
@@ -15049,14 +15093,8 @@ html.mf-shell-mobile #mfShellRatings {
   flex: 1 1 auto;
   min-height: 0;
 }
-html.mf-shell-mobile.mf-shell-land .mf-shell-guilds__grid {
+html.mf-shell-mobile.mf-shell-land .mf-ox-guilds .mf-ox-modes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-html.mf-shell-mobile.mf-shell-land .mf-shell-guilds__card {
-  padding: 0.45rem 0.55rem;
-}
-html.mf-shell-mobile.mf-shell-land .mf-shell-guilds__card strong {
-  font-size: 0.8rem;
 }
 
 .mf-shell-root {
