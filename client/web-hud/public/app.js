@@ -11105,7 +11105,7 @@ const CAT_ROLE_RU = {
   assassin: "Убийца",
   ranger: "Следопыт",
   mage: "Маг",
-  support: "Поддержка",
+  support: "Саппорт",
   farm: "Двор",
 };
 const CAT_ELEMENT_RU = {
@@ -13014,7 +13014,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "9";
+const ORIGIN_TEAM_V = "10";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -15379,7 +15379,7 @@ function renderHeroesCodex() {
     ranger: `Стрелки (${roleCounts.ranger || 0})`,
     archer: `Стрелки (${roleCounts.ranger || 0})`,
     mage: `Маги (${roleCounts.mage || 0})`,
-    support: `Поддержка (${roleCounts.support || 0})`,
+    support: `Саппорт (${roleCounts.support || 0})`,
   };
   filters.forEach((btn) => {
     let role = btn.getAttribute("data-filter") || "all";
