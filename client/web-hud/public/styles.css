@@ -13161,7 +13161,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.06rem; /* thumbs flush to stage/rail/cells */
+  gap: 0; /* thumbs flush to stage/rail/cells */
   padding: 0.35rem 0.5rem 0.35rem;
   overflow: hidden; /* shell: one screen, no page scroll */
   background:
@@ -13339,14 +13339,20 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   border-color: #fff;
 }
 .mf-shell-home__parts-meta {
+  position: absolute;
+  top: 0.05rem;
+  right: 0.15rem;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  min-height: 0.7rem;
-  margin-bottom: 0.05rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.05rem 0.2rem;
   font-size: 0.62rem;
   font-weight: 800;
   color: var(--mf-shell-muted, #5a7a96);
+  pointer-events: none;
 }
 .mf-shell-home__ap,
 .mf-shell-home__cap {
@@ -13361,26 +13367,36 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__pane.is-on {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
 }
 .mf-shell-home__grid {
   flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   /* Fixed row tracks — aspect-ratio cells were overflowing without growing rows. */
   grid-auto-rows: 6.75rem;
-  gap: 0.4rem;
+  gap: 0.3rem;
   align-content: start;
-  padding: 0.05rem 0.1rem 0.2rem;
+  justify-items: stretch;
+  padding: 0 0 0.2rem;
   -webkit-overflow-scrolling: touch;
 }
 .mf-shell-home__cell {
   position: relative;
   width: 100%;
+  max-width: none;
+  min-width: 0;
   height: 6.75rem;
   max-height: 6.75rem;
+  justify-self: stretch;
+  margin: 0;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-panel-solid, #f5f9fd);
@@ -13545,7 +13561,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   grid-template-columns: repeat(18, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
   gap: 0.12rem;
-  padding: 0.18rem 0.22rem 0.08rem;
+  padding: 0.16rem 0.22rem 0;
   max-height: 4.6rem;
   background: rgba(227, 238, 248, 0.94);
   border: 3px solid var(--mf-shell-border);
@@ -13581,15 +13597,18 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   border-radius: 0.22rem;
 }
 .mf-shell-home__parts {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
   /* Board chrome off — cards keep their own plate art. */
   background: transparent;
   border: 0;
   border-radius: 0;
-  padding: 0 0.15rem 0.2rem;
+  padding: 0 0 0.15rem;
   box-shadow: none;
   overflow: hidden;
 }
@@ -13600,9 +13619,18 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 0.28rem;
-  /* room for live name+effect wash (D-078) */
-  height: 11.2rem;
+  align-content: stretch;
+  justify-items: stretch;
+  gap: 0.25rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 .mf-shell-card.mf-atk-card--live-desc .mf-shell-card__name {
   display: none;
@@ -13619,14 +13647,21 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-card {
   position: relative;
-  aspect-ratio: auto;
-  height: 100%;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  height: 100% !important;
   min-height: 0;
+  aspect-ratio: auto !important; /* fill pane cell — full width, no side gutters */
+  justify-self: stretch;
+  align-self: stretch;
+  margin: 0;
   border-radius: 0.5rem;
   overflow: hidden;
   background: #fff;
   border: 2px solid var(--mf-shell-cta, #2f7fd4);
   box-shadow: 0 2px 0 rgba(29, 79, 154, 0.25);
+  box-sizing: border-box;
 }
 .mf-shell-card img {
   width: 100%;
@@ -16824,7 +16859,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__world {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) auto minmax(0, 1.2fr);
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.05rem 0.35rem; /* kill white band under thumbs */
+  gap: 0 0.35rem; /* no band under thumbs */
   padding: 0.25rem 0.45rem 0.3rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
@@ -16834,7 +16869,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__thumbs {
   grid-auto-rows: minmax(0, 1fr);
   overflow: hidden;
   gap: 0.12rem;
-  padding: 0.16rem 0.22rem 0.06rem;
+  padding: 0.14rem 0.22rem 0;
   max-height: 4.4rem;
   position: relative;
   z-index: 4; /* above stage art if anything still overflows */
@@ -16869,11 +16904,18 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
 }
-html.mf-shell-mobile.mf-shell-land .mf-shell-home__deck {
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__deck,
+html.mf-shell-mobile.mf-shell-land .mf-shell-home__grid {
   flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
   height: auto;
+  align-content: start;
+  justify-items: stretch;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
