@@ -1395,29 +1395,35 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   object-fit: contain;
   object-position: center bottom;
 }
-/* Shell home hero: facing wrap keeps full-body contain; shrink so ears clear the stage clip. */
+/* Shell home hero: one fixed well from nameplate → stats so every cat is the same size. */
 .mf-shell-home__hero > .mf-sprite-face:has(#mfShellHomeArt),
-.mf-shell-home__hero > .mf-sprite-face,
-.mf-shell-home__stage > .mf-sprite-face:has(#mfShellHomeArt),
-.mf-shell-home__stage > .mf-sprite-face {
-  width: auto;
-  height: auto;
-  max-width: 50%;
-  max-height: 62%;
-  margin-bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  align-self: flex-end;
-  overflow: visible;
-  background: transparent !important;
-}
-.mf-shell-home__hero > .mf-sprite-face > #mfShellHomeArt,
-.mf-shell-home__hero > .mf-sprite-face > .mf-shell-home__art,
-.mf-shell-home__stage > .mf-sprite-face > #mfShellHomeArt,
-.mf-shell-home__stage > .mf-sprite-face > .mf-shell-home__art {
+.mf-shell-home__hero > .mf-sprite-face {
+  position: absolute !important;
+  top: 1.35rem; /* under nameplate */
+  bottom: 2.7rem; /* above stat bubbles */
+  left: 6%;
+  right: 6%;
   width: auto !important;
   height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: stretch;
+  justify-content: center;
+  align-self: auto;
+  overflow: hidden;
+  background: transparent !important;
+  z-index: 1;
+  pointer-events: none;
+}
+.mf-shell-home__hero > .mf-sprite-face.is-flipped {
+  transform: scaleX(-1);
+}
+.mf-shell-home__hero > .mf-sprite-face > #mfShellHomeArt,
+.mf-shell-home__hero > .mf-sprite-face > .mf-shell-home__art {
+  width: 100% !important;
+  height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
@@ -13229,10 +13235,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   min-width: 0;
   min-height: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: center;
-  /* top: nameplate · bottom: stat bubbles */
-  padding: 1.55rem 0.1rem 2.35rem;
+  /* nameplate + bubbles are absolute; art fills the well between them */
+  padding: 0;
   overflow: hidden;
 }
 .mf-shell-home__gear-col {
@@ -13477,10 +13483,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__art {
   position: relative;
   z-index: 1;
-  height: auto;
-  width: auto;
-  max-width: 50%;
-  max-height: 62%;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
@@ -16921,13 +16927,19 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__art {
-  max-width: 48%;
-  max-height: 58%;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__hero > .mf-sprite-face {
-  max-width: 48%;
-  max-height: 58%;
+  top: 1.25rem;
+  bottom: 2.55rem;
+  left: 5%;
+  right: 5%;
+  max-width: none;
+  max-height: none;
+  width: auto;
   height: auto;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__bubbles {
