@@ -1287,6 +1287,8 @@ const state = {
   homeRoleFilter: "all",
   /** Origin Коты · Броня pane slot chip (all | helm | …). */
   homeGearSlotFilter: "all",
+  /** Origin Коты · Сумка pane kind chip (all | chest | jar | rune | token). */
+  homeInvKindFilter: "all",
   /** Origin Коты right pane: cards | inv | gear (default cards on navigate). */
   homeShellPane: "cards",
   /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
@@ -12363,6 +12365,13 @@ function bindHomeEquipClicks() {
     }
     const cat = homeActiveCat();
     if (!cat) return;
+    const invKindFilter = event.target.closest("[data-home-inv-filter]");
+    if (invKindFilter && root.contains(invKindFilter)) {
+      state.homeInvKindFilter = invKindFilter.getAttribute("data-home-inv-filter") || "all";
+      syncMythfelHomeInvFilters();
+      renderMythfelHomeInv();
+      return;
+    }
     const gearSlotFilter = event.target.closest("[data-home-gear-filter]");
     if (gearSlotFilter && root.contains(gearSlotFilter)) {
       state.homeGearSlotFilter = gearSlotFilter.getAttribute("data-home-gear-filter") || "all";
@@ -12736,10 +12745,31 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "15";
+const ORIGIN_HOME_V = "16";
 
-/** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
-const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
+/** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
+const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest"]);
+
+/** Сумка chips — same chrome as Броня filters. */
+const HOME_INV_FILTERS = [
+  { id: "all", labelRu: "Все", labelEn: "All" },
+  { id: "chest", labelRu: "Сундуки", labelEn: "Chests" },
+  { id: "jar", labelRu: "Банки", labelEn: "Jars" },
+  { id: "rune", labelRu: "Руны", labelEn: "Runes" },
+  { id: "token", labelRu: "Жетоны", labelEn: "Tokens" },
+];
+
+function homeInvMatchesFilter(mat, filter) {
+  const f = filter || "all";
+  if (f === "all") return true;
+  const id = String(mat?.id || "");
+  const kind = String(mat?.kind || "");
+  if (f === "jar") return kind === "potion";
+  if (f === "rune") return kind === "rune";
+  if (f === "token") return kind === "breed" || kind === "consumable" || /token/i.test(id);
+  if (f === "chest") return kind === "chest" || /^chest_/i.test(id);
+  return true;
+}
 
 function mfHomeEquipSlotHtml(slot) {
   const label = HOME_SLOT_RU[slot] || slot;
@@ -12804,6 +12834,7 @@ function ensureMythfelHomeShell(root) {
             <div id="mfShellHomeDeck" class="mf-shell-home__deck"></div>
           </div>
           <div id="mfShellHomePaneInv" class="mf-shell-home__pane" data-home-pane-panel="inv" role="tabpanel" hidden>
+            <div id="mfShellHomeInvFilters" class="mf-shell-home__gear-filters mf-shell-home__gear-filters--inv" role="toolbar" aria-label="${loc("Фильтр сумки", "Bag filter")}"></div>
             <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
@@ -12883,11 +12914,29 @@ function syncMythfelHomePanes(cat) {
   if (costEl) costEl.hidden = pane !== "cards";
   if (capEl) capEl.hidden = pane !== "inv";
   if (pane === "cards") renderMythfelHomeDeck(cat);
-  else if (pane === "inv") renderMythfelHomeInv();
-  else {
+  else if (pane === "inv") {
+    syncMythfelHomeInvFilters();
+    renderMythfelHomeInv();
+  } else {
     syncMythfelHomeGearFilters();
     renderMythfelHomeGear(cat);
   }
+}
+
+function syncMythfelHomeInvFilters() {
+  const bar = $("mfShellHomeInvFilters");
+  if (!bar) return;
+  const cur = state.homeInvKindFilter || "all";
+  if (!bar.dataset.ready) {
+    bar.innerHTML = HOME_INV_FILTERS.map(
+      (c) =>
+        `<button type="button" class="mf-shell-home__gear-filter" data-home-inv-filter="${c.id}">${escapeCardHtml(loc(c.labelRu, c.labelEn))}</button>`,
+    ).join("");
+    bar.dataset.ready = "1";
+  }
+  bar.querySelectorAll("[data-home-inv-filter]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-home-inv-filter") === cur);
+  });
 }
 
 function syncMythfelHomeGearFilters() {
@@ -12952,30 +13001,35 @@ function renderMythfelHomeDeck(cat) {
 function renderMythfelHomeInv() {
   const grid = $("mfShellHomeInv");
   if (!grid) return;
+  const kindFilter = state.homeInvKindFilter || "all";
   const mats = (state.barnMats || []).filter(
-    (m) => HOME_INV_KINDS.has(m.kind) && (Number(m.qty) || 0) > 0,
+    (m) =>
+      HOME_INV_KINDS.has(m.kind) &&
+      (Number(m.qty) || 0) > 0 &&
+      homeInvMatchesFilter(m, kindFilter),
   );
-  const used = mats.length;
+  const usedAll = (state.barnMats || []).filter(
+    (m) => HOME_INV_KINDS.has(m.kind) && (Number(m.qty) || 0) > 0,
+  ).length;
   const cap = Math.max(24, Number(state.barnCapMax) || 256);
-  const slots = Math.min(cap, Math.max(24, used + 6));
-  const cells = [];
-  for (const m of mats) {
-    const qty = Number(m.qty) || 0;
-    const tip = escapeCardHtml(`${m.name} · ×${qty}${m.tag ? ` · ${m.tag}` : ""}`);
-    cells.push(
-      `<div class="mf-shell-home__cell" title="${tip}" data-home-inv="${m.id}">
+  if (!mats.length) {
+    grid.innerHTML = `<div class="mf-shell-home__empty">${loc("Пусто", "Empty")}</div>`;
+  } else {
+    // Same cell chrome as Броня — no empty pad fillers (keeps 6.75rem tracks).
+    grid.innerHTML = mats
+      .map((m) => {
+        const qty = Number(m.qty) || 0;
+        const tip = escapeCardHtml(`${m.name} · ×${qty}${m.tag ? ` · ${m.tag}` : ""}`);
+        return `<div class="mf-shell-home__cell" title="${tip}" data-home-inv="${m.id}">
         <img alt="" src="${m.iconSrc || ""}" decoding="async"/>
         <b>${escapeCardHtml(m.name)}</b>
         <em>×${qty}</em>
-      </div>`,
-    );
+      </div>`;
+      })
+      .join("");
   }
-  while (cells.length < slots) {
-    cells.push(`<div class="mf-shell-home__cell is-empty" aria-hidden="true"></div>`);
-  }
-  grid.innerHTML = cells.join("");
   const capEl = $("mfShellHomeInvCap");
-  if (capEl) capEl.textContent = `${used}/${formatSheetNum(cap)}`;
+  if (capEl) capEl.textContent = `${usedAll}/${formatSheetNum(cap)}`;
 }
 
 function renderMythfelHomeGear(cat) {

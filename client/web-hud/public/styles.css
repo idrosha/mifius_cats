@@ -13366,6 +13366,11 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   color: var(--mf-shell-muted, #5a7a96);
   pointer-events: none;
 }
+/* Inv/gear filter rows own the top — park AP/cap under chips. */
+.mf-shell-home__parts:has([data-home-pane-panel="inv"].is-on) .mf-shell-home__parts-meta,
+.mf-shell-home__parts:has([data-home-pane-panel="gear"].is-on) .mf-shell-home__parts-meta {
+  top: 2.35rem;
+}
 .mf-shell-home__ap,
 .mf-shell-home__cap {
   font-style: normal;
@@ -13382,7 +13387,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   justify-content: flex-start;
   align-items: stretch;
 }
-/* Броня: slot chips — same chrome as pane tabs, equal-width grid. */
+/* Pane filters (Броня 9 · Сумка 5) — same chrome as rail tabs. */
 .mf-shell-home__gear-filters {
   flex: 0 0 auto;
   display: grid;
@@ -13394,6 +13399,9 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
+}
+.mf-shell-home__gear-filters--inv {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .mf-shell-home__gear-filter {
   min-width: 0;
