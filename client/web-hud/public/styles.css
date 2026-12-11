@@ -2016,6 +2016,12 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   overflow: visible;
 }
 .mf-unit-dim { filter: brightness(0.35) grayscale(0.8); }
+/* Dead cutouts must stay dim even when live-fight punch filters use !important */
+html.mf-in-live-fight img.mf-battle-cutout.mf-unit-dim,
+html.mf-in-live-fight .mf-battle-cutout.mf-unit-dim {
+  filter: brightness(0.32) grayscale(0.85) contrast(0.95) !important;
+  opacity: 0.92;
+}
 .mf-fatality {
   position: absolute;
   inset: 0;
@@ -18564,7 +18570,9 @@ html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .
 }
 html.mf-in-live-fight #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame::before,
 html.mf-in-live-fight #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout .mf-unit-frame::before {
-  background: radial-gradient(ellipse at center, rgba(6, 8, 14, 0.55), transparent 68%) !important;
+  content: none !important;
+  display: none !important;
+  background: none !important;
 }
 
 /* ============================================================================
