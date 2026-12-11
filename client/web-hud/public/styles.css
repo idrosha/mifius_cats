@@ -13286,19 +13286,28 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__rail {
   display: flex;
-  flex-direction: row;
-  gap: 0.28rem;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.35rem;
   flex: 0 0 auto;
+  width: 2.85rem;
+  padding-top: 0.1rem;
 }
 .mf-shell-home__rail-btn {
   flex: 1 1 0;
-  min-height: 1.7rem;
+  min-height: 0;
+  width: 100%;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 0.15rem;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-thumb, #e8f1fa);
   color: var(--mf-shell-ink, #1a2a3c);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
+  line-height: 1.05;
   cursor: pointer;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.1);
 }
@@ -16792,18 +16801,20 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
   grid-column: 2;
   grid-row: 2;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: stretch;
+  align-self: stretch;
   gap: 0.35rem;
-  width: 4.4rem;
+  width: 2.85rem;
   padding-top: 0.15rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
-  flex: 0 0 auto;
-  writing-mode: horizontal-tb;
-  min-height: 2.4rem;
-  padding: 0.25rem 0.2rem;
-  font-size: 0.62rem;
-  line-height: 1.1;
+  flex: 1 1 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  min-height: 0;
+  padding: 0.55rem 0.15rem;
+  font-size: 0.72rem;
+  line-height: 1.05;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
   grid-column: 3;

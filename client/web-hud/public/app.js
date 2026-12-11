@@ -12724,7 +12724,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "3";
+const ORIGIN_HOME_V = "4";
 
 /** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
@@ -12780,8 +12780,8 @@ function ensureMythfelHomeShell(root) {
         </div>
         <nav class="mf-shell-home__rail" role="tablist" aria-label="${loc("Разделы", "Sections")}">
           <button type="button" class="mf-shell-home__rail-btn is-on" data-home-pane="cards" role="tab" aria-selected="true">${loc("Карты", "Cards")}</button>
-          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false">${loc("Инв.", "Bag")}</button>
-          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false">${loc("Шмот", "Gear")}</button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false">${loc("Сумка", "Bag")}</button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false">${loc("Броня", "Armor")}</button>
         </nav>
         <section class="mf-shell-home__parts">
           <div class="mf-shell-home__parts-meta">
