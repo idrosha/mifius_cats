@@ -12554,9 +12554,9 @@ function ensureMythfelShellChrome() {
     });
   }
 
-  // D-073 / D-081 / D-082: one chrome row — hub · even dock grid · potion qty · wallet · settings.
+  // D-073: one chrome row — hub · dock · frost wallet · settings (no top pots).
   const legacyTop = $("mfShellTop");
-  if (legacyTop && legacyTop.dataset.v !== "8") {
+  if (legacyTop && legacyTop.dataset.v !== "9") {
     $("mfShellDock")?.remove();
     legacyTop.remove();
   }
@@ -12569,7 +12569,7 @@ function ensureMythfelShellChrome() {
     const top = document.createElement("header");
     top.id = "mfShellTop";
     top.className = "mf-shell-top mf-shell-chrome";
-    top.dataset.v = "8"; /* D-092 ink/ember */
+    top.dataset.v = "9"; /* no pots in chrome; frost wallet */
     top.dataset.locale = state.locale;
     top.innerHTML = `
       <button type="button" class="mf-shell-top__profile" id="mfShellHubBtn" title="${loc("Главный хаб", "Main hub")}" aria-label="${loc("Главный хаб", "Main hub")}">
@@ -12594,17 +12594,6 @@ function ensureMythfelShellChrome() {
           )
           .join("")}
       </nav>
-      <div class="mf-shell-top__pots" id="mfShellPots" role="group" aria-label="${loc("Зелья на складе", "Potions in storage")}">
-        <button type="button" class="mf-shell-pot is-heal" data-shell-pot="heal" title="${loc("Зелье жизни", "Life potion")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-nature.webp"/><em id="mfShellPotHeal">0</em>
-        </button>
-        <button type="button" class="mf-shell-pot is-energy" data-shell-pot="energy" title="${loc("Эликсир энергии", "Energy elixir")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-energy.webp"/><em id="mfShellPotEnergy">0</em>
-        </button>
-        <button type="button" class="mf-shell-pot is-cleanse" data-shell-pot="cleanse" title="${loc("Отвар очищения", "Cleanse brew")}">
-          <img alt="" decoding="async" src="/barn-icons/potion-cleanse.webp"/><em id="mfShellPotCleanse">0</em>
-        </button>
-      </div>
       <div class="mf-shell-top__wallet">
         <span class="mf-shell-pill" id="mfShellEnergy" title="${loc("Энергия", "Energy")}">⚡ —</span>
         <span class="mf-shell-pill" id="mfShellGold" title="${loc("Золото", "Gold")}">🪙 —</span>
@@ -12632,12 +12621,6 @@ function ensureMythfelShellChrome() {
       else if (id === "battle") navigate("battle_hub", { primary: "combat" });
       else if (id === "shop") navigate("shop", { primary: "trade" });
       else if (id === "pass") navigate("pass", { primary: "pass" });
-      syncMythfelDockActive();
-    });
-    top.querySelector("#mfShellPots")?.addEventListener("click", (ev) => {
-      if (!ev.target.closest("[data-shell-pot]")) return;
-      toggleMythfelBattleSheet(false);
-      navigate("pass", { primary: "pass" });
       syncMythfelDockActive();
     });
   }
@@ -12707,12 +12690,6 @@ function syncMythfelTopbar() {
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
   const fishPill = $("mfShellFish");
   if (fishPill) fishPill.textContent = `🐟 ${formatSheetNum(yarnBalance())}`;
-  const potHeal = $("mfShellPotHeal");
-  const potEnergy = $("mfShellPotEnergy");
-  const potCleanse = $("mfShellPotCleanse");
-  if (potHeal) potHeal.textContent = String(barnMatQty("potion_heal") || 0);
-  if (potEnergy) potEnergy.textContent = String(barnMatQty("potion_energy") || 0);
-  if (potCleanse) potCleanse.textContent = String(barnMatQty("potion_cleanse") || 0);
 }
 
 function syncMythfelDockActive() {
@@ -27191,7 +27168,7 @@ function applySettingsRuntime(s = loadSettingsState()) {
   setCombatFxEnabled(!!s.battleAnim);
 }
 
-const ORIGIN_SETTINGS_V = "11";
+const ORIGIN_SETTINGS_V = "12";
 
 /** Soft-launch reserved display names (demo collision). */
 const SETTINGS_RESERVED_NICKS = new Set(["хранитель", "keeper"]);
@@ -27267,7 +27244,7 @@ function ensureMythfelSettingsShell() {
           <em id="mfOxSetTag" class="mf-ox-settings__tag" aria-label="${loc("Текущий ник", "Current nick")}">—</em>
           <div class="mf-ox-settings__nick" id="mfOxSetNickRow">
             <input id="mfOxSetNickInput" type="text" maxlength="24" placeholder="${loc("Ник", "Nick")}" autocomplete="nickname" />
-            <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetNickSave">${loc("Сохранить", "Save")}</button>
+            <button type="button" class="mf-ox-settings__field-btn" id="mfOxSetNickSave">${loc("Сохранить", "Save")}</button>
             <span id="mfOxSetNickTip" class="mf-ox-settings__nick-tip" hidden aria-live="polite"></span>
           </div>
           <div class="mf-ox-settings__lang" role="group" aria-label="${loc("Язык", "Language")}">
@@ -27312,7 +27289,7 @@ function ensureMythfelSettingsShell() {
             <div class="mf-ox-settings__email-edit">
               <input id="mfOxSetEmailCurrent" type="email" placeholder="${loc("текущий", "current")}" autocomplete="email" />
               <input id="mfOxSetEmailNew" type="email" placeholder="${loc("новый", "new")}" autocomplete="email" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetEmailSave">${loc("Сменить", "Change")}</button>
+              <button type="button" class="mf-ox-settings__field-btn" id="mfOxSetEmailSave">${loc("Сменить", "Change")}</button>
             </div>
             <div class="mf-ox-settings__email mf-ox-settings__pass-head">
               <span>${loc("Пароль", "Password")}</span>
@@ -27321,7 +27298,7 @@ function ensureMythfelSettingsShell() {
             <div class="mf-ox-settings__pass-edit">
               <input id="mfOxSetPassCurrent" type="password" placeholder="${loc("текущий", "current")}" autocomplete="current-password" />
               <input id="mfOxSetPassNew" type="password" placeholder="${loc("новый", "new")}" autocomplete="new-password" minlength="4" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--tiny" id="mfOxSetPassSave">${loc("Сменить", "Change")}</button>
+              <button type="button" class="mf-ox-settings__field-btn" id="mfOxSetPassSave">${loc("Сменить", "Change")}</button>
             </div>
           </div>
         </div>
