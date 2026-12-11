@@ -10,7 +10,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 39,
+        "hp": 52,
         "atk": 4,
         "spd": 3,
         "skill": 2,
@@ -32,7 +32,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         },
@@ -51,7 +51,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         },
@@ -70,7 +70,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 8
             }
           ]
         },
@@ -89,7 +89,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         }
@@ -106,7 +106,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 68,
+        "hp": 91,
         "atk": 7,
         "spd": 5,
         "skill": 3,
@@ -193,7 +193,7 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 39,
+        "hp": 52,
         "atk": 4,
         "spd": 3,
         "skill": 2,
@@ -215,7 +215,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         },
@@ -234,7 +234,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         },
@@ -253,7 +253,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 8
             }
           ]
         },
@@ -272,7 +272,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 6
             }
           ]
         }
