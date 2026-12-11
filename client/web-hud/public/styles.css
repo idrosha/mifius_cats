@@ -13297,19 +13297,26 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  letter-spacing: 0.04em;
-  padding: 0.55rem 0.15rem;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.1rem;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #5b8ab8);
   background: var(--mf-shell-thumb, #e8f1fa);
   color: var(--mf-shell-ink, #1a2a3c);
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1.05;
   cursor: pointer;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.1);
+}
+.mf-shell-home__rail-txt {
+  display: inline-block;
+  writing-mode: vertical-rl !important;
+  text-orientation: upright !important;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
 .mf-shell-home__rail-btn.is-on {
   background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
@@ -16809,12 +16816,8 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail {
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__rail-btn {
   flex: 1 1 0;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
   min-height: 0;
-  padding: 0.55rem 0.15rem;
-  font-size: 0.72rem;
-  line-height: 1.05;
+  padding: 0.45rem 0.1rem;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__parts {
   grid-column: 3;
