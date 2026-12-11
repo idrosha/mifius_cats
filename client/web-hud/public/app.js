@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "16";
+const ORIGIN_GUILDS_V = "17";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14792,19 +14792,41 @@ const GVG_ROSTER_POOL = [
   { tid: "shop_support_wind", nameRu: "Серый Шёпот", nameEn: "Grey Whisper", role: "support" },
 ];
 
-/** Stub GvG fighter card (D-108 · Stage 2 tip). size 3 or 12 per §4.5. */
+/** Stub GvG fighter for victory-form cards (D-108 · Stage 2 tip). size 3 or 12 per §4.5. */
 function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) {
   const roleRu = CAT_ROLE_RU[role] || role;
+  const art =
+    (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[templateId]) ||
+    catHeroArt(templateId) ||
+    CAT_HERO_ART[templateId] ||
+    "/stitch-assets/cat-heroes/battle/fighter-fire.webp?v=cel29";
   return {
     id: templateId,
     name,
-    art: catHeroArt(templateId) || CAT_HERO_ART[templateId] || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+    art,
     role,
-    roleRu,
+    roleRu: mvp ? `${roleRu} · MVP` : roleRu,
     mvp: !!mvp,
-    dmg,
-    shield,
-    taken,
+    stats: [
+      { label: loc("Урон", "Damage"), value: String(dmg), tone: "tertiary" },
+      { label: loc("Щит", "Shield"), value: String(shield), tone: "secondary" },
+      { label: loc("Получено", "Taken"), value: String(taken), tone: "outline" },
+    ],
+  };
+}
+
+function originGuildWarSlotMeta(i, size) {
+  if (size === 3) return VICTORY_SLOT_META[i] || VICTORY_SLOT_META[0];
+  const lanes = [
+    loc("ТЫЛ", "REAR"),
+    loc("ЦЕНТР", "MID"),
+    loc("АВАНГАРД", "FRONT"),
+  ];
+  const mvp = i === 5;
+  return {
+    badge: `${loc("СЛОТ", "SLOT")}: ${lanes[i % 3]}`,
+    mvp,
+    accent: mvp ? "primary" : "secondary",
   };
 }
 
@@ -14830,21 +14852,6 @@ function originGuildWarRoster(size, seed, asWinner) {
     );
   }
   return out;
-}
-
-function originGuildWarCardHtml(card, idx) {
-  const role = CAT_ROLE_RU[card.role] || card.role || "";
-  return `<article class="mf-shell-gvg-card${card.mvp ? " is-mvp" : ""}" data-gvg-i="${idx}">
-    ${card.mvp ? `<span class="mf-shell-gvg-card__mvp">MVP</span>` : ""}
-    <img class="mf-shell-gvg-card__art" alt="" src="${card.art}" decoding="async" loading="lazy"/>
-    <strong class="mf-shell-gvg-card__name">${card.name}</strong>
-    <em class="mf-shell-gvg-card__role">${role}</em>
-    <div class="mf-shell-gvg-card__stats">
-      <span><i>${loc("Урон", "Dmg")}</i><b>${card.dmg}</b></span>
-      <span><i>${loc("Щит", "Shd")}</i><b>${card.shield}</b></span>
-      <span><i>${loc("Получ.", "Taken")}</i><b>${card.taken}</b></span>
-    </div>
-  </article>`;
 }
 
 function originGuildWarMatches() {
@@ -14917,20 +14924,26 @@ function originGuildWarMatchHtml(match) {
   const side = state.oxGuildWarSide === "losers" ? "losers" : "winners";
   const cards = (side === "winners" ? match.winners : match.losers).slice(0, size);
   const sideGuild = side === "winners" ? winnerName : loserName;
-  const slots = cards.map((card, i) => originGuildWarCardHtml(card, i)).join("");
-  return `<div class="mf-shell-guild-war-detail" data-gvg-size="${size}">
+  const slots = cards
+    .map((card, i) => victoryHeroCardHtml(card, originGuildWarSlotMeta(i, size)))
+    .join("");
+  return `<div class="mf-shell-guild-war-detail mf-vic" data-gvg-size="${size}">
     <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1">${loc("← К недавним боям", "← Recent battles")}</button>
-    <div class="mf-shell-guild-war-detail__head">
-      <strong class="${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Победа", "Victory") : loc("Поражение", "Defeat")} · ${size}v${size}</strong>
-      <em>${match.us} <span>vs</span> ${match.them}</em>
-      <b>${loc("Победила", "Winner")}: ${winnerName} · ${match.score}</b>
-    </div>
-    <div class="mf-shell-guild-war-detail__chips" role="tablist">
-      <button type="button" class="mf-shell-guild-war-detail__chip${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")} · ${winnerName} (${size})</button>
-      <button type="button" class="mf-shell-guild-war-detail__chip${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")} · ${loserName} (${size})</button>
-    </div>
-    <p class="mf-shell-guild-war-detail__side">${sideGuild} · ${size} ${loc("котов", "cats")}</p>
-    <div class="mf-shell-guild-war-detail__grid mf-shell-guild-war-detail__grid--${size}">${slots}</div>
+    <header class="mf-vic__head mf-shell-guild-war-detail__head">
+      <div class="mf-vic__badge"><span class="material-symbols-outlined">military_tech</span><span>${loc("Бой гильдий", "Guild battle")} · ${size}v${size}</span></div>
+      <h2 class="mf-vic__title ${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Славная победа!", "Glorious victory!") : loc("Поражение", "Defeat")}</h2>
+      <p class="mf-vic__lead">${match.us} <span>vs</span> ${match.them}</p>
+      <div class="mf-vic__metrics">
+        <span><b>${loc("Победила", "Winner")}</b> ${winnerName}</span>
+        <span><b>${loc("Счёт", "Score")}</b> ${match.score}</span>
+        <span><b>${sideGuild}</b> · ${size}</span>
+      </div>
+      <div class="mf-vic__tabs mf-shell-guild-war-detail__chips" role="tablist">
+        <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
+        <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
+      </div>
+    </header>
+    <div class="mf-vic__squad mf-shell-guild-war-detail__squad mf-shell-guild-war-detail__squad--${size}" data-vic-slots="1">${slots}</div>
   </div>`;
 }
 
