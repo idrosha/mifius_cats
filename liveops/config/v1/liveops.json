@@ -177,169 +177,169 @@
       {
         "offer_id": "shop_cat_tank_common_a",
         "kind": "common_cat",
-        "template_id": "shop_tank_stone_a",
+        "template_id": "shop_tank_fire",
         "price_fish": 800,
         "role": "tank",
         "variant": "a",
         "deck": [
-          "card_shop_tank_stone_a_muzzle",
-          "card_shop_tank_stone_a_headwear",
-          "card_shop_tank_stone_a_back",
-          "card_shop_tank_stone_a_tail"
+          "card_shop_tank_fire_muzzle",
+          "card_shop_tank_fire_headwear",
+          "card_shop_tank_fire_back",
+          "card_shop_tank_fire_tail"
         ]
       },
       {
         "offer_id": "shop_cat_tank_common_b",
         "kind": "common_cat",
-        "template_id": "shop_tank_stone_b",
+        "template_id": "shop_tank_water",
         "price_fish": 850,
         "role": "tank",
         "variant": "b",
         "deck": [
-          "card_shop_tank_stone_b_muzzle",
-          "card_shop_tank_stone_b_headwear",
-          "card_shop_tank_stone_b_back",
-          "card_shop_tank_stone_b_tail"
+          "card_shop_tank_water_muzzle",
+          "card_shop_tank_water_headwear",
+          "card_shop_tank_water_back",
+          "card_shop_tank_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_fighter_common_a",
         "kind": "common_cat",
-        "template_id": "shop_fighter_fire_a",
+        "template_id": "shop_fighter_fire",
         "price_fish": 800,
         "role": "fighter",
         "variant": "a",
         "deck": [
-          "card_shop_fighter_fire_a_muzzle",
-          "card_shop_fighter_fire_a_headwear",
-          "card_shop_fighter_fire_a_back",
-          "card_shop_fighter_fire_a_tail"
+          "card_shop_fighter_fire_muzzle",
+          "card_shop_fighter_fire_headwear",
+          "card_shop_fighter_fire_back",
+          "card_shop_fighter_fire_tail"
         ]
       },
       {
         "offer_id": "shop_cat_fighter_common_b",
         "kind": "common_cat",
-        "template_id": "shop_fighter_fire_b",
+        "template_id": "shop_fighter_water",
         "price_fish": 850,
         "role": "fighter",
         "variant": "b",
         "deck": [
-          "card_shop_fighter_fire_b_muzzle",
-          "card_shop_fighter_fire_b_headwear",
-          "card_shop_fighter_fire_b_back",
-          "card_shop_fighter_fire_b_tail"
+          "card_shop_fighter_water_muzzle",
+          "card_shop_fighter_water_headwear",
+          "card_shop_fighter_water_back",
+          "card_shop_fighter_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_assassin_common_a",
         "kind": "common_cat",
-        "template_id": "shop_assassin_bolt_a",
+        "template_id": "shop_assassin_fire",
         "price_fish": 900,
         "role": "assassin",
         "variant": "a",
         "deck": [
-          "card_shop_assassin_bolt_a_muzzle",
-          "card_shop_assassin_bolt_a_headwear",
-          "card_shop_assassin_bolt_a_back",
-          "card_shop_assassin_bolt_a_tail"
+          "card_shop_assassin_fire_muzzle",
+          "card_shop_assassin_fire_headwear",
+          "card_shop_assassin_fire_back",
+          "card_shop_assassin_fire_tail"
         ]
       },
       {
         "offer_id": "shop_cat_assassin_common_b",
         "kind": "common_cat",
-        "template_id": "shop_assassin_bolt_b",
+        "template_id": "shop_assassin_water",
         "price_fish": 950,
         "role": "assassin",
         "variant": "b",
         "deck": [
-          "card_shop_assassin_bolt_b_muzzle",
-          "card_shop_assassin_bolt_b_headwear",
-          "card_shop_assassin_bolt_b_back",
-          "card_shop_assassin_bolt_b_tail"
+          "card_shop_assassin_water_muzzle",
+          "card_shop_assassin_water_headwear",
+          "card_shop_assassin_water_back",
+          "card_shop_assassin_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_ranger_common_a",
         "kind": "common_cat",
-        "template_id": "shop_ranger_grass_a",
+        "template_id": "shop_ranger_fire",
         "price_fish": 900,
         "role": "ranger",
         "variant": "a",
         "deck": [
-          "card_shop_ranger_grass_a_muzzle",
-          "card_shop_ranger_grass_a_headwear",
-          "card_shop_ranger_grass_a_back",
-          "card_shop_ranger_grass_a_tail"
+          "card_shop_ranger_fire_muzzle",
+          "card_shop_ranger_fire_headwear",
+          "card_shop_ranger_fire_back",
+          "card_shop_ranger_fire_tail"
         ]
       },
       {
         "offer_id": "shop_cat_ranger_common_b",
         "kind": "common_cat",
-        "template_id": "shop_ranger_grass_b",
+        "template_id": "shop_ranger_water",
         "price_fish": 950,
         "role": "ranger",
         "variant": "b",
         "deck": [
-          "card_shop_ranger_grass_b_muzzle",
-          "card_shop_ranger_grass_b_headwear",
-          "card_shop_ranger_grass_b_back",
-          "card_shop_ranger_grass_b_tail"
+          "card_shop_ranger_water_muzzle",
+          "card_shop_ranger_water_headwear",
+          "card_shop_ranger_water_back",
+          "card_shop_ranger_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_mage_common_a",
         "kind": "common_cat",
-        "template_id": "shop_mage_fire_a",
+        "template_id": "shop_mage_fire",
         "price_fish": 900,
         "role": "mage",
         "variant": "a",
         "deck": [
-          "card_shop_mage_fire_a_muzzle",
-          "card_shop_mage_fire_a_headwear",
-          "card_shop_mage_fire_a_back",
-          "card_shop_mage_fire_a_tail"
+          "card_shop_mage_fire_muzzle",
+          "card_shop_mage_fire_headwear",
+          "card_shop_mage_fire_back",
+          "card_shop_mage_fire_tail"
         ]
       },
       {
         "offer_id": "shop_cat_mage_common_b",
         "kind": "common_cat",
-        "template_id": "shop_mage_ice_b",
+        "template_id": "shop_mage_water",
         "price_fish": 950,
         "role": "mage",
         "variant": "b",
         "deck": [
-          "card_shop_mage_ice_b_muzzle",
-          "card_shop_mage_ice_b_headwear",
-          "card_shop_mage_ice_b_back",
-          "card_shop_mage_ice_b_tail"
+          "card_shop_mage_water_muzzle",
+          "card_shop_mage_water_headwear",
+          "card_shop_mage_water_back",
+          "card_shop_mage_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_support_common_a",
         "kind": "common_cat",
-        "template_id": "shop_support_water_a",
+        "template_id": "shop_support_water",
         "price_fish": 800,
         "role": "support",
         "variant": "a",
         "deck": [
-          "card_shop_support_water_a_muzzle",
-          "card_shop_support_water_a_headwear",
-          "card_shop_support_water_a_back",
-          "card_shop_support_water_a_tail"
+          "card_shop_support_water_muzzle",
+          "card_shop_support_water_headwear",
+          "card_shop_support_water_back",
+          "card_shop_support_water_tail"
         ]
       },
       {
         "offer_id": "shop_cat_support_common_b",
         "kind": "common_cat",
-        "template_id": "shop_support_water_b",
+        "template_id": "shop_support_fire",
         "price_fish": 850,
         "role": "support",
         "variant": "b",
         "deck": [
-          "card_shop_support_water_b_muzzle",
-          "card_shop_support_water_b_headwear",
-          "card_shop_support_water_b_back",
-          "card_shop_support_water_b_tail"
+          "card_shop_support_fire_muzzle",
+          "card_shop_support_fire_headwear",
+          "card_shop_support_fire_back",
+          "card_shop_support_fire_tail"
         ]
       }
     ]
