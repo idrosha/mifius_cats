@@ -4023,6 +4023,30 @@ function collectionPresetTemplateIds(pi = state.colPresetIndex || 0) {
   return [visual[2], visual[1], visual[0]].map((c) => c.templateId).filter(Boolean);
 }
 
+/** Filled slots in a collection preset (0–3). */
+function collectionPresetFillCount(pi = state.colPresetIndex || 0) {
+  if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
+  return (state.profile?.presets?.[pi]?.catIds || []).filter(Boolean).length;
+}
+
+/**
+ * Block battle entry when the active squad is not 3/3 (D-104).
+ * Shows tip to finish the squad in Отряд — never silently pad with starters.
+ */
+function gateSquadNeedsThree(pi = state.colPresetIndex || 0) {
+  const n = collectionPresetFillCount(pi);
+  if (n >= 3 && collectionPresetTemplateIds(pi)?.length === 3) return true;
+  const tip =
+    n <= 0
+      ? loc("Соберите отряд из 3 котиков в Отряде", "Build a 3-cat squad in Squad")
+      : loc(
+          `В отряде ${n}/3 · доберите до 3 котиков в Отряде`,
+          `Squad ${n}/3 · add cats in Squad until 3`,
+        );
+  showGateTip(tip);
+  return false;
+}
+
 /** Active 3-cat team: PvP / practice / collection preset / starters (B5). */
 function combatSquadIds() {
   if (state.battleMode === "pvp" && Array.isArray(state.pvpSquad) && state.pvpSquad.length === 3) {
@@ -4521,28 +4545,19 @@ function dungeonPresetIndex() {
   return Math.min(2, Math.max(0, COL_SQUADS - 1));
 }
 
-/** Combat order templateIds from the selected collection preset (fallback starters). */
+/** Combat order templateIds from the selected collection preset (no silent swap to another squad). */
 function ensureDungeonTestSquad() {
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
-  let pi = dungeonPresetIndex();
-  let tids = collectionPresetTemplateIds(pi);
-  if (!tids || tids.length !== 3) {
-    for (let i = 0; i < COL_SQUADS; i++) {
-      const alt = collectionPresetTemplateIds(i);
-      if (alt && alt.length === 3) {
-        pi = i;
-        tids = alt;
-        break;
-      }
-    }
-  }
+  const pi = dungeonPresetIndex();
+  const tids = collectionPresetTemplateIds(pi);
   state.dungeonSquadId = String(pi);
   if (tids && tids.length === 3) {
     state.practiceSquad = tids;
   } else if (!Array.isArray(state.practiceSquad) || state.practiceSquad.length !== 3) {
-    state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+    // Incomplete active squad — do not invent starters here; battle entry uses gateSquadNeedsThree.
+    state.practiceSquad = [];
   }
-  return [...state.practiceSquad];
+  return [...(state.practiceSquad || [])];
 }
 
 /** Party has bot members (solo+bots fill empties after the player places). */
@@ -4566,11 +4581,7 @@ function applyDungeonSquad(id) {
   const pi = Math.max(0, Math.min(COL_SQUADS - 1, Number(id)));
   if (!Number.isFinite(Number(id))) return false;
   const preset = state.profile?.presets?.[pi];
-  const filled = (preset?.catIds || []).filter(Boolean).length;
-  if (filled < 3) {
-    toast("В этом отряде меньше 3 котиков — доберите в Коллекции");
-    return false;
-  }
+  if (!gateSquadNeedsThree(pi)) return false;
   state.dungeonSquadId = String(pi);
   const tids = collectionPresetTemplateIds(pi);
   if (tids && tids.length === 3) state.practiceSquad = tids;
@@ -5314,12 +5325,8 @@ async function startDungeonRun() {
     toast("Нет ключа — купите за рыбу или «Соло-тест»");
     return;
   }
-  if (dungeonVisualCats().filter(Boolean).length < 3) {
-    ensureDungeonTestSquad();
-  }
-  if (dungeonVisualCats().filter(Boolean).length < 3) {
+  if (!gateSquadNeedsThree(dungeonPresetIndex())) {
     openDungeonTeamPicker();
-    showGateTip(t("dungeon.gate.squad", "Выберите команду из 3 котиков."));
     return;
   }
   if (!dungeonPartyReadyForStart()) {
@@ -6079,11 +6086,7 @@ function applyPveYardTeamPreset(pi) {
   const idx = Math.max(0, Math.min(COL_SQUADS - 1, Number(pi) || 0));
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
   const preset = state.profile?.presets?.[idx];
-  const filled = (preset?.catIds || []).filter(Boolean).length;
-  if (filled < 3) {
-    toast("В этом отряде меньше 3 котиков — доберите в Коллекции");
-    return false;
-  }
+  if (!gateSquadNeedsThree(idx)) return false;
   state.colPresetIndex = idx;
   if (typeof persistCollectionStub === "function") persistCollectionStub();
   renderPveYardSquad();
@@ -14659,6 +14662,7 @@ function ensureMythfelPveShell() {
           toast(loc("Скоро · главы 6–10", "Soon · chapters 6–10"));
           return;
         }
+        if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
         state.battleMode = "pve";
         // Always enter chapter at wave 1 (soldiers I) — no node pick.
         state.pveStage = "entrance";
@@ -14977,23 +14981,27 @@ function syncMythfelPvpShell() {
   shell.querySelectorAll("[data-ox-pvp-mode]").forEach((btn) => {
     btn.classList.toggle("is-on", btn.getAttribute("data-ox-pvp-mode") === mode);
   });
-  const squad = state.pvpSquad || [];
+  // Lobby paints the active preset slots (тыл·центр·авангард), even if incomplete (D-104).
+  const pi = pvpArenaPresetIndex();
+  const preset = state.profile?.presets?.[pi];
+  const slotIds = Array.isArray(preset?.catIds) ? preset.catIds : [];
+  const n = slotIds.filter(Boolean).length;
   const fill = $("mfOxPvpFill");
-  if (fill) fill.textContent = `${squad.filter(Boolean).length} / 3`;
+  if (fill) fill.textContent = `${n} / 3`;
   const slots = $("mfOxPvpSlots");
   if (slots) {
-    // D-034 lobby paint L→R = тыл · центр · авангард. pvpSquad is sim [front…rear].
-    slots.innerHTML = PRACTICE_VISUAL_LANES.map((i) => {
-      const tid = squad[i];
-      if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
-      return originPvpFilledSlotHtml(tid);
-    }).join("");
+    slots.innerHTML = [0, 1, 2]
+      .map((i) => {
+        const cat = collectionCatById(slotIds[i]);
+        const tid = cat?.templateId;
+        if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
+        return originPvpFilledSlotHtml(tid);
+      })
+      .join("");
   }
   const squadBtn = $("mfOxPvpSquad");
   if (squadBtn) {
-    const pi = pvpArenaPresetIndex();
-    const p = state.profile?.presets?.[pi];
-    const n = (p?.catIds || []).filter(Boolean).length;
+    const p = preset;
     squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
   }
   const searchBtn = $("mfOxPvpSearch");
@@ -22665,6 +22673,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */
 function openPveLoad() {
+  if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
   state.battleMode = "pve";
   const n = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
   state.pveChapter = n;
@@ -22866,6 +22875,10 @@ async function pveLoadStart() {
   }
   clearInterval(state.pveLoadTimer);
   state.pveLoadTimer = null;
+  if (!gateSquadNeedsThree(state.colPresetIndex || 0)) {
+    navigate("collection", { primary: "character" });
+    return;
+  }
   state.battleMode = "pve";
   // Always wave 1 from load CTA; f2/f3 only via in-fight auto-advance (pitboss = f3 only).
   state.pveStage = "entrance";
@@ -23001,27 +23014,14 @@ function rollPvpOpponentTeam(excludeIds = []) {
 
 function ensurePvpSquad() {
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
-  let pi = pvpArenaPresetIndex();
-  let tids = collectionPresetTemplateIds(pi);
-  if (!tids || tids.length !== 3) {
-    for (let i = 0; i < COL_SQUADS; i++) {
-      const alt = collectionPresetTemplateIds(i);
-      if (alt && alt.length === 3) {
-        pi = i;
-        tids = alt;
-        break;
-      }
-    }
-  }
+  const pi = pvpArenaPresetIndex();
+  const tids = collectionPresetTemplateIds(pi);
   state.pvpArenaSquadId = String(pi);
   if (tids && tids.length === 3) {
     state.pvpSquad = tids;
-  } else if (!Array.isArray(state.pvpSquad) || state.pvpSquad.length !== 3) {
-    const starters = typeof combatStarterIds === "function" ? combatStarterIds() : STARTERS;
-    state.pvpSquad =
-      starters.length === 3
-        ? [...starters]
-        : ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+  } else {
+    // Incomplete active squad — do not steal another preset or invent starters (D-104).
+    state.pvpSquad = [];
   }
   return state.pvpSquad;
 }
@@ -23030,12 +23030,7 @@ function applyPvpArenaSquad(id) {
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
   const pi = Math.max(0, Math.min(COL_SQUADS - 1, Number(id)));
   if (!Number.isFinite(Number(id))) return false;
-  const preset = state.profile?.presets?.[pi];
-  const filled = (preset?.catIds || []).filter(Boolean).length;
-  if (filled < 3) {
-    toast("В этом отряде меньше 3 котиков — доберите в Коллекции");
-    return false;
-  }
+  if (!gateSquadNeedsThree(pi)) return false;
   state.pvpArenaSquadId = String(pi);
   const tids = collectionPresetTemplateIds(pi);
   if (tids && tids.length === 3) state.pvpSquad = tids;
@@ -23093,6 +23088,7 @@ function openPvpLoad() {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
   }
+  if (!gateSquadNeedsThree(pvpArenaPresetIndex())) return;
   state.battleMode = "pvp";
   ensurePvpSquad();
   if (!Array.isArray(state.pvpOpponentTeam) || state.pvpOpponentTeam.length !== 3) {
@@ -25754,6 +25750,7 @@ function startPvpSearch() {
     cancelPvpSearch();
     return;
   }
+  if (!gateSquadNeedsThree(pvpArenaPresetIndex())) return;
   state.battleMode = "pvp";
   ensurePvpSquad();
   clearPvpSearchTimer();

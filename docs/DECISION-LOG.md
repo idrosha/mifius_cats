@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-104 · 2026-12-11 · Incomplete squad (1–2) cannot enter battle
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (collection stub UX · `D-031` / 3v3 presets) · tip via `showGateTip`
+- **Owner:** Andrew · web-hud
+- **Patches:** `gateSquadNeedsThree` on PvE/PvP entry; stop silent preset/starter swap
+
+### Context
+Active preset with 1–2 cats still reached load/fight because ensure* fell back to another full preset or starters.
+
+### Decision
+1. Battle entry (PvE load, PvP search/load, squad pick for fight) requires active preset **3/3**.
+2. Incomplete → tip «доберите до 3 котиков в Отряде» (`showGateTip`); do not enter.
+3. `ensurePvpSquad` / `ensureDungeonTestSquad` no longer steal another preset or invent starters for an incomplete active squad.
+
+### Consequences
+Empty/partial Отряд is editable; fights only with a full trio. Practice dojo squad unchanged.
+
 ## D-103 · 2026-12-11 · Отряд: autosave + lane Auto pools
 - **Status:** Accepted
 - **Area:** hud
