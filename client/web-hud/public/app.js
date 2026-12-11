@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "12";
+const ORIGIN_GUILDS_V = "13";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14762,20 +14762,147 @@ function originGuildMemberRows() {
   return raw;
 }
 
+function originGuildWarOurName() {
+  return hasOriginGuild()
+    ? ensureOriginGuildClan()?.name || loc("Лапка Очага", "Hearth Paw")
+    : loc("Лапка Очага", "Hearth Paw");
+}
+
+/** Stub GvG fighter for victory-style cards (D-108 · Stage 2 tip). */
+function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) {
+  const roleRu = CAT_ROLE_RU[role] || role;
+  return {
+    id: templateId,
+    name,
+    art: catHeroArt(templateId) || CAT_HERO_ART[templateId] || "/stitch-assets/cat-heroes/fighter-fire.webp?v=cel29",
+    role,
+    roleRu: mvp ? `${roleRu} · MVP` : roleRu,
+    mvp: !!mvp,
+    stats: [
+      { label: loc("Урон", "Damage"), value: String(dmg), tone: "tertiary" },
+      { label: loc("Щит", "Shield"), value: String(shield), tone: "secondary" },
+      { label: loc("Получено", "Taken"), value: String(taken), tone: "outline" },
+    ],
+  };
+}
+
+function originGuildWarMatches() {
+  const us = originGuildWarOurName();
+  const slots = VICTORY_SLOT_META;
+  return [
+    {
+      id: "gvg_shadow",
+      result: "W",
+      us,
+      them: loc("Теневой Хвост", "Shadow Tail"),
+      score: "3:1",
+      winners: [
+        originGuildWarFighter("starter_support_water", loc("Мурка Родник", "Murka Spring"), "support", 6, 14, 11, false),
+        originGuildWarFighter("starter_fighter_fire", loc("Рыжик Когти", "Ryzhik Claws"), "fighter", 22, 4, 9, true),
+        originGuildWarFighter("starter_tank_stone", loc("Барсик Щит", "Barsik Shield"), "tank", 8, 18, 21, false),
+      ],
+      losers: [
+        originGuildWarFighter("shop_support_wind", loc("Серый Шёпот", "Grey Whisper"), "support", 4, 8, 19, false),
+        originGuildWarFighter("shop_assassin_fire", loc("Уголь Тень", "Coal Shade"), "assassin", 15, 2, 24, false),
+        originGuildWarFighter("shop_tank_water", loc("Синий Утёс", "Blue Crag"), "tank", 6, 12, 28, false),
+      ],
+      slots,
+    },
+    {
+      id: "gvg_spark",
+      result: "W",
+      us,
+      them: loc("Искрящий Клан", "Spark Clan"),
+      score: "2:0",
+      winners: [
+        originGuildWarFighter("shop_mage_water", loc("Капля Чары", "Drop Charm"), "mage", 18, 3, 7, false),
+        originGuildWarFighter("shop_fighter_wind", loc("Вихрь Лап", "Vortex Paw"), "fighter", 20, 5, 10, true),
+        originGuildWarFighter("shop_tank_fire", loc("Жар Броня", "Heat Armor"), "tank", 7, 16, 18, false),
+      ],
+      losers: [
+        originGuildWarFighter("shop_ranger_fire", loc("Искра Стрела", "Spark Arrow"), "ranger", 12, 2, 22, false),
+        originGuildWarFighter("shop_fighter_fire", loc("Пламя Клык", "Flame Fang"), "fighter", 14, 3, 20, false),
+        originGuildWarFighter("shop_tank_wind", loc("Пыль Щит", "Dust Shield"), "tank", 5, 11, 25, false),
+      ],
+      slots,
+    },
+    {
+      id: "gvg_purr",
+      result: "L",
+      us,
+      them: loc("Мурр-Оплот", "Purr Hold"),
+      score: "1:2",
+      winners: [
+        originGuildWarFighter("shop_support_fire", loc("Пепел Мяу", "Ash Meow"), "support", 5, 12, 10, false),
+        originGuildWarFighter("shop_assassin_wind", loc("Ночной Коготь", "Night Claw"), "assassin", 21, 3, 8, true),
+        originGuildWarFighter("shop_tank_water", loc("Вал Прилива", "Tide Wall"), "tank", 9, 17, 16, false),
+      ],
+      losers: [
+        originGuildWarFighter("starter_support_water", loc("Мурка Родник", "Murka Spring"), "support", 3, 6, 20, false),
+        originGuildWarFighter("starter_fighter_fire", loc("Рыжик Когти", "Ryzhik Claws"), "fighter", 11, 2, 23, false),
+        originGuildWarFighter("starter_tank_stone", loc("Барсик Щит", "Barsik Shield"), "tank", 6, 10, 27, false),
+      ],
+      slots,
+    },
+    {
+      id: "gvg_tide",
+      result: "W",
+      us,
+      them: loc("Прилив Лап", "Tide Paws"),
+      score: "3:0",
+      winners: [
+        originGuildWarFighter("shop_ranger_water", loc("Роса Лук", "Dew Bow"), "ranger", 16, 4, 6, false),
+        originGuildWarFighter("shop_mage_fire", loc("Искра Гримуар", "Spark Grimoire"), "mage", 24, 2, 8, true),
+        originGuildWarFighter("shop_tank_fire", loc("Жар Броня", "Heat Armor"), "tank", 8, 15, 14, false),
+      ],
+      losers: [
+        originGuildWarFighter("shop_support_water", loc("Мята Лекарь", "Mint Healer"), "support", 2, 7, 18, false),
+        originGuildWarFighter("shop_fighter_water", loc("Волна Удар", "Wave Strike"), "fighter", 9, 3, 21, false),
+        originGuildWarFighter("shop_tank_wind", loc("Пыль Щит", "Dust Shield"), "tank", 4, 9, 26, false),
+      ],
+      slots,
+    },
+  ];
+}
+
 function originGuildWarStats() {
+  const recent = originGuildWarMatches();
   return {
     season: loc("Сезон IV", "Season IV"),
     wins: 12,
     losses: 4,
     sieges: 3,
     rank: 12,
-    recent: [
-      { vs: loc("Теневой Хвост", "Shadow Tail"), result: "W", score: "3:1" },
-      { vs: loc("Искрящий Клан", "Spark Clan"), result: "W", score: "2:0" },
-      { vs: loc("Мурр-Оплот", "Purr Hold"), result: "L", score: "1:2" },
-      { vs: loc("Прилив Лап", "Tide Paws"), result: "W", score: "3:0" },
-    ],
+    recent,
   };
+}
+
+function originGuildWarMatchById(id) {
+  return originGuildWarMatches().find((m) => m.id === id) || null;
+}
+
+function originGuildWarMatchHtml(match) {
+  const wonUs = match.result === "W";
+  const winnerName = wonUs ? match.us : match.them;
+  const loserName = wonUs ? match.them : match.us;
+  const side = state.oxGuildWarSide === "losers" ? "losers" : "winners";
+  const cards = side === "winners" ? match.winners : match.losers;
+  const sideGuild = side === "winners" ? winnerName : loserName;
+  const slots = cards.map((card, i) => victoryHeroCardHtml(card, match.slots[i] || match.slots[0])).join("");
+  return `<div class="mf-shell-guild-war-detail">
+    <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1">${loc("← К недавним боям", "← Recent battles")}</button>
+    <div class="mf-shell-guild-war-detail__head">
+      <strong class="${wonUs ? "is-win" : "is-loss"}">${wonUs ? loc("Победа", "Victory") : loc("Поражение", "Defeat")}</strong>
+      <em>${match.us} <span>vs</span> ${match.them}</em>
+      <b>${loc("Победила", "Winner")}: ${winnerName} · ${match.score}</b>
+    </div>
+    <div class="mf-shell-guild-war-detail__chips" role="tablist">
+      <button type="button" class="mf-shell-guild-war-detail__chip${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")} · ${winnerName}</button>
+      <button type="button" class="mf-shell-guild-war-detail__chip${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")} · ${loserName}</button>
+    </div>
+    <p class="mf-shell-guild-war-detail__side">${sideGuild}</p>
+    <div class="mf-shell-guild-war-detail__grid mf-vic-slots">${slots}</div>
+  </div>`;
 }
 
 function isOriginGuildLeader() {
@@ -14966,6 +15093,26 @@ function ensureMythfelGuildsShell() {
         if (ok) syncMythfelGuildsShell();
         return;
       }
+      const warOpen = ev.target.closest("[data-guild-war-open]");
+      if (warOpen) {
+        state.oxGuildWarMatch = warOpen.getAttribute("data-guild-war-open");
+        state.oxGuildWarSide = "winners";
+        syncMythfelGuildsShell();
+        return;
+      }
+      const warBack = ev.target.closest("[data-guild-war-back]");
+      if (warBack) {
+        state.oxGuildWarMatch = null;
+        state.oxGuildWarSide = "winners";
+        syncMythfelGuildsShell();
+        return;
+      }
+      const warSide = ev.target.closest("[data-guild-war-side]");
+      if (warSide) {
+        state.oxGuildWarSide = warSide.getAttribute("data-guild-war-side") || "winners";
+        syncMythfelGuildsShell();
+        return;
+      }
       const nav = ev.target.closest("[data-guild-nav]");
       if (!nav) return;
       const id = nav.getAttribute("data-guild-nav");
@@ -15020,6 +15167,7 @@ function syncMythfelGuildsShell() {
     }
     if (drill || tab === "guild_hub") {
       state.oxGuildAppoint = false;
+      state.oxGuildWarMatch = null;
       if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
       if (leadEl) leadEl.textContent = loc("Топ-20 · заявка на вступление", "Top-20 · apply to join");
       if (badge) {
@@ -15107,14 +15255,21 @@ function syncMythfelGuildsShell() {
     } else if (tab === "guild_battle") {
       state.oxGuildAppoint = false;
       const war = originGuildWarStats();
+      const openMatch = state.oxGuildWarMatch ? originGuildWarMatchById(state.oxGuildWarMatch) : null;
       if (titleEl) titleEl.textContent = loc("Война", "War");
-      if (leadEl) leadEl.textContent = loc("Статистика боёв гильдий", "Guild battle statistics");
       if (badge) {
         badge.hidden = false;
         badge.textContent = war.season;
       }
-      if (body) {
-        body.innerHTML = `<div class="mf-shell-guild-war">
+      if (openMatch) {
+        if (leadEl) {
+          leadEl.textContent = `${openMatch.us} vs ${openMatch.them} · ${openMatch.score}`;
+        }
+        if (body) body.innerHTML = originGuildWarMatchHtml(openMatch);
+      } else {
+        if (leadEl) leadEl.textContent = loc("Статистика боёв гильдий", "Guild battle statistics");
+        if (body) {
+          body.innerHTML = `<div class="mf-shell-guild-war">
           <div class="mf-shell-guild-war__stats">
             <article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
             <article><strong>${war.losses}</strong><em>${loc("Поражения", "Losses")}</em></article>
@@ -15122,17 +15277,20 @@ function syncMythfelGuildsShell() {
             <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article>
           </div>
           <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
-          <div class="mf-shell-guild-pane__list">${war.recent
-            .map(
-              (r) => `<div class="mf-shell-guild-pane__row">
+          <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
+            .map((r) => {
+              const winner = r.result === "W" ? r.us : r.them;
+              return `<button type="button" class="mf-shell-guild-pane__row mf-shell-guild-pane__row--war" data-guild-war-open="${r.id}">
               <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
-              <span class="mf-shell-guild-pane__name">${loc("vs", "vs")} ${r.vs}</span>
+              <span class="mf-shell-guild-pane__name"><strong>${r.us}</strong> vs <strong>${r.them}</strong></span>
               <em class="mf-shell-guild-pane__score">${r.score}</em>
-            </div>`,
-            )
+              <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
+            </button>`;
+            })
             .join("")}</div>
-          <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2.", "Live GvG matchmaking — Stage 2.")}</p>
+          <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2. Статистика боёв — stub.", "Live GvG matchmaking — Stage 2. Battle stats are stub.")}</p>
         </div>`;
+        }
       }
     } else {
       // Legacy soft-nav tabs → bounce to hub modes.
