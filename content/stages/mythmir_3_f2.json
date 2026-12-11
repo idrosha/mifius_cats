@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 52,
+        "hp": 81,
         "skill": 2,
         "spd": 6
       },
@@ -85,7 +85,7 @@
       "baseStats": {
         "atk": 6,
         "charm": 1,
-        "hp": 70,
+        "hp": 108,
         "skill": 1,
         "spd": 2
       },
@@ -105,7 +105,7 @@
           "element": "fire",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 6,
+          "shield": 7,
           "tags": [
             "shield"
           ],
@@ -126,7 +126,7 @@
           "element": "fire",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 6,
+          "shield": 7,
           "tags": [
             "shield"
           ],
@@ -175,7 +175,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 52,
+        "hp": 81,
         "skill": 2,
         "spd": 6
       },

@@ -12,6 +12,25 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-106 · 2026-12-11 · Mythmir: solo hero cannot clear chapters
+- **Status:** Accepted
+- **Area:** content | battle | liveops
+- **SSOT:** docs/FULL-SPEC.md §4.1
+- **Owner:** Andrew · content / battle
+- **Related:** `D-090` / `D-096` edge no-death clears
+
+### Context
+После shop ATK~10 волны Mythmir снова ощущались слабыми: полный отряд проходит «в лёгкую», а один живой DPS (остальные слоты мёртвые) всё ещё брал отдельные волны. Нужна полоса «на тоненького» для tank·DPS·support **и** явный запрет соло-прохождения главы.
+
+### Decision
+1. HP-forward + enemy heal/shield bump на `mythmir_{1..5}_*` (атк почти без изменений, чтобы edge AutoPlay не сыпался).
+2. Hotspot soft: `mythmir_1_f2`, `mythmir_4_f1`, `mythmir_5_f3` ближе к baseline — иначе mage/fighter теряют юнита на AutoPlay.
+3. CI gate: `TestMythmir_SoloHero_CannotClearChapter` — один живой `shop_fighter_fire` (carryAlive mid-only) **не** выигрывает все 3 волны ни одной главы 1–5.
+4. Edge gate без изменений: `TestMythmir_EdgeSquads_NoDeathClearAll` + starters clear-all.
+
+### Consequences
+Соло-ДПС не проходит главу; связка tank·DPS·support всё ещё без смертей/банок на AutoPlay. Mono3/no-heal AutoPlay FAIL остаётся soft (`TestMythmir_ChessMode_PassFail` TODO).
+
 ## D-105 · 2026-12-11 · Solo pitboss keeps 3v3 lane spacers
 - **Status:** Accepted
 - **Area:** hud | battle

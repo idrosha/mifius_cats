@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 49,
+        "hp": 76,
         "skill": 2,
         "spd": 4
       },
@@ -82,7 +82,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 36,
+        "hp": 56,
         "skill": 2,
         "spd": 3
       },
@@ -93,7 +93,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 4,
+              "amount": 6,
               "op": "heal"
             }
           ],
@@ -112,7 +112,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 4,
+              "amount": 6,
               "op": "heal"
             }
           ],
@@ -131,7 +131,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 5,
+              "amount": 7,
               "op": "heal"
             }
           ],
@@ -150,7 +150,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 4,
+              "amount": 6,
               "op": "heal"
             }
           ],
@@ -178,7 +178,7 @@
       "baseStats": {
         "atk": 7,
         "charm": 1,
-        "hp": 49,
+        "hp": 76,
         "skill": 2,
         "spd": 4
       },

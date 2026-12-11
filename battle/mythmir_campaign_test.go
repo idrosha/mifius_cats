@@ -225,8 +225,8 @@ func mythmirAutoPlay(t *testing.T, cat *content.Catalog, stageID string, team []
 }
 
 // D-051 chess-mode: REF must clear all (same gate as StartersClearAllChapters).
-// Broken A/B/C AutoPlay FAIL-on-f1/f2 is still open (mono burns soldiers before attrition);
-// probe with MYTHMIR_PROBE=1 — do not hard-fail CI until soldier band closes.
+// Broken A/B/C AutoPlay FAIL-on-f1/f2 remains soft (mono still clears many waves);
+// solo-hero gate is D-106 (one living shop DPS cannot clear a chapter).
 func TestMythmir_ChessMode_PassFail(t *testing.T) {
 	cat := mythmirCatalog(t)
 	for ch := 1; ch <= 5; ch++ {
@@ -266,6 +266,35 @@ func TestMythmir_StartersClearAllChapters(t *testing.T) {
 			if b.Result != sim.ResultP1Win {
 				t.Fatalf("%s result=%s turn=%d want p1_win (faction=%s)", id, b.Result, b.Turn, wantFaction[ch])
 			}
+		}
+	}
+}
+
+
+// D-106: one living shop DPS (other lanes dead) must not clear any Mythmir chapter
+// (cannot win all three waves). Full tank·DPS·support edge kits still no-death clear.
+func TestMythmir_SoloHero_CannotClearChapter(t *testing.T) {
+	cat := mythmirCatalog(t)
+	team := []string{"shop_tank_fire", "shop_fighter_fire", "shop_support_water"}
+	carry := []bool{false, true, false} // only mid DPS alive
+	for ch := 1; ch <= 5; ch++ {
+		wins := 0
+		for f := 1; f <= 3; f++ {
+			id := fmt.Sprintf("mythmir_%d_f%d", ch, f)
+			seed := int64(20261211 + ch*10 + f)
+			b, err := mode.CreatePvE(cat, "solo_"+id, id, seed, team, nil, carry, nil)
+			if err != nil {
+				t.Fatalf("%s create: %v", id, err)
+			}
+			if err := b.AutoPlay(200); err != nil {
+				t.Fatalf("%s auto: %v", id, err)
+			}
+			if b.Result == sim.ResultP1Win {
+				wins++
+			}
+		}
+		if wins >= 3 {
+			t.Fatalf("solo DPS cleared all waves of chapter %d (wins=%d) — monsters too weak (D-106)", ch, wins)
 		}
 	}
 }

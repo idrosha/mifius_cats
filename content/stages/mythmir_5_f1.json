@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 64,
+        "hp": 107,
         "skill": 1,
         "spd": 2
       },
@@ -26,7 +26,7 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_ghost_ward",
-          "shield": 6,
+          "shield": 7,
           "tags": [
             "shield"
           ],
@@ -47,7 +47,7 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_ghost_ward",
-          "shield": 4,
+          "shield": 5,
           "tags": [
             "shield"
           ],
@@ -96,7 +96,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 53,
+        "hp": 89,
         "skill": 2,
         "spd": 4
       },
@@ -172,7 +172,7 @@
       "baseStats": {
         "atk": 4,
         "charm": 1,
-        "hp": 41,
+        "hp": 69,
         "skill": 2,
         "spd": 3
       },
@@ -183,7 +183,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 2,
+              "amount": 3,
               "op": "heal"
             }
           ],
@@ -202,7 +202,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 2,
+              "amount": 3,
               "op": "heal"
             }
           ],
@@ -221,7 +221,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 4,
+              "amount": 6,
               "op": "heal"
             }
           ],
@@ -240,7 +240,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 2,
+              "amount": 3,
               "op": "heal"
             }
           ],

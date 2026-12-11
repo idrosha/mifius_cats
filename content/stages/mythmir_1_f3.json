@@ -10,7 +10,7 @@
       "element": "stone",
       "level": 1,
       "baseStats": {
-        "hp": 139,
+        "hp": 165,
         "atk": 4,
         "spd": 4,
         "skill": 3,
