@@ -13481,7 +13481,9 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   cursor: pointer;
   box-sizing: border-box;
 }
+html.mf-shell-mobile .mf-shell-home__cell img,
 .mf-shell-home__cell img {
+  background: #fff;
   position: static !important;
   inset: auto !important;
   width: 100% !important;
