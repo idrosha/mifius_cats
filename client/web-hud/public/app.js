@@ -12727,7 +12727,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "9";
+const ORIGIN_HOME_V = "10";
 
 /** Consumables shown on Коты → Инвентарь (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll"]);
