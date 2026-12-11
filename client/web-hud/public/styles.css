@@ -13379,6 +13379,45 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   justify-content: flex-start;
   align-items: stretch;
 }
+/* Броня: slot chips above cells — push the grid down for filters. */
+.mf-shell-home__gear-filters {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.22rem;
+  min-height: 1.55rem;
+  margin: 0 0 0.35rem;
+  padding: 0.05rem 0 0.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+.mf-shell-home__gear-filters::-webkit-scrollbar {
+  display: none;
+}
+.mf-shell-home__gear-filter {
+  flex: 0 0 auto;
+  border: 1.5px solid var(--mf-shell-border, #5b8ab8);
+  background: var(--mf-shell-thumb, #dceaf8);
+  color: var(--mf-shell-ink, #1a2a3c);
+  border-radius: 0.45rem;
+  padding: 0.18rem 0.42rem;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1;
+  min-height: 1.35rem;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+.mf-shell-home__gear-filter.is-on {
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #4aa3ef), var(--mf-shell-cta, #2f7fd4));
+  border-color: var(--mf-shell-cta, #2f7fd4);
+  color: #fff;
+}
 .mf-shell-home__grid {
   flex: 1 1 auto;
   min-height: 0;
