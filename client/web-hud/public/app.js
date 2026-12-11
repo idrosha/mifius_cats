@@ -14588,7 +14588,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "5";
+const ORIGIN_GUILDS_V = "6";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14975,14 +14975,20 @@ function syncMythfelGuildsShell() {
         if (body) {
           const placeholder = loc("Лапка Очага", "Hearth Paw");
           body.innerHTML = `<div class="mf-shell-guild-empty">
-            <strong>${loc("Вы пока не в гильдии", "You are not in a guild yet")}</strong>
-            <em>${loc("Создайте свою или подайте заявку в списке гильдий.", "Create your own or apply from the guild list.")}</em>
-            <label class="mf-shell-guild-empty__field">
-              <span>${loc("Название", "Name")}</span>
-              <input id="mfOxGuildCreateName" type="text" maxlength="24" placeholder="${placeholder}" value="${placeholder}" autocomplete="off"/>
-            </label>
-            <button type="button" class="mf-shell-cta" data-guild-create="1">${loc("Создать гильдию", "Create guild")}</button>
-            <button type="button" class="mf-shell-guild-empty__link" data-guild-nav="guild_browse">${loc("или подать заявку в списке", "or apply from the list")}</button>
+            <div class="mf-shell-guild-empty__copy">
+              <strong>${loc("Вы пока не в гильдии", "You are not in a guild yet")}</strong>
+              <em>${loc("Создайте свою или подайте заявку в списке гильдий.", "Create your own or apply from the guild list.")}</em>
+              <label class="mf-shell-guild-empty__field">
+                <span>${loc("Название", "Name")}</span>
+                <input id="mfOxGuildCreateName" type="text" maxlength="24" placeholder="${placeholder}" value="${placeholder}" autocomplete="off"/>
+              </label>
+              <button type="button" class="mf-shell-cta" data-guild-create="1">${loc("Создать гильдию", "Create guild")}</button>
+              <button type="button" class="mf-shell-guild-empty__link" data-guild-nav="guild_browse">${loc("или подать заявку в списке", "or apply from the list")}</button>
+            </div>
+            <figure class="mf-shell-guild-empty__art">
+              ${mfImgHtml("/stitch-assets/mode-banners/guild-create.jpg?v=g1", { lazy: false, high: true, cls: "mf-shell-guild-empty__img" })}
+              <figcaption>${loc("Зал гильдии · устав ордена", "Guild hall · order charter")}</figcaption>
+            </figure>
           </div>`;
         }
       } else {
