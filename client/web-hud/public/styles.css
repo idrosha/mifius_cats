@@ -14626,15 +14626,27 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   gap: 0.28rem;
   justify-content: flex-start;
 }
+/* Match #mfOxTeamName input height/radius (not generic tall .mf-ox-chip). */
 .mf-ox-banner--team .mf-ox-chip {
-  min-height: 1.85rem;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.68rem;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  height: 1.85rem;
+  min-height: 1.85rem !important;
+  max-height: 1.85rem;
+  padding: 0 0.55rem !important;
+  gap: 0 !important;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 0.45rem;
   border-width: 2px;
   background: var(--mf-shell-surface, #e3eef8);
   color: var(--mf-shell-ink, #1a2a3c);
   border-color: var(--mf-shell-border, #5b8ab8);
-  flex: 0 0 auto;
 }
 .mf-ox-banner--team .mf-ox-chip.is-on {
   background: linear-gradient(180deg, var(--mf-shell-accent-hi, #7ec8ff), var(--mf-shell-accent, #3d9be8));
