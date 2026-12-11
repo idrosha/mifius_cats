@@ -20822,11 +20822,14 @@ function renderPracticeFight() {
   applyPracticeFightBackdrop();
   // Allies D-034: L→R = тыл · центр · авангард (tank right, nearest VS). Sim lanes stay 0=front…2=rear.
   // Enemies face left: L→R = авангард · центр · тыл (tank left, nearest VS) — do NOT reuse PRACTICE_VISUAL_LANES.
+  // Keep a fixed 3-slot array (incl. empty_lane / missing) so solo boss stays front of a 3v3 grid (D-105).
   const listBySide = (side) => (diff.units || []).filter((u) => u.side === side);
-  const allies = PRACTICE_VISUAL_LANES.map((lane) => listBySide(0).find((u) => u.lane === lane)).filter(Boolean);
-  const enemies = listBySide(1).slice().sort((a, b) => a.lane - b.lane);
-  const drawCount = allies.reduce((n, u) => n + (u.drawCount || 0), 0);
-  const discardCount = allies.reduce((n, u) => n + (u.discardCount || 0), 0);
+  const allies = PRACTICE_VISUAL_LANES.map(
+    (lane) => listBySide(0).find((u) => u.lane === lane) || null,
+  );
+  const enemies = [0, 1, 2].map((lane) => listBySide(1).find((u) => u.lane === lane) || null);
+  const drawCount = allies.reduce((n, u) => n + (u?.drawCount || 0), 0);
+  const discardCount = allies.reduce((n, u) => n + (u?.discardCount || 0), 0);
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
   if ($("pfRound")) {
     $("pfRound").textContent = practiceFightRoundText(diff);
@@ -20922,18 +20925,27 @@ function renderPracticeFight() {
       const laneBadge = card.querySelector(".font-label-sm.text-label-sm");
       const fxWrap = card.querySelector(".absolute.bottom-2");
       const tidEarly = u ? unitTemplateId(u) : "";
-      // D-042: empty_lane placeholders stay in sim 3v3 but never paint (solo boss center).
-      // Must use class `.hidden` (display:none !important) — Tailwind `flex` overrides the HTML [hidden] attr,
-      // so f2 dogs otherwise linger as «пёс отдыхает» on ch1 f3 after wave advance.
+      // D-042/D-105: empty_lane stays in the 3v3 flex track as an invisible spacer (solo boss = front).
+      // Do NOT display:none — that collapses the enemy half and parks the boss on the far edge.
+      // Clear art so f2 dogs never linger as «пёс отдыхает» after wave advance.
       const emptyLane = !!tidEarly && String(tidEarly).includes("empty_lane");
-      const hideSlot = !u || emptyLane;
-      card.hidden = hideSlot;
-      card.classList.toggle("hidden", hideSlot);
-      if (hideSlot) {
+      const spacerSlot = !u || emptyLane;
+      card.classList.toggle("is-empty-lane", spacerSlot);
+      card.hidden = false;
+      card.classList.remove("hidden");
+      if (spacerSlot) {
         delete card.dataset.unitId;
         delete card.dataset.fxDx;
         delete card.dataset.fxDy;
-        card.classList.remove("mf-fx-motion", "mf-fx-dash", "mf-fx-jump", "mf-fx-windup", "mf-fx-cast");
+        delete card.dataset.role;
+        card.classList.remove(
+          "mf-battle-unit--cutout",
+          "mf-fx-motion",
+          "mf-fx-dash",
+          "mf-fx-jump",
+          "mf-fx-windup",
+          "mf-fx-cast",
+        );
         card.style.transform = "";
         card.style.animation = "";
         card.style.transition = "";
@@ -20943,6 +20955,21 @@ function renderPracticeFight() {
         card.style.removeProperty("--fx-dy");
         card.style.removeProperty("--fx-arc");
         card.style.removeProperty("--fx-dir");
+        if (img) {
+          img.removeAttribute("src");
+          img.removeAttribute("srcset");
+          img.alt = "";
+          img.classList.remove("mf-battle-cutout", "mf-battle-cutout--cat", "mf-battle-cutout--monster");
+        }
+        if (nameEl) nameEl.textContent = "";
+        if (em) em.textContent = "";
+        if (laneBadge) {
+          const pill = laneBadge.closest(".flex.items-center.gap-1") || laneBadge;
+          pill.hidden = true;
+          pill.classList.add("hidden");
+        }
+        if (fxWrap) fxWrap.hidden = true;
+        card.querySelector(".mf-status-row")?.replaceChildren();
         return;
       }
       const tid = tidEarly;

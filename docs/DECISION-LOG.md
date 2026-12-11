@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-105 · 2026-12-11 · Solo pitboss keeps 3v3 lane spacers
+- **Status:** Accepted
+- **Area:** hud | battle
+- **SSOT:** none (presentation) · sim still `D-051` solo_boss_front + `empty_lane`
+- **Owner:** Andrew · web-hud
+- **Patches:** `paintSlots` `.is-empty-lane` spacer; fixed 3-slot ally/enemy arrays
+
+### Context
+Ch1 f3 (and other solo-front bosses) hid `empty_lane` with `display:none`, so the enemy half collapsed and the boss sat on the far edge while cats looked stretched vs a normal 3v3.
+
+### Decision
+1. `empty_lane` / missing slots stay in the flex track as invisible `.is-empty-lane` spacers (art cleared — no «пёс отдыхает»).
+2. Live board always paints 3 ally + 3 enemy lane slots; boss remains **front** (nearest VS).
+3. Sim / stage JSON unchanged (`solo_boss_front`).
+
+### Consequences
+Solo boss reads like 3v3: cats left trio, boss right front row. Mid/rear enemy columns are empty space.
+
 ## D-104 · 2026-12-11 · Incomplete squad (1–2) cannot enter battle
 - **Status:** Accepted
 - **Area:** hud

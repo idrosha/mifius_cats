@@ -2021,9 +2021,15 @@ html.mf-in-live-fight #viewPvpFight img.mf-battle-cutout--cat {
   pointer-events: none;
 }
 .mf-fatality[hidden] { display: none !important; }
-/* D-042: solo boss flanks — Tailwind flex must not resurrect [hidden] empty_lane slots. */
-#viewPracticeFight [data-slot][hidden],
-#viewPracticeFight [data-slot].hidden {
+/* D-042/D-105: empty_lane = invisible spacer in the 3v3 track (solo boss stays front). */
+#viewPracticeFight [data-slot].is-empty-lane {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  display: flex !important; /* keep lane width; beat .hidden / Tailwind flex ghosts */
+}
+#viewPracticeFight [data-slot][hidden]:not(.is-empty-lane),
+#viewPracticeFight [data-slot].hidden:not(.is-empty-lane) {
   display: none !important;
 }
 .mf-fatality span,
