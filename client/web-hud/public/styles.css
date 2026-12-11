@@ -15344,6 +15344,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-empty__copy {
   font-weight: 700;
   color: var(--mf-shell-muted, #5a7a96);
 }
+.mf-shell-guild-pane__note--top {
+  margin-bottom: 0.15rem;
+}
 .mf-shell-guild-pane__hall {
   display: flex;
   flex-direction: column;
