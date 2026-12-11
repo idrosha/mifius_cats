@@ -14584,7 +14584,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "6";
+const ORIGIN_GUILDS_V = "7";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14982,7 +14982,7 @@ function syncMythfelGuildsShell() {
               <button type="button" class="mf-shell-guild-empty__link" data-guild-nav="guild_browse">${loc("или подать заявку в списке", "or apply from the list")}</button>
             </div>
             <figure class="mf-shell-guild-empty__art">
-              ${mfImgHtml("/stitch-assets/mode-banners/guild-create.jpg?v=g1", { lazy: false, high: true, cls: "mf-shell-guild-empty__img" })}
+              ${mfImgHtml("/stitch-assets/mode-banners/guild-create.webp?v=g2", { lazy: false, high: true, cls: "mf-shell-guild-empty__img" })}
               <figcaption>${loc("Зал гильдии · устав ордена", "Guild hall · order charter")}</figcaption>
             </figure>
           </div>`;
