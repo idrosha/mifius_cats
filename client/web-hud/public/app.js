@@ -14588,7 +14588,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "2";
+const ORIGIN_GUILDS_V = "3";
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
   guild: "viewGuild",
@@ -14605,19 +14605,19 @@ function originGuildHubModes() {
       id: "browse",
       title: loc("Гильдии", "Guilds"),
       body: loc("Рейтинг орденов · заявка", "Order ranks · apply"),
-      art: "/stitch-assets/mode-banners/hub-season.webp?v=hub15",
+      art: "/stitch-assets/mode-banners/guild-browse.jpg?v=g1",
     },
     {
       id: "mine",
       title: loc("Моя гильдия", "My guild"),
       body: loc("Участники · лидер · рейтинг", "Members · leader · rank"),
-      art: "/stitch-assets/mode-banners/guild.webp?v=opt1",
+      art: "/stitch-assets/mode-banners/guild-mine.jpg?v=g1",
     },
     {
       id: "war",
       title: loc("Война", "War"),
       body: loc("Статистика боёв гильдий", "Guild battle stats"),
-      art: "/stitch-assets/mode-banners/pvp.webp?v=opt1",
+      art: "/stitch-assets/mode-banners/guild-war.jpg?v=g1",
     },
   ];
 }
