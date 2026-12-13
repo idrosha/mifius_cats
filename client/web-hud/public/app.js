@@ -25146,7 +25146,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
     data.stages?.[st]?.art ||
     `/stitch-assets/pve-fight/ch${pveLiveChapter(chapter)}-entrance.webp?v=cel25`;
   // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
-  return String(art).replace(/\?v=[^&]*/, "") + "?v=d118";
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */
