@@ -106,10 +106,11 @@ func spawnStarters(cat *content.Catalog, ids []string, prefix string, carryAlive
 			parts[slot] = cat.Parts[pid]
 		}
 		su := sim.SpawnUnit{
-			ID:       fmt.Sprintf("%s_%d_%s", prefix, i, id),
-			Template: t,
-			Deck:     deck,
-			Parts:    parts,
+			ID:           fmt.Sprintf("%s_%d_%s", prefix, i, id),
+			Template:     t,
+			Deck:         deck,
+			Parts:        parts,
+			ClassPassive: true, // D-133: cat spd is the class passive %
 		}
 		if teamGear != nil {
 			su.Gear = teamGear[i]

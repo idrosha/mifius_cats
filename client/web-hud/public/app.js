@@ -16,7 +16,7 @@ import {
   setCombatFxEnabled,
   isCombatFxEnabled,
   SoundFX,
-} from "./battle-fx.js?v=combatfx4";
+} from "./battle-fx.js?v=combatfx5";
 
 /** Debug / settings: `MythfelBattleFx.setFxSpeed(1.5)`, `.skipCombatFx()`. */
 window.MythfelBattleFx = {
@@ -3166,6 +3166,31 @@ const CAT_STAT_LABELS_RU = {
   spd: "Скорость",
 };
 
+/** D-133: 4th cat stat is a class passive %. Storage key stays `spd`. */
+function catPassiveMeta(role) {
+  if (role === "tank") return { ru: "Блок", en: "Block", short: "БЛОК", enShort: "BLK" };
+  if (role === "assassin") return { ru: "Уворот", en: "Dodge", short: "УВОР", enShort: "DDG" };
+  return { ru: "Крит", en: "Crit", short: "КРИТ", enShort: "CRT" };
+}
+
+function catPassiveOf(catOrId) {
+  const cat =
+    typeof catOrId === "string"
+      ? (state.profile?.cats || []).find((c) => c.catId === catOrId)
+      : catOrId;
+  const role = cat?.role || starterMeta(cat?.templateId)?.role || "";
+  return catPassiveMeta(role);
+}
+
+function catStatLabel(catOrId, key) {
+  if (key === "spd") return catPassiveOf(catOrId).ru;
+  return CAT_STAT_LABELS_RU[key] || key;
+}
+
+function formatPassivePct(n) {
+  return `${formatSheetNum(n)}%`;
+}
+
 function catProgStorageKey() {
   const uid = state.session?.userId || state.profile?.userId;
   return uid ? `mythfel_cat_prog_${uid}` : "mythfel_cat_prog";
@@ -3405,7 +3430,7 @@ function allocateCatStat(catId, statKey, amount = 1) {
   const gene = catGeneInfo(catId);
   if (gene.quality < 85 && gene.dominantKey === statKey) {
     toast(
-      `${CAT_STAT_LABELS_RU[statKey]} +${n} · Внимание: ${gene.status.toLowerCase()} (${gene.quality}%)`,
+      `${catStatLabel(catId, statKey)} +${n} · Внимание: ${gene.status.toLowerCase()} (${gene.quality}%)`,
     );
   }
   renderHome();
@@ -11633,7 +11658,7 @@ function formatGearBonuses(item) {
   if (atk) parts.push(`+${atk} ATK`);
   if (def) parts.push(`+${def} DEF`);
   if (hp) parts.push(`+${hp} HP`);
-  if (spd) parts.push(`+${spd} SPD`);
+  if (spd) parts.push(`+${spd}%`);
   if (item.crit) parts.push(`+${item.crit} crit`);
   if (item.enhance) parts.push(`+${item.enhance}`);
   return parts.join(" · ");
@@ -13304,7 +13329,7 @@ function syncMythfelHomeShell(cat) {
       ["АТК", formatSheetNum(s.atk), "atk"],
       ["HP", formatSheetNum(s.hp), "hp"],
       ["ЗАЩ", formatSheetNum(s.def), "def"],
-      ["СКР", formatSheetNum(s.spd), "spd"],
+      [catPassiveOf(cat).short, formatPassivePct(s.spd), "spd"],
       [loc("Генотип", "Genotype"), `${Math.round(Number(gene.quality) || 0)}%`, "gene"],
     ]
       .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${v}</b></span>`)
@@ -13354,9 +13379,10 @@ function homeTreeStatHtml(cat, key) {
   const dis1 = prog.unspentPoints <= 0 ? "disabled" : "";
   const dis5 = prog.unspentPoints < 5 ? "disabled" : "";
   const sign = `<img class="mf-shell-home__tree-sign" src="/stitch-assets/hero-icons/stat_${key}.webp" alt="" width="12" height="12" />`;
-  const label = CAT_STAT_LABELS_RU[key] || key;
+  const label = catStatLabel(cat, key);
+  const shown = key === "spd" ? formatPassivePct(s[key]) : formatSheetNum(s[key]);
   return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--${key}">
-    <span><em>${label}</em><b>${formatSheetNum(s[key])}</b><small>+${prog.allocated?.[key] || 0}</small></span>
+    <span><em>${label}</em><b>${shown}</b><small>+${prog.allocated?.[key] || 0}</small></span>
     <span class="mf-shell-home__tree-alloc">
       <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="1" aria-label="${label} +1" ${dis1}>${sign}+1</button>
       <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>${sign}+5</button>
@@ -14602,7 +14628,7 @@ function oxBreedParentInfoHtml(cat) {
   if (!cat) {
     return `<ul class="mf-ox-breed__stats">
       <li>${loc("Ранг", "Rank")} —</li><li>${loc("Генотип", "Genotype")}</li><li>${loc("Стихия", "Element")}</li>
-      <li>${loc("АТК", "ATK")} —</li><li>${loc("ЗЩ", "DEF")} —</li><li>${loc("ЖИЗ", "HP")} —</li><li>${loc("СК", "SPD")} —</li>
+      <li>${loc("АТК", "ATK")} —</li><li>${loc("ЗЩ", "DEF")} —</li><li>${loc("ЖИЗ", "HP")} —</li><li>${loc("Пассив", "Passive")} —</li>
     </ul>`;
   }
   const prog = getCatProg(cat);
@@ -14616,7 +14642,7 @@ function oxBreedParentInfoHtml(cat) {
     <li>${loc("АТК", "ATK")} ${formatSheetNum(st.atk)}</li>
     <li>${loc("ЗЩ", "DEF")} ${formatSheetNum(st.def)}</li>
     <li>${loc("ЖИЗ", "HP")} ${formatSheetNum(st.hp)}</li>
-    <li>${loc("СК", "SPD")} ${formatSheetNum(st.spd)}</li>
+    <li>${loc(catPassiveOf(cat).ru, catPassiveOf(cat).en)} ${formatPassivePct(st.spd)}</li>
   </ul>`;
 }
 
@@ -17642,28 +17668,33 @@ function renderHome() {
   if (wantsMythfelShell()) syncMythfelHomeShell(cat);
 }
 
-/** Push combat-scale ATK/HP/DEF/SPD (+ gear) into the Stitch home sheet. */
+/** Push combat-scale ATK/HP/DEF + class passive % (+ gear) into the Stitch home sheet. */
 function syncHomeSheetStats(cat) {
   const root = $("viewHome");
   if (!root || !cat) return;
   const s = statsForCat(cat);
   const power = sheetPower(s);
+  const pass = catPassiveOf(cat);
+  const passNames = new Set(["СКОРОСТЬ", "БЛОК", "КРИТ", "УВОРОТ", "УВОР", "BLOCK", "CRIT", "DODGE"]);
   const map = [
-    ["АТАКА", s.atk, s.bonus.atk],
-    ["ЗДОРОВЬЕ", s.hp, s.bonus.hp],
-    ["ЗАЩИТА", s.def, s.bonus.def],
-    ["СКОРОСТЬ", s.spd, s.bonus.spd],
+    ["АТАКА", s.atk, s.bonus.atk, false],
+    ["ЗДОРОВЬЕ", s.hp, s.bonus.hp, false],
+    ["ЗАЩИТА", s.def, s.bonus.def, false],
+    [pass.ru.toUpperCase(), s.spd, s.bonus.spd, true],
   ];
-  for (const [label, total, plus] of map) {
-    const lab = [...root.querySelectorAll("span")].find(
-      (el) => el.textContent?.trim().toUpperCase() === label,
-    );
+  for (const [label, total, plus, pct] of map) {
+    const lab = [...root.querySelectorAll("span")].find((el) => {
+      const text = el.textContent?.trim().toUpperCase() || "";
+      return pct ? passNames.has(text) : text === label;
+    });
+    if (lab && pct) lab.textContent = label;
     const num = lab?.parentElement?.querySelector(".font-stat, .font-stat-numeral, .font-black");
     if (!num) continue;
     const extra = Number(plus) || 0;
+    const shown = pct ? formatPassivePct(total) : formatSheetNum(total);
     num.innerHTML = extra
-      ? `${formatSheetNum(total)}<span class="home-gear-plus">+${extra}</span>`
-      : formatSheetNum(total);
+      ? `${shown}<span class="home-gear-plus">+${extra}${pct ? "%" : ""}</span>`
+      : shown;
   }
   const selected = [...root.querySelectorAll("span")].find((el) => /Выбрано:/i.test(el.textContent || ""));
   if (selected) {
@@ -17697,7 +17728,7 @@ function renderHomeRankGenetics(root, cat) {
   }
   const warnText =
     gene.quality < 85 && gene.dominantKey
-      ? `Перекос в «${CAT_STAT_LABELS_RU[gene.dominantKey]}» (${Math.round(gene.maxShare * 100)}%) — гены ухудшаются, шанс скрещивания падает!`
+      ? `Перекос в «${catStatLabel(cat, gene.dominantKey)}» (${Math.round(gene.maxShare * 100)}%) — гены ухудшаются, шанс скрещивания падает!`
       : prog.rank < 8
         ? `Скрещивание одной стихии откроется на 8 ранге, разных стихий — на 9 ранге.`
         : prog.rank === 8
@@ -17725,7 +17756,7 @@ function renderHomeRankGenetics(root, cat) {
           const v = prog.allocated?.[k] || 0;
           const dis = prog.unspentPoints <= 0 ? "disabled" : "";
           return `<div class="flex items-center gap-1 bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant/20">
-            <span class="text-on-surface">${CAT_STAT_LABELS_RU[k]} <b>+${v}</b></span>
+            <span class="text-on-surface">${catStatLabel(cat, k)} <b>+${v}</b></span>
             <button type="button" data-cat-alloc="${k}" data-cat-alloc-amt="1" ${dis} class="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold hover:bg-primary/30 disabled:opacity-35">+1</button>
             <button type="button" data-cat-alloc="${k}" data-cat-alloc-amt="5" ${prog.unspentPoints < 5 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold hover:bg-primary/30 disabled:opacity-35">+5</button>
           </div>`;
@@ -17972,7 +18003,7 @@ function renderEquipCards() {
       <div>ATK <strong>${s.atk}</strong> <span class="meta">(+${s.bonus.atk})</span></div>
       <div>HP <strong>${s.hp}</strong> <span class="meta">(+${s.bonus.hp})</span></div>
       <div>DEF <strong>${s.def}</strong> <span class="meta">(+${s.bonus.def})</span></div>
-      <div>SPD <strong>${s.spd}</strong> <span class="meta">(+${s.bonus.spd})</span></div>
+      <div>${catPassiveOf(cat).ru.toUpperCase()} <strong>${formatPassivePct(s.spd)}</strong> <span class="meta">(+${s.bonus.spd || 0}%)</span></div>
       <div>CRIT <strong>${s.bonus.crit || 0}</strong> <span class="meta">(+${s.bonus.crit || 0}%)</span></div>
       <div class="meta mt-2">Слоты: W=${eq.weapon || "—"} A=${eq.armor || "—"} H=${eq.helm || "—"} B=${eq.boots || "—"}</div>`;
   }

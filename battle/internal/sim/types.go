@@ -23,30 +23,31 @@ type Status struct {
 }
 
 type Unit struct {
-	ID        string           `json:"id"`
-	Side      Side             `json:"side"`
-	Lane      int              `json:"lane"` // 0..2
-	Role      string           `json:"role"`
-	Element   string           `json:"element"`
-	MaxHP     int              `json:"maxHp"`
-	HP        int              `json:"hp"`
-	Atk       int              `json:"atk"`
-	Def       int              `json:"def"`     // armor mitigation (PvE/PvP gear); enemies stay 0
-	GearAtk   int              `json:"gearAtk"` // weapon power added to card hits
-	GearCrit  int              `json:"gearCrit,omitempty"` // gear crit rating; 1 = 1% proc
-	Spd       int              `json:"spd"`
-	Skill     int              `json:"skill"`
-	Charm     int              `json:"charm"`
-	Shield    int              `json:"shield"`
-	Statuses  []Status         `json:"statuses"`
-	Deck       []content.CardDef `json:"-"`
-	DrawPile   []int             `json:"-"` // indices into Deck
-	Hand       []int             `json:"hand"`
-	KeepMask   []bool            `json:"-"` // parallel to Hand; true = Keep into next own turn
-	Discard    []int             `json:"-"`
-	Alive      bool              `json:"alive"`
-	AtkBuff    int               `json:"atkBuff"`
-	AtkBuffDur int               `json:"atkBuffDur"`
+	ID           string            `json:"id"`
+	Side         Side              `json:"side"`
+	Lane         int               `json:"lane"` // 0..2
+	Role         string            `json:"role"`
+	Element      string            `json:"element"`
+	MaxHP        int               `json:"maxHp"`
+	HP           int               `json:"hp"`
+	Atk          int               `json:"atk"`
+	Def          int               `json:"def"`                    // armor mitigation (PvE/PvP gear); enemies stay 0
+	GearAtk      int               `json:"gearAtk"`                // weapon power added to card hits
+	GearCrit     int               `json:"gearCrit,omitempty"`     // gear crit rating; 1 = 1% proc
+	Spd          int               `json:"spd"`                    // class passive chance, 1 = 1% (D-133)
+	ClassPassive bool              `json:"classPassive,omitempty"` // cat; procs only as last living ally (D-134)
+	Skill        int               `json:"skill"`
+	Charm        int               `json:"charm"`
+	Shield       int               `json:"shield"`
+	Statuses     []Status          `json:"statuses"`
+	Deck         []content.CardDef `json:"-"`
+	DrawPile     []int             `json:"-"` // indices into Deck
+	Hand         []int             `json:"hand"`
+	KeepMask     []bool            `json:"-"` // parallel to Hand; true = Keep into next own turn
+	Discard      []int             `json:"-"`
+	Alive        bool              `json:"alive"`
+	AtkBuff      int               `json:"atkBuff"`
+	AtkBuffDur   int               `json:"atkBuffDur"`
 }
 
 type PlayerState struct {
@@ -61,31 +62,31 @@ type PlayerState struct {
 type ActionKind string
 
 const (
-	ActionPlayCard ActionKind = "playCard"
-	ActionKeep     ActionKind = "keep"
-	ActionPotion   ActionKind = "potion"
-	ActionEndTurn  ActionKind = "endTurn"
+	ActionPlayCard  ActionKind = "playCard"
+	ActionKeep      ActionKind = "keep"
+	ActionPotion    ActionKind = "potion"
+	ActionEndTurn   ActionKind = "endTurn"
 	ActionSurrender ActionKind = "surrender"
 )
 
 type Action struct {
-	Kind       ActionKind `json:"kind"`
-	UnitID     string     `json:"unitId,omitempty"`
-	HandIndex  int        `json:"handIndex,omitempty"`
-	TargetID   string     `json:"targetId,omitempty"`
-	PotionID   string     `json:"potionId,omitempty"`
+	Kind      ActionKind `json:"kind"`
+	UnitID    string     `json:"unitId,omitempty"`
+	HandIndex int        `json:"handIndex,omitempty"`
+	TargetID  string     `json:"targetId,omitempty"`
+	PotionID  string     `json:"potionId,omitempty"`
 }
 
 type Frame struct {
-	Seq     int            `json:"seq"`
-	Action  *Action        `json:"action,omitempty"`
-	Note    string         `json:"note,omitempty"`
+	Seq      int            `json:"seq"`
+	Action   *Action        `json:"action,omitempty"`
+	Note     string         `json:"note,omitempty"`
 	Snapshot map[string]any `json:"snapshot,omitempty"`
 }
 
 // CombatEvent — server-authored VFX/HUD cues for the last action (client must not invent numbers).
 type CombatEvent struct {
-	Kind         string `json:"kind"` // hit | heal | status | dodge
+	Kind         string `json:"kind"` // hit | heal | status | dodge | block
 	SourceID     string `json:"sourceId,omitempty"`
 	TargetID     string `json:"targetId"`
 	Amount       int    `json:"amount,omitempty"`       // HP change (hit/heal) or shield/buff magnitude
@@ -109,23 +110,23 @@ const (
 )
 
 type Battle struct {
-	ID        string
-	Mode      Mode
-	Seed      int64
-	StageID   string // PvE
-	MatchID   string // PvP
-	Turn      int
-	Active    Side
-	First     Side // who acts first each round (P1 for Phase 1)
-	Units     []*Unit
-	P1        PlayerState
-	P2        PlayerState
-	Result    Result
-	Frames    []Frame
-	frameSeq  int
-	rng       *RNG
-	PotionsP1 map[string]bool
-	PotionsP2 map[string]bool
+	ID                string
+	Mode              Mode
+	Seed              int64
+	StageID           string // PvE
+	MatchID           string // PvP
+	Turn              int
+	Active            Side
+	First             Side // who acts first each round (P1 for Phase 1)
+	Units             []*Unit
+	P1                PlayerState
+	P2                PlayerState
+	Result            Result
+	Frames            []Frame
+	frameSeq          int
+	rng               *RNG
+	PotionsP1         map[string]bool
+	PotionsP2         map[string]bool
 	cardsPlayedByUnit map[string]int // for skill combo §2.4
 	Events            []CombatEvent  // cleared at start of each action; copied into stateDiff
 	// P2Human — live MM duel: both sides human; AdvancePvEBots must not auto-play P2 (D-061).

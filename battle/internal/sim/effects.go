@@ -76,8 +76,18 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 	}
 	pierce := hasTag(card.Tags, "pierce")
 	crit := hasTag(card.Tags, "crit")
-	// Gear crit is a percent proc (1 point = 1%). Tagged crit cards stay a guaranteed ×2.
-	if !crit && actor != nil && actor.GearCrit > 0 && b.rng != nil && b.rng.ChancePercent(actor.GearCrit) {
+	// Gear crit + class crit (fighter/mage/ranger/support) share one roll. Tagged crit stays ×2.
+	critChance := 0
+	if actor != nil {
+		critChance = actor.GearCrit
+		if classPassiveReady(b, actor) && classCritRole(actor.Role) {
+			critChance += classPassiveChance(actor)
+		}
+	}
+	if critChance > 100 {
+		critChance = 100
+	}
+	if !crit && critChance > 0 && b.rng != nil && b.rng.ChancePercent(critChance) {
 		crit = true
 	}
 	// FULL-SPEC: AoE primary = full hit; secondary targets = 50%.
@@ -123,6 +133,33 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 	}
 }
 
+// classPassiveReady — D-134: class % procs only while this cat is the last living unit on its side.
+func classPassiveReady(b *Battle, u *Unit) bool {
+	if b == nil || u == nil || !u.ClassPassive || !u.Alive {
+		return false
+	}
+	return len(b.living(u.Side)) == 1
+}
+
+func classCritRole(role string) bool {
+	switch role {
+	case "fighter", "mage", "ranger", "support":
+		return true
+	default:
+		return false
+	}
+}
+
+func classPassiveChance(u *Unit) int {
+	if u == nil || u.Spd <= 0 {
+		return 0
+	}
+	if u.Spd > 100 {
+		return 100
+	}
+	return u.Spd
+}
+
 func kinshipOnly(cardEl, unitEl string) float64 {
 	if cardEl != "" && cardEl == unitEl {
 		return 1.10
@@ -139,6 +176,18 @@ func (b *Battle) applyHit(attacker, target *Unit, amount int, ignoreShield, crit
 	if unitFactionHint(target) == "ghosts" && b.rng != nil && b.rng.ChancePercent(25) {
 		b.emit(CombatEvent{Kind: "dodge", SourceID: src, TargetID: target.ID})
 		return
+	}
+	// D-133 / D-134: assassin dodge / tank block, only as the last living ally. Chance = spd %, cap 100.
+	if classPassiveReady(b, target) && b.rng != nil {
+		p := classPassiveChance(target)
+		if p > 0 && target.Role == "assassin" && b.rng.ChancePercent(p) {
+			b.emit(CombatEvent{Kind: "dodge", SourceID: src, TargetID: target.ID})
+			return
+		}
+		if p > 0 && target.Role == "tank" && b.rng.ChancePercent(p) {
+			b.emit(CombatEvent{Kind: "block", SourceID: src, TargetID: target.ID})
+			return
+		}
 	}
 	hadTaunt := target.hasStatus("taunt")
 	hpLost, shAbs, killed := b.applyDamage(attacker, target, amount, ignoreShield)

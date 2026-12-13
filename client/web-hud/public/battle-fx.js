@@ -1521,9 +1521,11 @@ async function playActionBundle(diff, events, token) {
   const heals = events.filter((e) => e.kind === "heal");
   const statuses = events.filter((e) => e.kind === "status");
   const dodges = events.filter((e) => e.kind === "dodge");
+  const blocks = events.filter((e) => e.kind === "block");
 
   dots.forEach((ev) => playDotTick(ev));
   dodges.forEach((ev) => playDodge(ev));
+  blocks.forEach((ev) => playBlock(ev));
 
   const sourceId =
     sourcedHits[0]?.sourceId ||
@@ -1614,7 +1616,7 @@ function groupEventsBySource(events) {
       // DoT ticks (poison/bleed) — no attacker travel.
       key = `__dot:${ev.targetId}`;
       activeSource = null;
-    } else if (ev.kind === "dodge" || (ev.kind === "status" && ev.statusOp === "block")) {
+    } else if (ev.kind === "dodge" || ev.kind === "block" || (ev.kind === "status" && ev.statusOp === "block")) {
       key = `__react:${ev.kind}:${ev.targetId}`;
     } else if (activeSource) {
       // EffectOps after a card (status apply / heal without source) stay with caster.

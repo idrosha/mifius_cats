@@ -31,12 +31,15 @@ type GearBonus struct {
 	Crit int `json:"crit,omitempty"` // 1 point = 1% chance to crit a non-crit card
 }
 
+// SpawnUnit — one catalog cat or stage enemy. ClassPassive is set only for cats (D-133).
+
 type SpawnUnit struct {
-	ID       string
-	Template content.CatTemplate
-	Deck     []content.CardDef
-	Parts    map[string]content.PartDef // for passiveOps
-	Gear     GearBonus                  // player loadout; zero for bots
+	ID           string
+	Template     content.CatTemplate
+	Deck         []content.CardDef
+	Parts        map[string]content.PartDef // for passiveOps
+	Gear         GearBonus                  // player loadout; zero for bots
+	ClassPassive bool                       // cat: spd is block/crit/dodge %
 	// CarryAlive: nil = alive at MaxHP; false = spawn dead (Mythmir wave carry, D-039 / §4.1).
 	// true = living unit restored to MaxHP on the next chapter level.
 	CarryAlive *bool
@@ -112,9 +115,10 @@ func spawn(s SpawnUnit, side Side, lane int, rng *RNG) (*Unit, error) {
 		Atk:     st.Atk,
 		Def:     0,
 		GearAtk: 0,
-		Spd:     st.Spd,
-		Skill:   st.Skill,
-		Charm:   st.Charm,
+		Spd:          st.Spd,
+		ClassPassive: s.ClassPassive,
+		Skill:        st.Skill,
+		Charm:        st.Charm,
 		Deck:    append([]content.CardDef(nil), s.Deck...),
 		Alive:   true,
 	}
