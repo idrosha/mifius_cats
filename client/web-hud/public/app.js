@@ -1342,7 +1342,7 @@ const state = {
   homeGearSlotFilter: "all",
   /** Origin Коты · Сумка pane kind chip (all | chest | jar | rune | token). */
   homeInvKindFilter: "all",
-  /** Origin Коты right pane: cards | inv | gear (default cards on navigate). */
+  /** Origin Коты right pane: cards | inv | gear | tree (default cards on navigate). */
   homeShellPane: "cards",
   /** Origin Отряд «Все котики» role chip (oxTeamRoleFilters). */
   oxTeamRoleFilter: "all",
@@ -3157,6 +3157,7 @@ const ROLE_CAT_BASE = {
 const CAT_MAX_RANK = 15;
 const CAT_RANK_AUTO_BONUS = 10;
 const CAT_RANK_FREE_POINTS = 10;
+const CAT_RANK_RESET_GOLD = 500;
 const CAT_STAT_KEYS = ["atk", "hp", "def", "spd"];
 const CAT_STAT_LABELS_RU = {
   atk: "Сила",
@@ -3217,6 +3218,43 @@ function persistCatProgression() {
       }),
     );
   } catch (_) {}
+}
+
+const CATS_RANK_ONE_KEY = "mythfel_cats_rank1_v1";
+
+/** One-shot: every owned cat starts this roster at rank 1. Later rank-ups stay. */
+function ensureCatsRankOne() {
+  if (state.catsRankOneDone) return;
+  try {
+    if (localStorage.getItem(CATS_RANK_ONE_KEY) === "1") {
+      state.catsRankOneDone = true;
+      return;
+    }
+  } catch (_) {}
+  loadCatProgression();
+  const ids = new Set(Object.keys(state.catProgression || {}));
+  for (const cat of state.profile?.cats || []) {
+    if (!cat?.catId) continue;
+    cat.rank = 1;
+    ids.add(cat.catId);
+  }
+  if (typeof homeRosterCats === "function") {
+    for (const cat of homeRosterCats()) {
+      if (cat?.catId) ids.add(cat.catId);
+    }
+  }
+  if (!ids.size) return;
+  for (const id of ids) {
+    const prog = getCatProg(id);
+    prog.rank = 1;
+    prog.unspentPoints = 0;
+    prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
+  }
+  persistCatProgression();
+  try {
+    localStorage.setItem(CATS_RANK_ONE_KEY, "1");
+  } catch (_) {}
+  state.catsRankOneDone = true;
 }
 
 function getCatProg(catOrId) {
@@ -3290,20 +3328,22 @@ function catRankUpCost(rank) {
   return Math.max(50, Math.round(rank * 50));
 }
 
-function rankUpCat(catId) {
+function rankUpCat(catId, spendGold = true) {
   const prog = getCatProg(catId);
   if (prog.rank >= CAT_MAX_RANK) {
     toast(`Максимальный ранг (${CAT_MAX_RANK}) достигнут`);
     return false;
   }
-  const cost = catRankUpCost(prog.rank);
-  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
-  if (gold < cost) {
-    toast(`Нужно ${cost} золота для повышения ранга (сейчас ${gold})`);
-    return false;
+  if (spendGold) {
+    const cost = catRankUpCost(prog.rank);
+    const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+    if (gold < cost) {
+      toast(`Нужно ${cost} золота для повышения ранга (сейчас ${gold})`);
+      return false;
+    }
+    if (state.profile) state.profile.fish = gold - cost;
+    if (state.wallet) state.wallet.gold = gold - cost;
   }
-  if (state.profile) state.profile.fish = gold - cost;
-  if (state.wallet) state.wallet.gold = gold - cost;
   prog.rank += 1;
   prog.unspentPoints += CAT_RANK_FREE_POINTS;
   persistCatProgression();
@@ -3311,8 +3351,43 @@ function rankUpCat(catId) {
     `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
   );
   syncMythfelTopbar();
-  renderHome();
   renderBreeding();
+  renderHome();
+  return true;
+}
+
+function catRankFloor(catId) {
+  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
+  return Math.max(1, Number(cat?.rank) || 1);
+}
+
+function catRankCanReset(catId) {
+  const prog = getCatProg(catId);
+  const spent = CAT_STAT_KEYS.reduce((sum, key) => sum + (Number(prog.allocated?.[key]) || 0), 0);
+  return prog.rank > catRankFloor(catId) || prog.unspentPoints > 0 || spent > 0;
+}
+
+/** Древо: вернуть ранг к базовому и снять очки прокачки. Цена 500 золота. Прошлые траты не возвращаются. */
+function resetCatRank(catId) {
+  if (!catRankCanReset(catId)) {
+    toast("Ранг уже сброшен");
+    return false;
+  }
+  const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
+  if (gold < CAT_RANK_RESET_GOLD) {
+    toast(`Нужно ${CAT_RANK_RESET_GOLD} золота для сброса ранга (сейчас ${gold})`);
+    return false;
+  }
+  if (state.profile) state.profile.fish = gold - CAT_RANK_RESET_GOLD;
+  if (state.wallet) state.wallet.gold = gold - CAT_RANK_RESET_GOLD;
+  const prog = getCatProg(catId);
+  prog.rank = catRankFloor(catId);
+  prog.unspentPoints = 0;
+  prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
+  persistCatProgression();
+  toast(`Ранг сброшен до ${prog.rank} · −${CAT_RANK_RESET_GOLD} золота`);
+  syncMythfelTopbar();
+  renderHome();
   return true;
 }
 
@@ -10878,6 +10953,31 @@ const CAT_HERO_BLURB = {
   shop_support_wind: "Саппорт · ветер: heal + ATK buff. Карты «Вдохновляющий взор» / «Попутный шквал» (N=6).",
 };
 
+/** Древо: кто герой в мире Мифмира. Без карт. */
+const CAT_HERO_LORE = {
+  starter_tank_stone: "Молодой страж Дома Хранителя. Учится держать первый удар за своих.",
+  starter_fighter_fire: "Боец двора. Рвётся в ближний бой и не отпускает того, кто уже рядом.",
+  starter_support_water: "Целительница Дома Хранителя. Держит своих на ногах, пока остальные бьют.",
+  shop_tank_fire: "Страж очага Дома Хранителя. Встаёт первым и держит удар Мифмира на своём щите.",
+  shop_tank_water: "Тяжёлый страж воды. Ломает чужой строй и открывает проход своему отряду.",
+  shop_tank_wind: "Щитоносец ветреных окраин. Встречает натиск и не пускает врага к своим.",
+  shop_fighter_fire: "Боец передней линии. Рубит двумя когтями там, где строй Мифмира нужно пробить сразу.",
+  shop_fighter_water: "Двуручный боец воды. Тяжёлым ударом сбивает тех, кто прорвался к тылу.",
+  shop_fighter_wind: "Боец открытых троп. Широким взмахом держит центр и задевает сразу нескольких.",
+  shop_assassin_fire: "Ассасин, который не держит линию. Ходит краем огня и снимает одиночную цель.",
+  shop_assassin_water: "Ассасин задних дорог. Обходит авангард и бьёт тех, кто прячется за чужими спинами.",
+  shop_assassin_wind: "Ассасин болотных троп. Оставляет яд и уходит, пока чужой строй слабеет.",
+  shop_ranger_fire: "Стрелок опушек Мифмира. Выцеливает самого слабого и не отпускает добычу.",
+  shop_ranger_water: "Стрелок дождевых гряд. Бьёт по всему вражьему строю, когда цель не одна.",
+  shop_ranger_wind: "Стрелок ветреных троп. Метит цель издалека и бьёт точно, не подходя близко.",
+  shop_mage_fire: "Маг очага. Жжёт сразу нескольких и ломает чужой строй жаром.",
+  shop_mage_water: "Маг холодных вод. Сковывает врага и не даёт ему дойти до отряда.",
+  shop_mage_wind: "Маг сквозняков. Пускает разряд, который перескакивает с врага на врага.",
+  shop_support_fire: "Лекарь очага. Поднимает своих теплом и обжигает того, кто подошёл слишком близко.",
+  shop_support_water: "Целитель родников Мифмира. Смывает порчу и возвращает силы тем, кто ещё стоит.",
+  shop_support_wind: "Лекарь попутного ветра. Лечит строй и толкает своих вперёд, когда бой надо дожать.",
+};
+
 function catHeroArt(templateId) {
   return CAT_HERO_ART[templateId] || null;
 }
@@ -13061,7 +13161,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "18";
+const ORIGIN_HOME_V = "21";
 
 /** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest"]);
@@ -13127,6 +13227,7 @@ function ensureMythfelHomeShell(root) {
           <button type="button" class="mf-shell-home__rail-btn is-on" data-home-pane="cards" role="tab" aria-selected="true"><span class="mf-shell-home__rail-txt">${loc("Карты", "Cards")}</span></button>
           <button type="button" class="mf-shell-home__rail-btn" data-home-pane="inv" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Сумка", "Bag")}</span></button>
           <button type="button" class="mf-shell-home__rail-btn" data-home-pane="gear" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Броня", "Armor")}</span></button>
+          <button type="button" class="mf-shell-home__rail-btn" data-home-pane="tree" role="tab" aria-selected="false"><span class="mf-shell-home__rail-txt">${loc("Древо", "Tree")}</span></button>
         </nav>
         <div class="mf-shell-home__stage">
           <div class="mf-shell-home__gear-col is-left" aria-label="${loc("Слоты", "Slots")}">${leftSlots}</div>
@@ -13156,6 +13257,9 @@ function ensureMythfelHomeShell(root) {
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
             <div id="mfShellHomeGearFilters" class="mf-shell-home__gear-filters" role="toolbar" aria-label="${loc("Фильтр брони", "Armor filter")}"></div>
             <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
+          </div>
+          <div id="mfShellHomePaneTree" class="mf-shell-home__pane" data-home-pane-panel="tree" role="tabpanel" hidden>
+            <div id="mfShellHomeTree" class="mf-shell-home__tree"></div>
           </div>
         </section>
       </div>
@@ -13212,8 +13316,12 @@ function syncMythfelHomeShell(cat) {
   syncMythfelTopbar();
 }
 
+function homeShellPaneId(raw) {
+  return raw === "inv" || raw === "gear" || raw === "tree" ? raw : "cards";
+}
+
 function syncMythfelHomePanes(cat) {
-  const pane = state.homeShellPane === "inv" || state.homeShellPane === "gear" ? state.homeShellPane : "cards";
+  const pane = homeShellPaneId(state.homeShellPane);
   state.homeShellPane = pane;
   document.querySelectorAll("#mfShellHome [data-home-pane]").forEach((btn) => {
     const on = btn.getAttribute("data-home-pane") === pane;
@@ -13233,10 +13341,76 @@ function syncMythfelHomePanes(cat) {
   else if (pane === "inv") {
     syncMythfelHomeInvFilters();
     renderMythfelHomeInv();
-  } else {
+  } else if (pane === "tree") renderMythfelHomeTree(cat);
+  else {
     syncMythfelHomeGearFilters();
     renderMythfelHomeGear(cat);
   }
+}
+
+function homeTreeStatHtml(cat, key) {
+  const prog = getCatProg(cat);
+  const s = statsForCat(cat);
+  const dis1 = prog.unspentPoints <= 0 ? "disabled" : "";
+  const dis5 = prog.unspentPoints < 5 ? "disabled" : "";
+  const sign = `<img class="mf-shell-home__tree-sign" src="/stitch-assets/hero-icons/stat_${key}.webp" alt="" width="12" height="12" />`;
+  const label = CAT_STAT_LABELS_RU[key] || key;
+  return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--${key}">
+    <span><em>${label}</em><b>${formatSheetNum(s[key])}</b><small>+${prog.allocated?.[key] || 0}</small></span>
+    <span class="mf-shell-home__tree-alloc">
+      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="1" aria-label="${label} +1" ${dis1}>${sign}+1</button>
+      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>${sign}+5</button>
+    </span>
+  </div>`;
+}
+
+/** Origin Коты · Древо: ранг и свободные очки, без силуэта (wiki §7). */
+function renderMythfelHomeTree(cat) {
+  const root = $("mfShellHomeTree");
+  if (!root || !cat) return;
+  const prog = getCatProg(cat);
+  const gene = catGeneInfo(cat);
+  const canReset = catRankCanReset(cat.catId);
+  const maxRank = prog.rank >= CAT_MAX_RANK;
+  const tid = cat.templateId || "";
+  const meta = starterMeta(tid);
+  const role = cat.role || meta.role || "";
+  const el = cat.element || meta.element || "";
+  const heroUse =
+    CAT_HERO_LORE[tid] ||
+    `${CAT_ROLE_RU[role] || role} · ${CAT_ELEMENT_RU[el] || el}`;
+  const hint =
+    prog.unspentPoints > 0
+      ? loc("Распределите свободные очки", "Spend free points")
+      : loc("После ранга появится 10 очков", "Rank-up grants 10 points");
+  root.innerHTML = `
+    <div class="mf-shell-home__tree-head">
+      <strong>${loc("Ранг", "Rank")} ${prog.rank}${prog.mythic ? " · МИФИК" : ""}</strong>
+      <span>${loc("Свободные очки", "Free points")} <b data-tree-free>${prog.unspentPoints}</b></span>
+      <span class="mf-shell-home__tree-actions">
+        <button type="button" class="mf-shell-home__tree-rank is-beige" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""}>
+          ${maxRank ? loc("Макс. ранг", "Max rank") : loc("Повысить ранг", "Rank up")}
+        </button>
+        <button type="button" class="mf-shell-home__tree-rank" data-cat-rankreset="${cat.catId}" ${canReset ? "" : "disabled"}>
+          ${loc("Сбросить ранг", "Reset rank")} · ${CAT_RANK_RESET_GOLD}
+        </button>
+      </span>
+    </div>
+    <p class="mf-shell-home__tree-hero"><b>${escapeCardHtml(catSheetName(cat))}</b> · ${escapeCardHtml(heroUse)}</p>
+    <p class="mf-shell-home__tree-gene">${loc("Генотип", "Genotype")} ${Math.round(Number(gene.quality) || 0)}% · ${gene.status} · ${hint}</p>
+    <div class="mf-shell-home__tree-board">
+      ${homeTreeStatHtml(cat, "atk")}
+      ${homeTreeStatHtml(cat, "hp")}
+      ${homeTreeStatHtml(cat, "def")}
+      ${homeTreeStatHtml(cat, "spd")}
+    </div>`;
+  root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => rankUpCat(cat.catId, false));
+  root.querySelector("[data-cat-rankreset]")?.addEventListener("click", () => resetCatRank(cat.catId));
+  root.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      allocateCatStat(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 1);
+    });
+  });
 }
 
 function syncMythfelHomeInvFilters() {
@@ -14070,20 +14244,11 @@ const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=b
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch QA: roster + tokens; bump owned commons to rank 9 (unlocks cross-element). */
+/** Soft-launch QA: roster + tokens. Rank stays as progressed; demo no longer forces rank 9. */
 function breedEnsureSlDemoRanks() {
   ensureMythfelElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
-  loadCatProgression();
-  let bumped = false;
-  for (const c of homeRosterCats()) {
-    const p = getCatProg(c);
-    if ((p.rank || 1) < 9) {
-      p.rank = 9;
-      bumped = true;
-    }
-  }
-  if (bumped) persistCatProgression();
+  ensureCatsRankOne();
 }
 
 function oxBreedCatRole(cat) {
@@ -17397,6 +17562,8 @@ function renderHomeRoster(cat) {
 function renderHome() {
   const root = $("viewHome");
   if (!root) return;
+  ensureMythfelElvenRosterOwned();
+  ensureCatsRankOne();
   ensureMythfelShellChrome();
   ensureHomeDom(root);
   ensureMythfelHomeShell(root);

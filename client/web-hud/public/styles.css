@@ -13322,7 +13322,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__rail {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.28rem;
   flex: 0 0 auto;
@@ -13402,6 +13402,161 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
+}
+.mf-shell-home__parts:has([data-home-pane-panel="tree"].is-on) .mf-shell-home__parts-meta {
+  display: none;
+}
+.mf-shell-home__tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.06rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.mf-shell-home__tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.28rem;
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--mf-shell-ink, #2c1c22);
+}
+.mf-shell-home__tree-head b {
+  color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-shell-home__tree-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex: 0 0 auto;
+}
+.mf-shell-home__tree-rank {
+  min-height: 1.7rem;
+  padding: 0 0.45rem;
+  border-radius: 0.45rem;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mf-shell-home__tree-rank:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mf-shell-home__tree-rank.is-beige {
+  border-color: var(--mf-shell-border, #9a6a58);
+  background: var(--mf-shell-thumb, #f4e6d6);
+  color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-shell-home__tree-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, max-content);
+  gap: 0.14rem;
+  flex: 0 0 auto;
+  min-height: 0;
+  align-content: start;
+}
+.mf-shell-home__tree-hero {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mf-shell-ink, #2c1c22);
+}
+.mf-shell-home__tree-hero b {
+  font-weight: 800;
+}
+.mf-shell-home__tree-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.08rem;
+  padding: 0.12rem 0.28rem 0.16rem;
+  border-radius: 0.45rem;
+  border: 2px solid var(--mf-shell-border, #9a6a58);
+  background: var(--mf-shell-thumb, #f4e6d6);
+}
+.mf-shell-home__tree-stat--atk { border-color: #e67e22; }
+.mf-shell-home__tree-stat--hp { border-color: #5ec28a; }
+.mf-shell-home__tree-stat--def { border-color: #9a6a58; }
+.mf-shell-home__tree-stat--spd { border-color: #b88874; }
+.mf-shell-home__tree-stat span:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.18rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mf-shell-home__tree-stat em {
+  font-style: normal;
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-shell-home__tree-stat b {
+  font-size: 0.78rem;
+  color: var(--mf-shell-ink, #2c1c22);
+}
+.mf-shell-home__tree-stat small {
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-shell-home__tree-alloc {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.16rem;
+  margin-top: 0;
+}
+.mf-shell-home__tree-alloc button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 2.35rem;
+  min-height: 1.15rem !important;
+  height: 1.15rem !important;
+  padding: 0 0.16rem;
+  line-height: 1;
+  box-sizing: border-box;
+  border-radius: 0.28rem;
+  border: 2px solid var(--mf-shell-border, #9a6a58);
+  background: #fff8f0;
+  color: var(--mf-shell-cta, #5c3b2e);
+  font-size: 0.52rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mf-shell-home__tree-sign {
+  width: 0.7rem;
+  height: 0.7rem;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.mf-shell-home__tree-alloc button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.mf-shell-home__tree-gene {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mf-shell-muted, #8a6a62);
+  text-align: left;
 }
 /* Pane filters (Броня 9 · Сумка 5) — same chrome as rail tabs. */
 .mf-shell-home__gear-filters {
