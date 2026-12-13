@@ -13664,7 +13664,7 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   max-height: 4rem;
   border-radius: 0.35rem;
   border: 2px solid #d7a35a;
-  background: var(--mf-shell-thumb, #f4e6d6);
+  background: transparent;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
   overflow: hidden;
   padding: 0;
@@ -15985,6 +15985,12 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-thumb {
   gap: 0.04rem;
   overflow: hidden;
   justify-content: flex-start;
+  background: transparent;
+}
+/* D-115: squad cards sit on the peach stage, not a white panel. Gear wells stay white (D-111). */
+html.mf-shell-mobile #mfShellTeam .mf-ox-panel {
+  background: transparent;
+  box-shadow: none;
 }
 html.mf-shell-mobile #mfShellTeam .mf-ox-thumb img {
   width: 100%;
