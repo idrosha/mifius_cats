@@ -14601,7 +14601,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "31";
+const ORIGIN_GUILDS_V = "32";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15467,7 +15467,7 @@ function syncMythfelGuildsShell() {
         if (body) {
           const joinHint = inGuild
             ? ""
-            : `<p class="mf-shell-guild-pane__note mf-shell-guild-pane__note--top">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
+            : `<p class="mf-shell-guild-pane__note">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
           body.innerHTML = `<div class="mf-shell-guild-war">
           <section class="mf-shell-guild-war__panel">
             <div class="mf-shell-guild-war__top">
@@ -15481,7 +15481,6 @@ function syncMythfelGuildsShell() {
                 </div>
               </div>
               <div class="mf-shell-guild-war__meta">
-                ${joinHint}
                 ${warStatsHtml}
               </div>
             </div>
@@ -15497,7 +15496,7 @@ function syncMythfelGuildsShell() {
               </button>`;
               })
               .join("")}</div>
-            <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2. Статистика боёв — stub.", "Live GvG matchmaking — Stage 2. Battle stats are stub.")}</p>
+            ${joinHint}
           </section>
         </div>`;
         }
