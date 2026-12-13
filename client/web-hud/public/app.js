@@ -14601,7 +14601,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "30";
+const ORIGIN_GUILDS_V = "33";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14942,6 +14942,126 @@ function originGuildWarMatches() {
       score: "9:3",
       winners: originGuildWarRoster(12, 3, true),
       losers: originGuildWarRoster(12, 8, false),
+    },
+    {
+      id: "gvg_ash",
+      size: 3,
+      result: "L",
+      us,
+      them: loc("Пепельный Круг", "Ash Circle"),
+      score: "0:2",
+      winners: originGuildWarRoster(3, 5, true),
+      losers: originGuildWarRoster(3, 12, false),
+    },
+    {
+      id: "gvg_whisk",
+      size: 12,
+      result: "W",
+      us,
+      them: loc("Звёздный Ус", "Star Whisker"),
+      score: "7:5",
+      winners: originGuildWarRoster(12, 4, true),
+      losers: originGuildWarRoster(12, 6, false),
+    },
+    {
+      id: "gvg_storm",
+      size: 3,
+      result: "W",
+      us,
+      them: loc("Бурелап", "Stormpaw"),
+      score: "2:1",
+      winners: originGuildWarRoster(3, 2, true),
+      losers: originGuildWarRoster(3, 8, false),
+    },
+    {
+      id: "gvg_dawn",
+      size: 12,
+      result: "L",
+      us,
+      them: loc("Оскал Зари", "Dawn Fang"),
+      score: "5:6",
+      winners: originGuildWarRoster(12, 9, true),
+      losers: originGuildWarRoster(12, 1, false),
+    },
+    {
+      id: "gvg_mist",
+      size: 3,
+      result: "W",
+      us,
+      them: loc("Туманный Двор", "Mist Court"),
+      score: "3:0",
+      winners: originGuildWarRoster(3, 6, true),
+      losers: originGuildWarRoster(3, 3, false),
+    },
+    {
+      id: "gvg_north",
+      size: 12,
+      result: "W",
+      us,
+      them: loc("Коготь Севера", "North Claw"),
+      score: "10:2",
+      winners: originGuildWarRoster(12, 5, true),
+      losers: originGuildWarRoster(12, 10, false),
+    },
+    {
+      id: "gvg_amber",
+      size: 3,
+      result: "L",
+      us,
+      them: loc("Янтарный Ход", "Amber Walk"),
+      score: "1:3",
+      winners: originGuildWarRoster(3, 7, true),
+      losers: originGuildWarRoster(3, 14, false),
+    },
+    {
+      id: "gvg_ruin",
+      size: 12,
+      result: "W",
+      us,
+      them: loc("Сияние Руин", "Ruin Shine"),
+      score: "6:5",
+      winners: originGuildWarRoster(12, 8, true),
+      losers: originGuildWarRoster(12, 2, false),
+    },
+    {
+      id: "gvg_ember",
+      size: 3,
+      result: "W",
+      us,
+      them: loc("Пылающий Орден", "Ember Order"),
+      score: "2:0",
+      winners: originGuildWarRoster(3, 10, true),
+      losers: originGuildWarRoster(3, 1, false),
+    },
+    {
+      id: "gvg_moon",
+      size: 12,
+      result: "L",
+      us,
+      them: loc("Лунная Стая", "Moon Pack"),
+      score: "4:8",
+      winners: originGuildWarRoster(12, 11, true),
+      losers: originGuildWarRoster(12, 12, false),
+    },
+    {
+      id: "gvg_stone",
+      size: 3,
+      result: "W",
+      us,
+      them: loc("Каменный Рык", "Stone Roar"),
+      score: "3:2",
+      winners: originGuildWarRoster(3, 13, true),
+      losers: originGuildWarRoster(3, 15, false),
+    },
+    {
+      id: "gvg_wind",
+      size: 12,
+      result: "W",
+      us,
+      them: loc("Шёпот Ветра", "Wind Whisper"),
+      score: "11:1",
+      winners: originGuildWarRoster(12, 14, true),
+      losers: originGuildWarRoster(12, 16, false),
     },
   ];
 }
@@ -15467,7 +15587,7 @@ function syncMythfelGuildsShell() {
         if (body) {
           const joinHint = inGuild
             ? ""
-            : `<p class="mf-shell-guild-pane__note mf-shell-guild-pane__note--top">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
+            : `<p class="mf-shell-guild-pane__note">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
           body.innerHTML = `<div class="mf-shell-guild-war">
           <section class="mf-shell-guild-war__panel">
             <div class="mf-shell-guild-war__top">
@@ -15481,8 +15601,6 @@ function syncMythfelGuildsShell() {
                 </div>
               </div>
               <div class="mf-shell-guild-war__meta">
-                <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
-                ${joinHint}
                 ${warStatsHtml}
               </div>
             </div>
@@ -15498,7 +15616,7 @@ function syncMythfelGuildsShell() {
               </button>`;
               })
               .join("")}</div>
-            <p class="mf-shell-guild-pane__note">${loc("Live GvG матчмейкинг — Этап 2. Статистика боёв — stub.", "Live GvG matchmaking — Stage 2. Battle stats are stub.")}</p>
+            ${joinHint}
           </section>
         </div>`;
         }
@@ -15874,7 +15992,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "9"; // chapter title on node footers · no energy tip
+const ORIGIN_PVE_V = "10"; // squad list above the pick button
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -15987,7 +16105,6 @@ function fillOriginPveSquadSheet() {
   collectionEnsurePresets();
   const active = state.colPresetIndex || 0;
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
-    <div class="mf-ox-panel__head"><span>${loc("Выбор отряда", "Pick squad")}</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">${loc("Закрыть", "Close")}</button></div>
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
@@ -15997,10 +16114,6 @@ function fillOriginPveSquadSheet() {
       </button>`;
     }).join("")}</div>
   </div>`;
-  sheet.querySelector("[data-ox-pve-squad-close]")?.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    sheet.classList.add("hidden");
-  });
 }
 
 function syncMythfelPveShell() {
@@ -16098,7 +16211,44 @@ function syncMythfelPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "8";
+const ORIGIN_PVP_V = "11";
+let originFriendlyHostTimer = 0;
+
+function stopOriginFriendlyHostWatch() {
+  if (originFriendlyHostTimer) {
+    clearInterval(originFriendlyHostTimer);
+    originFriendlyHostTimer = 0;
+  }
+}
+
+function watchOriginFriendlyHost() {
+  stopOriginFriendlyHostWatch();
+  originFriendlyHostTimer = window.setInterval(async () => {
+    if (!state.friendlyInviteCode || state.pvpMatchId) {
+      stopOriginFriendlyHostWatch();
+      return;
+    }
+    try {
+      const { data } = await api(`/api/dev/pvp/mm?userId=${encodeURIComponent(pvpMmUserId())}`);
+      if (data?.status === "matched" && applyPvpMmMatch(data)) {
+        stopOriginFriendlyHostWatch();
+        syncMythfelPvpShell();
+      }
+    } catch (err) {
+      console.warn("friendly host poll", err);
+    }
+  }, 1200);
+}
+
+function originFriendlyBody() {
+  ensurePvpSquad();
+  return {
+    userId: pvpMmUserId(),
+    name: pvpMmDisplayName(),
+    team: [...(state.pvpSquad || [])],
+    platform: clientPlatform(),
+  };
+}
 function ensureMythfelPvpShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellPvp");
@@ -16129,11 +16279,14 @@ function ensureMythfelPvpShell() {
             <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
           </div>
           <div class="mf-ox-pvp-split__search">
-            <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
+            <div class="mf-ox-panel__head"><span id="mfOxPvpSearchTitle">${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
             <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
-            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room hidden">
-              <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
+            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room-block hidden">
+              <div class="mf-ox-pvp-room">
+                <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-create="1">${loc("Создать", "Create")}</button>
+                <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
+                <button type="button" class="mf-ox-btn" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -16196,14 +16349,62 @@ function ensureMythfelPvpShell() {
         window.setTimeout(() => syncMythfelPvpShell(), 120);
         return;
       }
+      if (ev.target.closest("[data-ox-pvp-room-create]")) {
+        api("/api/dev/pvp/friendly/create", {
+          method: "POST",
+          body: JSON.stringify(originFriendlyBody()),
+        })
+          .then(({ data }) => {
+            if (!data?.ok || !data.inviteCode) return;
+            state.friendlyInviteCode = data.inviteCode;
+            state.friendlyInviteUrl = `${location.origin}${data.webPath || `/?duel=${data.inviteCode}`}`;
+            const input = $("mfOxPvpRoomCode");
+            if (input) input.value = data.inviteCode;
+            syncMythfelPvpShell();
+            watchOriginFriendlyHost();
+            toast(loc(`Комната создана: ${data.inviteCode}`, `Room created: ${data.inviteCode}`));
+          })
+          .catch((err) =>
+            toast(
+              err?.data?.error === "team_need_3"
+                ? loc("Нужен отряд из трёх", "Need a squad of three")
+                : loc("Не удалось создать комнату", "Could not create the room"),
+            ),
+          );
+        return;
+      }
       if (ev.target.closest("[data-ox-pvp-room-join]")) {
         const input = $("mfOxPvpRoomCode");
-        const code = String(input?.value || "").trim();
+        const code = String(input?.value || "").trim().toUpperCase();
         if (!code) {
-          toast("Введите код комнаты");
+          toast(loc("Введите код комнаты", "Enter the room code"));
           return;
         }
-        toast(`Комната ${code} · stub`);
+        if (state.friendlyInviteCode && code === state.friendlyInviteCode) {
+          toast(loc("Это ваша комната. Код нужен второму игроку", "This is your room. The other player needs the code"));
+          return;
+        }
+        api("/api/dev/pvp/friendly/join", {
+          method: "POST",
+          body: JSON.stringify({ ...originFriendlyBody(), inviteCode: code }),
+        })
+          .then(({ data }) => {
+            if (data?.status === "matched" && applyPvpMmMatch(data)) syncMythfelPvpShell();
+          })
+          .catch((err) => {
+            const key = err?.data?.error || "";
+            const msg =
+              key === "invite_not_found"
+                ? loc("Комната не найдена", "Room not found")
+                : key === "cannot_join_own_duel"
+                  ? loc("Это ваша комната. Код нужен второму игроку", "This is your room. The other player needs the code")
+                  : key === "invite_already_used"
+                    ? loc("Комната уже занята", "Room already used")
+                    : key === "team_need_3"
+                      ? loc("Нужен отряд из трёх", "Need a squad of three")
+                      : loc("Не удалось войти в комнату", "Could not join the room");
+            toast(msg);
+          });
       }
     });
   }
@@ -16216,7 +16417,6 @@ function fillOriginPvpSquadSheet() {
   collectionEnsurePresets();
   const active = pvpArenaPresetIndex();
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
-    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pvp-squad-close="1">Закрыть</button></div>
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
@@ -16254,11 +16454,21 @@ function syncMythfelPvpSearchPane() {
       badge.textContent = formatPvpSearchElapsed(elapsed);
     } else if (found) {
       badge.textContent = "найдено";
+    } else if (mode === "friendly" && state.friendlyInviteCode) {
+      badge.textContent = loc("создана", "created");
     } else {
       badge.textContent = mode === "friendly" ? "комната" : "ожидание";
     }
   }
   if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
+  const searchTitle = $("mfOxPvpSearchTitle");
+  if (searchTitle) {
+    const code = state.friendlyInviteCode || "";
+    const showRoom = mode === "friendly" && !!code && !searching && !found;
+    searchTitle.textContent = showRoom
+      ? loc(`Комната ${code} создана · ждём второго игрока`, `Room ${code} created · waiting for the other player`)
+      : loc("Поиск команды", "Matchmaking");
+  }
   const phase = searching ? "searching" : found ? "found" : "idle";
   if (slots.dataset.phase === phase && phase !== "found") return;
   slots.dataset.phase = phase;

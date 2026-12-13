@@ -14947,12 +14947,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   box-shadow: 0 4px 0 rgba(58, 36, 28, 0.1);
   box-sizing: border-box;
 }
-.mf-shell-guild-war__h {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 900;
-  color: var(--mf-shell-ink, #2c1c22);
-}
 .mf-shell-guild-war__top {
   display: flex;
   align-items: flex-start;
@@ -15479,9 +15473,6 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-empty__copy {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--mf-shell-muted, #8a6a62);
-}
-.mf-shell-guild-pane__note--top {
-  margin-bottom: 0.15rem;
 }
 .mf-shell-guild-pane__hall {
   display: flex;
@@ -18508,40 +18499,41 @@ html.mf-shell-mobile #mfShellPve .mf-ox-cta-row--pve > .mf-ox-btn {
 }
 html.mf-shell-mobile #mfShellPve .mf-ox-pve-squad-sheet {
   position: absolute;
-  inset: 0;
+  left: 0.35rem;
+  bottom: 3.05rem;
   z-index: 8;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0.45rem;
-  background: rgba(20, 16, 12, 0.35);
+  width: calc(50% - 0.55rem);
+  display: block;
+  padding: 0;
+  background: none;
 }
 html.mf-shell-mobile #mfShellPve .mf-ox-pve-squad-sheet.hidden {
   display: none !important;
 }
 html.mf-shell-mobile #mfShellPve .mf-ox-pve-squad-sheet__card {
-  width: min(26rem, 100%);
+  width: 100%;
   background: rgba(244, 230, 214, 0.98);
   border: 3px solid var(--mf-shell-border);
-  border-radius: 1rem;
-  padding: 0.55rem 0.6rem 0.65rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  border-radius: 0.85rem;
+  padding: 0.35rem;
+  box-shadow: 0 8px 18px rgba(58, 36, 28, 0.22);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
 }
 html.mf-shell-mobile #mfShellPve .mf-ox-pve-squad-sheet__list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
 }
 html.mf-shell-mobile #mfShellPve .mf-ox-pve-squad-pick {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.55rem 0.65rem;
-  border-radius: 0.75rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.65rem;
   border: 2px solid #d7a35a;
   background: var(--mf-shell-surface, #f4e6d6);
   color: var(--mf-shell-ink, #2c1c22);
@@ -20198,37 +20190,53 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   flex: 0 0 auto;
   min-height: 1.35rem;
 }
+#mfOxPvpSearchTitle {
+  min-width: 0;
+  line-height: 1.15;
+}
 .mf-ox-pvp-split__team > .mf-ox-slots--pvp,
 .mf-ox-pvp-split__search > .mf-ox-slots--pvp {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
 }
+.mf-ox-pvp-room-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.18rem;
+  width: 100%;
+  flex: 0 0 auto;
+}
+.mf-ox-pvp-room-block.hidden {
+  display: none !important;
+}
 .mf-ox-pvp-room {
   display: flex;
   gap: 0.3rem;
   width: 100%;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
+  justify-content: flex-start;
 }
-.mf-ox-pvp-room.hidden {
-  display: none !important;
+.mf-ox-pvp-room .mf-ox-btn {
+  flex: 0 0 auto;
+  min-height: 2.1rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
 }
 .mf-ox-pvp-room__input {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 8.5rem;
   min-height: 2.1rem;
   border-radius: 0.65rem;
   border: 2px solid #d7a35a;
   background: var(--mf-shell-surface, #f4e6d6);
   color: var(--mf-shell-ink, #2c1c22);
   font-weight: 800;
-  text-align: center;
+  text-align: left;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.2rem 0.4rem;
+  padding: 0.2rem 0.55rem;
 }
 .mf-ox-slots--pvp .mf-ox-slot.is-mystery {
   display: flex;
@@ -20304,40 +20312,41 @@ html.mf-shell-mobile #mfShellPvp .mf-ox-cta-row--pvp > .mf-ox-btn {
 }
 html.mf-shell-mobile #mfShellPvp .mf-ox-pve-squad-sheet {
   position: absolute;
-  inset: 0;
+  left: 0.35rem;
+  bottom: 2.95rem;
   z-index: 20;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0.45rem;
-  background: rgba(20, 16, 12, 0.35);
+  width: calc(50% - 0.55rem);
+  display: block;
+  padding: 0;
+  background: none;
 }
 html.mf-shell-mobile #mfShellPvp .mf-ox-pve-squad-sheet.hidden {
   display: none !important;
 }
 html.mf-shell-mobile #mfShellPvp .mf-ox-pve-squad-sheet__card {
-  width: min(26rem, 100%);
+  width: 100%;
   background: rgba(244, 230, 214, 0.98);
   border: 3px solid var(--mf-shell-border);
-  border-radius: 1rem;
-  padding: 0.55rem 0.6rem 0.65rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  border-radius: 0.85rem;
+  padding: 0.35rem;
+  box-shadow: 0 8px 18px rgba(58, 36, 28, 0.22);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
 }
 html.mf-shell-mobile #mfShellPvp .mf-ox-pve-squad-sheet__list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
 }
 html.mf-shell-mobile #mfShellPvp .mf-ox-pve-squad-pick {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.55rem 0.65rem;
-  border-radius: 0.75rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.65rem;
   border: 2px solid #d7a35a;
   background: var(--mf-shell-surface, #f4e6d6);
   color: var(--mf-shell-ink, #2c1c22);
