@@ -47,7 +47,7 @@ Atlas (`armor_sets` / `class_sets` / `equip_cards` / `heroes`) — из коде
 | `knowledge` | База знаний | `codex` | _(нет; только MVP-темы)_ |
 | `news` | Новости | `news` (`/news`) | _(нет; Этап 2 / Full roadmap + закреп TG)_ |
 
-Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `trade_hub`, `tavern`, `market`, `auction`, `boss_dungeon`, `boss_raid`, `guild_battle`, `soon_clan`) перенаправляются в `news`. Guild/rating routes unlocked for Origin dock (`D-108`).
+Скрытые в MVP маршруты (`farm`, `craft`, `gear`, `trade_hub`, `tavern`, `market`, `auction`, `soon_clan`) перенаправляются в `news`. Guild/rating routes unlocked for Origin dock (`D-108`). Данж/рейд/война гильдий unlocked с Origin «Бои» стр. 2 (`D-116`); MVP subtabs Бои (`practice`/`pve`/`pvp`) не расширяем.
 
 **Origin dock (не `#appNav`, `D-108`):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс. Unlocks: `battle_hub` (`D-070`), `breeding` (`D-082`), `guild_hub`+subs / `rating_*` (`D-108`). Full/SL `NAV` primary/subtabs не трогаем (`D-033`).
 

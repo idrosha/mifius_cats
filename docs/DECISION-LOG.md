@@ -2,6 +2,27 @@
 
 Append-only. Новые записи — **сверху** (после шаблона). Id: `D-001`… монотонно.
 
+## D-116 · 2026-12-13 · Данж · рейд · война гильдий — live Origin
+- **Status:** Accepted
+- **Area:** hud | battle | product
+- **SSOT:** docs/FULL-SPEC.md §1.1 · §4.5 · §6
+- **Owner:** Andrew · web-hud
+- **Related:** D-062 Походы · D-064 4×3 · D-067 MVP hide · D-070 Бои · D-108 guilds
+- **Patches:** Origin «Бои» page 2 unlock; `MVP_HIDDEN_TABS` drop `boss_dungeon`/`boss_raid`/`raid_battle`; GvG 3v3 = `guild_demo` CreatePvE `practice_dummy_1`
+
+### Context
+Хаба «Бои» держал данж/рейд/войну на «Скоро», а `mvp_beta` редиректил Походы в Новости. Война в Origin показывала только stub-статистику. Игрок не мог зайти в уже собранные лобби и бой.
+
+### Decision
+1. Origin «Бои» стр. 2: **Данжи · Рейды · Война гильдий** без Soon. Вход = существующие route `boss_dungeon` / `boss_raid` / `guild_battle`.
+2. При `mvp_beta` эти route больше не кидают в `news`. `#appNav` / `NAV` порядок `D-033` не меняем; MVP subtabs Бои остаются practice/pve/pvp.
+3. Лобби = Origin shell (`D-069`), не Stitch charcoal hall.
+4. Данж: соло-тест / боты / ключ / «В путь» → тот же 3v3 крыло игрока. Рейд: соло-тест → load → доска 12 + 3v3 крыло. GvG размер **3** = `CreatePvE` practice dummy; **6/12** = tip §4.5.
+5. Клан-босс / ферма / питомник live не открываем.
+
+### Consequences
+Режимы играбельны на Origin web. MM данж/рейд/GvG и ядро 4–12 остаются stub/devapi. Награды HUD ≠ SoT.
+
 ## D-114 · 2026-12-13 · Cocoa CTA вместо терракоты
 - **Status:** Accepted
 - **Area:** hud

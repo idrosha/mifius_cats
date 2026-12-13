@@ -71,6 +71,7 @@
 **MUST**
 - Tutorial / онбординг
 - Practice 3v3; PvE 3v3 ≈ **30** узлов; PvP ranked 3v3; PvP **unranked** 3v3; friendly duel (инвайт/ссылка)
+- Данж / рейд / война гильдий с Origin «Бои» (`D-116`): лобби + бой крыла 3v3; GvG 6/12 — tip, не live board
 - Команды/пресеты; коллекция; прокачка котов **R1–R8** (без отдельного account-level XP track)
 - Рейтинги + сезоны ~28д + призы победителям (LiveOps; анти-P2W)
 - Реплеи ≤ **10**; чат; настройки; минимальная База знаний; Новости (in-game + TG pin)
@@ -84,7 +85,7 @@
 **MUST NOT (MVP)**
 - Shop-гача / `gacha_jar` / pity UI (финал пасса ≠ shop-банка)
 - Ads / rewarded ads
-- Ферма, питомник live, гильдии/клан-босс, данжи/рейды, таверна, рынок, аукцион, Steam-only path
+- Ферма, питомник live, клан-босс, таверна, рынок, аукцион, Steam-only path
 - On-chain / NFT в экономике боя; P2W победа
 
 ---
@@ -299,6 +300,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 
 ### §4.5 Бой гильдий (GvG)
 Guild vs guild (клан vs клан). Сторона выставляет **3–12** котов. Soft currency only; без крипты.  
+**MVP / Origin (`D-116`):** вход с «Бои» и «Гильдии → Война»; размер **3** = playable `CreatePvE` (`practice_dummy_1`, `battleMode: guild_demo`); MM клан vs клан не live (HUD demo).  
 **Soft launch:** HUD-вход + правила; матчмейкинг / полный борд 4–12 = gated tip («Подними ранг в боях») до liveops flag.  
 **Ядро боя:** размер **3** переиспользует текущий 3v3 simulator (`CreatePvE`/`CreatePvP`); 4–12 — расширение battle-core (не в SL MUST).  
 Не путать с **клан-боссом** (§4.4: 1 кот с участника, shared HP).
@@ -363,7 +365,7 @@ Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn`
 1. `Boot` → patch/LiveOps fetch  
 2. `Title` / login  
 3. `Hub` chrome: **один** shared header (`#appNav` / `#appSubTabs`, web-hud; `D-029`). Primary **LOCKED `D-033`** (порядок): **Боевой пропуск** · **Дом Хранителя** · **Торговля** · **Бои** · **Гильдии** · **Рейтинги** · **Друзья** · **База знаний** + subtabs — канон `docs/nav-ia.md` (не менять без нового D-0xx). Дефолт Дома = `home`; `farm` = Soon. Мифмир = хаб боёв (`battle_hub`) + PvE map (`yard` / `pve`) под **Бои**.  
-4. `YardMap` (Мифмир) → Formation 3v3 → `Battle`; данж+рейд/легион — один экран **Походы** (`boss_dungeon`, `D-062`; `boss_raid` = alias → тот же лобби)  
+4. `YardMap` (Мифмир) → Formation 3v3 → `Battle`; данж+рейд/легион — один экран **Походы** (`boss_dungeon`, `D-062`; `boss_raid` = alias → тот же лобби). Origin «Бои» стр. 2 открывает Походы и войну гильдий (`D-116`).  
 5. `PvPMenu` (Дуэли/Арена) → matchmaking → `Battle`  
 6. `Collection` (cats, presets×5, pendants/bows) — на SL = HUD stub (`D-031`, `D-054`, `D-056`): ростер из профиля + **4 именованных отряда** 3v3 local — PvE · PvP · Данж · Рейд (cap presets[5]); сборка как practice: сначала активная команда справа, затем тап ростера слева; без client SoT урона/БМ/резонанса; серверный SavePreset — later; live данж/рейд-бой — не из этого экрана  
 6b. `Склад` (`gear`) — амбар игрока: grid / фильтры / inspect / надеть; на SL = HUD stub (`D-028`); не «склад алхимика» (§4.4). Клиентский экип не SoT боя (§7.1 pendant/bow).
@@ -373,7 +375,7 @@ Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn`
 7c. `Market` — seeds, tools, craft sell, **quick sell**  
 7d. `Auction` — player listings (cats, gear, ingredients) at own price  
 7e. `Codex` / `Login` / `Practice` — day-1 формы  
-7f. `Guild` + `GuildBattle` (GvG 3–12; SL: entry + tip, §4.5)  
+7f. `Guild` + `GuildBattle` (GvG 3 playable Origin, `D-116`; 4–12 tip, §4.5)  
 8. `Pass` (×2 XP + rank boxes + autofarm perk copy when ACTIVE)  
 8b. `Farm` Soon sheet — expanded zones incl. fishing + autofarm toggles (gated / stub; §4.4)  
 9. `Battle` HUD: board 3+3, hand, energy, end turn, potion tray (≤1/id); soft-launch fight tray = hand + right act (AP · end turn · auto · pots) во всех live-режимах (`D-052`); **ход игрока (D-053, все live-режимы):** тап по карте = **выбор** (toggle + highlight), карты не уходят из руки; **ЗАВЕРШИТЬ ХОД** применяет выбранные по очереди (сервер `playCard` + FX), затем `endTurn` → ход врага (таймер / VFX); авто-бой может играть сразу без очереди. **Keep** — механика §3.4 остаётся, **кнопка Keep в SL HUD снята**; статусы/щит/смерть — §3.5 + `D-032`; **ход противника (VFX, все режимы):** 6 карт атаки **рубашкой** к игроку (сброс/бросок), затем карты исчезают — без раскрытия руки соперника. **Карты атаки в руке (D-050):** цельные webp-плашки (как soft-launch); compose chrome / ручной выбор цели — **pause**. TargetRule=backline резолвится на сервере без UI-pick. **Презентация героев (`D-037`):** на live-борде (`battle` / `practice_fight` / `pvp_fight`) — полнорост **без фона** (cutout); на всех прочих формах — портрет **с фоном**. **Facing (`D-047`, board):** на live/load борде колонка **слева** смотрит **вправо**, колонка **справа** — **влево** (к центру; CSS `scaleX` / `.mf-sprite-face`). Вне боя котики по умолчанию вправо (`D-040` type default). Новый арт: в `*_NATIVE_FACE_LEFT` только если файл нарисован влево. **Силуэт (`D-048`, live cutouts):** визуальный рост по роли assassin/mage < ranger < support < fighter < tank (CSS `--mf-role-h`/`--mf-role-w` на art-well); общий bump выше прежнего baseline; монстры (солдаты/боссы) и манекены — та же шкала и wells по `data-role`, что у котиков; lobby-портреты без шкалы
