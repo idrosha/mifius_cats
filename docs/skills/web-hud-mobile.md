@@ -20,7 +20,7 @@ Soft-launch chrome (`D-088` / `D-092` / `D-108`): `html.mf-shell-mobile` · `#mf
 **Viewport (locked · D-070 / D-072):** **landscape-first** — `html.mf-shell-land`, full-bleed stage, **верхнее меню** (`#mfShellDock` top) + resource bar, `100dvh`, **без скролла страницы**. Portrait → `#orientGate`. Android APK: `sensorLandscape`.  
 Скролл: лавка / пасс (**горизонтальный** трек) / длинный roster. Home · team · «Бои» · practice · PvE · PvP · **Гильдии** · **Рейтинги** = Mythfel shells.
 
-**Dock order (`D-108`):** Коты · Скрещивание · Отряд · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс (8 buttons).
+**Dock order (`D-108` / `D-117`):** Коты · Отряд · Скрещивание · Бои · **Гильдии** · **Рейтинги** · Лавка · Пасс (8 buttons).
 
 **«Бои» hub (`battle_hub` / `#mfShellBattles`):** Practice · Mythmir PvE · PvP. Dock и Home CTA → сюда.  
 **«Гильдии» (`guild_hub` / `#mfShellGuilds`):** 3 плашки с артом как Бои — **Гильдии** (топ-20 + заявка) · **Моя гильдия** (если нет гильдии — empty + **Создать гильдию**; иначе участники по рейтингу, лидер, kick; лидер: **Заявки** меняет список на желающих вступить, у ника **Добавить** / **Отменить запрос**, stub) · **Война** (статистика боёв).  
