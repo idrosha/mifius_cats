@@ -1199,13 +1199,13 @@ const PASS_SEASON_TRACK = (() => {
     img: PASS_ICON.gold,
     grant: { type: "fish", amount: 3000 },
   };
-  const chestDays = new Set([2, 5, 8, 11, 17, 20, 23, 26]);
+  const chestDays = new Set([2, 5, 8, 11, 17, 23, 26, 29]);
   const rows = [];
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
     const free = day === PASS_SEASON_DAYS ? freeFinale : freeCycle[(day - 1) % freeCycle.length];
     let elite = eliteTrio;
     if (day === PASS_SEASON_DAYS) elite = eliteFinale;
-    else if (day === 13 || day === 14) elite = eliteGold;
+    else if (day === 10 || day === 20) elite = eliteGold;
     else if (chestDays.has(day)) elite = eliteChest;
     else if (day % 3 === 0) elite = eliteRune;
     rows.push({ day, free, elite });
@@ -1213,8 +1213,8 @@ const PASS_SEASON_TRACK = (() => {
   return rows;
 })();
 if (PASS_SEASON_TRACK.length !== 30) throw new Error("pass track must be 30");
-if (PASS_SEASON_TRACK[12].elite.grant?.amount !== 1500 || PASS_SEASON_TRACK[13].elite.grant?.amount !== 1500) {
-  throw new Error("paid pass days 13 and 14 must grant 1500 gold");
+if (PASS_SEASON_TRACK[9].elite.grant?.amount !== 1500 || PASS_SEASON_TRACK[19].elite.grant?.amount !== 1500) {
+  throw new Error("paid pass days 10 and 20 must grant 1500 gold");
 }
 if (PASS_SEASON_TRACK[29].free.grant?.type !== "fish" || PASS_SEASON_TRACK[29].free.grant?.amount !== 3000) {
   throw new Error("free pass finale must grant 3000 gold");
@@ -25146,7 +25146,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
     data.stages?.[st]?.art ||
     `/stitch-assets/pve-fight/ch${pveLiveChapter(chapter)}-entrance.webp?v=cel25`;
   // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
-  return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=d118";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */

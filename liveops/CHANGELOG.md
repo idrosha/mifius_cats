@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-13: Battle pass paid days **10** and **20** grant **1500** gold each; armor chest moves from day 20 to day 29; free day 30 finale **3000** gold (`D-125`)
 - 2026-12-13: Battle pass season **30** levels (`PASS_MAX_LEVEL`); paid days 13–14 grant **1500** gold each; free day 30 finale **3000** gold (`D-123` / `D-122`)
 - 2026-12-13: Mythmir ch6–10 live stages (`D-118`) — storm/ember wolves, stone/tide dogs, thorn wolves; HP/ATK scaled from ch5 lanes ×1.08 per chapter past 5. No LiveOps flag change.
 - 2026-12-13: Breed runes (`D-117`) — `breed_rune_knot` +25 п.п., `breed_rune_bond` +35 п.п., success cap 80%; drop dungeon/raid only (same rune chance as the mode; dungeon weights 70/30, raid 40/60). Shop token does not raise success chance.
