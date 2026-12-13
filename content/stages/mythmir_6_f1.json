@@ -4,19 +4,19 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 13,
         "charm": 1,
-        "hp": 28,
+        "hp": 116,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_a_a1_ch6_0",
+          "atk": 13,
+          "cardId": "bot_stormwolf_fighter_m1f1_a_a1",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -26,11 +26,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_a_a2_ch6_1",
+          "atk": 13,
+          "cardId": "bot_stormwolf_fighter_m1f1_a_a2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -40,11 +40,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
-          "cardId": "bot_dog_fighter_m1f1_a_a3_ch6_2",
+          "atk": 16,
+          "cardId": "bot_stormwolf_fighter_m1f1_a_a3",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -54,11 +54,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_a_a4_ch6_3",
+          "atk": 13,
+          "cardId": "bot_stormwolf_fighter_m1f1_a_a4",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -68,31 +68,31 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-боец",
-        "faction": "dogs",
+        "display_ru": "Грозовой клык",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "fighter",
-      "templateId": "bot_dog_fighter_m1f1_a_ch6"
+      "templateId": "bot_stormwolf_fighter_m1f1_a"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 11,
         "charm": 1,
-        "hp": 28,
+        "hp": 96,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_b_a1_ch6_0",
+          "atk": 11,
+          "cardId": "bot_stormwolf_fighter_m1f1_b_a1",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -102,11 +102,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_b_a2_ch6_1",
+          "atk": 11,
+          "cardId": "bot_stormwolf_fighter_m1f1_b_a2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -116,11 +116,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
-          "cardId": "bot_dog_fighter_m1f1_b_a3_ch6_2",
+          "atk": 13,
+          "cardId": "bot_stormwolf_fighter_m1f1_b_a3",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -130,11 +130,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_b_a4_ch6_3",
+          "atk": 11,
+          "cardId": "bot_stormwolf_fighter_m1f1_b_a4",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -144,31 +144,31 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-боец",
-        "faction": "dogs",
+        "display_ru": "Грозовой клык",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "fighter",
-      "templateId": "bot_dog_fighter_m1f1_b_ch6"
+      "templateId": "bot_stormwolf_fighter_m1f1_b"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 8,
         "charm": 1,
-        "hp": 28,
+        "hp": 75,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_c_a1_ch6_0",
+          "atk": 8,
+          "cardId": "bot_stormwolf_fighter_m1f1_c_a1",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -178,11 +178,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_c_a2_ch6_1",
+          "atk": 8,
+          "cardId": "bot_stormwolf_fighter_m1f1_c_a2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -192,11 +192,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
-          "cardId": "bot_dog_fighter_m1f1_c_a3_ch6_2",
+          "atk": 10,
+          "cardId": "bot_stormwolf_fighter_m1f1_c_a3",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -206,11 +206,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_fighter_m1f1_c_a4_ch6_3",
+          "atk": 8,
+          "cardId": "bot_stormwolf_fighter_m1f1_c_a4",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_claw",
           "shield": 0,
@@ -220,28 +220,28 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-боец",
-        "faction": "dogs",
+        "display_ru": "Грозовой клык",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "fighter",
-      "templateId": "bot_dog_fighter_m1f1_c_ch6"
+      "templateId": "bot_stormwolf_fighter_m1f1_c"
     }
   ],
   "meta": {
-    "faction": "dogs",
+    "faction": "storm_wolves",
     "fightIndex": 1,
     "fight_ru": "Три бойца",
-    "location_ru": "Багровые Рудники",
+    "location_ru": "Грозовые Шпили",
     "stageIndex": 6,
     "tactic_ru": "Три бойца во фронте·центре·тылу; nearest.",
-    "title_ru": "Багровые Рудники",
+    "title_ru": "Грозовые Шпили",
     "waveTheme": "three_fighters",
-    "title_en": "Crimson Mines",
-    "location_en": "Crimson Mines"
+    "title_en": "Storm Spires",
+    "location_en": "Storm Spires"
   },
   "name_key": "stage.mythmir_6_f1",
   "stageId": "mythmir_6_f1"

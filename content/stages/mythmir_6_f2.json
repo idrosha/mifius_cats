@@ -4,16 +4,16 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 9,
         "charm": 1,
-        "hp": 37,
+        "hp": 82,
         "skill": 1,
         "spd": 2
       },
       "deck": [
         {
           "atk": 0,
-          "cardId": "card_dog_bark_m1f2_ch6_0",
+          "cardId": "card_dog_bark_m1f2",
           "cost": 1,
           "effectOps": [
             {
@@ -23,10 +23,10 @@
               "status": "taunt"
             }
           ],
-          "element": "stone",
+          "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 7,
+          "shield": 18,
           "tags": [
             "shield"
           ],
@@ -34,7 +34,7 @@
         },
         {
           "atk": 0,
-          "cardId": "card_dog_bark2_m1f2_ch6_1",
+          "cardId": "card_dog_bark2_m1f2",
           "cost": 1,
           "effectOps": [
             {
@@ -44,21 +44,21 @@
               "status": "taunt"
             }
           ],
-          "element": "stone",
+          "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 6,
+          "shield": 15,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "card_dog_bite_m1f2_ch6_2",
+          "atk": 9,
+          "cardId": "card_dog_bite_m1f2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_bite",
           "shield": 0,
@@ -68,11 +68,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "card_dog_bite2_m1f2_ch6_3",
+          "atk": 9,
+          "cardId": "card_dog_bite2_m1f2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_bite",
           "shield": 0,
@@ -82,31 +82,31 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-щитоносец",
-        "faction": "dogs",
+        "display_ru": "Грозовой страж",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "tank",
-      "templateId": "bot_dog_tank_m1f2_ch6"
+      "templateId": "bot_stormwolf_tank_m1f2"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 9,
         "charm": 1,
-        "hp": 26,
+        "hp": 60,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_a_s1_ch6_0",
+          "atk": 9,
+          "cardId": "bot_stormwolf_ranger_m1f2_a_s1",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -116,11 +116,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_a_s2_ch6_1",
+          "atk": 9,
+          "cardId": "bot_stormwolf_ranger_m1f2_a_s2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -130,11 +130,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_dog_ranger_m1f2_a_s3_ch6_2",
+          "atk": 11,
+          "cardId": "bot_stormwolf_ranger_m1f2_a_s3",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -144,11 +144,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_a_s4_ch6_3",
+          "atk": 9,
+          "cardId": "bot_stormwolf_ranger_m1f2_a_s4",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -158,31 +158,31 @@
           "targetRule": "center"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-лучник",
-        "faction": "dogs",
+        "display_ru": "Грозовой стрелок",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_dog_ranger_m1f2_a_ch6"
+      "templateId": "bot_stormwolf_ranger_m1f2_a"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 12,
         "charm": 1,
-        "hp": 26,
+        "hp": 82,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_b_s1_ch6_0",
+          "atk": 12,
+          "cardId": "bot_stormwolf_ranger_m1f2_b_s1",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -192,11 +192,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_b_s2_ch6_1",
+          "atk": 12,
+          "cardId": "bot_stormwolf_ranger_m1f2_b_s2",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -206,11 +206,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_dog_ranger_m1f2_b_s3_ch6_2",
+          "atk": 15,
+          "cardId": "bot_stormwolf_ranger_m1f2_b_s3",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -220,11 +220,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 5,
-          "cardId": "bot_dog_ranger_m1f2_b_s4_ch6_3",
+          "atk": 12,
+          "cardId": "bot_stormwolf_ranger_m1f2_b_s4",
           "cost": 1,
           "effectOps": [],
-          "element": "stone",
+          "element": "bolt",
           "hits": 1,
           "name_key": "card.bot_dog_shot",
           "shield": 0,
@@ -234,28 +234,28 @@
           "targetRule": "center"
         }
       ],
-      "element": "stone",
+      "element": "bolt",
       "level": 6,
       "meta": {
-        "display_ru": "Пёс-лучник",
-        "faction": "dogs",
+        "display_ru": "Грозовой стрелок",
+        "faction": "storm_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_dog_ranger_m1f2_b_ch6"
+      "templateId": "bot_stormwolf_ranger_m1f2_b"
     }
   ],
   "meta": {
-    "faction": "dogs",
+    "faction": "storm_wolves",
     "fightIndex": 2,
     "fight_ru": "Танк + лучники",
-    "location_ru": "Багровые Рудники",
+    "location_ru": "Грозовые Шпили",
     "stageIndex": 6,
     "tactic_ru": "Танк фронт, два лучника; center + taunt.",
-    "title_ru": "Багровые Рудники",
+    "title_ru": "Грозовые Шпили",
     "waveTheme": "tank_two_rangers",
-    "title_en": "Crimson Mines",
-    "location_en": "Crimson Mines"
+    "title_en": "Storm Spires",
+    "location_en": "Storm Spires"
   },
   "name_key": "stage.mythmir_6_f2",
   "stageId": "mythmir_6_f2"

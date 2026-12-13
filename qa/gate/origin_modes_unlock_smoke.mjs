@@ -49,6 +49,16 @@ if (app.includes("function syncMythfelPohodyShell") && app.includes('data-gvg-st
   ok("Origin pohody shell + GvG fight CTA");
 } else bad("missing Origin lobby / GvG CTA");
 
+if (
+  app.includes('data-ox-pohody="bots"') &&
+  app.includes('data-ox-pohody="start"') &&
+  app.includes('data-ox-pohody="squad"') &&
+  app.includes("mfOxPohodySquadSheet") &&
+  app.includes("function fillOriginPohodySquadSheet")
+) {
+  ok("pohody bots + squad pick + start CTA");
+} else bad("missing bots, squad pick or start");
+
 const submitFinally = app.slice(app.indexOf("async function submitAction"), app.indexOf("async function submitAction") + 4200);
 if ((submitFinally.match(/renderRaidBattleStub\(\)/g) || []).length >= 2) {
   ok("raid hand repaints after SubmitAction");

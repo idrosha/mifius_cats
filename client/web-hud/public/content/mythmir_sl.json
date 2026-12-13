@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "decision": "D-039",
+  "decision": "D-118",
   "nodes": [
     {
       "stageIndex": 1,
@@ -158,6 +158,166 @@
           "stageId": "mythmir_5_f3",
           "label_ru": "Питбосс + солдаты",
           "label_key": "stage.mythmir_5_f3",
+          "waveTheme": "boss_plus_soldiers"
+        }
+      ]
+    },
+    {
+      "stageIndex": 6,
+      "id": "mythmir_6",
+      "title_key": "mythmir.stage.6",
+      "title_ru": "Грозовые Шпили",
+      "faction": "storm_wolves",
+      "faction_ru": "Грозовые волки",
+      "boss_ru": "Громовой Клык",
+      "fights": [
+        {
+          "fightIndex": 1,
+          "stageId": "mythmir_6_f1",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_6_f1",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 2,
+          "stageId": "mythmir_6_f2",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_6_f2",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 3,
+          "stageId": "mythmir_6_f3",
+          "label_ru": "Питбосс + солдаты",
+          "label_key": "stage.mythmir_6_f3",
+          "waveTheme": "boss_plus_soldiers"
+        }
+      ]
+    },
+    {
+      "stageIndex": 7,
+      "id": "mythmir_7",
+      "title_key": "mythmir.stage.7",
+      "title_ru": "Пепельный Кряж",
+      "faction": "ember_wolves",
+      "faction_ru": "Пепельные волки",
+      "boss_ru": "Угольный Клык",
+      "fights": [
+        {
+          "fightIndex": 1,
+          "stageId": "mythmir_7_f1",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_7_f1",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 2,
+          "stageId": "mythmir_7_f2",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_7_f2",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 3,
+          "stageId": "mythmir_7_f3",
+          "label_ru": "Питбосс + солдаты",
+          "label_key": "stage.mythmir_7_f3",
+          "waveTheme": "boss_plus_soldiers"
+        }
+      ]
+    },
+    {
+      "stageIndex": 8,
+      "id": "mythmir_8",
+      "title_key": "mythmir.stage.8",
+      "title_ru": "Гранитный Карьер",
+      "faction": "stone_dogs",
+      "faction_ru": "Каменные псы",
+      "boss_ru": "Валунный Вожак",
+      "fights": [
+        {
+          "fightIndex": 1,
+          "stageId": "mythmir_8_f1",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_8_f1",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 2,
+          "stageId": "mythmir_8_f2",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_8_f2",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 3,
+          "stageId": "mythmir_8_f3",
+          "label_ru": "Питбосс + солдаты",
+          "label_key": "stage.mythmir_8_f3",
+          "waveTheme": "boss_plus_soldiers"
+        }
+      ]
+    },
+    {
+      "stageIndex": 9,
+      "id": "mythmir_9",
+      "title_key": "mythmir.stage.9",
+      "title_ru": "Приливные Топи",
+      "faction": "tide_dogs",
+      "faction_ru": "Приливные псы",
+      "boss_ru": "Приливный Вожак",
+      "fights": [
+        {
+          "fightIndex": 1,
+          "stageId": "mythmir_9_f1",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_9_f1",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 2,
+          "stageId": "mythmir_9_f2",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_9_f2",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 3,
+          "stageId": "mythmir_9_f3",
+          "label_ru": "Питбосс + солдаты",
+          "label_key": "stage.mythmir_9_f3",
+          "waveTheme": "boss_plus_soldiers"
+        }
+      ]
+    },
+    {
+      "stageIndex": 10,
+      "id": "mythmir_10",
+      "title_key": "mythmir.stage.10",
+      "title_ru": "Терновый Бор",
+      "faction": "thorn_wolves",
+      "faction_ru": "Терновые волки",
+      "boss_ru": "Шипастый Альфа",
+      "fights": [
+        {
+          "fightIndex": 1,
+          "stageId": "mythmir_10_f1",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_10_f1",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 2,
+          "stageId": "mythmir_10_f2",
+          "label_ru": "Солдаты",
+          "label_key": "stage.mythmir_10_f2",
+          "waveTheme": "soldiers"
+        },
+        {
+          "fightIndex": 3,
+          "stageId": "mythmir_10_f3",
+          "label_ru": "Питбосс + солдаты",
+          "label_key": "stage.mythmir_10_f3",
           "waveTheme": "boss_plus_soldiers"
         }
       ]

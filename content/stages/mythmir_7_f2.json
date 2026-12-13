@@ -4,19 +4,19 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 10,
         "charm": 1,
-        "hp": 29,
+        "hp": 89,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_a_1_ch7_0",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_a_1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -26,11 +26,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_a_2_ch7_1",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_a_2",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -40,11 +40,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
-          "cardId": "bot_wolf_ranger_m2f2_a_3_ch7_2",
+          "atk": 11,
+          "cardId": "bot_emberwolf_ranger_m2f2_a_3",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -54,11 +54,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_a_4_ch7_3",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_a_4",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -68,31 +68,31 @@
           "targetRule": "center"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-лучник",
-        "faction": "wolves",
+        "display_ru": "Пепельный стрелок",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_wolf_ranger_m2f2_a_ch7"
+      "templateId": "bot_emberwolf_ranger_m2f2_a"
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 8,
         "charm": 1,
-        "hp": 29,
+        "hp": 75,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_b_1_ch7_0",
+          "atk": 8,
+          "cardId": "bot_emberwolf_ranger_m2f2_b_1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -102,11 +102,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_b_2_ch7_1",
+          "atk": 8,
+          "cardId": "bot_emberwolf_ranger_m2f2_b_2",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -116,11 +116,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
-          "cardId": "bot_wolf_ranger_m2f2_b_3_ch7_2",
+          "atk": 9,
+          "cardId": "bot_emberwolf_ranger_m2f2_b_3",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -130,11 +130,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_b_4_ch7_3",
+          "atk": 8,
+          "cardId": "bot_emberwolf_ranger_m2f2_b_4",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -144,31 +144,31 @@
           "targetRule": "center"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-лучник",
-        "faction": "wolves",
+        "display_ru": "Пепельный стрелок",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_wolf_ranger_m2f2_b_ch7"
+      "templateId": "bot_emberwolf_ranger_m2f2_b"
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 10,
         "charm": 1,
-        "hp": 29,
+        "hp": 89,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_c_1_ch7_0",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_c_1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -178,11 +178,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_c_2_ch7_1",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_c_2",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -192,11 +192,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
-          "cardId": "bot_wolf_ranger_m2f2_c_3_ch7_2",
+          "atk": 11,
+          "cardId": "bot_emberwolf_ranger_m2f2_c_3",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -206,11 +206,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_wolf_ranger_m2f2_c_4_ch7_3",
+          "atk": 10,
+          "cardId": "bot_emberwolf_ranger_m2f2_c_4",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_shot",
           "shield": 0,
@@ -220,28 +220,28 @@
           "targetRule": "center"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-лучник",
-        "faction": "wolves",
+        "display_ru": "Пепельный стрелок",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_wolf_ranger_m2f2_c_ch7"
+      "templateId": "bot_emberwolf_ranger_m2f2_c"
     }
   ],
   "meta": {
-    "faction": "wolves",
+    "faction": "ember_wolves",
     "fightIndex": 2,
     "fight_ru": "Три лучника",
-    "location_ru": "Хребет Вьюги",
+    "location_ru": "Пепельный Кряж",
     "stageIndex": 7,
     "tactic_ru": "Три лучника center; mono без танка валятся, REF таунт держит.",
-    "title_ru": "Хребет Вьюги",
+    "title_ru": "Пепельный Кряж",
     "waveTheme": "three_rangers",
-    "title_en": "Blizzard Ridge",
-    "location_en": "Blizzard Ridge"
+    "title_en": "Ash Ridge",
+    "location_en": "Ash Ridge"
   },
   "name_key": "stage.mythmir_7_f2",
   "stageId": "mythmir_7_f2"

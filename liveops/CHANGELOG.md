@@ -2,6 +2,8 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-13: Battle pass season **30** levels (`PASS_MAX_LEVEL`); paid days 13–14 grant **1500** gold each; free day 30 finale **3000** gold (`D-123` / `D-122`)
+- 2026-12-13: Mythmir ch6–10 live stages (`D-118`) — storm/ember wolves, stone/tide dogs, thorn wolves; HP/ATK scaled from ch5 lanes ×1.08 per chapter past 5. No LiveOps flag change.
 - 2026-12-13: Breed runes (`D-117`) — `breed_rune_knot` +25 п.п., `breed_rune_bond` +35 п.п., success cap 80%; drop dungeon/raid only (same rune chance as the mode; dungeon weights 70/30, raid 40/60). Shop token does not raise success chance.
 - 2026-12-11: Mythmir selective enemy ATK↑ on headroom waves only — `1_f3`/`2_f1`/`3_f2` +1, `3_f3` +4, `5_f1` +2, `5_f2` +1 (`D-107`); edge no-death + SoloHero gates unchanged
 - 2026-12-11: Mythmir solo-hero gate — ch1–5 enemy HP/heal/shield ↑; soft hotspots 1_f2 / 4_f1 / 5_f3; one living shop DPS cannot clear a chapter (`D-106` / `TestMythmir_SoloHero_CannotClearChapter`); edge no-death kits still green

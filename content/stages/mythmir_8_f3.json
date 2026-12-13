@@ -5,25 +5,25 @@
   "bowlCost": 1,
   "enemyTeam": [
     {
-      "templateId": "bot_redd_tank_m3f3_a_ch8",
+      "templateId": "bot_stonedog_tank_m3f3_a",
       "role": "tank",
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "baseStats": {
-        "hp": 49,
-        "atk": 4,
+        "hp": 116,
+        "atk": 10,
         "spd": 2,
         "skill": 1,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_redd_tank_m3f3_a_t1_ch8_0",
+          "cardId": "bot_stonedog_tank_m3f3_a_t1",
           "name_key": "card.bot_redd_roar",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
           "atk": 0,
-          "shield": 7,
+          "shield": 15,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -39,12 +39,12 @@
           ]
         },
         {
-          "cardId": "bot_redd_tank_m3f3_a_t2_ch8_1",
+          "cardId": "bot_stonedog_tank_m3f3_a_t2",
           "name_key": "card.bot_redd_roar",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
           "atk": 0,
-          "shield": 6,
+          "shield": 13,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -60,11 +60,11 @@
           ]
         },
         {
-          "cardId": "bot_redd_tank_m3f3_a_b1_ch8_2",
+          "cardId": "bot_stonedog_tank_m3f3_a_b1",
           "name_key": "card.bot_redd_bite",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -74,11 +74,11 @@
           "effectOps": []
         },
         {
-          "cardId": "bot_redd_tank_m3f3_a_b2_ch8_3",
+          "cardId": "bot_stonedog_tank_m3f3_a_b2",
           "name_key": "card.bot_redd_bite",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -89,30 +89,30 @@
         }
       ],
       "meta": {
-        "display_ru": "Алый щитоносец",
-        "faction": "red_dogs",
+        "display_ru": "Гранитный щит",
+        "faction": "stone_dogs",
         "isPitboss": false
       }
     },
     {
-      "templateId": "bot_pitboss_redd_alpha_m3f3_ch8",
+      "templateId": "bot_pitboss_stonedog_alpha_m3f3",
       "role": "fighter",
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "baseStats": {
-        "hp": 49,
-        "atk": 6,
+        "hp": 116,
+        "atk": 14,
         "spd": 4,
         "skill": 3,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "card_redd_cleave_m3f3_ch8_0",
+          "cardId": "card_redd_cleave_m3f3",
           "name_key": "card.bot_redd_cleave",
-          "element": "fire",
+          "element": "stone",
           "cost": 2,
-          "atk": 6,
+          "atk": 14,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -130,11 +130,11 @@
           ]
         },
         {
-          "cardId": "card_redd_cleave2_m3f3_ch8_1",
+          "cardId": "card_redd_cleave2_m3f3",
           "name_key": "card.bot_redd_cleave",
-          "element": "fire",
+          "element": "stone",
           "cost": 2,
-          "atk": 6,
+          "atk": 14,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -152,11 +152,11 @@
           ]
         },
         {
-          "cardId": "card_redd_slash_m3f3_ch8_2",
+          "cardId": "card_redd_slash_m3f3",
           "name_key": "card.bot_redd_claw",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -166,11 +166,11 @@
           "effectOps": []
         },
         {
-          "cardId": "card_redd_slash2_m3f3_ch8_3",
+          "cardId": "card_redd_slash2_m3f3",
           "name_key": "card.bot_redd_claw",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -181,31 +181,31 @@
         }
       ],
       "meta": {
-        "display_ru": "Алый Вожак",
-        "faction": "red_dogs",
+        "display_ru": "Валунный Вожак",
+        "faction": "stone_dogs",
         "isPitboss": true
       }
     },
     {
-      "templateId": "bot_redd_tank_m3f3_b_ch8",
+      "templateId": "bot_stonedog_tank_m3f3_b",
       "role": "tank",
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "baseStats": {
-        "hp": 49,
-        "atk": 4,
+        "hp": 116,
+        "atk": 10,
         "spd": 2,
         "skill": 1,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_redd_tank_m3f3_b_t1_ch8_0",
+          "cardId": "bot_stonedog_tank_m3f3_b_t1",
           "name_key": "card.bot_redd_roar",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
           "atk": 0,
-          "shield": 7,
+          "shield": 15,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -221,12 +221,12 @@
           ]
         },
         {
-          "cardId": "bot_redd_tank_m3f3_b_t2_ch8_1",
+          "cardId": "bot_stonedog_tank_m3f3_b_t2",
           "name_key": "card.bot_redd_roar",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
           "atk": 0,
-          "shield": 6,
+          "shield": 13,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -242,11 +242,11 @@
           ]
         },
         {
-          "cardId": "bot_redd_tank_m3f3_b_b1_ch8_2",
+          "cardId": "bot_stonedog_tank_m3f3_b_b1",
           "name_key": "card.bot_redd_bite",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -256,11 +256,11 @@
           "effectOps": []
         },
         {
-          "cardId": "bot_redd_tank_m3f3_b_b2_ch8_3",
+          "cardId": "bot_stonedog_tank_m3f3_b_b2",
           "name_key": "card.bot_redd_bite",
-          "element": "fire",
+          "element": "stone",
           "cost": 1,
-          "atk": 5,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -271,8 +271,8 @@
         }
       ],
       "meta": {
-        "display_ru": "Алый щитоносец",
-        "faction": "red_dogs",
+        "display_ru": "Гранитный щит",
+        "faction": "stone_dogs",
         "isPitboss": false
       }
     }
@@ -280,13 +280,13 @@
   "meta": {
     "stageIndex": 8,
     "fightIndex": 3,
-    "title_ru": "Пепельный Форт",
+    "title_ru": "Гранитный Карьер",
     "fight_ru": "Танк · босс · танк",
-    "faction": "red_dogs",
+    "faction": "stone_dogs",
     "waveTheme": "boss_between_tanks",
-    "location_ru": "Пепельный Форт",
+    "location_ru": "Гранитный Карьер",
     "tactic_ru": "Босс масс cost2 + bleed; танки taunt.",
-    "title_en": "Ashen Fort",
-    "location_en": "Ashen Fort"
+    "title_en": "Granite Quarry",
+    "location_en": "Granite Quarry"
   }
 }

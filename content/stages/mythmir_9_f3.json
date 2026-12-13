@@ -5,24 +5,24 @@
   "bowlCost": 1,
   "enemyTeam": [
     {
-      "templateId": "bot_zomb_assassin_m4f3_a_ch9",
+      "templateId": "bot_tidedog_assassin_m4f3_a",
       "role": "assassin",
-      "element": "grass",
-      "level": 8,
+      "element": "water",
+      "level": 9,
       "baseStats": {
-        "hp": 26,
-        "atk": 7,
+        "hp": 99,
+        "atk": 13,
         "spd": 6,
         "skill": 2,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_zomb_assassin_m4f3_a_1_ch9_0",
+          "cardId": "bot_tidedog_assassin_m4f3_a_1",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 6,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -41,11 +41,11 @@
           ]
         },
         {
-          "cardId": "bot_zomb_assassin_m4f3_a_2_ch9_1",
+          "cardId": "bot_tidedog_assassin_m4f3_a_2",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 6,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -63,11 +63,11 @@
           ]
         },
         {
-          "cardId": "bot_zomb_assassin_m4f3_a_3_ch9_2",
+          "cardId": "bot_tidedog_assassin_m4f3_a_3",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 7,
+          "atk": 13,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -86,11 +86,11 @@
           ]
         },
         {
-          "cardId": "bot_zomb_assassin_m4f3_a_4_ch9_3",
+          "cardId": "bot_tidedog_assassin_m4f3_a_4",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 6,
+          "atk": 11,
           "shield": 0,
           "hits": 1,
           "targetRule": "random_enemy",
@@ -109,28 +109,28 @@
         }
       ],
       "meta": {
-        "display_ru": "Трупный мясник",
-        "faction": "zombies",
+        "display_ru": "Приливный коготь",
+        "faction": "tide_dogs",
         "isPitboss": false
       }
     },
     {
-      "templateId": "bot_pitboss_zomb_necro_m4f3_ch9",
+      "templateId": "bot_pitboss_tidedog_necro_m4f3",
       "role": "support",
-      "element": "grass",
-      "level": 8,
+      "element": "water",
+      "level": 9,
       "baseStats": {
-        "hp": 58,
-        "atk": 6,
+        "hp": 136,
+        "atk": 7,
         "spd": 3,
         "skill": 3,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "card_zomb_miasma_m4f3_ch9_0",
+          "cardId": "card_zomb_miasma_m4f3",
           "name_key": "card.bot_zomb_miasma",
-          "element": "grass",
+          "element": "water",
           "cost": 2,
           "atk": 5,
           "shield": 0,
@@ -151,9 +151,9 @@
           ]
         },
         {
-          "cardId": "card_zomb_miasma2_m4f3_ch9_1",
+          "cardId": "card_zomb_miasma2_m4f3",
           "name_key": "card.bot_zomb_miasma",
-          "element": "grass",
+          "element": "water",
           "cost": 2,
           "atk": 5,
           "shield": 0,
@@ -174,11 +174,11 @@
           ]
         },
         {
-          "cardId": "card_zomb_bolt_m4f3_ch9_2",
+          "cardId": "card_zomb_bolt_m4f3",
           "name_key": "card.bot_zomb_bolt",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 6,
+          "atk": 7,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -188,9 +188,9 @@
           "effectOps": []
         },
         {
-          "cardId": "card_zomb_heal_m4f3_ch9_3",
+          "cardId": "card_zomb_heal_m4f3",
           "name_key": "card.bot_zomb_heal",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -202,79 +202,34 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         }
       ],
       "meta": {
-        "display_ru": "Некропёс Мор",
-        "faction": "zombies",
+        "display_ru": "Приливный Вожак",
+        "faction": "tide_dogs",
         "isPitboss": true
       }
     },
     {
-      "templateId": "bot_zomb_assassin_m4f3_b_ch9",
+      "templateId": "bot_tidedog_assassin_m4f3_b",
       "role": "assassin",
-      "element": "grass",
-      "level": 8,
+      "element": "water",
+      "level": 9,
       "baseStats": {
-        "hp": 26,
-        "atk": 7,
+        "hp": 64,
+        "atk": 8,
         "spd": 6,
         "skill": 2,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_zomb_assassin_m4f3_b_1_ch9_0",
+          "cardId": "bot_tidedog_assassin_m4f3_b_1",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
-          "cost": 1,
-          "atk": 6,
-          "shield": 0,
-          "hits": 1,
-          "targetRule": "backline",
-          "tags": [
-            "attack",
-            "poison",
-            "backline"
-          ],
-          "effectOps": [
-            {
-              "op": "apply_status",
-              "status": "poison",
-              "stacks": 1,
-              "duration": 0
-            }
-          ]
-        },
-        {
-          "cardId": "bot_zomb_assassin_m4f3_b_2_ch9_1",
-          "name_key": "card.bot_zomb_stab",
-          "element": "grass",
-          "cost": 1,
-          "atk": 6,
-          "shield": 0,
-          "hits": 1,
-          "targetRule": "nearest",
-          "tags": [
-            "attack",
-            "poison"
-          ],
-          "effectOps": [
-            {
-              "op": "apply_status",
-              "status": "poison",
-              "stacks": 1,
-              "duration": 0
-            }
-          ]
-        },
-        {
-          "cardId": "bot_zomb_assassin_m4f3_b_3_ch9_2",
-          "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
           "atk": 7,
           "shield": 0,
@@ -295,11 +250,56 @@
           ]
         },
         {
-          "cardId": "bot_zomb_assassin_m4f3_b_4_ch9_3",
+          "cardId": "bot_tidedog_assassin_m4f3_b_2",
           "name_key": "card.bot_zomb_stab",
-          "element": "grass",
+          "element": "water",
           "cost": 1,
-          "atk": 6,
+          "atk": 7,
+          "shield": 0,
+          "hits": 1,
+          "targetRule": "nearest",
+          "tags": [
+            "attack",
+            "poison"
+          ],
+          "effectOps": [
+            {
+              "op": "apply_status",
+              "status": "poison",
+              "stacks": 1,
+              "duration": 0
+            }
+          ]
+        },
+        {
+          "cardId": "bot_tidedog_assassin_m4f3_b_3",
+          "name_key": "card.bot_zomb_stab",
+          "element": "water",
+          "cost": 1,
+          "atk": 8,
+          "shield": 0,
+          "hits": 1,
+          "targetRule": "backline",
+          "tags": [
+            "attack",
+            "poison",
+            "backline"
+          ],
+          "effectOps": [
+            {
+              "op": "apply_status",
+              "status": "poison",
+              "stacks": 1,
+              "duration": 0
+            }
+          ]
+        },
+        {
+          "cardId": "bot_tidedog_assassin_m4f3_b_4",
+          "name_key": "card.bot_zomb_stab",
+          "element": "water",
+          "cost": 1,
+          "atk": 7,
           "shield": 0,
           "hits": 1,
           "targetRule": "random_enemy",
@@ -318,8 +318,8 @@
         }
       ],
       "meta": {
-        "display_ru": "Трупный мясник",
-        "faction": "zombies",
+        "display_ru": "Приливный коготь",
+        "faction": "tide_dogs",
         "isPitboss": false
       }
     }
@@ -327,13 +327,13 @@
   "meta": {
     "stageIndex": 9,
     "fightIndex": 3,
-    "title_ru": "Склеп Теней",
+    "title_ru": "Приливные Топи",
     "fight_ru": "Убийца · босс · убийца",
-    "faction": "zombies",
+    "faction": "tide_dogs",
     "waveTheme": "assassins_necro_mid",
-    "location_ru": "Склеп Теней",
+    "location_ru": "Приливные Топи",
     "tactic_ru": "Босс масс-poison cost2; убийцы random; thorns.",
-    "title_en": "Crypt of Shadows",
-    "location_en": "Crypt of Shadows"
+    "title_en": "Tide Marshes",
+    "location_en": "Tide Marshes"
   }
 }

@@ -5,25 +5,25 @@
   "bowlCost": 1,
   "enemyTeam": [
     {
-      "templateId": "bot_ghost_tank_m5f3_ch10",
+      "templateId": "bot_thornwolf_tank_m5f3",
       "role": "tank",
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "baseStats": {
-        "hp": 53,
-        "atk": 5,
+        "hp": 107,
+        "atk": 6,
         "spd": 2,
         "skill": 1,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_ghost_tank_m5f3_t1_ch10_0",
+          "cardId": "bot_thornwolf_tank_m5f3_t1",
           "name_key": "card.bot_ghost_ward",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
           "atk": 0,
-          "shield": 6,
+          "shield": 10,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -39,12 +39,12 @@
           ]
         },
         {
-          "cardId": "bot_ghost_tank_m5f3_t2_ch10_1",
+          "cardId": "bot_thornwolf_tank_m5f3_t2",
           "name_key": "card.bot_ghost_ward",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
           "atk": 0,
-          "shield": 5,
+          "shield": 9,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -60,11 +60,11 @@
           ]
         },
         {
-          "cardId": "bot_ghost_tank_m5f3_b1_ch10_2",
+          "cardId": "bot_thornwolf_tank_m5f3_b1",
           "name_key": "card.bot_ghost_bash",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
-          "atk": 6,
+          "atk": 7,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -74,11 +74,11 @@
           "effectOps": []
         },
         {
-          "cardId": "bot_ghost_tank_m5f3_b2_ch10_3",
+          "cardId": "bot_thornwolf_tank_m5f3_b2",
           "name_key": "card.bot_ghost_bash",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
-          "atk": 6,
+          "atk": 7,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -89,30 +89,30 @@
         }
       ],
       "meta": {
-        "display_ru": "Могильный страж",
-        "faction": "ghosts",
+        "display_ru": "Терновый страж",
+        "faction": "thorn_wolves",
         "isPitboss": false
       }
     },
     {
-      "templateId": "bot_pitboss_ghost_gul_m5f3_ch10",
+      "templateId": "bot_pitboss_thornwolf_gul_m5f3",
       "role": "fighter",
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "baseStats": {
-        "hp": 63,
-        "atk": 7,
+        "hp": 128,
+        "atk": 10,
         "spd": 4,
         "skill": 3,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "card_ghost_slash_m5f3_ch10_0",
+          "cardId": "card_ghost_slash_m5f3",
           "name_key": "card.bot_ghost_slash",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
-          "atk": 7,
+          "atk": 10,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -123,11 +123,11 @@
           "effectOps": []
         },
         {
-          "cardId": "card_ghost_slash2_m5f3_ch10_1",
+          "cardId": "card_ghost_slash2_m5f3",
           "name_key": "card.bot_ghost_slash",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
-          "atk": 7,
+          "atk": 10,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -138,11 +138,11 @@
           "effectOps": []
         },
         {
-          "cardId": "card_ghost_cleave_m5f3_ch10_2",
+          "cardId": "card_ghost_cleave_m5f3",
           "name_key": "card.bot_ghost_cleave",
-          "element": "bolt",
+          "element": "grass",
           "cost": 2,
-          "atk": 7,
+          "atk": 10,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -153,11 +153,11 @@
           "effectOps": []
         },
         {
-          "cardId": "card_ghost_center_m5f3_ch10_3",
+          "cardId": "card_ghost_center_m5f3",
           "name_key": "card.bot_ghost_slash",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
-          "atk": 7,
+          "atk": 10,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -168,66 +168,28 @@
         }
       ],
       "meta": {
-        "display_ru": "Фантом Гул",
-        "faction": "ghosts",
+        "display_ru": "Шипастый Альфа",
+        "faction": "thorn_wolves",
         "isPitboss": true
       }
     },
     {
-      "templateId": "bot_ghost_support_m5f3_ch10",
+      "templateId": "bot_thornwolf_support_m5f3",
       "role": "support",
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "baseStats": {
-        "hp": 33,
-        "atk": 5,
+        "hp": 66,
+        "atk": 6,
         "spd": 3,
         "skill": 2,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_ghost_support_m5f3_h1_ch10_0",
+          "cardId": "bot_thornwolf_support_m5f3_h1",
           "name_key": "card.bot_ghost_sip",
-          "element": "bolt",
-          "cost": 1,
-          "atk": 0,
-          "shield": 0,
-          "hits": 0,
-          "targetRule": "ally_lowest_hp",
-          "tags": [
-            "heal"
-          ],
-          "effectOps": [
-            {
-              "op": "heal",
-              "amount": 4
-            }
-          ]
-        },
-        {
-          "cardId": "bot_ghost_support_m5f3_h2_ch10_1",
-          "name_key": "card.bot_ghost_sip",
-          "element": "bolt",
-          "cost": 1,
-          "atk": 0,
-          "shield": 0,
-          "hits": 0,
-          "targetRule": "ally_lowest_hp",
-          "tags": [
-            "heal"
-          ],
-          "effectOps": [
-            {
-              "op": "heal",
-              "amount": 4
-            }
-          ]
-        },
-        {
-          "cardId": "bot_ghost_support_m5f3_h3_ch10_2",
-          "name_key": "card.bot_ghost_sip",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -244,9 +206,9 @@
           ]
         },
         {
-          "cardId": "bot_ghost_support_m5f3_h4_ch10_3",
+          "cardId": "bot_thornwolf_support_m5f3_h2",
           "name_key": "card.bot_ghost_sip",
-          "element": "bolt",
+          "element": "grass",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -258,14 +220,52 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "cardId": "bot_thornwolf_support_m5f3_h3",
+          "name_key": "card.bot_ghost_sip",
+          "element": "grass",
+          "cost": 1,
+          "atk": 0,
+          "shield": 0,
+          "hits": 0,
+          "targetRule": "ally_lowest_hp",
+          "tags": [
+            "heal"
+          ],
+          "effectOps": [
+            {
+              "op": "heal",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "cardId": "bot_thornwolf_support_m5f3_h4",
+          "name_key": "card.bot_ghost_sip",
+          "element": "grass",
+          "cost": 1,
+          "atk": 0,
+          "shield": 0,
+          "hits": 0,
+          "targetRule": "ally_lowest_hp",
+          "tags": [
+            "heal"
+          ],
+          "effectOps": [
+            {
+              "op": "heal",
+              "amount": 5
             }
           ]
         }
       ],
       "meta": {
-        "display_ru": "Призрак-хил",
-        "faction": "ghosts",
+        "display_ru": "Терновый шёпот",
+        "faction": "thorn_wolves",
         "isPitboss": false
       }
     }
@@ -273,13 +273,13 @@
   "meta": {
     "stageIndex": 10,
     "fightIndex": 3,
-    "title_ru": "Цитадель Затмения",
+    "title_ru": "Терновый Бор",
     "fight_ru": "Танк · босс · хил",
-    "faction": "ghosts",
+    "faction": "thorn_wolves",
     "waveTheme": "tank_boss_heal",
-    "location_ru": "Цитадель Затмения",
+    "location_ru": "Терновый Бор",
     "tactic_ru": "Босс backline+taunt; масс cost2; dodge.",
-    "title_en": "Eclipse Citadel",
-    "location_en": "Eclipse Citadel"
+    "title_en": "Thornwood",
+    "location_en": "Thornwood"
   }
 }

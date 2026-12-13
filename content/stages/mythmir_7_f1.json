@@ -4,19 +4,19 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 12,
         "charm": 1,
-        "hp": 40,
+        "hp": 125,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "card_wolf_claw_m2f1_ch7_0",
+          "atk": 12,
+          "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_claw",
           "shield": 0,
@@ -26,11 +26,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
-          "cardId": "card_wolf_claw2_m2f1_ch7_1",
+          "atk": 12,
+          "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_claw",
           "shield": 0,
@@ -40,11 +40,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
-          "cardId": "card_wolf_claw3_m2f1_ch7_2",
+          "atk": 13,
+          "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_claw",
           "shield": 0,
@@ -54,11 +54,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
-          "cardId": "card_wolf_claw4_m2f1_ch7_3",
+          "atk": 12,
+          "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
           "name_key": "card.bot_wolf_claw",
           "shield": 0,
@@ -68,36 +68,36 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-лучник",
-        "faction": "wolves",
+        "display_ru": "Пепельный клык",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
-      "role": "ranger",
-      "templateId": "bot_wolf_fighter_m2f1_ch7"
+      "role": "fighter",
+      "templateId": "bot_emberwolf_fighter_m2f1"
     },
     {
       "baseStats": {
-        "atk": 4,
+        "atk": 7,
         "charm": 1,
-        "hp": 34,
+        "hp": 104,
         "skill": 2,
         "spd": 3
       },
       "deck": [
         {
           "atk": 0,
-          "cardId": "card_wolf_sip_m2f1_ch7_0",
+          "cardId": "card_wolf_sip_m2f1",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 5,
+              "amount": 8,
               "op": "heal"
             }
           ],
-          "element": "ice",
+          "element": "fire",
           "hits": 0,
           "name_key": "card.bot_wolf_sip",
           "shield": 0,
@@ -108,15 +108,15 @@
         },
         {
           "atk": 0,
-          "cardId": "card_wolf_sip2_m2f1_ch7_1",
+          "cardId": "card_wolf_sip2_m2f1",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 5,
+              "amount": 8,
               "op": "heal"
             }
           ],
-          "element": "ice",
+          "element": "fire",
           "hits": 0,
           "name_key": "card.bot_wolf_sip",
           "shield": 0,
@@ -127,15 +127,15 @@
         },
         {
           "atk": 0,
-          "cardId": "card_wolf_sip3_m2f1_ch7_2",
+          "cardId": "card_wolf_sip3_m2f1",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 6,
+              "amount": 9,
               "op": "heal"
             }
           ],
-          "element": "ice",
+          "element": "fire",
           "hits": 0,
           "name_key": "card.bot_wolf_sip",
           "shield": 0,
@@ -146,15 +146,15 @@
         },
         {
           "atk": 0,
-          "cardId": "card_wolf_sip4_m2f1_ch7_3",
+          "cardId": "card_wolf_sip4_m2f1",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 5,
+              "amount": 8,
               "op": "heal"
             }
           ],
-          "element": "ice",
+          "element": "fire",
           "hits": 0,
           "name_key": "card.bot_wolf_sip",
           "shield": 0,
@@ -164,104 +164,104 @@
           "targetRule": "ally_lowest_hp"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-хил",
-        "faction": "wolves",
+        "display_ru": "Пепельный шаман",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
       "role": "support",
-      "templateId": "bot_wolf_support_m2f1_ch7"
+      "templateId": "bot_emberwolf_support_m2f1"
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 9,
         "charm": 1,
-        "hp": 36,
+        "hp": 87,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 7,
-          "cardId": "card_wolf_shot_m2f1_ch7_0",
+          "atk": 9,
+          "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
-          "name_key": "card.bot_wolf_shot",
+          "name_key": "card.bot_wolf_claw",
           "shield": 0,
           "tags": [
             "attack"
           ],
-          "targetRule": "center"
+          "targetRule": "nearest"
         },
         {
-          "atk": 7,
-          "cardId": "card_wolf_shot2_m2f1_ch7_1",
+          "atk": 9,
+          "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
-          "name_key": "card.bot_wolf_shot",
+          "name_key": "card.bot_wolf_claw",
           "shield": 0,
           "tags": [
             "attack"
           ],
-          "targetRule": "center"
+          "targetRule": "nearest"
         },
         {
-          "atk": 8,
-          "cardId": "card_wolf_shot3_m2f1_ch7_2",
+          "atk": 10,
+          "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
-          "name_key": "card.bot_wolf_shot",
+          "name_key": "card.bot_wolf_claw",
           "shield": 0,
           "tags": [
             "attack"
           ],
-          "targetRule": "center"
+          "targetRule": "nearest"
         },
         {
-          "atk": 7,
-          "cardId": "card_wolf_shot4_m2f1_ch7_3",
+          "atk": 9,
+          "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],
-          "element": "ice",
+          "element": "fire",
           "hits": 1,
-          "name_key": "card.bot_wolf_shot",
+          "name_key": "card.bot_wolf_claw",
           "shield": 0,
           "tags": [
             "attack"
           ],
-          "targetRule": "center"
+          "targetRule": "nearest"
         }
       ],
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "meta": {
-        "display_ru": "Волк-лучник",
-        "faction": "wolves",
+        "display_ru": "Пепельный стрелок",
+        "faction": "ember_wolves",
         "isPitboss": false
       },
       "role": "ranger",
-      "templateId": "bot_wolf_ranger_m2f1_ch7"
+      "templateId": "bot_emberwolf_fighter_m2f1"
     }
   ],
   "meta": {
-    "faction": "wolves",
+    "faction": "ember_wolves",
     "fightIndex": 1,
     "fight_ru": "Лучник · хил · лучник",
-    "location_ru": "Хребет Вьюги",
+    "location_ru": "Пепельный Кряж",
     "stageIndex": 7,
     "tactic_ru": "Хил всегда 1E на heal; лучник center+taunt.",
-    "title_ru": "Хребет Вьюги",
+    "title_ru": "Пепельный Кряж",
     "waveTheme": "ranger_heal_ranger",
-    "title_en": "Blizzard Ridge",
-    "location_en": "Blizzard Ridge"
+    "title_en": "Ash Ridge",
+    "location_en": "Ash Ridge"
   },
   "name_key": "stage.mythmir_7_f1",
   "stageId": "mythmir_7_f1"

@@ -30,7 +30,7 @@ function isQaLogin(login) {
 
 const MAX_CAT_RANK = 8;
 const CAT_XP_PER_RANK = 100;
-const PASS_MAX_LEVEL = 28;
+const PASS_MAX_LEVEL = 30;
 const PASS_XP_PER_LEVEL = 1000;
 const REPLAYS_MAX = 10;
 const PASS_DURATION_MS = 28 * 24 * 60 * 60 * 1000;

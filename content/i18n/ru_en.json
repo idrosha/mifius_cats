@@ -1872,64 +1872,64 @@
     "en": "Start Tutorial (First Battle)"
   },
   "stage.mythmir_6_f1": {
-    "ru": "Багровые Рудники · Волна 1/3",
-    "en": "Crimson Mines · Wave 1/3"
+    "ru": "Грозовые Шпили · Волна 1/3",
+    "en": "Storm Spires · Wave 1/3"
   },
   "stage.mythmir_6_f2": {
-    "ru": "Багровые Рудники · Волна 2/3",
-    "en": "Crimson Mines · Wave 2/3"
+    "ru": "Грозовые Шпили · Волна 2/3",
+    "en": "Storm Spires · Wave 2/3"
   },
   "stage.mythmir_6_f3": {
-    "ru": "Багровые Рудники · Волна 3/3",
-    "en": "Crimson Mines · Wave 3/3"
+    "ru": "Грозовые Шпили · Волна 3/3",
+    "en": "Storm Spires · Wave 3/3"
   },
   "stage.mythmir_7_f1": {
-    "ru": "Хребет Вьюги · Волна 1/3",
-    "en": "Blizzard Ridge · Wave 1/3"
+    "ru": "Пепельный Кряж · Волна 1/3",
+    "en": "Ash Ridge · Wave 1/3"
   },
   "stage.mythmir_7_f2": {
-    "ru": "Хребет Вьюги · Волна 2/3",
-    "en": "Blizzard Ridge · Wave 2/3"
+    "ru": "Пепельный Кряж · Волна 2/3",
+    "en": "Ash Ridge · Wave 2/3"
   },
   "stage.mythmir_7_f3": {
-    "ru": "Хребет Вьюги · Волна 3/3",
-    "en": "Blizzard Ridge · Wave 3/3"
+    "ru": "Пепельный Кряж · Волна 3/3",
+    "en": "Ash Ridge · Wave 3/3"
   },
   "stage.mythmir_8_f1": {
-    "ru": "Пепельный Форт · Волна 1/3",
-    "en": "Ashen Fort · Wave 1/3"
+    "ru": "Гранитный Карьер · Волна 1/3",
+    "en": "Granite Quarry · Wave 1/3"
   },
   "stage.mythmir_8_f2": {
-    "ru": "Пепельный Форт · Волна 2/3",
-    "en": "Ashen Fort · Wave 2/3"
+    "ru": "Гранитный Карьер · Волна 2/3",
+    "en": "Granite Quarry · Wave 2/3"
   },
   "stage.mythmir_8_f3": {
-    "ru": "Пепельный Форт · Волна 3/3",
-    "en": "Ashen Fort · Wave 3/3"
+    "ru": "Гранитный Карьер · Волна 3/3",
+    "en": "Granite Quarry · Wave 3/3"
   },
   "stage.mythmir_9_f1": {
-    "ru": "Склеп Теней · Волна 1/3",
-    "en": "Crypt of Shadows · Wave 1/3"
+    "ru": "Приливные Топи · Волна 1/3",
+    "en": "Tide Marshes · Wave 1/3"
   },
   "stage.mythmir_9_f2": {
-    "ru": "Склеп Теней · Волна 2/3",
-    "en": "Crypt of Shadows · Wave 2/3"
+    "ru": "Приливные Топи · Волна 2/3",
+    "en": "Tide Marshes · Wave 2/3"
   },
   "stage.mythmir_9_f3": {
-    "ru": "Склеп Теней · Волна 3/3",
-    "en": "Crypt of Shadows · Wave 3/3"
+    "ru": "Приливные Топи · Волна 3/3",
+    "en": "Tide Marshes · Wave 3/3"
   },
   "stage.mythmir_10_f1": {
-    "ru": "Цитадель Затмения · Волна 1/3",
-    "en": "Eclipse Citadel · Wave 1/3"
+    "ru": "Терновый Бор · Волна 1/3",
+    "en": "Thornwood · Wave 1/3"
   },
   "stage.mythmir_10_f2": {
-    "ru": "Цитадель Затмения · Волна 2/3",
-    "en": "Eclipse Citadel · Wave 2/3"
+    "ru": "Терновый Бор · Волна 2/3",
+    "en": "Thornwood · Wave 2/3"
   },
   "stage.mythmir_10_f3": {
-    "ru": "Цитадель Затмения · Волна 3/3",
-    "en": "Eclipse Citadel · Wave 3/3"
+    "ru": "Терновый Бор · Волна 3/3",
+    "en": "Thornwood · Wave 3/3"
   },
   "card.raid_solar_pierce": {
     "ru": "Пробитие светом",
@@ -2090,5 +2090,25 @@
   "card.bot_redd_claw": {
     "ru": "Алый коготь",
     "en": "Scarlet Claw"
+  },
+  "mythmir.stage.6": {
+    "ru": "Грозовые Шпили",
+    "en": "Storm Spires"
+  },
+  "mythmir.stage.7": {
+    "ru": "Пепельный Кряж",
+    "en": "Ash Ridge"
+  },
+  "mythmir.stage.8": {
+    "ru": "Гранитный Карьер",
+    "en": "Granite Quarry"
+  },
+  "mythmir.stage.9": {
+    "ru": "Приливные Топи",
+    "en": "Tide Marshes"
+  },
+  "mythmir.stage.10": {
+    "ru": "Терновый Бор",
+    "en": "Thornwood"
   }
 }
