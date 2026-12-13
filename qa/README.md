@@ -13,6 +13,8 @@
 | `run-soft-launch.sh` | Phase 4: §13 + CDN stub + geo example |
 | `gate/` | Узкие Go-проверки SSOT-чисел/i18n/CDN stub |
 | `BUG_TEMPLATE.md` | Шаблон бага с battleId / seed / replay |
+| `../docs/prompts/qa-integrity-no-dupe.md` | Промпт: нельзя дублировать / отказ на запрете |
+| `gate/integrity_no_dupe_smoke.mjs` | Smoke once-only грантов, unique SKU, reject повторов |
 
 ```bash
 # из корня репо
