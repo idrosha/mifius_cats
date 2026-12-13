@@ -20190,6 +20190,10 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   flex: 0 0 auto;
   min-height: 1.35rem;
 }
+#mfOxPvpSearchTitle {
+  min-width: 0;
+  line-height: 1.15;
+}
 .mf-ox-pvp-split__team > .mf-ox-slots--pvp,
 .mf-ox-pvp-split__search > .mf-ox-slots--pvp {
   flex: 1 1 auto;
@@ -20233,16 +20237,6 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.2rem 0.55rem;
-}
-.mf-ox-pvp-room__status {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: var(--mf-shell-ink, #2c1c22);
-  text-align: left;
-}
-.mf-ox-pvp-room__status.hidden {
-  display: none !important;
 }
 .mf-ox-slots--pvp .mf-ox-slot.is-mystery {
   display: flex;

@@ -26,6 +26,19 @@ const matches = new Map();
  */
 const friendlyInvites = new Map();
 
+function randomFriendlyCode() {
+  return crypto.randomBytes(3).toString("hex").toUpperCase();
+}
+
+/** Room code is the room name players type. Never reuse a live code. */
+export function allocateFriendlyCode(isTaken, nextCode = randomFriendlyCode) {
+  for (let i = 0; i < 24; i++) {
+    const code = String(nextCode() || "");
+    if (code && !isTaken(code)) return code;
+  }
+  return "";
+}
+
 function readBody(req) {
   return new Promise(async (resolve) => {
     const chunks = [];
@@ -121,7 +134,8 @@ export async function handlePvpMmDevApi(req, res, send) {
     if (team.length !== 3) return json(400, { ok: false, error: "team_need_3" }), true;
 
     leaveQueue(userId);
-    const code = crypto.randomBytes(3).toString("hex").toUpperCase();
+    const code = allocateFriendlyCode((c) => friendlyInvites.has(c));
+    if (!code) return json(409, { ok: false, error: "invite_code_taken" }), true;
     friendlyInvites.set(code, {
       code,
       host: { userId, name, team, platform },

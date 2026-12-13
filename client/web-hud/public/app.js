@@ -16211,7 +16211,7 @@ function syncMythfelPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "10";
+const ORIGIN_PVP_V = "11";
 let originFriendlyHostTimer = 0;
 
 function stopOriginFriendlyHostWatch() {
@@ -16279,7 +16279,7 @@ function ensureMythfelPvpShell() {
             <div id="mfOxPvpSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
           </div>
           <div class="mf-ox-pvp-split__search">
-            <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
+            <div class="mf-ox-panel__head"><span id="mfOxPvpSearchTitle">${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
             <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
             <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room-block hidden">
               <div class="mf-ox-pvp-room">
@@ -16287,7 +16287,6 @@ function ensureMythfelPvpShell() {
                 <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
                 <button type="button" class="mf-ox-btn" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
               </div>
-              <p id="mfOxPvpRoomStatus" class="mf-ox-pvp-room__status hidden"></p>
             </div>
           </div>
         </div>
@@ -16462,14 +16461,13 @@ function syncMythfelPvpSearchPane() {
     }
   }
   if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
-  const roomStatus = $("mfOxPvpRoomStatus");
-  if (roomStatus) {
+  const searchTitle = $("mfOxPvpSearchTitle");
+  if (searchTitle) {
     const code = state.friendlyInviteCode || "";
-    const show = mode === "friendly" && !!code && !searching && !found;
-    roomStatus.classList.toggle("hidden", !show);
-    roomStatus.textContent = show
+    const showRoom = mode === "friendly" && !!code && !searching && !found;
+    searchTitle.textContent = showRoom
       ? loc(`Комната ${code} создана · ждём второго игрока`, `Room ${code} created · waiting for the other player`)
-      : "";
+      : loc("Поиск команды", "Matchmaking");
   }
   const phase = searching ? "searching" : found ? "found" : "idle";
   if (slots.dataset.phase === phase && phase !== "found") return;
