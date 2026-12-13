@@ -14601,7 +14601,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "30";
+const ORIGIN_GUILDS_V = "31";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15481,7 +15481,6 @@ function syncMythfelGuildsShell() {
                 </div>
               </div>
               <div class="mf-shell-guild-war__meta">
-                <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
                 ${joinHint}
                 ${warStatsHtml}
               </div>

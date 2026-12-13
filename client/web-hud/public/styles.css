@@ -14947,12 +14947,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   box-shadow: 0 4px 0 rgba(58, 36, 28, 0.1);
   box-sizing: border-box;
 }
-.mf-shell-guild-war__h {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 900;
-  color: var(--mf-shell-ink, #2c1c22);
-}
 .mf-shell-guild-war__top {
   display: flex;
   align-items: flex-start;
