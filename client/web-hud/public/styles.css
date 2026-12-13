@@ -22843,3 +22843,191 @@ html.mf-shell-mobile #viewRaidBattle [data-raid-battle-board] {
   max-width: none !important;
   justify-content: stretch !important;
 }
+
+/* D-116 · Origin Походы / GvG lobby */
+html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main > *:not(#mfShellPohody),
+html.mf-shell-mobile #viewBossDungeon.mf-has-shell > *:not(main):not(.raid-load) {
+  display: none !important;
+}
+html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
+  padding-top: 0.35rem !important;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 255, 255, 0.5), transparent 42%),
+    var(--mf-shell-sky) !important;
+}
+.mf-ox-pohody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 0;
+  height: 100%;
+  padding: 0.2rem 0.55rem 0.45rem;
+}
+.mf-ox-pohody__head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+}
+.mf-ox-pohody__head strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-pohody__head em {
+  display: block;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-pohody__filters {
+  margin-left: auto;
+  display: flex;
+  gap: 0.3rem;
+}
+.mf-ox-pohody__filters button {
+  border: 2px solid var(--mf-shell-border);
+  background: var(--mf-shell-panel);
+  color: var(--mf-shell-ink, #2c1c22);
+  border-radius: 0.7rem;
+  padding: 0.28rem 0.55rem;
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+.mf-ox-pohody__filters button.is-on {
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff6f0;
+  border-color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-pohody__grid {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.mf-ox-pohody__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: auto;
+  min-height: 0;
+}
+.mf-ox-pohody__pick {
+  text-align: left;
+  border: 3px solid var(--mf-shell-border);
+  background: var(--mf-shell-panel);
+  border-radius: 0.85rem;
+  padding: 0.45rem 0.55rem;
+  color: var(--mf-shell-ink, #2c1c22);
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.12);
+}
+.mf-ox-pohody__pick b {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.mf-ox-pohody__pick em {
+  display: block;
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-pohody__pick.is-on {
+  border-color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-pohody__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  padding: 0.5rem;
+}
+.mf-ox-pohody__art-wrap {
+  flex: 1 1 auto;
+  min-height: 11rem;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  border: 2px solid #fff;
+  background: #1a1613;
+}
+.mf-ox-pohody__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+}
+.mf-ox-pohody__stage strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-pohody__stage em,
+.mf-ox-pohody__stage p {
+  margin: 0;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-pohody__squad {
+  display: flex;
+  gap: 0.35rem;
+}
+.mf-ox-pohody__squad img,
+.mf-ox-pohody__slot {
+  width: 3.1rem;
+  height: 3.1rem;
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.45);
+  border: 2px solid var(--mf-shell-border);
+}
+.mf-ox-pohody__cta {
+  margin-top: auto;
+}
+.mf-ox-gvg-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.2rem;
+}
+.mf-ox-gvg-sizes {
+  display: flex;
+  gap: 0.3rem;
+  flex: 1 1 auto;
+}
+.mf-ox-gvg-size {
+  flex: 1 1 auto;
+  border: 2px solid var(--mf-shell-border);
+  background: var(--mf-shell-panel);
+  border-radius: 0.7rem;
+  padding: 0.35rem 0.4rem;
+  font-weight: 800;
+  color: var(--mf-shell-ink, #2c1c22);
+}
+.mf-ox-gvg-size.is-on {
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff6f0;
+  border-color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-gvg-note {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+html.mf-shell-mobile .raid-path-vote-card {
+  background: var(--mf-shell-panel, #fff8f0);
+  border: 3px solid var(--mf-shell-border);
+  color: var(--mf-shell-ink, #2c1c22);
+  box-shadow: 0 8px 0 rgba(80, 48, 16, 0.14);
+}
+html.mf-shell-mobile .raid-load .dojo-load-ui {
+  color: #fff6f0;
+}
