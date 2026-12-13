@@ -24286,8 +24286,6 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
     factionEn: "Common dogs",
-    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
-    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
     levelPill: "Уровень Кампании: 1",
     threatStars: "★★★☆☆",
     description:
@@ -24330,8 +24328,6 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
     factionEn: "Northern wolves",
-    lobbyPrize: "золото 100% · опыт 100% · лом ~62% · ключ банки ~18%",
-    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~62% · jar key ~18%",
     levelPill: "Уровень Кампании: 2",
     threatStars: "★★★★☆",
     description:
@@ -24373,8 +24369,6 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
     factionEn: "Red dogs",
-    lobbyPrize: "золото 100% · опыт 100% · лом ~65% · ключ банки ~20%",
-    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~65% · jar key ~20%",
     levelPill: "Уровень Кампании: 3",
     threatStars: "★★★★☆",
     description:
@@ -24416,8 +24410,6 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Владыка Гнили",
     faction: "Зомби",
     factionEn: "Zombies",
-    lobbyPrize: "золото 100% · опыт 100% · лом ~68% · ключ банки ~22%",
-    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~68% · jar key ~22%",
     levelPill: "Уровень Кампании: 4",
     threatStars: "★★★★★",
     description:
@@ -24459,8 +24451,6 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
     factionEn: "Ghosts",
-    lobbyPrize: "золото 100% · опыт 100% · лом ~70% · ключ банки ~25%",
-    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~70% · jar key ~25%",
     levelPill: "Уровень Кампании: 5 (ФИНАЛ)",
     threatStars: "★★★★★",
     description:
@@ -24508,69 +24498,32 @@ function pveChapterTitle(chapter) {
   return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
 }
 
-/** Unique enemy names across chapter waves (soldiers + boss), order preserved. */
-function pveChapterLobbyTargets(data) {
-  const seen = new Set();
-  const out = [];
-  for (const sk of PVE_STAGES) {
-    for (const name of data?.stages?.[sk]?.enemies || []) {
-      const n = String(name || "").trim();
-      if (!n || seen.has(n)) continue;
-      seen.add(n);
-      out.push(n);
-    }
-  }
-  const boss = String(data?.bossName || "").trim();
-  if (boss && !seen.has(boss)) out.push(boss);
-  return out;
+/** Chapter chest preview: armor piece of the campaign set. Showcase only. */
+function pveChapterChestItemName(chapter) {
+  const setId = PVE_LOOT_CHANCE.campaign.setByChapter[Number(chapter) || 1] || "grey";
+  const piece = (state.gearCatalog || []).find(
+    (g) => g.lane === "pve" && g.set === setId && g.slot === "armor",
+  );
+  const raw = String(piece?.name || SHOP_ARMOR_SET_META[setId]?.name || setId);
+  return raw.replace(/^PvE ·\s*/, "");
 }
 
-/** Parse «name 100% · name ~18%» into chips. */
-function pveChapterLobbyPrizeChips(prizeLine) {
-  return String(prizeLine || "")
-    .split(/\s*[·•|]\s*/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const m = part.match(/^(.+?)\s+([~≈]?\d+%)\s*$/);
-      if (!m) return { name: part, chance: "" };
-      return { name: m[1].trim(), chance: m[2].trim() };
-    });
-}
-
-/** Lobby blurb (ch 1–5): Задача chips (+босс) + Приз chips (§4.1 preview). */
+/** Lobby blurb (ch 1–5): one row — kill the boss, gold and a chest. */
 function pveChapterLobbyLoreHtml(chapter) {
   const data = pveChapterData(chapter);
-  const boss = String(data.bossName || "").trim();
-  const foes = pveChapterLobbyTargets(data)
-    .map((name) => {
-      const isBoss = boss && name === boss;
-      return `<li class="mf-ox-pve-lore__chip${isBoss ? " is-boss" : ""}">${escapeCardHtml(name)}${
-        isBoss ? `<i>${loc("босс", "boss")}</i>` : ""
-      }</li>`;
-    })
-    .join("");
-  const prizeLine = loc(
-    data.lobbyPrize || "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
-    data.lobbyPrizeEn || "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
-  );
-  const prizes = pveChapterLobbyPrizeChips(prizeLine)
-    .map(
-      (p) =>
-        `<li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${escapeCardHtml(p.name)}</b>${
-          p.chance ? `<em>${escapeCardHtml(p.chance)}</em>` : ""
-        }</li>`,
-    )
-    .join("");
-  // Two rows only: 1) Задача  2) Призы — label + chips on one line each.
+  const boss = loc(data.bossName || "", data.bossNameEn || data.bossName || "");
+  const item = pveChapterChestItemName(chapter);
   return `<div class="mf-ox-pve-lore__row">
       <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
-      <em class="mf-ox-pve-lore__verb">${loc("Уничтожить", "Destroy")}</em>
-      <ul class="mf-ox-pve-lore__chips">${foes}</ul>
-    </div>
-    <div class="mf-ox-pve-lore__row mf-ox-pve-lore__row--prize">
+      <em class="mf-ox-pve-lore__verb">${loc("Убить босса", "Kill the boss")}</em>
+      <ul class="mf-ox-pve-lore__chips">
+        <li class="mf-ox-pve-lore__chip is-boss">${escapeCardHtml(boss)}<i>${loc("босс", "boss")}</i></li>
+      </ul>
       <span class="mf-ox-pve-lore__k">${loc("Призы", "Prizes")}</span>
-      <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">${prizes}</ul>
+      <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">
+        <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("золото", "gold")}</b></li>
+        <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("сундук", "chest")}</b><em>${escapeCardHtml(item)}</em></li>
+      </ul>
     </div>`;
 }
 

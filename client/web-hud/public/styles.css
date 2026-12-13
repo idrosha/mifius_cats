@@ -19916,7 +19916,7 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
 .mf-ox-pve-lore[hidden] {
   display: none !important;
 }
-/* Exactly two rows: Задача · Призы — each row is one horizontal strip. */
+/* One row: Задача · Убить босса · Призы. */
 .mf-ox-pve-lore__row {
   display: flex;
   flex-direction: row;
