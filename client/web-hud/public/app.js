@@ -14596,7 +14596,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "28";
+const ORIGIN_GUILDS_V = "29";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15330,28 +15330,38 @@ function syncMythfelGuildsShell() {
         }
         if (body) body.innerHTML = originGuildWarMatchHtml(openMatch);
       } else {
-        if (inGuild) {
-          if (leadEl) {
-            leadEl.textContent = `${clan.name} · ${war.season} · ${loc("ваши результаты", "your results")}`;
-          }
-          if (warStats) {
-            warStats.hidden = false;
-            warStats.innerHTML = `<article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
+        const lead = inGuild
+          ? `${clan.name} · ${war.season} · ${loc("ваши результаты", "your results")}`
+          : `${war.season} · ${loc("недавние бои гильдий", "recent guild battles")}`;
+        if (leadEl) leadEl.textContent = lead;
+        const warStatsHtml = inGuild
+          ? `<div class="mf-shell-guilds__war-stats" id="mfOxGuildWarStats"><article><strong>${war.wins}</strong><em>${loc("Победы", "Wins")}</em></article>
               <article><strong>${war.losses}</strong><em>${loc("Поражения", "Losses")}</em></article>
               <article><strong>${war.sieges}</strong><em>${loc("Осады", "Sieges")}</em></article>
-              <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article>`;
-          }
-        } else if (leadEl) {
-          leadEl.textContent = `${war.season} · ${loc("недавние бои гильдий", "recent guild battles")}`;
-        }
+              <article><strong>#${war.rank}</strong><em>${loc("Место", "Rank")}</em></article></div>`
+          : "";
         if (body) {
           const joinHint = inGuild
             ? ""
             : `<p class="mf-shell-guild-pane__note mf-shell-guild-pane__note--top">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
           body.innerHTML = `<div class="mf-shell-guild-war">
           <section class="mf-shell-guild-war__panel">
-            <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
-            ${joinHint}
+            <div class="mf-shell-guild-war__top">
+              <div class="mf-shell-guild-war__brand">
+                <button type="button" class="mf-shell-guilds__back" data-guild-nav="guild_hub" aria-label="${loc("К хабу", "Back to hub")}">
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                </button>
+                <div>
+                  <strong>${loc("Война", "War")}</strong>
+                  <em>${lead}</em>
+                </div>
+              </div>
+              <div class="mf-shell-guild-war__meta">
+                <h3 class="mf-shell-guild-war__h">${loc("Недавние бои", "Recent battles")}</h3>
+                ${joinHint}
+                ${warStatsHtml}
+              </div>
+            </div>
             <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
