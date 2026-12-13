@@ -1,5 +1,4 @@
 ﻿# Studio cutouts (no tavern)
 
-White-studio plates used as source for lobby composites.
-Lobby idle JPGs in parent folder = cutout + `bg/tavern-shared.jpg`.
-Battle plates stay in `../battle/` without tavern.
+RGBA cutouts (`D-115`). Same pixels as parent lobby PNG and `../battle/`.
+Tavern backdrop is the page, not baked into the cat.

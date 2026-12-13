@@ -1103,7 +1103,12 @@ body.mythfel-login .mythfel-settings-btn {
 #viewBattle .unit .mf-unit-vitals { margin-top: 0.15rem; }
 #viewBattle .unit .meta { font-size: 10px; color: #d5c4af; }
 .mf-unit-frame { position: relative; }
-/* D-037: transparent cutouts only on live fight boards (not lobby/forms). */
+/* D-115: hero cutouts have no baked plate on lobby or fight. Gear cells stay white (D-111). */
+img[src*="/cat-heroes/"],
+img[data-mf-src*="/cat-heroes/"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
 .mf-battle-unit--cutout .mf-unit-frame,
 #viewPracticeFight .mf-battle-unit--cutout,
 #viewPvpFight .mf-battle-unit--cutout,
@@ -12806,7 +12811,7 @@ html, body {
 .mf-hero-portrait,
 .home-roster-avatar,
 .archetype-card img {
-  background-color: rgba(24, 20, 17, 0.5);
+  background-color: transparent;
 }
 
 /* ============================================================================

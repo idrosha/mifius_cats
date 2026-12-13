@@ -1,5 +1,4 @@
 ﻿# Battle portraits (gear18)
 
-Ordinary cat-heroes cutouts (studio / no tavern BG).
+RGBA cutouts for live fight (`D-115`). Same key as lobby `{role}-{el}.png`.
 Map: fire→fire, ice→water, stone→wind.
-Files: `{role}-{fire|water|wind}.jpg`.
