@@ -18246,20 +18246,20 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot {
   border-color: rgba(201, 149, 74, 0.85);
 }
 html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot img {
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
+  /* Square list thumbs otherwise fit slot width and leave a gap under the labels. */
+  position: absolute;
+  left: 0.12rem;
+  top: 2.05rem;
+  width: calc(100% - 0.24rem);
+  height: calc(100% - 2.15rem);
   max-width: none;
-  border-radius: 0;
-  object-fit: contain;
+  border-radius: 0.45rem;
+  object-fit: cover;
   object-position: center bottom;
   border: 0;
   box-shadow: none;
   background: transparent;
-  /* taller slots after D-team foot: less shrink, ears still clear labels */
-  transform: scale(0.96);
-  transform-origin: center bottom;
+  transform: none;
   padding-top: 0;
 }
 html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot em,
