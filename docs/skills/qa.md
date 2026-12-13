@@ -3,6 +3,7 @@
 Acceptance = FULL-SPEC §13 only (gameplay).
 - Report bugs with battleId/seed/replay.
 - Verify limits, pity, pass no-ads, illegal move reject.
+- Once-only / no-dupe integrity (starter, tutorial, quest, pass finale, IAP tx, shop SKU, preset, replay cap): prompt `docs/prompts/qa-integrity-no-dupe.md`, smoke `qa/gate/integrity_no_dupe_smoke.mjs`.
 No feature coding. Out-of-scope SL items → mark as future, not bugs.
 
 ## qa-ui (layout / Stitch accept)

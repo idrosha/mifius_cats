@@ -127,7 +127,7 @@ Source of truth for code agents: repo `docs/AGENTS.md`.
 |---|---|
 | **Role** | Gameplay acceptance vs FULL-SPEC §13 |
 | **Skills** | `docs/skills/qa.md` |
-| **Inputs** | §1, §13, §11; replay/seed |
+| **Inputs** | §1, §13, §11; replay/seed; integrity prompt `docs/prompts/qa-integrity-no-dupe.md` |
 | **Outputs** | Checklists / bug reports with battleId·seed·replay |
 | **Anti-overlap** | No feature coding. UI pixel accept = `qa-ui`, not this role. |
 
