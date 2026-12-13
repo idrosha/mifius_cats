@@ -19925,6 +19925,9 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   gap: 0.4rem 0.5rem;
   min-width: 0;
 }
+.mf-ox-pve-lore__k--end {
+  margin-left: auto;
+}
 .mf-ox-pve-lore__k {
   flex: 0 0 3.4rem;
   margin: 0;
@@ -19948,7 +19951,7 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   margin: 0;
   padding: 0;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -23068,6 +23071,66 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-shell-guild-war.is-lobby .mf-shell-guild-war__panel {
+  gap: 0.7rem;
+}
+.mf-ox-gvg-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+.mf-ox-gvg-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0.18rem;
+  min-height: 8.5rem;
+  padding: 0.35rem 0.35rem 0.45rem;
+  overflow: hidden;
+  border: 2px solid var(--mf-shell-border);
+  border-radius: 0.9rem;
+  background: var(--mf-shell-panel);
+  color: var(--mf-shell-ink, #2c1c22);
+  font: inherit;
+  cursor: pointer;
+}
+.mf-ox-gvg-mode__art {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 4.6rem;
+  object-fit: cover;
+  object-position: center 68%;
+  border-radius: 0.6rem;
+  background: #3a2a28;
+}
+.mf-ox-gvg-mode strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  text-align: center;
+}
+.mf-ox-gvg-mode em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-gvg-mode.is-on {
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff6f0;
+  border-color: var(--mf-shell-cta, #5c3b2e);
+}
+.mf-ox-gvg-mode.is-on em {
+  color: #fff6f0;
+}
+.mf-shell-guild-war.is-lobby > .mf-shell-guild-war__panel > .mf-ox-btn {
+  align-self: stretch;
 }
 html.mf-shell-mobile .raid-path-vote-card {
   background: var(--mf-shell-panel, #fff8f0);

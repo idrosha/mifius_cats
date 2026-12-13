@@ -1255,6 +1255,7 @@ const state = {
   codexRead: {},
   codexRankFocus: 6,
   guildBattleSize: 3,
+  oxGvgLobby: false,
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -5644,7 +5645,7 @@ const SOFT_NAV_LEGACY = [
     ["выступить легионом", () => navigate("formation")],
     ["штурмовать данж", () => navigate("formation")],
     ["штурмовать башн", () => startGuildBattle()],
-    ["штурмовать врата", () => navigate("guild_battle")],
+    ["штурмовать врата", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
     ["штурмовать", () => navigate("formation")],
     ["вступить в рейд", () => navigate("boss_raid")],
     ["вступить в группу", () => navigate("boss_dungeon")],
@@ -5657,10 +5658,10 @@ const SOFT_NAV_LEGACY = [
     ["данж", () => navigate("boss_dungeon")],
     ["подземел", () => navigate("boss_dungeon")],
     ["к рейду", () => navigate("boss_raid")],
-    ["к осаде", () => navigate("guild_battle")],
+    ["к осаде", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
     ["рейд", () => navigate("boss_raid")],
     ["легион", () => navigate("boss_raid")],
-    ["война гильдий", () => navigate("guild_battle")],
+    ["война гильдий", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
     ["зал гильдии", () => navigate("guild")],
     ["главный хаб", () => navigate("hub")],
     ["мифмир", () => navigate("yard")],
@@ -5687,7 +5688,7 @@ const SOFT_NAV_LEGACY = [
     ["расстанов", () => navigate("formation")],
     ["сменить отряд", () => navigate("formation")],
     ["строй", () => navigate("formation")],
-    ["бой гильдий", () => navigate("guild_battle")],
+    ["бой гильдий", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
     ["гильдия", () => navigate("guild")],
     ["клан", () => navigate("guild")],
     ["ферма", () => navigate("farm", { soon: "farm" })],
@@ -14696,7 +14697,10 @@ function ensureMythfelBattlesShell() {
       else if (mode === "pvp") navigate("pvp", { primary: "combat" });
       else if (mode === "dungeon") navigate("boss_dungeon", { primary: "combat" });
       else if (mode === "raid") navigate("boss_raid", { primary: "combat" });
-      else if (mode === "guild") navigate("guild_battle", { primary: "combat" });
+      else if (mode === "guild") {
+        state.oxGvgLobby = true;
+        navigate("guild_battle", { primary: "combat" });
+      }
     });
   }
   return shell;
@@ -14932,7 +14936,7 @@ function syncMythfelPohodyShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "33";
+const ORIGIN_GUILDS_V = "34";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15610,6 +15614,7 @@ function ensureMythfelGuildsShell() {
           navigate("guild", { primary: "guilds" });
         } else if (mode === "war") {
           state.oxGuildDrill = null;
+          state.oxGvgLobby = false;
           navigate("guild_battle", { primary: "guilds" });
         }
         return;
@@ -15730,6 +15735,12 @@ function ensureMythfelGuildsShell() {
       if (warSide) {
         state.oxGuildWarSide = warSide.getAttribute("data-guild-war-side") || "winners";
         syncMythfelGuildsShell();
+        return;
+      }
+      const lobbyBack = ev.target.closest("[data-gvg-lobby-back]");
+      if (lobbyBack) {
+        state.oxBattlesPage = 1;
+        navigate("battle_hub", { primary: "combat" });
         return;
       }
       const nav = ev.target.closest("[data-guild-nav]");
@@ -15901,6 +15912,44 @@ function syncMythfelGuildsShell() {
             })
             .join("")}</div>`;
         }
+      }
+    } else if (tab === "guild_battle" && state.oxGvgLobby) {
+      state.oxGuildAppoint = false;
+      state.oxGuildApps = false;
+      state.oxGuildWarMatch = null;
+      const sizeN = state.guildBattleSize || 3;
+      const modes = [
+        [3, loc("3v3", "3v3"), loc("Бой сейчас", "Fight now"), "/stitch-assets/mode-banners/gvg-mode-3.png?v=gvg1"],
+        [6, loc("6v6", "6v6"), loc("Поднимите ранг", "Raise rank"), "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg1"],
+        [12, loc("12v12", "12v12"), loc("Поднимите ранг", "Raise rank"), "/stitch-assets/mode-banners/gvg-mode-12.png?v=gvg1"],
+      ];
+      if (titleEl) titleEl.textContent = loc("Война гильдий", "Guild war");
+      if (leadEl) leadEl.textContent = loc("Выберите режим боя", "Choose a battle mode");
+      if (badge) badge.hidden = true;
+      if (body) {
+        body.innerHTML = `<div class="mf-shell-guild-war is-lobby">
+          <section class="mf-shell-guild-war__panel">
+            <div class="mf-shell-guild-war__top">
+              <div class="mf-shell-guild-war__brand">
+                <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К боям", "Back to battles")}">
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                </button>
+                <div>
+                  <strong>${loc("Война гильдий", "Guild war")}</strong>
+                  <em>${loc("Выберите режим боя", "Choose a battle mode")}</em>
+                </div>
+              </div>
+            </div>
+            <div class="mf-ox-gvg-modes" role="group" aria-label="${loc("Режим боя", "Battle mode")}">${modes
+              .map(
+                ([n, title, note, art]) =>
+                  `<button type="button" class="mf-ox-gvg-mode${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${mfImgHtml(art, { lazy: n !== 3, high: n === 3, cls: "mf-ox-gvg-mode__art" })}<strong>${title}</strong><em>${note}</em></button>`,
+              )
+              .join("")}</div>
+            <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6/12 — поднимите ранг.", "3v3 fights now. 6/12 needs a higher rank.")}</p>
+            <button type="button" class="mf-ox-btn" data-gvg-start="1">${loc("В бой", "Fight")}</button>
+          </section>
+        </div>`;
       }
     } else if (tab === "guild_battle") {
       state.oxGuildAppoint = false;
@@ -24286,6 +24335,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Железный Варлорд и Молотобоец Цитадели",
     faction: "Обычные псы",
     factionEn: "Common dogs",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
     levelPill: "Уровень Кампании: 1",
     threatStars: "★★★☆☆",
     description:
@@ -24328,6 +24379,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Альфа северных волков",
     faction: "Северные волки",
     factionEn: "Northern wolves",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~62% · ключ банки ~18%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~62% · jar key ~18%",
     levelPill: "Уровень Кампании: 2",
     threatStars: "★★★★☆",
     description:
@@ -24369,6 +24422,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Вожак Алой Стаи и Углежор",
     faction: "Красные псы",
     factionEn: "Red dogs",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~65% · ключ банки ~20%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~65% · jar key ~20%",
     levelPill: "Уровень Кампании: 3",
     threatStars: "★★★★☆",
     description:
@@ -24410,6 +24465,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Владыка Гнили",
     faction: "Зомби",
     factionEn: "Zombies",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~68% · ключ банки ~22%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~68% · jar key ~22%",
     levelPill: "Уровень Кампании: 4",
     threatStars: "★★★★★",
     description:
@@ -24451,6 +24508,8 @@ const PVE_LOAD_CHAPTERS = {
     bossRole: "Лорд Бестелесных Душ",
     faction: "Призраки",
     factionEn: "Ghosts",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~70% · ключ банки ~25%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~70% · jar key ~25%",
     levelPill: "Уровень Кампании: 5 (ФИНАЛ)",
     threatStars: "★★★★★",
     description:
@@ -24519,7 +24578,7 @@ function pveChapterLobbyLoreHtml(chapter) {
       <ul class="mf-ox-pve-lore__chips">
         <li class="mf-ox-pve-lore__chip is-boss">${escapeCardHtml(boss)}<i>${loc("босс", "boss")}</i></li>
       </ul>
-      <span class="mf-ox-pve-lore__k">${loc("Призы", "Prizes")}</span>
+      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы", "Prizes")}</span>
       <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("золото", "gold")}</b></li>
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("сундук", "chest")}</b><em>${escapeCardHtml(item)}</em></li>
