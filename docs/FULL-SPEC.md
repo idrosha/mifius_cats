@@ -295,6 +295,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 | Сила карты | LiveOps `card_power` (дефолт: `atk + shield`; tie-break `cardId` asc). Не клиент |
 | Мифик · прочее | `rarity: mythic`, `origin: nursery`; роль/стихия/части — серверный resolve Phase 6 (не выдумывать на SL) |
 | SL UI | Экран `breeding` / Origin «Скрещевание» (`D-091`, supersedes `D-086`): ряд 18 котов сверху (как Коты) → заполняет два пада (без дублей); mid = lore · `breed_token` · шанс (wiki §7); CTA тратит жетон; итог fail/yarn → клик клубок = салют + карточка потомка + N=6 сильнейших карт родителей (мифик-бейдж только при mythic roll). **Локальный демо-ритуал**, не Phase 6 server SoT (`D-030`) |
+| Руны скрещивания | `D-117`: две ячейки у жетона. `breed_rune_knot` **+25** п.п., `breed_rune_bond` **+35** п.п. Итог успеха `min(80, база wiki §7 + бонус)`. Без рун потолок базы **20%**. Жетон шанс не поднимает. Руны списываются в начале попытки. Дроп только данж/рейд, не лавка и не Мифмир |
 
 **MUST NOT:** клиент как SoT награды/набора карт мифика; NFT/mint язык; безлимитный free breed.
 

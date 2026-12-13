@@ -577,13 +577,15 @@ const BARN_MATS_SEED = [
   { id: "tool_axe", name: "Топор", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Лесопилка · износ ~7д.", iconSrc: "/barn-icons/tool-axe.png", durability: 7, durabilityMax: 7 },
   { id: "tool_pick", name: "Кирка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рудник / карьер · износ ~7д.", iconSrc: "/barn-icons/tool-pick.png", durability: 7, durabilityMax: 7 },
   { id: "tool_rod", name: "Удочка", kind: "tool", rarity: "common", qty: 1, tag: "Инструмент", desc: "Рыбная заводя (+ наживка).", iconSrc: "/barn-icons/tool-rod.png", durability: 7, durabilityMax: 7 },
-  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.webp" },
-  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.webp" },
-  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.webp" },
-  { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.webp" },
+  { id: "potion_heal", name: "Зелье жизни", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · HP", desc: "Бой: лечит котика с наименьшим HP на 30% max HP (D-080). Зелёная.", iconSrc: "/barn-icons/potion-nature.png?v=cut1" },
+  { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png?v=cut1" },
+  { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png?v=cut1" },
+  { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png?v=cut1" },
   { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/kb-v3/items/item-1.webp" },
   { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
   { id: "rune_crest", name: "Гребень руны", kind: "rune", rarity: "epic", qty: 0, tag: "Заточка", desc: "Сильная руна точки · +28% шанс. Дроп из данжей/рейдов.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
+  { id: "breed_rune_knot", name: "Руна уз", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
+  { id: "breed_rune_bond", name: "Руна связи", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с узлом потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
   { id: "blade_iron", name: "Булатный клинок", kind: "craft", rarity: "rare", qty: 0, tag: "Кузница", desc: "Заготовка оружия · кузня Очага.", iconSrc: "/barn-icons/dagger.png" },
   { id: "plate_hearth", name: "Кираса Горна", kind: "craft", rarity: "epic", qty: 0, tag: "Кузница", desc: "Доспех из кузни · smoke craft.", iconSrc: "/barn-icons/chest.png" },
   { id: "scroll_spark", name: "Свиток Искры", kind: "scroll", rarity: "rare", qty: 0, tag: "Свитки", desc: "Боевой свиток · вспышка на 1 ход.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
@@ -1098,6 +1100,19 @@ const RUNE_ENHANCE = {
   rune_crest: { bonus: 0.28, label: "Гребень" },
 };
 
+/** D-117 · breed success runes. Shop token does not add chance. */
+const BREED_RUNES = {
+  breed_rune_knot: { bonus: 25, shortRu: "Уз", shortEn: "Knot" },
+  breed_rune_bond: { bonus: 35, shortRu: "Связь", shortEn: "Bond" },
+};
+const BREED_SUCCESS_CAP = 80;
+const BREED_RUNE_DROP = {
+  dungeonNode: { chanceKey: "dungeonNode", knot: 70, bond: 30 },
+  dungeonBoss: { chanceKey: "dungeonBoss", knot: 70, bond: 30 },
+  raidNode: { chanceKey: "raidNode", knot: 40, bond: 60 },
+  raidBoss: { chanceKey: "raidBoss", knot: 40, bond: 60 },
+};
+
 /** Elven-18 combat heroes — season finale chest picks one you do not own. */
 /** Soft-launch 18: role L→R support→…→tank × element fire→wind→ice(water). */
 const HERO_CHEST_POOL = [
@@ -1268,6 +1283,7 @@ const state = {
   breedFatherId: null,
   breedMotherId: null,
   breedResult: null,
+  breedRuneSlots: [null, null],
   breedPickSlot: null,
   /** D-031 collection HUD stub. */
   collectionStub: null,
@@ -2049,6 +2065,9 @@ function mergeBarnMatsSeed() {
     state.barnMats.push(JSON.parse(JSON.stringify(seed)));
   }
   for (const m of state.barnMats) {
+    const seed = BARN_MATS_SEED.find((s) => s.id === m.id);
+    // Saved mats keep the old plated URL; bag cells must pick up the seed cutout.
+    if (seed?.iconSrc) m.iconSrc = seed.iconSrc;
     if (m.kind === "tool" || String(m.id || "").startsWith("tool_")) ensureToolDurability(m);
   }
 }
@@ -3497,6 +3516,32 @@ function grantRuneDrop({ silent = false } = {}) {
   return mat;
 }
 
+function grantBreedRuneDrop(modeKey, { silent = false } = {}) {
+  const spec = BREED_RUNE_DROP[modeKey];
+  if (!spec) return null;
+  const chance = PVE_LOOT_CHANCE[spec.chanceKey]?.rune || 0;
+  if (Math.random() >= chance) return null;
+  const id = Math.random() * 100 < spec.knot ? "breed_rune_knot" : "breed_rune_bond";
+  const mat = barnMatAdd(id, 1);
+  if (!silent && mat) toast(`Руна: ${mat.name}`);
+  return mat;
+}
+
+function breedRuneBonus() {
+  return (state.breedRuneSlots || []).reduce((sum, id) => sum + (BREED_RUNES[id]?.bonus || 0), 0);
+}
+
+function breedSuccessChance(ev) {
+  const base = Number(ev?.successChance) || 0;
+  if (!base) return 0;
+  return Math.min(BREED_SUCCESS_CAP, base + breedRuneBonus());
+}
+
+function breedRuneFreeQty(id) {
+  const slotted = (state.breedRuneSlots || []).filter((x) => x === id).length;
+  return Math.max(0, barnMatQty(id) - slotted);
+}
+
 /** Roll scarce PvE gear + runes. Returns { gear, rune }. */
 function rollPveModeLoot(modeKey, setId) {
   const table = PVE_LOOT_CHANCE[modeKey] || PVE_LOOT_CHANCE.campaign;
@@ -3514,6 +3559,7 @@ function toastPveLoot(prefix, loot) {
   const parts = [];
   if (loot?.gear) parts.push(loot.gear.name);
   if (loot?.rune) parts.push(loot.rune.name || "руна");
+  if (loot?.breedRune) parts.push(loot.breedRune.name || "руна скрещивания");
   if (parts.length) toast(`${prefix}: ${parts.join(" · ")}`);
   else toast(`${prefix}: без редкого дропа`);
 }
@@ -4350,6 +4396,8 @@ function grantDungeonBossLoot() {
   }
   const setDrop = DUNGEON_PVE_SET_DROP[dung.id] || "grey";
   const modeLoot = rollPveModeLoot("dungeonBoss", setDrop);
+  const breedRune = grantBreedRuneDrop("dungeonBoss", { silent: true });
+  if (breedRune) modeLoot.breedRune = breedRune;
   toastPveLoot("Данж-босс", modeLoot);
 
   if (awarded) {
@@ -4385,7 +4433,9 @@ function grantDungeonNodeLoot() {
   grantDungeonFish(table.fish || 25);
   const setDrop = DUNGEON_PVE_SET_DROP[state.selectedDungeonId] || "grey";
   const loot = rollPveModeLoot("dungeonNode", setDrop);
-  if (loot.gear || loot.rune) toastPveLoot("Узел данжа", loot);
+  const breedRune = grantBreedRuneDrop("dungeonNode", { silent: true });
+  if (breedRune) loot.breedRune = breedRune;
+  if (loot.gear || loot.rune || breedRune) toastPveLoot("Узел данжа", loot);
 }
 
 function applyDungeonPartySnapshot(party, userId) {
@@ -7341,13 +7391,16 @@ function grantRaidLootStub() {
   state.raidAttemptsLeft = Math.max(0, (state.raidAttemptsLeft | 0) - 1);
   const setDrop = RAID_PVE_SET_DROP[raid?.raidId || state.raidId] || "yellow";
   const modeLoot = rollPveModeLoot("raidBoss", setDrop);
+  const breedRune = grantBreedRuneDrop("raidBoss", { silent: true });
   if (modeLoot.gear) loot.pveSetPiece = modeLoot.gear.id;
   if (modeLoot.rune) loot.rune = modeLoot.rune.id;
+  if (breedRune) loot.breedRune = breedRune.id;
   persistProgress();
   toast(
     `Лут рейда: +${loot.fish} рыбок` +
       (modeLoot.gear ? ` · ${modeLoot.gear.name}` : " · сет не выпал") +
       (modeLoot.rune ? ` · ${modeLoot.rune.name}` : "") +
+      (breedRune ? ` · ${breedRune.name}` : "") +
       (loot.pathOnly.length ? ` · path-only: ${loot.pathOnly.join(", ")}` : "") +
       " · weekly lock",
   );
@@ -12632,8 +12685,8 @@ function ensureMythfelShellChrome() {
       <nav id="mfShellDock" class="mf-shell-dock" aria-label="Mobile dock">
         ${[
           ["home", "pets", loc("Коты", "Cats")],
-          ["breeding", "favorite", loc("Скрещивание", "Breeding")],
           ["collection", "groups", loc("Отряд", "Squad")],
+          ["breeding", "favorite", loc("Скрещивание", "Breeding")],
           ["battle", "swords", loc("Бои", "Battles")],
           ["guilds", "castle", loc("Гильдии", "Guilds")],
           ["ratings", "emoji_events", loc("Рейтинги", "Ratings")],
@@ -13784,7 +13837,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "30"; // right parent faces left (toward altar)
+const ORIGIN_BREED_V = "31"; // rune cells beside the token (D-117)
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -13992,6 +14045,45 @@ function oxBreedMythicDeckHtml(father, mother, { mythic = false } = {}) {
     .join("");
 }
 
+function oxBreedToggleRune(slot) {
+  if (oxBreedYarnPending()) {
+    toast(loc("Сначала откройте клубок", "Open the yarn first"));
+    return;
+  }
+  const slots = Array.isArray(state.breedRuneSlots) ? state.breedRuneSlots.slice(0, 2) : [null, null];
+  while (slots.length < 2) slots.push(null);
+  if (slots[slot]) {
+    slots[slot] = null;
+  } else {
+    const pick =
+      breedRuneFreeQty("breed_rune_bond") > 0
+        ? "breed_rune_bond"
+        : breedRuneFreeQty("breed_rune_knot") > 0
+          ? "breed_rune_knot"
+          : null;
+    if (!pick) {
+      toast(loc("Руны скрещивания падают только в данже и рейде", "Breed runes drop only in dungeons and raids"));
+      return;
+    }
+    slots[slot] = pick;
+  }
+  state.breedRuneSlots = slots;
+  syncMythfelBreedingShell();
+}
+
+function oxBreedRuneCellHtml(slot) {
+  const id = state.breedRuneSlots?.[slot] || null;
+  const spec = BREED_RUNES[id];
+  const free = breedRuneFreeQty("breed_rune_knot") + breedRuneFreeQty("breed_rune_bond");
+  const label = spec ? loc(spec.shortRu, spec.shortEn) : loc("руна", "rune");
+  const bonus = spec ? `+${spec.bonus}%` : "+";
+  return `<button type="button" class="mf-ox-breed__rune${id ? " is-on" : ""}" data-ox-breed-rune="${slot}" title="${loc("Руна скрещивания", "Breed rune")}">
+    <strong>${bonus}</strong>
+    <em>${label}</em>
+    <span>×${id ? barnMatQty(id) : free}</span>
+  </button>`;
+}
+
 function oxBreedRunRitual() {
   if (oxBreedYarnPending()) {
     toast(loc("Сначала откройте клубок", "Open the yarn first"));
@@ -14008,11 +14100,21 @@ function oxBreedRunRitual() {
     toast(loc("Нужен жетон скрещевания (лавка)", "Need a breed token (shop)"));
     return;
   }
+  const slotted = (state.breedRuneSlots || []).filter(Boolean);
+  for (const id of slotted) {
+    if (barnMatQty(id) < 1) {
+      toast(loc("Руны скрещивания нет на складе", "Breed rune missing"));
+      return;
+    }
+  }
+  const chance = breedSuccessChance(ev);
   barnMatSpend("breed_token", BREED_TOKEN_COST);
-  // Local presentation roll (D-091) — not Phase 6 server SoT.
-  const success = Math.random() * 100 < ev.successChance;
+  for (const id of slotted) barnMatSpend(id, 1);
+  state.breedRuneSlots = [null, null];
+  // Local presentation roll (D-091 / D-117) — not Phase 6 server SoT.
+  const success = Math.random() * 100 < chance;
   if (!success) {
-    state.breedResult = { ok: false, successChance: ev.successChance, mythicChance: ev.mythicChance };
+    state.breedResult = { ok: false, successChance: chance, mythicChance: ev.mythicChance };
     syncMythfelTopbar();
     syncMythfelBreedingShell();
     toast(loc("Скрещивание не удалось", "Breeding failed"));
@@ -14055,7 +14157,7 @@ function oxBreedRunRitual() {
     element: child.element,
     fatherId: father.catId,
     motherId: mother.catId,
-    successChance: ev.successChance,
+    successChance: chance,
     mythicChance: ev.mythicChance,
     opened: false,
   };
@@ -14231,6 +14333,12 @@ function ensureMythfelBreedingShell() {
         oxBreedOpenYarn();
         return;
       }
+      const runeCell = ev.target.closest("[data-ox-breed-rune]");
+      if (runeCell) {
+        ev.preventDefault();
+        oxBreedToggleRune(Number(runeCell.getAttribute("data-ox-breed-rune")));
+        return;
+      }
       const start = ev.target.closest('[data-ox-breed="start"]');
       if (start) {
         ev.preventDefault();
@@ -14311,11 +14419,19 @@ function syncMythfelBreedingShell() {
         <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
       </button>`;
     } else {
-      midSlot.innerHTML = `<div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
+      midSlot.innerHTML = `${oxBreedRuneCellHtml(0)}<div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
         <img alt="" src="/stitch-assets/shop-icons/breed-token.webp?v=bt1" decoding="async"/>
         <em id="mfOxBreedTokenQty">${tokenQty}</em>
-      </div>`;
+      </div>${oxBreedRuneCellHtml(1)}`;
     }
+  }
+  const rules = shell.querySelector(".mf-ox-breed__rules");
+  if (rules && !yarnPending) {
+    const shown = father && mother ? breedSuccessChance(ev) : 0;
+    const bonus = breedRuneBonus();
+    rules.textContent = shown
+      ? loc(`Шанс ${shown}%${bonus ? ` · руны +${bonus}` : ""}`, `Chance ${shown}%${bonus ? ` · runes +${bonus}` : ""}`)
+      : loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token");
   }
 
   const action = $("mfOxBreedAction");
@@ -23824,7 +23940,9 @@ async function applyDiff(diff, note = "") {
     if (diff?.result === "p1_win") {
       const setDrop = RAID_PVE_SET_DROP[state.raidId] || "yellow";
       const loot = rollPveModeLoot("raidNode", setDrop);
-      if (loot.gear || loot.rune) toastPveLoot("Рейд-узел", loot);
+      const breedRune = grantBreedRuneDrop("raidNode", { silent: true });
+      if (breedRune) loot.breedRune = breedRune;
+      if (loot.gear || loot.rune || breedRune) toastPveLoot("Рейд-узел", loot);
     }
     await advanceRaidNodeAfterWin();
   } else if (
