@@ -18210,6 +18210,9 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots.mf-ox-slots {
 }
 html.mf-shell-mobile #mfShellTeam .mf-ox-panel__head--team-foot {
   flex: 0 0 auto;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.35rem;
   padding-top: 0.05rem;
 }
 html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot {
