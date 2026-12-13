@@ -43,7 +43,7 @@ Preview: `/hero-preview.html?hero=tank-fire-v3` (`D-069`).
 | Тип | Путь |
 |---|---|
 | Портрет (lobby/home) | `client/web-hud/public/stitch-assets/cat-heroes/{role}-{el}.webp` |
-| Battle cutout | `.../cat-heroes/battle/{role}-{el}.webp` (без фона, `D-037`) |
+| Battle cutout | `.../cat-heroes/battle/{role}-{el}.png` (без фона, `D-115`) |
 | Attack card illust / plate | `.../attack-cards/` (compose chrome locked — `attack-card-chrome.mdc`) |
 | Monsters | `.../monsters/battle/` · dummies `.../dojo/battle/` |
 | Rig parts (если скелет) | `.../cat-heroes/rigs/<slug>/` |
@@ -91,6 +91,7 @@ cardId pattern: `card_shop_{role}_{el}_{part}`.
 | 3 red_dogs | cel2 `redd-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 4 zombies | cel2 `zombie-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 5 ghosts | cel2 `ghost-*-cutout-faceleft.webp` (`?v=cel2`) |
+| 6–10 | `stormwolf` / `emberwolf` / `stonedog` / `tidedog` / `thornwolf` cutouts (`D-118`; plates copied until redraw) |
 
 **Cel etalon:** bright `cat-heroes/battle/*?v=cel29` + ch1–5 monster cel2 remakes. Live silhouette: shared `data-role` wells (D-048 / D-085).
 

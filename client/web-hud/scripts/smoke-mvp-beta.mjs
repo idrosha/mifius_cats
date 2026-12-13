@@ -317,7 +317,7 @@ async function run() {
     // 15. Pass complete -> 1 random cat (server RNG, not shop gacha) + idempotency
     const prog = await req("/api/dev/pass/progress", {
       method: "POST",
-      body: JSON.stringify({ userId: uid, addLevels: 28 }),
+      body: JSON.stringify({ userId: uid, addLevels: 30 }),
     });
     assert.equal(prog.status, 200);
     assert.equal(prog.json.state.pass.finaleReady, true);

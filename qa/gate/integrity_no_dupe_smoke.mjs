@@ -298,14 +298,14 @@ async function run() {
       body: JSON.stringify({ userId: uid }),
     });
     if (progEarly.status === 400 && progEarly.json?.error === "pass_not_completed") {
-      ok("pass finale before level 28 rejected");
+      ok("pass finale before level 30 rejected");
     } else {
       bad(`pass finale early want 400, got ${progEarly.status} ${progEarly.text}`);
     }
 
     await req("/api/dev/pass/progress", {
       method: "POST",
-      body: JSON.stringify({ userId: uid, addLevels: 28 }),
+      body: JSON.stringify({ userId: uid, addLevels: 30 }),
     });
     const beforeFin = (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json;
     const catsBeforeFin = catsOf(beforeFin?.profile || beforeFin).length;

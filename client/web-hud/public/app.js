@@ -1036,8 +1036,10 @@ const PASS_REWARDS = [
 ];
 
 const PASS_SEASON_DAYS = 30;
-/** Soft-launch Origin pass strip — 15 columns (finale at 15). */
-const ORIGIN_PASS_DAYS = 15;
+/** Origin / season pass strip — 30 columns, 15 per page (D-123). */
+const ORIGIN_PASS_DAYS = PASS_SEASON_DAYS;
+const PASS_PAGE_SIZE = 15;
+const PASS_RANK_SET = ["grey", "green", "blue", "yellow", "purple", "red", "solar", "or"];
 const PASS_XP_PER_LEVEL = 3000;
 const PASS_ICON = {
   gold: "/stitch-assets/pass-icons/gold.webp",
@@ -1054,7 +1056,7 @@ const PASS_ICON = {
   potionHealX3: "/barn-icons/potion-nature.webp?v=cut5",
   potionEnergyX3: "/barn-icons/potion-energy.webp?v=cut5",
   potionCleanseX3: "/barn-icons/potion-cleanse.webp?v=cut5",
-  potionTrio: "/barn-icons/potion-nature.webp?v=cut5",
+  potionTrio: "/stitch-assets/pass-icons/potion-trio.webp?v=cut9",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
   catBox: "/stitch-assets/pass-icons/cat-box.webp",
@@ -1075,13 +1077,14 @@ const PASS_ICON = {
   sunBars: "/stitch-assets/pass-icons/cat-box.webp",
   freeBox: "/barn-icons/chest.webp",
   rune: "/stitch-assets/pass-icons/armor-rune.webp?v=cut13",
-  set: "/barn-icons/guard.webp",
+  armorChest: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
+  set: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
   weapon: "/barn-icons/dagger.webp",
 };
 
 /** Low-chance PvE gear / rune tables — gear is the CP key for dungeons / raids / sieges. */
 const PVE_LOOT_CHANCE = {
-  campaign: { gear: 0.07, rune: 0.2, setByChapter: { 1: "grey", 2: "green", 3: "blue", 4: "yellow", 5: "purple" } },
+  campaign: { gear: 0.07, rune: 0.2, setByChapter: { 1: "grey", 2: "green", 3: "blue", 4: "yellow", 5: "purple", 6: "purple", 7: "purple", 8: "purple", 9: "purple", 10: "purple" } },
   dungeonBoss: { gear: 0.12, rune: 0.32 },
   dungeonNode: { gear: 0.03, rune: 0.12 },
   raidBoss: { gear: 0.18, rune: 0.4 },
@@ -1159,11 +1162,23 @@ const PASS_SEASON_TRACK = (() => {
       grant: { type: "mat", id: "potion_energy", amount: 1 },
     },
   ];
-  const eliteDaily = {
-    name: "Связка зелий ×3",
-    nameEn: "Potion bundle ×3",
+  const eliteTrio = {
+    name: "Три банки",
+    nameEn: "Three jars",
     img: PASS_ICON.potionTrio,
     grant: { type: "potion_trio", amount: 1 },
+  };
+  const eliteChest = {
+    name: "Сундук брони",
+    nameEn: "Armor chest",
+    img: PASS_ICON.armorChest,
+    grant: { type: "armor_chest" },
+  };
+  const eliteRune = {
+    name: "Руна заточки",
+    nameEn: "Sharpening rune",
+    img: PASS_ICON.rune,
+    grant: { type: "rune" },
   };
   const eliteGold = {
     name: "1 500 золота",
@@ -1171,38 +1186,44 @@ const PASS_SEASON_TRACK = (() => {
     img: PASS_ICON.gold,
     grant: { type: "fish", amount: 1500 },
   };
+  const eliteFinale = {
+    name: "Коробка с котиком",
+    nameEn: "Cat chest",
+    img: PASS_ICON.catBox,
+    tag: "ФИНАЛ",
+    grant: { type: "hero_chest" },
+  };
+  const freeFinale = {
+    name: "3 000 золота",
+    nameEn: "3,000 gold",
+    img: PASS_ICON.gold,
+    grant: { type: "fish", amount: 3000 },
+  };
+  const chestDays = new Set([2, 5, 8, 11, 17, 20, 23, 26]);
   const rows = [];
   for (let day = 1; day <= PASS_SEASON_DAYS; day++) {
-    const free =
-      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
-        ? {
-            name: day === ORIGIN_PASS_DAYS ? "3 000 золота" : "10 000 золота",
-            nameEn: day === ORIGIN_PASS_DAYS ? "3,000 gold" : "10,000 gold",
-            img: PASS_ICON.gold,
-            grant: { type: "fish", amount: day === ORIGIN_PASS_DAYS ? 3000 : 10000 },
-          }
-        : freeCycle[(day - 1) % freeCycle.length];
-    const elite =
-      day === ORIGIN_PASS_DAYS || day === PASS_SEASON_DAYS
-        ? {
-            name: "Коробка с котиком",
-            nameEn: "Cat chest",
-            img: PASS_ICON.catBox,
-            tag: "ФИНАЛ",
-            grant: { type: "hero_chest" },
-          }
-        : day === 13 || day === 14
-          ? eliteGold
-          : eliteDaily;
+    const free = day === PASS_SEASON_DAYS ? freeFinale : freeCycle[(day - 1) % freeCycle.length];
+    let elite = eliteTrio;
+    if (day === PASS_SEASON_DAYS) elite = eliteFinale;
+    else if (day === 13 || day === 14) elite = eliteGold;
+    else if (chestDays.has(day)) elite = eliteChest;
+    else if (day % 3 === 0) elite = eliteRune;
     rows.push({ day, free, elite });
   }
   return rows;
 })();
+if (PASS_SEASON_TRACK.length !== 30) throw new Error("pass track must be 30");
 if (PASS_SEASON_TRACK[12].elite.grant?.amount !== 1500 || PASS_SEASON_TRACK[13].elite.grant?.amount !== 1500) {
   throw new Error("paid pass days 13 and 14 must grant 1500 gold");
 }
-if (PASS_SEASON_TRACK[14].free.grant?.type !== "fish" || PASS_SEASON_TRACK[14].free.grant?.amount !== 3000) {
+if (PASS_SEASON_TRACK[29].free.grant?.type !== "fish" || PASS_SEASON_TRACK[29].free.grant?.amount !== 3000) {
   throw new Error("free pass finale must grant 3000 gold");
+}
+if (PASS_SEASON_TRACK.filter((r) => r.elite.grant?.type === "armor_chest").length !== 8) {
+  throw new Error("paid pass must have exactly 8 armor chests");
+}
+if (PASS_SEASON_TRACK[29].elite.grant?.type !== "hero_chest") {
+  throw new Error("paid pass finale must be a cat chest");
 }
 
 const state = {
@@ -1262,6 +1283,7 @@ const state = {
   passLevel: 14,
   passXp: 1800,
   passClaimed: { free: {}, elite: {} },
+  passPage: 0,
   passTrackCentered: false,
   /** Last rune id used for forge enhance. */
   enhanceRuneId: "rune_shard",
@@ -1359,6 +1381,8 @@ const state = {
   dungeonSoloStub: false,
   /** Collection preset index for dungeon 3v3 wing (0=PvE … 2=Данж). */
   dungeonSquadId: "2",
+  /** Collection preset index for raid 3v3 wing (3=Рейд). */
+  raidSquadId: "3",
   /** Practice dojo selected squad — templateIds, max 3; starts empty. */
   practiceSquad: [],
   practiceFilterRole: "",
@@ -2445,10 +2469,14 @@ async function syncMvpStateFromServer() {
         state.profile.cats = keepCats;
       }
       if (keepAutopicked) state._colAutopicked = keepAutopicked;
-      state.passOwned = !!data.pass?.owned;
-      state.passActiveStub = !!data.pass?.active;
-      state.passLevel = Number(data.pass?.level || state.passLevel || 1);
-      state.passXp = Number(data.pass?.xp || 0);
+      // D-081: local Activate stub stays if mvp/state still has an inactive pass.
+      const keepLocalPass = !!(state.passOwned || state.passActiveStub) && !data.pass?.owned && !data.pass?.active;
+      state.passOwned = !!data.pass?.owned || keepLocalPass;
+      state.passActiveStub = !!data.pass?.active || keepLocalPass;
+      if (!keepLocalPass) {
+        state.passLevel = Number(data.pass?.level || state.passLevel || 1);
+        state.passXp = Number(data.pass?.xp || 0);
+      }
       if (data.linkedEmail) {
         const s = loadSettingsState();
         s.email = data.linkedEmail;
@@ -3625,6 +3653,78 @@ function grantFullPveSetForCat(cat, setId = PASS_GUARANTEED_SET_ID, { equip = tr
   return { pieces, setId };
 }
 
+function passArmorRank() {
+  let rank = 1;
+  for (const cat of state.profile?.cats || []) {
+    if (cat.role === "farm") continue;
+    rank = Math.max(rank, Number(getCatProg(cat).rank) || 1);
+  }
+  return Math.max(1, Math.min(8, rank));
+}
+
+function passKitCat() {
+  const cats = (state.profile?.cats || []).filter((c) => c.role !== "farm");
+  const kept = cats.find((c) => c.catId === state.passKitCatId);
+  return (
+    kept ||
+    cats.find((c) => c.catId === state.selectedCatId) ||
+    cats.find((c) => c.templateId === "starter_fighter_fire") ||
+    cats[0] ||
+    null
+  );
+}
+
+function passKitSlots(cat) {
+  const role = catRoleOf(cat);
+  return HOME_SLOT_ORDER.filter((slot) => {
+    if (slot !== "weapon" && slot !== "shield") return true;
+    return (state.gearCatalog || []).some(
+      (g) => g.lane === "pve" && g.slot === slot && (!g.roles || (role && g.roles.includes(role))),
+    );
+  });
+}
+
+function grantPassArmorPiece(setId, slot, cat) {
+  const role = catRoleOf(cat);
+  const pool = (state.gearCatalog || []).filter((g) => g.lane === "pve" && g.slot === slot);
+  let piece = null;
+  if (slot === "weapon" || slot === "shield") {
+    const rolePool = pool.filter((g) => !g.roles || (role && g.roles.includes(role)));
+    piece = rolePool.find((g) => g.set === setId) || rolePool.find((g) => !g.set) || rolePool[0] || null;
+  } else {
+    piece = pool.find((g) => g.set === setId) || pool[0] || null;
+  }
+  if (!piece) return null;
+  const existing = state.gearCatalog.find((g) => g.id === piece.id);
+  if (existing) {
+    existing.qty = Math.min(GEAR_HERO_STOCK, Number(existing.qty || 0) + 1);
+    if (existing.enhance == null) existing.enhance = 0;
+  }
+  persistGearStub();
+  return existing || piece;
+}
+
+/** Paid-pass armor chest: random missing kit slot by cat rank, then extras. */
+function grantPassArmorChest() {
+  const cat = passKitCat();
+  if (!cat) return null;
+  if (!state.passKitSlots || typeof state.passKitSlots !== "object") state.passKitSlots = {};
+  state.passKitCatId = cat.catId;
+  const setId = PASS_RANK_SET[passArmorRank() - 1] || PASS_GUARANTEED_SET_ID;
+  const slots = passKitSlots(cat);
+  const missing = slots.filter((slot) => !state.passKitSlots[slot]);
+  const bag = missing.length ? missing : slots;
+  const slot = bag[Math.floor(Math.random() * bag.length)];
+  const piece = grantPassArmorPiece(setId, slot, cat);
+  if (piece) {
+    state.passKitSlots[slot] = piece.id;
+    if (slots.every((s) => state.passKitSlots[s])) state.passSetGranted = true;
+    toast(`Сундук: ${piece.name}`);
+  }
+  persistPassStub();
+  return piece;
+}
+
 function grantPassGuaranteedSet() {
   const cats = (state.profile?.cats || []).filter((c) => c.role !== "farm");
   const cat =
@@ -3719,6 +3819,14 @@ function applyPassGrant(grant) {
     grantHeroFromChest({ silent: false });
     return;
   }
+  if (grant.type === "armor_chest") {
+    grantPassArmorChest();
+    return;
+  }
+  if (grant.type === "rune") {
+    grantRuneDrop({ silent: false });
+    return;
+  }
   if (grant.type === "pass_set_note") {
     if (!state.passSetGranted) grantPassGuaranteedSet();
     return;
@@ -3765,16 +3873,15 @@ async function buyBattlePass() {
   }
   state.passOwned = true;
   state.passActiveStub = true;
-  // Soft-launch: unlock free track days so Claim All can fill fight potions (elite already catch-up).
+  // Soft-launch: unlock the 30-day strip so Claim All can fill jars / chests / runes.
   ensurePassClaimState();
   state.passLevel = Math.max(state.passLevel || 1, ORIGIN_PASS_DAYS);
   state.passXp = 0;
-  if (!state.passSetGranted) grantPassGuaranteedSet();
   persistPassStub();
   toast(
     state.locale === "ru"
-      ? "Пасс активен · элита + свободный трек открыты · жмите «Забрать награды»"
-      : "Pass ACTIVE · claim all rewards for fight potions",
+      ? "Пасс активен · элита открыта · жмите «Забрать награды»"
+      : "Pass ACTIVE · claim elite rewards",
   );
   renderPass();
   renderShop();
@@ -3791,6 +3898,8 @@ function persistPassStub() {
       JSON.stringify({
         passOwned: !!state.passOwned,
         passSetGranted: !!state.passSetGranted,
+        passKitCatId: state.passKitCatId || "",
+        passKitSlots: state.passKitSlots || {},
         passActiveStub: !!state.passActiveStub,
         passLevel: state.passLevel,
         passXp: state.passXp,
@@ -3808,6 +3917,8 @@ function loadPassStub() {
     const p = JSON.parse(raw);
     if (typeof p.passOwned === "boolean") state.passOwned = p.passOwned;
     if (typeof p.passSetGranted === "boolean") state.passSetGranted = p.passSetGranted;
+    if (typeof p.passKitCatId === "string") state.passKitCatId = p.passKitCatId;
+    if (p.passKitSlots && typeof p.passKitSlots === "object") state.passKitSlots = p.passKitSlots;
     if (typeof p.passActiveStub === "boolean") state.passActiveStub = p.passActiveStub;
     if (Number.isFinite(p.passLevel)) state.passLevel = p.passLevel;
     if (Number.isFinite(p.passXp)) state.passXp = p.passXp;
@@ -4160,9 +4271,17 @@ function pvpSquadIds() {
   return ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
 }
 
+/** Live Mythmir chapters (D-118). Lobby pages also show soon chapters 11–15. */
+const PVE_LIVE_CHAPTERS = 10;
+const PVE_PAGE_CHAPTERS = 15;
+
+function pveLiveChapter(chapter) {
+  return Math.max(1, Math.min(PVE_LIVE_CHAPTERS, Number(chapter) || 1));
+}
+
 /** mythmir_{ch}_f{1|2|3} → { chapter, stage: entrance|tunnel|boss } or null. */
 function parseMythmirStageId(stageId) {
-  const m = String(stageId || "").match(/^mythmir_([1-5])_f([123])$/);
+  const m = String(stageId || "").match(/^mythmir_([1-9]|10)_f([123])$/);
   if (!m) return null;
   const fight = Number(m[2]);
   return {
@@ -4628,11 +4747,19 @@ async function fillDungeonPartyBots() {
   maybeOpenLobbyDeployAfterReady();
 }
 
-/** Collection preset index for dungeon lobby (default «Данж»). */
+/** Collection preset index for dungeon/raid lobby (Данж=2, Рейд=3). */
 function dungeonPresetIndex() {
-  const n = Number(state.dungeonSquadId);
+  const raid = typeof isRaidLobby === "function" && isRaidLobby();
+  const n = Number(raid ? state.raidSquadId : state.dungeonSquadId);
   if (Number.isFinite(n) && n >= 0 && n < COL_SQUADS) return n;
+  if (raid) return Math.min(3, Math.max(0, COL_SQUADS - 1));
   return Math.min(2, Math.max(0, COL_SQUADS - 1));
+}
+
+function setLobbySquadId(pi) {
+  const id = String(Math.max(0, Math.min(COL_SQUADS - 1, Number(pi) || 0)));
+  if (typeof isRaidLobby === "function" && isRaidLobby()) state.raidSquadId = id;
+  else state.dungeonSquadId = id;
 }
 
 /** Combat order templateIds from the selected collection preset (no silent swap to another squad). */
@@ -4640,7 +4767,7 @@ function ensureDungeonTestSquad() {
   if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
   const pi = dungeonPresetIndex();
   const tids = collectionPresetTemplateIds(pi);
-  state.dungeonSquadId = String(pi);
+  setLobbySquadId(pi);
   if (tids && tids.length === 3) {
     state.practiceSquad = tids;
   } else if (!Array.isArray(state.practiceSquad) || state.practiceSquad.length !== 3) {
@@ -4672,7 +4799,7 @@ function applyDungeonSquad(id) {
   if (!Number.isFinite(Number(id))) return false;
   const preset = state.profile?.presets?.[pi];
   if (!gateSquadNeedsThree(pi)) return false;
-  state.dungeonSquadId = String(pi);
+  setLobbySquadId(pi);
   const tids = collectionPresetTemplateIds(pi);
   if (tids && tids.length === 3) state.practiceSquad = tids;
   return true;
@@ -5521,7 +5648,7 @@ function resolveBattlePlan(mode = state.battleMode) {
     return { mode: "pvp", stageId: null, team: pvpSquadIds(), carryAlive: null };
   }
   // PvE / guild_demo / default → Mythmir chapter wave
-  const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const ch = pveLiveChapter(state.pveChapter);
   // D-090: every fresh chapter run is f1→f2→f3. Only in-fight wave advance may keep f2/f3.
   // Stale selectedStageId after a failed/aborted mid-advance used to skip waves (1–2 fights).
   if (!state.pveAdvancingWave) {
@@ -5781,13 +5908,13 @@ function renderHub() {
 }
 
 function campaignNode(chapter) {
-  const ch = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const ch = pveLiveChapter(chapter);
   const nodes = state.campaign?.nodes || [];
   return nodes.find((n) => Number(n.stageIndex) === ch) || nodes[ch - 1] || null;
 }
 
 function isChapterUnlocked(chapter) {
-  const ch = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const ch = pveLiveChapter(chapter);
   if (ch <= 1) return true;
   return isChapterCleared(ch - 1);
 }
@@ -5820,7 +5947,7 @@ function pickChapterFight(chapter) {
 }
 
 function selectPveChapter(chapter, { toastPick = true, requireUnlock = false } = {}) {
-  const ch = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const ch = pveLiveChapter(chapter);
   const unlocked = isChapterUnlocked(ch);
   // Map/chips: always allow switching the selected chapter (preview). Fight start can require unlock.
   if (requireUnlock && !unlocked) {
@@ -5848,7 +5975,7 @@ function selectPveChapter(chapter, { toastPick = true, requireUnlock = false } =
 }
 
 function renderPveYardChapter() {
-  const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const ch = pveLiveChapter(state.pveChapter);
   const node = campaignNode(ch);
   const data = pveChapterData(ch);
   const title = node?.title_ru || data.title || `Глава ${ch}`;
@@ -8759,7 +8886,7 @@ function purchaseShopSku(sku, price, card) {
   const cost = shopParsePrice(card) || Number(price) || 0;
 
   if (id === "pass_buy") {
-    if (state.passOwned && state.passSetGranted) {
+    if (state.passOwned && passActive()) {
       buyBattlePass();
       return true;
     }
@@ -10860,6 +10987,40 @@ const MONSTER_BATTLE_BY_FACTION = {
     support: ["/stitch-assets/monsters/battle/ghost-support-cutout-faceleft.webp?v=cel9"],
     pitboss: ["/stitch-assets/monsters/battle/ghost-pitboss-cutout-faceleft.webp?v=cel4"],
   },
+  // D-118 ch6–10. shortcut: cutouts copied from ch1/ch2 plates until dedicated redraw.
+  storm_wolves: {
+    tank: ["/stitch-assets/monsters/battle/stormwolf-tank-cutout-faceleft.webp?v=ch6"],
+    fighter: ["/stitch-assets/monsters/battle/stormwolf-fighter-cutout-faceleft.webp?v=ch6"],
+    ranger: ["/stitch-assets/monsters/battle/stormwolf-ranger-cutout-faceleft.webp?v=ch6"],
+    pitboss: ["/stitch-assets/monsters/battle/stormwolf-pitboss-cutout-faceleft.webp?v=ch6"],
+  },
+  ember_wolves: {
+    tank: ["/stitch-assets/monsters/battle/emberwolf-tank-cutout-faceleft.webp?v=ch7"],
+    fighter: ["/stitch-assets/monsters/battle/emberwolf-fighter-cutout-faceleft.webp?v=ch7"],
+    ranger: ["/stitch-assets/monsters/battle/emberwolf-ranger-cutout-faceleft.webp?v=ch7"],
+    support: ["/stitch-assets/monsters/battle/emberwolf-support-cutout-faceleft.webp?v=ch7"],
+    pitboss: ["/stitch-assets/monsters/battle/emberwolf-pitboss-cutout-faceleft.webp?v=ch7"],
+  },
+  stone_dogs: {
+    tank: ["/stitch-assets/monsters/battle/stonedog-tank-cutout-faceleft.webp?v=ch8"],
+    fighter: ["/stitch-assets/monsters/battle/stonedog-fighter-cutout-faceleft.webp?v=ch8"],
+    assassin: ["/stitch-assets/monsters/battle/stonedog-assassin-cutout-faceleft.webp?v=ch8"],
+    support: ["/stitch-assets/monsters/battle/stonedog-support-cutout-faceleft.webp?v=ch8"],
+    pitboss: ["/stitch-assets/monsters/battle/stonedog-pitboss-cutout-faceleft.webp?v=ch8"],
+  },
+  tide_dogs: {
+    tank: ["/stitch-assets/monsters/battle/tidedog-tank-cutout-faceleft.webp?v=ch9"],
+    fighter: ["/stitch-assets/monsters/battle/tidedog-fighter-cutout-faceleft.webp?v=ch9"],
+    assassin: ["/stitch-assets/monsters/battle/tidedog-assassin-cutout-faceleft.webp?v=ch9"],
+    support: ["/stitch-assets/monsters/battle/tidedog-support-cutout-faceleft.webp?v=ch9"],
+    pitboss: ["/stitch-assets/monsters/battle/tidedog-pitboss-cutout-faceleft.webp?v=ch9"],
+  },
+  thorn_wolves: {
+    tank: ["/stitch-assets/monsters/battle/thornwolf-tank-cutout-faceleft.webp?v=ch10"],
+    fighter: ["/stitch-assets/monsters/battle/thornwolf-fighter-cutout-faceleft.webp?v=ch10"],
+    support: ["/stitch-assets/monsters/battle/thornwolf-support-cutout-faceleft.webp?v=ch10"],
+    pitboss: ["/stitch-assets/monsters/battle/thornwolf-pitboss-cutout-faceleft.webp?v=ch10"],
+  },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
     tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
@@ -10881,10 +11042,26 @@ const MONSTER_BATTLE_BY_FACTION = {
   },
 };
 
-const MONSTER_FACTION_BY_CHAPTER = ["dogs", "wolves", "red_dogs", "zombies", "ghosts"];
+const MONSTER_FACTION_BY_CHAPTER = [
+  "dogs",
+  "wolves",
+  "red_dogs",
+  "zombies",
+  "ghosts",
+  "storm_wolves",
+  "ember_wolves",
+  "stone_dogs",
+  "tide_dogs",
+  "thorn_wolves",
+];
 
 function monsterFactionFromTid(tid) {
   const s = String(tid || "");
+  if (s.includes("stormwolf")) return "storm_wolves";
+  if (s.includes("emberwolf")) return "ember_wolves";
+  if (s.includes("stonedog")) return "stone_dogs";
+  if (s.includes("tidedog")) return "tide_dogs";
+  if (s.includes("thornwolf")) return "thorn_wolves";
   if (s.includes("bot_dog") || s.includes("pitboss_dog")) return "dogs";
   if (s.includes("bot_wolf") || s.includes("pitboss_wolf")) return "wolves";
   if (s.includes("bot_redd") || s.includes("pitboss_redd")) return "red_dogs";
@@ -10914,7 +11091,7 @@ function monsterFactionFromTid(tid) {
   ) {
     return "kitsune_ash";
   }
-  const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const ch = pveLiveChapter(state.pveChapter);
   return MONSTER_FACTION_BY_CHAPTER[ch - 1] || "dogs";
 }
 
@@ -10925,6 +11102,11 @@ const MONSTER_SPECIES_RU = {
   red_dogs: "пёс",
   zombies: "зомби",
   ghosts: "призрак",
+  storm_wolves: "волк",
+  ember_wolves: "волк",
+  stone_dogs: "пёс",
+  tide_dogs: "пёс",
+  thorn_wolves: "волк",
   solar_lions: "лев",
   deep_lynxes: "рысь",
   kitsune_ash: "кицунэ",
@@ -11067,6 +11249,36 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "wolf-tank-cutout-faceleft",
   "wolf-support-cutout-faceleft",
   "wolf-pitboss-cutout-faceleft",
+  "stormwolf-tank-cutout-faceleft",
+  "stormwolf-fighter-cutout-faceleft",
+  "stormwolf-ranger-cutout-faceleft",
+  "stormwolf-support-cutout-faceleft",
+  "stormwolf-assassin-cutout-faceleft",
+  "stormwolf-pitboss-cutout-faceleft",
+  "emberwolf-tank-cutout-faceleft",
+  "emberwolf-fighter-cutout-faceleft",
+  "emberwolf-ranger-cutout-faceleft",
+  "emberwolf-support-cutout-faceleft",
+  "emberwolf-assassin-cutout-faceleft",
+  "emberwolf-pitboss-cutout-faceleft",
+  "stonedog-tank-cutout-faceleft",
+  "stonedog-fighter-cutout-faceleft",
+  "stonedog-ranger-cutout-faceleft",
+  "stonedog-support-cutout-faceleft",
+  "stonedog-assassin-cutout-faceleft",
+  "stonedog-pitboss-cutout-faceleft",
+  "tidedog-tank-cutout-faceleft",
+  "tidedog-fighter-cutout-faceleft",
+  "tidedog-ranger-cutout-faceleft",
+  "tidedog-support-cutout-faceleft",
+  "tidedog-assassin-cutout-faceleft",
+  "tidedog-pitboss-cutout-faceleft",
+  "thornwolf-tank-cutout-faceleft",
+  "thornwolf-fighter-cutout-faceleft",
+  "thornwolf-ranger-cutout-faceleft",
+  "thornwolf-support-cutout-faceleft",
+  "thornwolf-assassin-cutout-faceleft",
+  "thornwolf-pitboss-cutout-faceleft",
   // Cel remakes ch1/3/4/5 — authored facing LEFT toward cats (D-047)
   "tank-b",
   "tank-b-faceleft",
@@ -14481,18 +14693,19 @@ function syncMythfelBreedingShell() {
   syncMythfelTopbar();
 }
 
-const ORIGIN_PASS_V = "9";
+const ORIGIN_PASS_V = "13";
+function passPageIndex() {
+  const maxPage = Math.max(0, Math.ceil(ORIGIN_PASS_DAYS / PASS_PAGE_SIZE) - 1);
+  const page = Number(state.passPage);
+  return Math.max(0, Math.min(maxPage, Number.isFinite(page) ? page : 0));
+}
 function syncMythfelPassScrollArrows() {
-  const track = $("mfOxPassTrack");
   const left = $("mfOxPassScrollLeft");
   const right = $("mfOxPassScrollRight") || $("mfOxPassScroll");
-  if (!track) return;
-  const max = Math.max(0, track.scrollWidth - track.clientWidth);
-  const x = track.scrollLeft;
-  // Snap/spacers can leave a few px residual; treat near-edges as edges.
-  const eps = 12;
-  if (left) left.hidden = x <= eps;
-  if (right) right.hidden = max - x <= eps || max <= eps;
+  const page = passPageIndex();
+  const last = Math.max(0, Math.ceil(ORIGIN_PASS_DAYS / PASS_PAGE_SIZE) - 1);
+  if (left) left.hidden = page <= 0;
+  if (right) right.hidden = page >= last;
 }
 
 function ensureMythfelPassShell() {
@@ -14516,11 +14729,6 @@ function ensureMythfelPassShell() {
         <span id="mfOxPassSeason" class="mf-ox-pass-xpbar__season">1 / ${ORIGIN_PASS_DAYS}</span>
       </section>
       <section class="mf-ox-panel mf-ox-panel--grow mf-ox-panel--pass-track">
-        <div class="mf-ox-panel__head">
-          <span>${loc("Награды", "Rewards")}</span>
-          <span class="mf-ox-pass-rails"><i>${loc("бесплатно", "free")}</i><i>${loc("с пассом", "with pass")}</i></span>
-          <span id="mfOxPassHint" class="mf-ox-hint">${ORIGIN_PASS_DAYS} ${loc("ур.", "lvl")}</span>
-        </div>
         <div class="mf-ox-pass-track-wrap">
           <button type="button" class="mf-ox-pass-arrow mf-ox-pass-arrow--left" id="mfOxPassScrollLeft" aria-label="${loc("Назад", "Back")}" hidden>
             <span class="material-symbols-outlined">chevron_left</span>
@@ -14553,14 +14761,14 @@ function ensureMythfelPassShell() {
         syncMythfelPassShell();
         return;
       }
-      const track = $("mfOxPassTrack");
-      const step = () => Math.max(220, (track?.clientWidth || 0) * 0.7);
       if (ev.target.closest("#mfOxPassScrollRight") || ev.target.closest("#mfOxPassScroll")) {
-        track?.scrollBy({ left: step(), behavior: "smooth" });
+        state.passPage = passPageIndex() + 1;
+        syncMythfelPassShell();
         return;
       }
       if (ev.target.closest("#mfOxPassScrollLeft")) {
-        track?.scrollBy({ left: -step(), behavior: "smooth" });
+        state.passPage = passPageIndex() - 1;
+        syncMythfelPassShell();
         return;
       }
       const claim = ev.target.closest("[data-ox-pass-claim]");
@@ -14736,7 +14944,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin Походы lobby (D-116): dungeon + raid on viewBossDungeon. */
-const ORIGIN_POHODY_V = "1";
+const ORIGIN_POHODY_V = "4"; // bottom squad pick like PvE
 
 function pohodyStageArt() {
   if (isRaidLobby()) {
@@ -14784,13 +14992,17 @@ function ensureMythfelPohodyShell() {
           <em id="mfOxPohodySub"></em>
           <p id="mfOxPohodyMeta"></p>
           <div id="mfOxPohodySquad" class="mf-ox-pohody__squad"></div>
-          <div class="mf-ox-cta-row mf-ox-pohody__cta">
-            <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="solo">${loc("Соло-тест", "Solo test")}</button>
-            <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="bots">${loc("Боты 4/4", "Bots 4/4")}</button>
-            <button type="button" class="mf-ox-btn" data-ox-pohody="start">${loc("В путь", "Depart")}</button>
-          </div>
         </section>
       </div>
+      <div class="mf-ox-pohody__foot">
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="solo">${loc("Соло-тест", "Solo test")}</button>
+        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="bots">${loc("Боты 4/4", "Bots 4/4")}</button>
+        <div class="mf-ox-cta-row mf-ox-cta-row--pohody">
+          <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="squad">${loc("Выбор отряда", "Pick squad")}</button>
+          <button type="button" class="mf-ox-btn" data-ox-pohody="start">${loc("В путь", "Depart")}</button>
+        </div>
+      </div>
+      <div id="mfOxPohodySquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
     </div>`,
   );
   if (shell) {
@@ -14848,13 +15060,61 @@ function ensureMythfelPohodyShell() {
         fillDungeonPartyBots();
         return;
       }
+      if (act === "squad") {
+        const sheet = $("mfOxPohodySquadSheet");
+        if (sheet) {
+          const open = sheet.classList.toggle("hidden") === false;
+          if (open) fillOriginPohodySquadSheet();
+        }
+        return;
+      }
+      const pick = ev.target.closest("[data-ox-pohody-squad]");
+      if (pick) {
+        const pi = Number(pick.getAttribute("data-ox-pohody-squad"));
+        if (pi >= 0 && pi < COL_SQUADS) {
+          setLobbySquadId(pi);
+          state.dungeonDeployPoolIds = [];
+          ensureDungeonTestSquad();
+          toast(`${state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || loc("Отряд", "Squad")} выбран`);
+        }
+        $("mfOxPohodySquadSheet")?.classList.add("hidden");
+        syncMythfelPohodyShell();
+        return;
+      }
       if (act === "start") {
+        if (!gateSquadNeedsThree(dungeonPresetIndex())) {
+          const sheet = $("mfOxPohodySquadSheet");
+          if (sheet) {
+            sheet.classList.remove("hidden");
+            fillOriginPohodySquadSheet();
+          }
+          return;
+        }
+        state.dungeonDeployPoolIds = [];
+        ensureDungeonTestSquad();
         if (isRaidLobby()) viewRaidFight({ autoPlay: false });
         else startDungeonRun();
       }
     });
   }
   return shell;
+}
+
+function fillOriginPohodySquadSheet() {
+  const sheet = $("mfOxPohodySquadSheet");
+  if (!sheet) return;
+  collectionEnsurePresets();
+  const active = dungeonPresetIndex();
+  sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
+    <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
+      const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
+      const n = (p.catIds || []).filter(Boolean).length;
+      const on = active === pi;
+      return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pohody-squad="${pi}">
+        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+      </button>`;
+    }).join("")}</div>
+  </div>`;
 }
 
 function syncMythfelPohodyShell() {
@@ -14926,6 +15186,14 @@ function syncMythfelPohodyShell() {
           : `<span class="mf-ox-pohody__slot"></span>`;
       })
       .join("");
+  }
+  const squadBtn = shell.querySelector("[data-ox-pohody='squad']");
+  if (squadBtn) {
+    collectionEnsurePresets();
+    const pi = dungeonPresetIndex();
+    const p = state.profile?.presets?.[pi];
+    const n = (p?.catIds || []).filter(Boolean).length;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж")} (${n}/3)`;
   }
   syncMythfelDockActive();
   syncMythfelTopbar();
@@ -16346,7 +16614,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "10"; // squad list above the pick button
+const ORIGIN_PVE_V = "12"; // ch6–10 live · ch11–15 soon
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -16392,17 +16660,17 @@ function ensureMythfelPveShell() {
       const pageBtn = ev.target.closest("[data-ox-pve-page]");
       if (pageBtn) {
         const delta = Number(pageBtn.getAttribute("data-ox-pve-page")) || 0;
-        const page = Math.max(0, Math.min(1, (Number(state.pveChapterPage) || 0) + delta));
+        const page = Math.max(0, Math.min(2, (Number(state.pveChapterPage) || 0) + delta));
         state.pveChapterPage = page;
         // Jump to first chapter of the page when paging.
-        state.pveChapter = page === 0 ? 1 : 6;
+        state.pveChapter = page === 0 ? 1 : page === 1 ? 6 : 11;
         syncMythfelPveShell();
         return;
       }
       const ch = ev.target.closest("[data-ox-pve-ch]");
       if (ch) {
         state.pveChapter = Number(ch.getAttribute("data-ox-pve-ch")) || 1;
-        state.pveChapterPage = state.pveChapter >= 6 ? 1 : 0;
+        state.pveChapterPage = state.pveChapter >= 11 ? 2 : state.pveChapter >= 6 ? 1 : 0;
         syncMythfelPveShell();
         return;
       }
@@ -16410,7 +16678,7 @@ function ensureMythfelPveShell() {
       if (node) {
         // D-090: nodes are preview only — chapter always starts at wave 1.
         if (node.classList.contains("is-soon")) {
-          toast("Скоро · главы 6–10");
+          toast("Скоро · главы 11–15");
         }
         return;
       }
@@ -16435,9 +16703,9 @@ function ensureMythfelPveShell() {
         return;
       }
       if (ev.target.closest("#mfOxPveStart")) {
-        const chNow = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
-        if (chNow >= 6) {
-          toast(loc("Скоро · главы 6–10", "Soon · chapters 6–10"));
+        const chNow = Math.max(1, Math.min(PVE_PAGE_CHAPTERS, Number(state.pveChapter) || 1));
+        if (chNow > PVE_LIVE_CHAPTERS) {
+          toast(loc("Скоро · главы 11–15", "Soon · chapters 11–15"));
           return;
         }
         if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
@@ -16475,21 +16743,27 @@ function syncMythfelPveShell() {
   ensureMythfelShellChrome();
   const shell = ensureMythfelPveShell();
   if (!shell) return;
-  const ch = Math.max(1, Math.min(10, Number(state.pveChapter) || 1));
+  const ch = Math.max(1, Math.min(PVE_PAGE_CHAPTERS, Number(state.pveChapter) || 1));
   state.pveChapter = ch;
   // Page follows selected chapter; pager buttons set both page + chapter.
-  const pageNow = ch >= 6 ? 1 : 0;
+  const pageNow = ch >= 11 ? 2 : ch >= 6 ? 1 : 0;
   state.pveChapterPage = pageNow;
-  const chapterNums = pageNow === 0 ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+  const chapterNums = pageNow === 0 ? [1, 2, 3, 4, 5] : pageNow === 1 ? [6, 7, 8, 9, 10] : [11, 12, 13, 14, 15];
   const prev = $("mfOxPvePagePrev");
   const next = $("mfOxPvePageNext");
-  if (prev) prev.hidden = pageNow === 0;
-  if (next) next.hidden = pageNow === 1;
+  if (prev) {
+    prev.hidden = pageNow === 0;
+    prev.setAttribute("aria-label", pageNow === 2 ? loc("Главы 6–10", "Chapters 6–10") : loc("Главы 1–5", "Chapters 1–5"));
+  }
+  if (next) {
+    next.hidden = pageNow === 2;
+    next.setAttribute("aria-label", pageNow === 0 ? loc("Главы 6–10", "Chapters 6–10") : loc("Главы 11–15", "Chapters 11–15"));
+  }
   const chapters = $("mfOxPveChapters");
   if (chapters) {
     chapters.innerHTML = chapterNums
       .map((n) => {
-        const soon = n >= 6;
+        const soon = n > PVE_LIVE_CHAPTERS;
         const full = soon ? loc("Скоро", "Soon") : pveChapterTitle(n);
         const parts = String(full).trim().split(/\s+/).filter(Boolean);
         const line1 = (parts.length <= 1 ? full : parts.slice(0, -1).join(" ")).toUpperCase();
@@ -16505,7 +16779,7 @@ function syncMythfelPveShell() {
       .join("");
   }
   const nodes = $("mfOxPveNodes");
-  const soon = ch >= 6;
+  const soon = ch > PVE_LIVE_CHAPTERS;
   const stages = soon
     ? [
         { id: `soon_${ch}_f1`, name: loc("Скоро", "Soon"), tip: "", soon: true },
@@ -16958,9 +17232,12 @@ function syncMythfelPassShell() {
     const claimLabel = loc("Забрать награды", "Claim rewards");
     claimAll.textContent = n > 0 ? `${claimLabel} (${n})` : claimLabel;
   }
+  const page = passPageIndex();
+  state.passPage = page;
+  const from = page * PASS_PAGE_SIZE;
   const track = $("mfOxPassTrack");
   if (track) {
-    const rows = PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS);
+    const rows = PASS_SEASON_TRACK.slice(from, from + PASS_PAGE_SIZE);
     track.innerHTML = rows
       .map((row) => {
         const current = row.day === lvl;
@@ -18343,7 +18620,7 @@ function passClaimReward(track, day, { silent = false } = {}) {
     return false;
   }
   if (track === "free" && day === ORIGIN_PASS_DAYS && !passFreeFinaleReady()) {
-    if (!silent) toast("Сначала заберите бесплатные награды за дни 1–14");
+    if (!silent) toast("Сначала заберите бесплатные награды за дни 1–29");
     return false;
   }
   if (passRewardClaimed(track, day)) {
@@ -18661,7 +18938,7 @@ function renderMvpPassPanel() {
   const active = passActive();
   const st = state.mvpState;
   const lim = st?.limits || { bowls: state.profile?.bowls ?? 6, bowlsCap: active ? 10 : 6, pvpTickets: state.profile?.pvpTickets ?? 6, pvpTicketsCap: active ? 10 : 6 };
-  const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: 28, finaleReady: false, finaleClaimed: false };
+  const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: PASS_SEASON_DAYS, finaleReady: false, finaleClaimed: false };
 
   const titleEl = $("mvpPassTitle");
   if (titleEl) titleEl.textContent = ru ? "Боевой пасс · MVP Beta (Пакет C)" : "Battle Pass · MVP Beta (Pack C)";
@@ -20441,7 +20718,7 @@ function renderVictorySlots(squad) {
 /** MF-151 · PvE expedition victory / defeat — same form; losers see winner squad. */
 function renderPveVictory() {
   const win = state.lastResult?.result === "p1_win";
-  const chapter = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const chapter = pveLiveChapter(state.pveChapter);
   const data = pveChapterData(chapter);
   const turn = state.battle?.turn || state.battle?.round || state.lastResult?.turn || 5;
   const sec = Math.max(48, Math.min(240, (turn || 5) * 28));
@@ -22449,6 +22726,11 @@ function pveBotDisplayName(templateId, role) {
   if (tid.includes("pitboss_redd") || tid.includes("alpha_m3")) return "Алый Вожак";
   if (tid.includes("pitboss_zomb") || tid.includes("necro")) return "Некропёс Мор";
   if (tid.includes("pitboss_ghost") || tid.includes("_gul")) return "Фантом Гул";
+  if (tid.includes("pitboss_stormwolf")) return "Громовой Клык";
+  if (tid.includes("pitboss_emberwolf")) return "Угольный Клык";
+  if (tid.includes("pitboss_stonedog")) return "Валунный Вожак";
+  if (tid.includes("pitboss_tidedog")) return "Приливный Вожак";
+  if (tid.includes("pitboss_thornwolf")) return "Шипастый Альфа";
   // Longer / more specific prefixes first (ranger before generic faction).
   const table = [
     ["bot_dog_ranger", "Пёс-лучник"],
@@ -22469,6 +22751,22 @@ function pveBotDisplayName(templateId, role) {
     ["bot_ghost_tank", "Могильный страж"],
     ["bot_ghost_fighter", "Клинок душ"],
     ["bot_ghost_support", "Блуждающий огонёк"],
+    ["bot_stormwolf_ranger", "Грозовой стрелок"],
+    ["bot_stormwolf_tank", "Грозовой страж"],
+    ["bot_stormwolf_fighter", "Грозовой клык"],
+    ["bot_emberwolf_ranger", "Пепельный стрелок"],
+    ["bot_emberwolf_support", "Пепельный шаман"],
+    ["bot_emberwolf_fighter", "Пепельный клык"],
+    ["bot_stonedog_assassin", "Каменный рык"],
+    ["bot_stonedog_tank", "Гранитный щит"],
+    ["bot_stonedog_fighter", "Гранитный боец"],
+    ["bot_stonedog_support", "Каменный рык"],
+    ["bot_tidedog_assassin", "Приливный коготь"],
+    ["bot_tidedog_fighter", "Приливный боец"],
+    ["bot_tidedog_support", "Приливный зов"],
+    ["bot_thornwolf_tank", "Терновый страж"],
+    ["bot_thornwolf_fighter", "Терновый клинок"],
+    ["bot_thornwolf_support", "Терновый шёпот"],
     ["bot_practice_tank", "Дубовый"],
     ["bot_practice_fighter", "Берсерк"],
     ["bot_practice_support", "Тотем"],
@@ -22572,7 +22870,7 @@ function combatSquadForPrefetch() {
 
 /** Prefetch current chapter arena + starters + faction monsters before «В бой». */
 function preloadPveFightAssets(chapter = state.pveChapter) {
-  const n = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const n = pveLiveChapter(chapter);
   const data = pveChapterData(n);
   const urls = [];
   for (const st of ["entrance", "tunnel", "boss"]) {
@@ -23802,7 +24100,7 @@ async function advancePveWaveAfterWin() {
     return false;
   }
   state.pveAdvancingWave = true;
-  const ch = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const ch = pveLiveChapter(state.pveChapter);
   const nextF = f + 1; // strict +1 — never skip a wave
   const next = nextF === 2 ? "tunnel" : "boss";
   const nextStageId = `mythmir_${ch}_f${nextF}`;
@@ -24494,15 +24792,215 @@ const PVE_LOAD_CHAPTERS = {
       },
     },
   },
+  6: {
+    title: "Грозовые Шпили",
+    titleEn: "Storm Spires",
+    shortTitle: "Шпили",
+    bossName: "Громовой Клык",
+    bossNameEn: "Thunder Fang",
+    bossRole: "Грозовой питбосс Шпилей",
+    faction: "Грозовые волки",
+    factionEn: "Storm wolves",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
+    levelPill: "Уровень Кампании: 6",
+    threatStars: "★★★★★",
+    description: "Громовой Клык — соло-питбосс Шпилей. Щиты не спасают от pierce.",
+    tip: "Держите танк·DPS·саппорт — мёртвые не воскресают до конца главы (D-039).",
+    affixes: [
+      { icon: "⚡", title: "Разряд", desc: "Ближний урон по фронту" },
+      { icon: "🛡", title: "Грозовой щит", desc: "Страж кастует shield" },
+    ],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ch6-entrance.webp?v=ch6",
+        enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Грозовой клык", "Грозовой клык", "Грозовой клык"],
+        tip: "Этап 1/3 · Три бойца Грозовых Шпилей",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ch6-tunnel.webp?v=ch6",
+        enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Грозовой страж", "Грозовой стрелок", "Грозовой стрелок"],
+        tip: "Этап 2/3 · Танк + два стрелка",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ch6-boss.webp?v=ch6",
+        enemyTitle: "СТАЯ · ВОЛНА 3/3 (ПИТБОСС СОЛО)",
+        enemies: ["Громовой Клык"],
+        tip: "Этап 3/3 · Соло Громовой Клык · пробитие брони",
+      },
+    },
+  },
+  7: {
+    title: "Пепельный Кряж",
+    titleEn: "Ash Ridge",
+    shortTitle: "Кряж",
+    bossName: "Угольный Клык",
+    bossNameEn: "Cinder Fang",
+    bossRole: "Пепельный питбосс Кряжа",
+    faction: "Пепельные волки",
+    factionEn: "Ash wolves",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
+    levelPill: "Уровень Кампании: 7",
+    threatStars: "★★★★★",
+    description: "Угольный Клык прыгает в тыл. Сначала снимите шаманов.",
+    tip: "Taunt держит босса; хилы главы не воскресают павших (D-039).",
+    affixes: [
+      { icon: "🔥", title: "Пепел", desc: "Стрелки бьют центр" },
+      { icon: "💚", title: "Шаман", desc: "Хил стаи" },
+    ],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ch7-entrance.webp?v=ch7",
+        enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Пепельный клык", "Пепельный шаман", "Пепельный стрелок"],
+        tip: "Этап 1/3 · Боец · хил · стрелок",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ch7-tunnel.webp?v=ch7",
+        enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Пепельный стрелок", "Пепельный стрелок", "Пепельный стрелок"],
+        tip: "Этап 2/3 · Три стрелка",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ch7-boss.webp?v=ch7",
+        enemyTitle: "СТАЯ · ВОЛНА 3/3 (ХИЛ · БОСС · ХИЛ)",
+        enemies: ["Пепельный шаман", "Угольный Клык", "Пепельный шаман"],
+        tip: "Этап 3/3 · Хилы по краям, босс в центре",
+      },
+    },
+  },
+  8: {
+    title: "Гранитный Карьер",
+    titleEn: "Granite Quarry",
+    shortTitle: "Карьер",
+    bossName: "Валунный Вожак",
+    bossNameEn: "Boulder Alpha",
+    bossRole: "Каменный питбосс Карьера",
+    faction: "Каменные псы",
+    factionEn: "Stone dogs",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~64% · ключ банки ~18%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~64% · jar key ~18%",
+    levelPill: "Уровень Кампании: 8",
+    threatStars: "★★★★★",
+    description: "Валунный Вожак стоит между двумя щитами. Снимите танк.",
+    tip: "Не теряйте хил до питбосса (D-039).",
+    affixes: [
+      { icon: "🪨", title: "Гранит", desc: "Щиты держат фронт" },
+      { icon: "🗡", title: "Рык", desc: "Убийцы бьют в тыл" },
+    ],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ch8-entrance.webp?v=ch8",
+        enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Гранитный боец", "Гранитный щит", "Гранитный боец"],
+        tip: "Этап 1/3 · Боец · танк · боец",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ch8-tunnel.webp?v=ch8",
+        enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Каменный рык", "Гранитный щит", "Каменный рык"],
+        tip: "Этап 2/3 · Убийца · танк · убийца",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ch8-boss.webp?v=ch8",
+        enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
+        enemies: ["Гранитный щит", "Валунный Вожак", "Гранитный щит"],
+        tip: "Этап 3/3 · Снять щит, затем босса",
+      },
+    },
+  },
+  9: {
+    title: "Приливные Топи",
+    titleEn: "Tide Marshes",
+    shortTitle: "Топи",
+    bossName: "Приливный Вожак",
+    bossNameEn: "Tide Alpha",
+    bossRole: "Приливный питбосс Топей",
+    faction: "Приливные псы",
+    factionEn: "Tide dogs",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~68% · ключ банки ~22%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~68% · jar key ~22%",
+    levelPill: "Уровень Кампании: 9",
+    threatStars: "★★★★★",
+    description: "Когти травят. Приливный зов хилит, пока они живы.",
+    tip: "Чистите яд и рвите хила (D-039).",
+    affixes: [
+      { icon: "🌊", title: "Прилив", desc: "Яд копится" },
+      { icon: "💚", title: "Зов", desc: "Хил, пока когти живы" },
+    ],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ch9-entrance.webp?v=ch9",
+        enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Приливный боец", "Приливный коготь", "Приливный боец"],
+        tip: "Этап 1/3 · Боец · коготь · боец",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ch9-tunnel.webp?v=ch9",
+        enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Приливный боец", "Приливный коготь", "Приливный боец"],
+        tip: "Этап 2/3 · Боец · коготь · боец",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ch9-boss.webp?v=ch9",
+        enemyTitle: "СТАЯ · ВОЛНА 3/3 (КОГОТЬ · БОСС · КОГОТЬ)",
+        enemies: ["Приливный коготь", "Приливный Вожак", "Приливный коготь"],
+        tip: "Этап 3/3 · Когти и зов в центре",
+      },
+    },
+  },
+  10: {
+    title: "Терновый Бор",
+    titleEn: "Thornwood",
+    shortTitle: "Бор",
+    bossName: "Шипастый Альфа",
+    bossNameEn: "Thorn Alpha",
+    bossRole: "Терновый питбосс Бора",
+    faction: "Терновые волки",
+    factionEn: "Thorn wolves",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~72% · ключ банки ~24%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~72% · jar key ~24%",
+    levelPill: "Уровень Кампании: 10",
+    threatStars: "★★★★★",
+    description: "Шипастый Альфа рубит в тыл. Снимите шёпот и держите танк.",
+    tip: "Taunt держит босса (D-039).",
+    affixes: [
+      { icon: "🌿", title: "Шип", desc: "Удар в тыл" },
+      { icon: "💚", title: "Шёпот", desc: "Хил стаи" },
+    ],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ch10-entrance.webp?v=ch10",
+        enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Терновый страж", "Терновый клинок", "Терновый шёпот"],
+        tip: "Этап 1/3 · Танк · боец · хил",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ch10-tunnel.webp?v=ch10",
+        enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Терновый клинок", "Терновый шёпот", "Терновый клинок"],
+        tip: "Этап 2/3 · Боец · хил · боец",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ch10-boss.webp?v=ch10",
+        enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ХИЛ)",
+        enemies: ["Терновый страж", "Шипастый Альфа", "Терновый шёпот"],
+        tip: "Этап 3/3 · Танк, босс, хил",
+      },
+    },
+  },
 };
 
 function pveChapterData(chapter = state.pveChapter) {
-  const n = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const n = pveLiveChapter(chapter);
   return PVE_LOAD_CHAPTERS[n] || PVE_LOAD_CHAPTERS[1];
 }
 
 function pveChapterTitle(chapter) {
-  const n = Math.max(1, Math.min(10, Number(chapter) || 1));
+  const n = Math.max(1, Math.min(PVE_PAGE_CHAPTERS, Number(chapter) || 1));
   const data = PVE_LOAD_CHAPTERS[n];
   if (!data) return loc(`Глава ${n}`, `Chapter ${n}`);
   return loc(data.title, data.titleEn) || loc(`Глава ${n}`, `Chapter ${n}`);
@@ -24581,7 +25079,7 @@ function pveNormalizeStage(stage) {
 
 /** Map PvE UI stage → mythmir_{ch}_f{1..3} (D-039). */
 function pveStageId(chapter = state.pveChapter, stage = state.pveStage) {
-  const ch = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const ch = pveLiveChapter(chapter);
   const st = pveNormalizeStage(stage);
   const f = st === "tunnel" ? 2 : st === "boss" ? 3 : 1;
   return `mythmir_${ch}_f${f}`;
@@ -24634,7 +25132,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
   const st = pveNormalizeStage(stage);
   const art =
     data.stages?.[st]?.art ||
-    `/stitch-assets/pve-fight/ch${Math.max(1, Math.min(5, Number(chapter) || 1))}-entrance.webp?v=cel25`;
+    `/stitch-assets/pve-fight/ch${pveLiveChapter(chapter)}-entrance.webp?v=cel25`;
   // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
   return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
 }
@@ -24643,7 +25141,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
 function openPveLoad() {
   if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
   state.battleMode = "pve";
-  const n = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const n = pveLiveChapter(state.pveChapter);
   state.pveChapter = n;
   navigate("pve_load", { primary: "combat" });
   preloadPveFightAssets(n);
@@ -24668,7 +25166,7 @@ function setPveLoadProgress(pct) {
 }
 
 function applyPveLoadChapter(chapter) {
-  const n = Math.max(1, Math.min(5, Number(chapter) || 1));
+  const n = pveLiveChapter(chapter);
   if (n !== Number(state.pveChapter)) {
     state.pveStage = "entrance";
     resetPveCarryAlive();
@@ -24816,7 +25314,7 @@ function bindPveLoad() {
     } else if (ev.code === "Tab") {
       ev.preventDefault();
       const next = (Number(state.pveChapter) || 1) + 1;
-      applyPveLoadChapter(next > 5 ? 1 : next);
+      applyPveLoadChapter(next > PVE_LIVE_CHAPTERS ? 1 : next);
     }
   });
 }
@@ -24870,7 +25368,7 @@ async function pveLoadStart() {
 function applyPveFightStage(stage) {
   const st = pveNormalizeStage(stage);
   state.pveStage = st;
-  const chapter = Math.max(1, Math.min(5, Number(state.pveChapter) || 1));
+  const chapter = pveLiveChapter(state.pveChapter);
   const data = pveChapterData(chapter);
   const stageData = data.stages?.[st] || data.stages.entrance;
   const bg = $("pveFightBg");
@@ -29962,7 +30460,10 @@ async function main() {
     if (isMvpBeta()) {
       syncMvpStateFromServer().then(() => {
         ensureMythfelElvenRosterOwned();
-        if (state.tab === "pass") renderMvpPassPanel();
+        if (state.tab === "pass") {
+          renderMvpPassPanel();
+          renderPass();
+        }
         if (state.tab === "settings") renderSettings();
         if (state.tab === "breeding") syncMythfelBreedingShell();
       });
