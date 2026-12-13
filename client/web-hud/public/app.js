@@ -1074,7 +1074,7 @@ const PASS_ICON = {
   dragonSet: "/barn-icons/guard.webp",
   sunBars: "/stitch-assets/pass-icons/cat-box.webp",
   freeBox: "/barn-icons/chest.webp",
-  rune: "/barn-icons/seal-paw.webp",
+  rune: "/stitch-assets/pass-icons/armor-rune.webp?v=cut13",
   set: "/barn-icons/guard.webp",
   weapon: "/barn-icons/dagger.webp",
 };
