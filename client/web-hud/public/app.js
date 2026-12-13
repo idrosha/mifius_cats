@@ -10990,37 +10990,37 @@ const MONSTER_BATTLE_BY_FACTION = {
   },
   // D-118 ch6–10. shortcut: cutouts copied from ch1/ch2 plates until dedicated redraw.
   storm_wolves: {
-    tank: ["/stitch-assets/monsters/battle/stormwolf-tank-cutout-faceleft.webp?v=ch6"],
-    fighter: ["/stitch-assets/monsters/battle/stormwolf-fighter-cutout-faceleft.webp?v=ch6"],
-    ranger: ["/stitch-assets/monsters/battle/stormwolf-ranger-cutout-faceleft.webp?v=ch6"],
-    pitboss: ["/stitch-assets/monsters/battle/stormwolf-pitboss-cutout-faceleft.webp?v=ch6"],
+    tank: ["/stitch-assets/monsters/battle/stormwolf-tank-cutout-faceleft.webp?v=d118"],
+    fighter: ["/stitch-assets/monsters/battle/stormwolf-fighter-cutout-faceleft.webp?v=d118"],
+    ranger: ["/stitch-assets/monsters/battle/stormwolf-ranger-cutout-faceleft.webp?v=d118"],
+    pitboss: ["/stitch-assets/monsters/battle/stormwolf-pitboss-cutout-faceleft.webp?v=d118"],
   },
   ember_wolves: {
-    tank: ["/stitch-assets/monsters/battle/emberwolf-tank-cutout-faceleft.webp?v=ch7"],
-    fighter: ["/stitch-assets/monsters/battle/emberwolf-fighter-cutout-faceleft.webp?v=ch7"],
-    ranger: ["/stitch-assets/monsters/battle/emberwolf-ranger-cutout-faceleft.webp?v=ch7"],
-    support: ["/stitch-assets/monsters/battle/emberwolf-support-cutout-faceleft.webp?v=ch7"],
-    pitboss: ["/stitch-assets/monsters/battle/emberwolf-pitboss-cutout-faceleft.webp?v=ch7"],
+    tank: ["/stitch-assets/monsters/battle/emberwolf-tank-cutout-faceleft.webp?v=d118"],
+    fighter: ["/stitch-assets/monsters/battle/emberwolf-fighter-cutout-faceleft.webp?v=d118"],
+    ranger: ["/stitch-assets/monsters/battle/emberwolf-ranger-cutout-faceleft.webp?v=d118"],
+    support: ["/stitch-assets/monsters/battle/emberwolf-support-cutout-faceleft.webp?v=d118"],
+    pitboss: ["/stitch-assets/monsters/battle/emberwolf-pitboss-cutout-faceleft.webp?v=d118"],
   },
   stone_dogs: {
-    tank: ["/stitch-assets/monsters/battle/stonedog-tank-cutout-faceleft.webp?v=ch8"],
-    fighter: ["/stitch-assets/monsters/battle/stonedog-fighter-cutout-faceleft.webp?v=ch8"],
-    assassin: ["/stitch-assets/monsters/battle/stonedog-assassin-cutout-faceleft.webp?v=ch8"],
-    support: ["/stitch-assets/monsters/battle/stonedog-support-cutout-faceleft.webp?v=ch8"],
-    pitboss: ["/stitch-assets/monsters/battle/stonedog-pitboss-cutout-faceleft.webp?v=ch8"],
+    tank: ["/stitch-assets/monsters/battle/stonedog-tank-cutout-faceleft.webp?v=d118"],
+    fighter: ["/stitch-assets/monsters/battle/stonedog-fighter-cutout-faceleft.webp?v=d118"],
+    assassin: ["/stitch-assets/monsters/battle/stonedog-assassin-cutout-faceleft.webp?v=d118"],
+    support: ["/stitch-assets/monsters/battle/stonedog-support-cutout-faceleft.webp?v=d118"],
+    pitboss: ["/stitch-assets/monsters/battle/stonedog-pitboss-cutout-faceleft.webp?v=d118"],
   },
   tide_dogs: {
-    tank: ["/stitch-assets/monsters/battle/tidedog-tank-cutout-faceleft.webp?v=ch9"],
-    fighter: ["/stitch-assets/monsters/battle/tidedog-fighter-cutout-faceleft.webp?v=ch9"],
-    assassin: ["/stitch-assets/monsters/battle/tidedog-assassin-cutout-faceleft.webp?v=ch9"],
-    support: ["/stitch-assets/monsters/battle/tidedog-support-cutout-faceleft.webp?v=ch9"],
-    pitboss: ["/stitch-assets/monsters/battle/tidedog-pitboss-cutout-faceleft.webp?v=ch9"],
+    tank: ["/stitch-assets/monsters/battle/tidedog-tank-cutout-faceleft.webp?v=d118"],
+    fighter: ["/stitch-assets/monsters/battle/tidedog-fighter-cutout-faceleft.webp?v=d118"],
+    assassin: ["/stitch-assets/monsters/battle/tidedog-assassin-cutout-faceleft.webp?v=d118"],
+    support: ["/stitch-assets/monsters/battle/tidedog-support-cutout-faceleft.webp?v=d118"],
+    pitboss: ["/stitch-assets/monsters/battle/tidedog-pitboss-cutout-faceleft.webp?v=d118"],
   },
   thorn_wolves: {
-    tank: ["/stitch-assets/monsters/battle/thornwolf-tank-cutout-faceleft.webp?v=ch10"],
-    fighter: ["/stitch-assets/monsters/battle/thornwolf-fighter-cutout-faceleft.webp?v=ch10"],
-    support: ["/stitch-assets/monsters/battle/thornwolf-support-cutout-faceleft.webp?v=ch10"],
-    pitboss: ["/stitch-assets/monsters/battle/thornwolf-pitboss-cutout-faceleft.webp?v=ch10"],
+    tank: ["/stitch-assets/monsters/battle/thornwolf-tank-cutout-faceleft.webp?v=d118"],
+    fighter: ["/stitch-assets/monsters/battle/thornwolf-fighter-cutout-faceleft.webp?v=d118"],
+    support: ["/stitch-assets/monsters/battle/thornwolf-support-cutout-faceleft.webp?v=d118"],
+    pitboss: ["/stitch-assets/monsters/battle/thornwolf-pitboss-cutout-faceleft.webp?v=d118"],
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
@@ -24862,19 +24862,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch6-entrance.webp?v=ch6",
+        art: "/stitch-assets/pve-fight/ch6-entrance.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Грозовой клык", "Грозовой клык", "Грозовой клык"],
         tip: "Этап 1/3 · Три бойца Грозовых Шпилей",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch6-tunnel.webp?v=ch6",
+        art: "/stitch-assets/pve-fight/ch6-tunnel.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Грозовой страж", "Грозовой стрелок", "Грозовой стрелок"],
         tip: "Этап 2/3 · Танк + два стрелка",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch6-boss.webp?v=ch6",
+        art: "/stitch-assets/pve-fight/ch6-boss.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ПИТБОСС СОЛО)",
         enemies: ["Громовой Клык"],
         tip: "Этап 3/3 · Соло Громовой Клык · пробитие брони",
@@ -24902,19 +24902,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch7-entrance.webp?v=ch7",
+        art: "/stitch-assets/pve-fight/ch7-entrance.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Пепельный клык", "Пепельный шаман", "Пепельный стрелок"],
         tip: "Этап 1/3 · Боец · хил · стрелок",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch7-tunnel.webp?v=ch7",
+        art: "/stitch-assets/pve-fight/ch7-tunnel.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Пепельный стрелок", "Пепельный стрелок", "Пепельный стрелок"],
         tip: "Этап 2/3 · Три стрелка",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch7-boss.webp?v=ch7",
+        art: "/stitch-assets/pve-fight/ch7-boss.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ХИЛ · БОСС · ХИЛ)",
         enemies: ["Пепельный шаман", "Угольный Клык", "Пепельный шаман"],
         tip: "Этап 3/3 · Хилы по краям, босс в центре",
@@ -24942,19 +24942,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch8-entrance.webp?v=ch8",
+        art: "/stitch-assets/pve-fight/ch8-entrance.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Гранитный боец", "Гранитный щит", "Гранитный боец"],
         tip: "Этап 1/3 · Боец · танк · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch8-tunnel.webp?v=ch8",
+        art: "/stitch-assets/pve-fight/ch8-tunnel.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Каменный рык", "Гранитный щит", "Каменный рык"],
         tip: "Этап 2/3 · Убийца · танк · убийца",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch8-boss.webp?v=ch8",
+        art: "/stitch-assets/pve-fight/ch8-boss.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
         enemies: ["Гранитный щит", "Валунный Вожак", "Гранитный щит"],
         tip: "Этап 3/3 · Снять щит, затем босса",
@@ -24982,19 +24982,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch9-entrance.webp?v=ch9",
+        art: "/stitch-assets/pve-fight/ch9-entrance.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Приливный боец", "Приливный коготь", "Приливный боец"],
         tip: "Этап 1/3 · Боец · коготь · боец",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch9-tunnel.webp?v=ch9",
+        art: "/stitch-assets/pve-fight/ch9-tunnel.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Приливный боец", "Приливный коготь", "Приливный боец"],
         tip: "Этап 2/3 · Боец · коготь · боец",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch9-boss.webp?v=ch9",
+        art: "/stitch-assets/pve-fight/ch9-boss.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (КОГОТЬ · БОСС · КОГОТЬ)",
         enemies: ["Приливный коготь", "Приливный Вожак", "Приливный коготь"],
         tip: "Этап 3/3 · Когти и зов в центре",
@@ -25022,19 +25022,19 @@ const PVE_LOAD_CHAPTERS = {
     ],
     stages: {
       entrance: {
-        art: "/stitch-assets/pve-fight/ch10-entrance.webp?v=ch10",
+        art: "/stitch-assets/pve-fight/ch10-entrance.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 1/3 (СОЛДАТЫ)",
         enemies: ["Терновый страж", "Терновый клинок", "Терновый шёпот"],
         tip: "Этап 1/3 · Танк · боец · хил",
       },
       tunnel: {
-        art: "/stitch-assets/pve-fight/ch10-tunnel.webp?v=ch10",
+        art: "/stitch-assets/pve-fight/ch10-tunnel.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 2/3 (СОЛДАТЫ)",
         enemies: ["Терновый клинок", "Терновый шёпот", "Терновый клинок"],
         tip: "Этап 2/3 · Боец · хил · боец",
       },
       boss: {
-        art: "/stitch-assets/pve-fight/ch10-boss.webp?v=ch10",
+        art: "/stitch-assets/pve-fight/ch10-boss.webp?v=d118",
         enemyTitle: "СТАЯ · ВОЛНА 3/3 (ТАНК · БОСС · ХИЛ)",
         enemies: ["Терновый страж", "Шипастый Альфа", "Терновый шёпот"],
         tip: "Этап 3/3 · Танк, босс, хил",
@@ -25146,7 +25146,7 @@ function pveStageArt(chapter = state.pveChapter, stage = state.pveStage) {
     data.stages?.[st]?.art ||
     `/stitch-assets/pve-fight/ch${pveLiveChapter(chapter)}-entrance.webp?v=cel25`;
   // Cel remakes of Andrew chapter plates — bust immutable CDN/browser cache.
-  return String(art).replace(/\?v=[^&]*/, "") + "?v=cel6";
+  return String(art).replace(/\?v=[^&]*/, "") + "?v=d118";
 }
 
 /** Open PvE campaign load sheet (chapter backdrop), then CreatePvE from «В бой». */

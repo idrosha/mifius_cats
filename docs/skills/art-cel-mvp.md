@@ -91,7 +91,7 @@ cardId pattern: `card_shop_{role}_{el}_{part}`.
 | 3 red_dogs | cel2 `redd-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 4 zombies | cel2 `zombie-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 5 ghosts | cel2 `ghost-*-cutout-faceleft.webp` (`?v=cel2`) |
-| 6–10 | `stormwolf` / `emberwolf` / `stonedog` / `tidedog` / `thornwolf` cutouts (`D-118`; plates copied until redraw) |
+| 6–10 | `stormwolf` / `emberwolf` / `stonedog` / `tidedog` / `thornwolf` cutouts (`D-118`; palette remaster until redraw) |
 
 **Cel etalon:** bright `cat-heroes/battle/*?v=cel29` + ch1–5 monster cel2 remakes. Live silhouette: shared `data-role` wells (D-048 / D-085).
 

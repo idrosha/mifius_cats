@@ -20031,12 +20031,7 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   border-color: #fdba45 !important;
   box-shadow: 0 0 0 2px rgba(253, 186, 69, 0.35) !important;
 }
-/* shortcut: ch6–10 plates are palette-shifted copies until dedicated art */
-#pfEnemies img[src*="stormwolf"] { filter: hue-rotate(28deg) saturate(1.35) brightness(1.08); }
-#pfEnemies img[src*="emberwolf"] { filter: hue-rotate(-18deg) saturate(1.45) sepia(0.25); }
-#pfEnemies img[src*="stonedog"] { filter: grayscale(0.35) contrast(1.08) brightness(0.96); }
-#pfEnemies img[src*="tidedog"] { filter: hue-rotate(155deg) saturate(1.2); }
-#pfEnemies img[src*="thornwolf"] { filter: hue-rotate(72deg) saturate(1.25); }
+/* shortcut: ch6–10 plates and cutouts are palette remasters of existing cel art until dedicated redraw */
 .mf-ox-node__txt {
   display: flex !important;
   flex-direction: column !important;

@@ -114,6 +114,11 @@ func TestFactionHint(t *testing.T) {
 		"bot_2_pitboss_wolf":     "wolves",
 		"bot_0_pitboss_dog":      "dogs",
 		"bot_1_redd_fighter":     "red_dogs",
+		"bot_stormwolf_fighter":  "storm_wolves",
+		"bot_emberwolf_fighter":  "ember_wolves",
+		"bot_stonedog_fighter":   "stone_dogs",
+		"bot_tidedog_fighter":    "tide_dogs",
+		"bot_thornwolf_fighter":  "thorn_wolves",
 	}
 	for id, want := range cases {
 		got := unitFactionHint(&Unit{ID: id})

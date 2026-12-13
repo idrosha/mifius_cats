@@ -17,6 +17,16 @@ func unitFactionHint(u *Unit) string {
 		return "ghosts"
 	case strings.Contains(id, "zomb"):
 		return "zombies"
+	case strings.Contains(id, "stormwolf"):
+		return "storm_wolves"
+	case strings.Contains(id, "emberwolf"):
+		return "ember_wolves"
+	case strings.Contains(id, "thornwolf"):
+		return "thorn_wolves"
+	case strings.Contains(id, "stonedog"):
+		return "stone_dogs"
+	case strings.Contains(id, "tidedog"):
+		return "tide_dogs"
 	case strings.Contains(id, "wolf"):
 		return "wolves"
 	case strings.Contains(id, "redd"):
