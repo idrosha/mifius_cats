@@ -16211,7 +16211,44 @@ function syncMythfelPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "9";
+const ORIGIN_PVP_V = "10";
+let originFriendlyHostTimer = 0;
+
+function stopOriginFriendlyHostWatch() {
+  if (originFriendlyHostTimer) {
+    clearInterval(originFriendlyHostTimer);
+    originFriendlyHostTimer = 0;
+  }
+}
+
+function watchOriginFriendlyHost() {
+  stopOriginFriendlyHostWatch();
+  originFriendlyHostTimer = window.setInterval(async () => {
+    if (!state.friendlyInviteCode || state.pvpMatchId) {
+      stopOriginFriendlyHostWatch();
+      return;
+    }
+    try {
+      const { data } = await api(`/api/dev/pvp/mm?userId=${encodeURIComponent(pvpMmUserId())}`);
+      if (data?.status === "matched" && applyPvpMmMatch(data)) {
+        stopOriginFriendlyHostWatch();
+        syncMythfelPvpShell();
+      }
+    } catch (err) {
+      console.warn("friendly host poll", err);
+    }
+  }, 1200);
+}
+
+function originFriendlyBody() {
+  ensurePvpSquad();
+  return {
+    userId: pvpMmUserId(),
+    name: pvpMmDisplayName(),
+    team: [...(state.pvpSquad || [])],
+    platform: clientPlatform(),
+  };
+}
 function ensureMythfelPvpShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellPvp");
@@ -16244,9 +16281,13 @@ function ensureMythfelPvpShell() {
           <div class="mf-ox-pvp-split__search">
             <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span id="mfOxPvpSearchBadge">—</span></div>
             <div id="mfOxPvpFoeSlots" class="mf-ox-slots mf-ox-slots--pvp"></div>
-            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room hidden">
-              <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
-              <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
+            <div id="mfOxPvpRoomRow" class="mf-ox-pvp-room-block hidden">
+              <div class="mf-ox-pvp-room">
+                <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pvp-room-create="1">${loc("Создать", "Create")}</button>
+                <input id="mfOxPvpRoomCode" class="mf-ox-pvp-room__input" type="text" maxlength="8" placeholder="AB12CD" autocomplete="off" />
+                <button type="button" class="mf-ox-btn" data-ox-pvp-room-join="1">${loc("Войти", "Join")}</button>
+              </div>
+              <p id="mfOxPvpRoomStatus" class="mf-ox-pvp-room__status hidden"></p>
             </div>
           </div>
         </div>
@@ -16309,14 +16350,62 @@ function ensureMythfelPvpShell() {
         window.setTimeout(() => syncMythfelPvpShell(), 120);
         return;
       }
+      if (ev.target.closest("[data-ox-pvp-room-create]")) {
+        api("/api/dev/pvp/friendly/create", {
+          method: "POST",
+          body: JSON.stringify(originFriendlyBody()),
+        })
+          .then(({ data }) => {
+            if (!data?.ok || !data.inviteCode) return;
+            state.friendlyInviteCode = data.inviteCode;
+            state.friendlyInviteUrl = `${location.origin}${data.webPath || `/?duel=${data.inviteCode}`}`;
+            const input = $("mfOxPvpRoomCode");
+            if (input) input.value = data.inviteCode;
+            syncMythfelPvpShell();
+            watchOriginFriendlyHost();
+            toast(loc(`Комната создана: ${data.inviteCode}`, `Room created: ${data.inviteCode}`));
+          })
+          .catch((err) =>
+            toast(
+              err?.data?.error === "team_need_3"
+                ? loc("Нужен отряд из трёх", "Need a squad of three")
+                : loc("Не удалось создать комнату", "Could not create the room"),
+            ),
+          );
+        return;
+      }
       if (ev.target.closest("[data-ox-pvp-room-join]")) {
         const input = $("mfOxPvpRoomCode");
-        const code = String(input?.value || "").trim();
+        const code = String(input?.value || "").trim().toUpperCase();
         if (!code) {
-          toast("Введите код комнаты");
+          toast(loc("Введите код комнаты", "Enter the room code"));
           return;
         }
-        toast(`Комната ${code} · stub`);
+        if (state.friendlyInviteCode && code === state.friendlyInviteCode) {
+          toast(loc("Это ваша комната. Код нужен второму игроку", "This is your room. The other player needs the code"));
+          return;
+        }
+        api("/api/dev/pvp/friendly/join", {
+          method: "POST",
+          body: JSON.stringify({ ...originFriendlyBody(), inviteCode: code }),
+        })
+          .then(({ data }) => {
+            if (data?.status === "matched" && applyPvpMmMatch(data)) syncMythfelPvpShell();
+          })
+          .catch((err) => {
+            const key = err?.data?.error || "";
+            const msg =
+              key === "invite_not_found"
+                ? loc("Комната не найдена", "Room not found")
+                : key === "cannot_join_own_duel"
+                  ? loc("Это ваша комната. Код нужен второму игроку", "This is your room. The other player needs the code")
+                  : key === "invite_already_used"
+                    ? loc("Комната уже занята", "Room already used")
+                    : key === "team_need_3"
+                      ? loc("Нужен отряд из трёх", "Need a squad of three")
+                      : loc("Не удалось войти в комнату", "Could not join the room");
+            toast(msg);
+          });
       }
     });
   }
@@ -16366,11 +16455,22 @@ function syncMythfelPvpSearchPane() {
       badge.textContent = formatPvpSearchElapsed(elapsed);
     } else if (found) {
       badge.textContent = "найдено";
+    } else if (mode === "friendly" && state.friendlyInviteCode) {
+      badge.textContent = loc("создана", "created");
     } else {
       badge.textContent = mode === "friendly" ? "комната" : "ожидание";
     }
   }
   if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
+  const roomStatus = $("mfOxPvpRoomStatus");
+  if (roomStatus) {
+    const code = state.friendlyInviteCode || "";
+    const show = mode === "friendly" && !!code && !searching && !found;
+    roomStatus.classList.toggle("hidden", !show);
+    roomStatus.textContent = show
+      ? loc(`Комната ${code} создана · ждём второго игрока`, `Room ${code} created · waiting for the other player`)
+      : "";
+  }
   const phase = searching ? "searching" : found ? "found" : "idle";
   if (slots.dataset.phase === phase && phase !== "found") return;
   slots.dataset.phase = phase;

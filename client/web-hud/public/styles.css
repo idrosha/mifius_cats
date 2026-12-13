@@ -20196,31 +20196,53 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   min-height: 0;
   height: 100%;
 }
+.mf-ox-pvp-room-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.18rem;
+  width: 100%;
+  flex: 0 0 auto;
+}
+.mf-ox-pvp-room-block.hidden {
+  display: none !important;
+}
 .mf-ox-pvp-room {
   display: flex;
   gap: 0.3rem;
   width: 100%;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
+  justify-content: flex-start;
 }
-.mf-ox-pvp-room.hidden {
-  display: none !important;
+.mf-ox-pvp-room .mf-ox-btn {
+  flex: 0 0 auto;
+  min-height: 2.1rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
 }
 .mf-ox-pvp-room__input {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 8.5rem;
   min-height: 2.1rem;
   border-radius: 0.65rem;
   border: 2px solid #d7a35a;
   background: var(--mf-shell-surface, #f4e6d6);
   color: var(--mf-shell-ink, #2c1c22);
   font-weight: 800;
-  text-align: center;
+  text-align: left;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.2rem 0.4rem;
+  padding: 0.2rem 0.55rem;
+}
+.mf-ox-pvp-room__status {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--mf-shell-ink, #2c1c22);
+  text-align: left;
+}
+.mf-ox-pvp-room__status.hidden {
+  display: none !important;
 }
 .mf-ox-slots--pvp .mf-ox-slot.is-mystery {
   display: flex;
