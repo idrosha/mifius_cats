@@ -5,22 +5,22 @@
   "bowlCost": 1,
   "enemyTeam": [
     {
-      "templateId": "bot_wolf_support_m2f3_a_ch7",
+      "templateId": "bot_emberwolf_support_m2f3_a",
       "role": "support",
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "baseStats": {
-        "hp": 29,
-        "atk": 4,
+        "hp": 85,
+        "atk": 7,
         "spd": 3,
         "skill": 2,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_wolf_support_m2f3_a_h1_ch7_0",
+          "cardId": "bot_emberwolf_support_m2f3_a_h1",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -32,14 +32,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_a_h2_ch7_1",
+          "cardId": "bot_emberwolf_support_m2f3_a_h2",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -51,14 +51,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_a_h3_ch7_2",
+          "cardId": "bot_emberwolf_support_m2f3_a_h3",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -70,14 +70,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 8
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_a_h4_ch7_3",
+          "cardId": "bot_emberwolf_support_m2f3_a_h4",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -89,34 +89,34 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         }
       ],
       "meta": {
-        "display_ru": "Волк-хил",
-        "faction": "wolves",
+        "display_ru": "Пепельный шаман",
+        "faction": "ember_wolves",
         "isPitboss": false
       }
     },
     {
-      "templateId": "bot_pitboss_wolf_alpha_m2f3_ch7",
+      "templateId": "bot_pitboss_emberwolf_alpha_m2f3",
       "role": "fighter",
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "baseStats": {
-        "hp": 54,
-        "atk": 6,
+        "hp": 106,
+        "atk": 8,
         "spd": 5,
         "skill": 3,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "card_wolf_bite_m2f3_ch7_0",
+          "cardId": "card_wolf_bite_m2f3",
           "name_key": "card.bot_wolf_leap",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 6,
           "shield": 0,
@@ -129,9 +129,9 @@
           "effectOps": []
         },
         {
-          "cardId": "card_wolf_bite2_m2f3_ch7_1",
+          "cardId": "card_wolf_bite2_m2f3",
           "name_key": "card.bot_wolf_leap",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 6,
           "shield": 0,
@@ -144,9 +144,9 @@
           "effectOps": []
         },
         {
-          "cardId": "card_wolf_bite3_m2f3_ch7_2",
+          "cardId": "card_wolf_bite3_m2f3",
           "name_key": "card.bot_wolf_pounce",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 7,
           "shield": 0,
@@ -160,9 +160,9 @@
           "effectOps": []
         },
         {
-          "cardId": "card_wolf_rend_m2f3_ch7_3",
+          "cardId": "card_wolf_rend_m2f3",
           "name_key": "card.bot_wolf_rend",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 5,
           "shield": 0,
@@ -182,28 +182,28 @@
         }
       ],
       "meta": {
-        "display_ru": "Лютый Клык",
-        "faction": "wolves",
+        "display_ru": "Угольный Клык",
+        "faction": "ember_wolves",
         "isPitboss": true
       }
     },
     {
-      "templateId": "bot_wolf_support_m2f3_b_ch7",
+      "templateId": "bot_emberwolf_support_m2f3_b",
       "role": "support",
-      "element": "ice",
+      "element": "fire",
       "level": 7,
       "baseStats": {
-        "hp": 29,
-        "atk": 4,
+        "hp": 61,
+        "atk": 5,
         "spd": 3,
         "skill": 2,
         "charm": 1
       },
       "deck": [
         {
-          "cardId": "bot_wolf_support_m2f3_b_h1_ch7_0",
+          "cardId": "bot_emberwolf_support_m2f3_b_h1",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -215,14 +215,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_b_h2_ch7_1",
+          "cardId": "bot_emberwolf_support_m2f3_b_h2",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -234,14 +234,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_b_h3_ch7_2",
+          "cardId": "bot_emberwolf_support_m2f3_b_h3",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -253,14 +253,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 8
             }
           ]
         },
         {
-          "cardId": "bot_wolf_support_m2f3_b_h4_ch7_3",
+          "cardId": "bot_emberwolf_support_m2f3_b_h4",
           "name_key": "card.bot_wolf_sip",
-          "element": "ice",
+          "element": "fire",
           "cost": 1,
           "atk": 0,
           "shield": 0,
@@ -272,14 +272,14 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 4
+              "amount": 6
             }
           ]
         }
       ],
       "meta": {
-        "display_ru": "Волк-хил",
-        "faction": "wolves",
+        "display_ru": "Пепельный шаман",
+        "faction": "ember_wolves",
         "isPitboss": false
       }
     }
@@ -287,13 +287,13 @@
   "meta": {
     "stageIndex": 7,
     "fightIndex": 3,
-    "title_ru": "Хребет Вьюги",
+    "title_ru": "Пепельный Кряж",
     "fight_ru": "Хил · босс · хил",
-    "faction": "wolves",
+    "faction": "ember_wolves",
     "waveTheme": "heal_boss_heal",
-    "location_ru": "Хребет Вьюги",
+    "location_ru": "Пепельный Кряж",
     "tactic_ru": "Хилы хилят leftover E; босс 1E backline+taunt→stun.",
-    "title_en": "Blizzard Ridge",
-    "location_en": "Blizzard Ridge"
+    "title_en": "Ash Ridge",
+    "location_en": "Ash Ridge"
   }
 }

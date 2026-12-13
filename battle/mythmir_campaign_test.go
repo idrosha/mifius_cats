@@ -17,7 +17,12 @@ var wantFaction = map[int]string{
 	2: "wolves",
 	3: "red_dogs",
 	4: "zombies",
-	5: "ghosts",
+	5:  "ghosts",
+	6:  "storm_wolves",
+	7:  "ember_wolves",
+	8:  "stone_dogs",
+	9:  "tide_dogs",
+	10: "thorn_wolves",
 }
 
 func mythmirCatalog(t *testing.T) *content.Catalog {
@@ -34,7 +39,12 @@ var wantPrefix = map[int]string{
 	2: "wolf",
 	3: "redd",
 	4: "zomb",
-	5: "ghost",
+	5:  "ghost",
+	6:  "stormwolf",
+	7:  "emberwolf",
+	8:  "stonedog",
+	9:  "tidedog",
+	10: "thornwolf",
 }
 
 // D-042 / D-051 f3 layouts: pitboss lane per chapter (0=front → 2=back).
@@ -43,13 +53,18 @@ var wantBossLane = map[int]int{
 	2: 1, // heal · boss · heal
 	3: 1, // tank · boss · tank
 	4: 1, // assassin · necro · assassin
-	5: 1, // tank · boss · heal
+	5:  1, // tank · boss · heal
+	6:  0, // D-118 reuses ch1 layout
+	7:  1,
+	8:  1,
+	9:  1,
+	10: 1,
 }
 
 // TestMythmirStages_Layout — no combat: chapters, locations, soldiers/boss placement (MF-163 / D-042).
 func TestMythmirStages_Layout(t *testing.T) {
 	cat := mythmirCatalog(t)
-	for ch := 1; ch <= 5; ch++ {
+	for ch := 1; ch <= 10; ch++ {
 		pfx := wantPrefix[ch]
 		for f := 1; f <= 3; f++ {
 			id := fmt.Sprintf("mythmir_%d_f%d", ch, f)

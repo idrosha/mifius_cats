@@ -4,19 +4,19 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 10,
         "charm": 1,
-        "hp": 39,
+        "hp": 102,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_a_1_ch8_0",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_a_1",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -27,11 +27,11 @@
           "targetRule": "backline"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_a_2_ch8_1",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_a_2",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -42,11 +42,11 @@
           "targetRule": "backline"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_a_3_ch8_2",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_a_3",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -56,11 +56,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_a_4_ch8_3",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_a_4",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -71,28 +71,28 @@
           "targetRule": "backline"
         }
       ],
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "meta": {
-        "display_ru": "Пёс-искромёт",
-        "faction": "red_dogs",
+        "display_ru": "Каменный рык",
+        "faction": "stone_dogs",
         "isPitboss": false
       },
       "role": "assassin",
-      "templateId": "bot_redd_assassin_m3f2_a_ch8"
+      "templateId": "bot_stonedog_assassin_m3f2_a"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 9,
         "charm": 1,
-        "hp": 49,
+        "hp": 136,
         "skill": 1,
         "spd": 2
       },
       "deck": [
         {
           "atk": 0,
-          "cardId": "card_redd_taunt_m3f2_ch8_0",
+          "cardId": "card_redd_taunt_m3f2",
           "cost": 1,
           "effectOps": [
             {
@@ -102,10 +102,10 @@
               "status": "taunt"
             }
           ],
-          "element": "fire",
+          "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 5,
+          "shield": 9,
           "tags": [
             "shield"
           ],
@@ -113,7 +113,7 @@
         },
         {
           "atk": 0,
-          "cardId": "card_redd_taunt2_m3f2_ch8_1",
+          "cardId": "card_redd_taunt2_m3f2",
           "cost": 1,
           "effectOps": [
             {
@@ -123,21 +123,21 @@
               "status": "taunt"
             }
           ],
-          "element": "fire",
+          "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 4,
+          "shield": 9,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 4,
-          "cardId": "card_redd_bash_m3f2_ch8_2",
+          "atk": 6,
+          "cardId": "card_redd_bash_m3f2",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_bite",
           "shield": 0,
@@ -147,11 +147,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 4,
-          "cardId": "card_redd_bash2_m3f2_ch8_3",
+          "atk": 6,
+          "cardId": "card_redd_bash2_m3f2",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_bite",
           "shield": 0,
@@ -161,31 +161,31 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "meta": {
-        "display_ru": "Алый щитоносец",
-        "faction": "red_dogs",
+        "display_ru": "Гранитный щит",
+        "faction": "stone_dogs",
         "isPitboss": false
       },
       "role": "tank",
-      "templateId": "bot_redd_tank_m3f2_ch8"
+      "templateId": "bot_stonedog_tank_m3f2"
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 10,
         "charm": 1,
-        "hp": 39,
+        "hp": 102,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_b_1_ch8_0",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_b_1",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -196,11 +196,11 @@
           "targetRule": "backline"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_b_2_ch8_1",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_b_2",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -211,11 +211,11 @@
           "targetRule": "backline"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_b_3_ch8_2",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_b_3",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -225,11 +225,11 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
-          "cardId": "bot_redd_assassin_m3f2_b_4_ch8_3",
+          "atk": 8,
+          "cardId": "bot_stonedog_assassin_m3f2_b_4",
           "cost": 1,
           "effectOps": [],
-          "element": "fire",
+          "element": "stone",
           "hits": 1,
           "name_key": "card.bot_redd_stab",
           "shield": 0,
@@ -240,28 +240,28 @@
           "targetRule": "backline"
         }
       ],
-      "element": "fire",
+      "element": "stone",
       "level": 8,
       "meta": {
-        "display_ru": "Пёс-искромёт",
-        "faction": "red_dogs",
+        "display_ru": "Каменный рык",
+        "faction": "stone_dogs",
         "isPitboss": false
       },
       "role": "assassin",
-      "templateId": "bot_redd_assassin_m3f2_b_ch8"
+      "templateId": "bot_stonedog_assassin_m3f2_b"
     }
   ],
   "meta": {
-    "faction": "red_dogs",
+    "faction": "stone_dogs",
     "fightIndex": 2,
     "fight_ru": "Убийца · танк · убийца",
-    "location_ru": "Пепельный Форт",
+    "location_ru": "Гранитный Карьер",
     "stageIndex": 8,
     "tactic_ru": "Убийцы center/backline; таунт уважают.",
-    "title_ru": "Пепельный Форт",
+    "title_ru": "Гранитный Карьер",
     "waveTheme": "assassin_tank_assassin",
-    "title_en": "Ashen Fort",
-    "location_en": "Ashen Fort"
+    "title_en": "Granite Quarry",
+    "location_en": "Granite Quarry"
   },
   "name_key": "stage.mythmir_8_f2",
   "stageId": "mythmir_8_f2"

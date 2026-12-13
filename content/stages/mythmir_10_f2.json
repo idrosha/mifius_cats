@@ -4,19 +4,19 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 12,
         "charm": 1,
-        "hp": 38,
+        "hp": 112,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_a_1_ch10_0",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_a_1",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -26,11 +26,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_a_2_ch10_1",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_a_2",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -40,11 +40,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_a_3_ch10_2",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_a_3",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -54,11 +54,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_a_4_ch10_3",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_a_4",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -68,36 +68,36 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "meta": {
-        "display_ru": "Призрак-боец",
-        "faction": "ghosts",
+        "display_ru": "Терновый клинок",
+        "faction": "thorn_wolves",
         "isPitboss": false
       },
       "role": "fighter",
-      "templateId": "bot_ghost_fighter_m5f2_a_ch10"
+      "templateId": "bot_thornwolf_fighter_m5f2_a"
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 7,
         "charm": 1,
-        "hp": 28,
+        "hp": 82,
         "skill": 2,
         "spd": 3
       },
       "deck": [
         {
           "atk": 0,
-          "cardId": "bot_ghost_support_m5f2_h1_ch10_0",
+          "cardId": "bot_thornwolf_support_m5f2_h1",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 6,
               "op": "heal"
             }
           ],
-          "element": "bolt",
+          "element": "grass",
           "hits": 0,
           "name_key": "card.bot_ghost_sip",
           "shield": 0,
@@ -108,15 +108,15 @@
         },
         {
           "atk": 0,
-          "cardId": "bot_ghost_support_m5f2_h2_ch10_1",
+          "cardId": "bot_thornwolf_support_m5f2_h2",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 6,
               "op": "heal"
             }
           ],
-          "element": "bolt",
+          "element": "grass",
           "hits": 0,
           "name_key": "card.bot_ghost_sip",
           "shield": 0,
@@ -127,15 +127,15 @@
         },
         {
           "atk": 0,
-          "cardId": "bot_ghost_support_m5f2_h3_ch10_2",
+          "cardId": "bot_thornwolf_support_m5f2_h3",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 4,
+              "amount": 7,
               "op": "heal"
             }
           ],
-          "element": "bolt",
+          "element": "grass",
           "hits": 0,
           "name_key": "card.bot_ghost_sip",
           "shield": 0,
@@ -146,15 +146,15 @@
         },
         {
           "atk": 0,
-          "cardId": "bot_ghost_support_m5f2_h4_ch10_3",
+          "cardId": "bot_thornwolf_support_m5f2_h4",
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 6,
               "op": "heal"
             }
           ],
-          "element": "bolt",
+          "element": "grass",
           "hits": 0,
           "name_key": "card.bot_ghost_sip",
           "shield": 0,
@@ -164,31 +164,31 @@
           "targetRule": "ally_lowest_hp"
         }
       ],
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "meta": {
-        "display_ru": "Призрак-хил",
-        "faction": "ghosts",
+        "display_ru": "Терновый шёпот",
+        "faction": "thorn_wolves",
         "isPitboss": false
       },
       "role": "support",
-      "templateId": "bot_ghost_support_m5f2_ch10"
+      "templateId": "bot_thornwolf_support_m5f2"
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 12,
         "charm": 1,
-        "hp": 38,
+        "hp": 112,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_b_1_ch10_0",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_b_1",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -198,11 +198,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_b_2_ch10_1",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_b_2",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -212,11 +212,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_b_3_ch10_2",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_b_3",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -226,11 +226,11 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
-          "cardId": "bot_ghost_fighter_m5f2_b_4_ch10_3",
+          "atk": 9,
+          "cardId": "bot_thornwolf_fighter_m5f2_b_4",
           "cost": 1,
           "effectOps": [],
-          "element": "bolt",
+          "element": "grass",
           "hits": 1,
           "name_key": "card.bot_ghost_slash",
           "shield": 0,
@@ -240,28 +240,28 @@
           "targetRule": "nearest"
         }
       ],
-      "element": "bolt",
-      "level": 8,
+      "element": "grass",
+      "level": 10,
       "meta": {
-        "display_ru": "Призрак-боец",
-        "faction": "ghosts",
+        "display_ru": "Терновый клинок",
+        "faction": "thorn_wolves",
         "isPitboss": false
       },
       "role": "fighter",
-      "templateId": "bot_ghost_fighter_m5f2_b_ch10"
+      "templateId": "bot_thornwolf_fighter_m5f2_b"
     }
   ],
   "meta": {
-    "faction": "ghosts",
+    "faction": "thorn_wolves",
     "fightIndex": 2,
     "fight_ru": "Боец · хил · боец",
-    "location_ru": "Цитадель Затмения",
+    "location_ru": "Терновый Бор",
     "stageIndex": 10,
     "tactic_ru": "Dodge 1/4.",
-    "title_ru": "Цитадель Затмения",
+    "title_ru": "Терновый Бор",
     "waveTheme": "fighter_heal_fighter",
-    "title_en": "Eclipse Citadel",
-    "location_en": "Eclipse Citadel"
+    "title_en": "Thornwood",
+    "location_en": "Thornwood"
   },
   "name_key": "stage.mythmir_10_f2",
   "stageId": "mythmir_10_f2"
