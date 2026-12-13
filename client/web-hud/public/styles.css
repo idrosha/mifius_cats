@@ -18208,12 +18208,28 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots.mf-ox-slots {
   align-content: stretch;
   gap: 0.35rem;
 }
-html.mf-shell-mobile #mfShellTeam .mf-ox-panel__head--team-foot {
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-foot {
   flex: 0 0 auto;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.35rem;
-  padding-top: 0.05rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-foot > span:first-child {
+  justify-self: start;
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-foot #mfOxTeamFill {
+  justify-self: end;
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-foot .mf-ox-row--team-actions {
+  width: auto;
+  justify-content: center;
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-team-foot .mf-ox-btn[data-ox-team="reorder"] {
+  max-width: none;
 }
 html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot {
   position: relative;
