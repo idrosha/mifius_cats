@@ -13144,7 +13144,7 @@ function oxTeamRoleFilters() {
   ];
 }
 
-const ORIGIN_TEAM_V = "14";
+const ORIGIN_TEAM_V = "18";
 function ensureMythfelTeamShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellTeam");
@@ -13171,11 +13171,16 @@ function ensureMythfelTeamShell() {
       <div class="mf-ox-team-split">
         <div class="mf-ox-team-left">
           <section class="mf-ox-panel">
-            <div class="mf-ox-panel__head"><span>${loc("Состав", "Lineup")}</span><span id="mfOxTeamFill">0 / 3</span></div>
             <div id="mfOxTeamSlots" class="mf-ox-slots"></div>
-            <div class="mf-ox-row mf-ox-row--team-actions">
-              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="autopick">${loc("Авто", "Auto")}</button>
-              <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="${loc("Тыл ↔ Авангард", "Rear ↔ Front")}">${loc("Изменить порядок", "Reorder")}</button>
+            <div class="mf-ox-team-foot">
+              <div class="mf-ox-team-foot__meta">
+                <span>${loc("Состав", "Lineup")}</span>
+                <span id="mfOxTeamFill">0 / 3</span>
+              </div>
+              <div class="mf-ox-row mf-ox-row--team-actions">
+                <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="autopick">${loc("Авто", "Auto")}</button>
+                <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-ox-team="reorder" title="${loc("Тыл ↔ Авангард", "Rear ↔ Front")}">${loc("Изменить порядок", "Reorder")}</button>
+              </div>
             </div>
           </section>
         </div>
