@@ -15872,7 +15872,7 @@ function syncMythfelHubShell() {
 }
 
 /** Origin Mythmir PvE lobby (D-072) — replaces Stitch yard desk. */
-const ORIGIN_PVE_V = "9"; // chapter title on node footers · no energy tip
+const ORIGIN_PVE_V = "10"; // squad list above the pick button
 const PVE_SOON_NODE_BG = "/stitch-assets/pve-fight/soon-stub.webp?v=cel30";
 
 function ensureMythfelPveShell() {
@@ -15985,7 +15985,6 @@ function fillOriginPveSquadSheet() {
   collectionEnsurePresets();
   const active = state.colPresetIndex || 0;
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
-    <div class="mf-ox-panel__head"><span>${loc("Выбор отряда", "Pick squad")}</span><button type="button" class="mf-ox-chip" data-ox-pve-squad-close="1">${loc("Закрыть", "Close")}</button></div>
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
@@ -15995,10 +15994,6 @@ function fillOriginPveSquadSheet() {
       </button>`;
     }).join("")}</div>
   </div>`;
-  sheet.querySelector("[data-ox-pve-squad-close]")?.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    sheet.classList.add("hidden");
-  });
 }
 
 function syncMythfelPveShell() {
@@ -16096,7 +16091,7 @@ function syncMythfelPveShell() {
 }
 
 /** Origin PvP arena lobby (D-072). */
-const ORIGIN_PVP_V = "8";
+const ORIGIN_PVP_V = "9";
 function ensureMythfelPvpShell() {
   if (!mythfelShellReady()) return null;
   let shell = $("mfShellPvp");
@@ -16214,7 +16209,6 @@ function fillOriginPvpSquadSheet() {
   collectionEnsurePresets();
   const active = pvpArenaPresetIndex();
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
-    <div class="mf-ox-panel__head"><span>Выбор отряда</span><button type="button" class="mf-ox-chip" data-ox-pvp-squad-close="1">Закрыть</button></div>
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
