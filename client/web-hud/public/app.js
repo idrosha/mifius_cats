@@ -13521,9 +13521,9 @@ function ensureMythfelPracticeShell() {
         return;
       }
       if (ev.target.closest('[data-ox-prac="autopick"]')) {
-        state.practiceSquad = ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
+        const names = practiceAutopickNow();
         syncMythfelPracticeShell();
-        toast("Автоподбор · Барсик · Рыжик · Мурка");
+        toast(`Автоподбор · ${names.join(" · ")}`);
         return;
       }
       const ally = ev.target.closest("#mfOxPracAllies [data-ox-prac-slot]");
@@ -26176,6 +26176,22 @@ function ensurePracticeSquadState() {
   state.practiceSquad = state.practiceSquad.filter((id) => !!practiceHeroByTemplate(id)).slice(0, 3);
 }
 
+/** D-103 lane Auto: practice 18, reshuffle each click. Sim order авангард·центр·тыл. */
+function practiceAutopickNow() {
+  ensurePracticeSquadState();
+  const roster = SHELL_PRACTICE_KEYS.map((key) => {
+    const h = practiceHeroByKey(key);
+    return h ? { catId: h.templateId, templateId: h.templateId, role: h.role } : null;
+  }).filter(Boolean);
+  const avoid = new Set((state.practiceSquad || []).filter(Boolean));
+  const visual = collectionAutopickSquad(roster, new Set(), avoid);
+  const sim = [visual[2], visual[1], visual[0]].filter((id) => !!practiceHeroByTemplate(id));
+  state.practiceSquad = sim.length === 3 ? sim : visual.filter((id) => !!practiceHeroByTemplate(id));
+  return PRACTICE_VISUAL_LANES.map((lane) => practiceHeroByTemplate(state.practiceSquad[lane])?.short).filter(
+    Boolean,
+  );
+}
+
 function addPracticeHero(heroKey) {
   ensurePracticeSquadState();
   const hero = practiceHeroByKey(heroKey);
@@ -27757,13 +27773,9 @@ function bindPracticeFightCtas() {
         return;
       }
       if (dojo === "autopick") {
-        state.practiceSquad = [
-          "shop_tank_fire",
-          "shop_fighter_fire",
-          "shop_support_water",
-        ];
+        const names = practiceAutopickNow();
         renderPracticeSquad();
-        toast("Авто-подбор 3v3 · Барсик · Рыжик · Мурка");
+        toast(`Авто-подбор 3v3 · ${names.join(" · ")}`);
         return;
       }
       const tips = {
