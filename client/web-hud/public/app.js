@@ -14601,7 +14601,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "29";
+const ORIGIN_GUILDS_V = "30";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -14682,9 +14682,17 @@ function originGuildBrowseRows() {
 }
 
 const GUILD_MEMBER_LIST_SIZE = 20;
+const GUILD_MEMBER_CAP = 30;
 const GUILD_STUB_MEMBER_NAMES = [
   "Мяусер", "Тень", "Игниус", "Аурелия", "Рыжик", "Gale", "Vortex", "Lynx", "Ember", "Titan",
   "Frostia", "Bagheera", "Venom", "Squall", "Storm", "Barsik", "Grom", "Leo", "Murka", "Nova",
+];
+const GUILD_STUB_APPLICATIONS = [
+  { id: "app_siren", name: "Сирень", rating: 4310 },
+  { id: "app_pyshka", name: "Пышка", rating: 4180 },
+  { id: "app_koritsa", name: "Корица", rating: 4065 },
+  { id: "app_ugolek", name: "Уголёк", rating: 3940 },
+  { id: "app_whisper", name: "Шёпот", rating: 3820 },
 ];
 
 /** Pad roster only when player already has a guild (D-108 · create on «Моя гильдия»). */
@@ -14729,8 +14737,29 @@ function ensureOriginGuildClan() {
       leader: false,
     });
   }
-  state.clan.members = normalized.slice(0, GUILD_MEMBER_LIST_SIZE);
+  state.clan.members = normalized.slice(0, GUILD_MEMBER_CAP);
+  ensureOriginGuildApplications(state.clan);
   return state.clan;
+}
+
+/** Stub join queue for the leader «Заявки» list. Seed once; empty after review stays empty. */
+function ensureOriginGuildApplications(clan) {
+  if (!clan) return [];
+  if (!Array.isArray(clan.applications)) {
+    clan.applications = GUILD_STUB_APPLICATIONS.map((a) => ({ ...a }));
+    return clan.applications;
+  }
+  clan.applications = clan.applications
+    .map((a, i) => {
+      if (!a || typeof a !== "object") return null;
+      return {
+        id: a.id || `app_${i}`,
+        name: a.name || a.id || `app_${i}`,
+        rating: Number(a.rating) || 0,
+      };
+    })
+    .filter(Boolean);
+  return clan.applications;
 }
 
 function createOriginGuild(rawName) {
@@ -14986,7 +15015,46 @@ function disbandOriginGuild() {
   const name = state.clan?.name || "";
   state.clan = null;
   state.oxGuildAppoint = false;
+  state.oxGuildApps = false;
   toast(loc(`Гильдия «${name}» удалена`, `Guild “${name}” deleted`));
+  return true;
+}
+
+function resolveOriginGuildApplication(appId, accept) {
+  if (!isOriginGuildLeader()) {
+    toast(loc("Только лидер может разбирать заявки", "Only the leader can review applications"));
+    return false;
+  }
+  const clan = ensureOriginGuildClan();
+  if (!clan) return false;
+  const apps = ensureOriginGuildApplications(clan);
+  const app = apps.find((a) => a.id === appId);
+  if (!app) {
+    toast(loc("Заявка не найдена", "Application not found"));
+    return false;
+  }
+  if (!accept) {
+    clan.applications = apps.filter((a) => a.id !== appId);
+    toast(loc("Запрос отменён", "Request cancelled"));
+    return true;
+  }
+  const already = (clan.members || []).some((m) => {
+    const id = typeof m === "string" ? m : m.id || m.name;
+    const name = typeof m === "string" ? m : m.name || m.id;
+    return id === app.id || name === app.name;
+  });
+  if (!already && (clan.members || []).length >= GUILD_MEMBER_CAP) {
+    toast(loc("В гильдии уже 30 участников", "The guild already has 30 members"));
+    return false;
+  }
+  clan.applications = apps.filter((a) => a.id !== appId);
+  if (!already) {
+    clan.members = [
+      ...(clan.members || []),
+      { id: app.id, name: app.name, rating: app.rating, leader: false },
+    ];
+  }
+  toast(loc(`${app.name} в гильдии`, `${app.name} joined`));
   return true;
 }
 
@@ -15145,9 +15213,35 @@ function ensureMythfelGuildsShell() {
         }
         state.oxGuildAppoint = !state.oxGuildAppoint;
         if (state.oxGuildAppoint) {
+          state.oxGuildApps = false;
           toast(loc("Выберите участника в списке", "Pick a member in the list"));
         }
         syncMythfelGuildsShell();
+        return;
+      }
+      const appsToggle = ev.target.closest("[data-guild-apps-toggle]");
+      if (appsToggle) {
+        if (!isOriginGuildLeader()) {
+          toast(loc("Только лидер может смотреть заявки", "Only the leader can review applications"));
+          return;
+        }
+        state.oxGuildApps = !state.oxGuildApps;
+        if (state.oxGuildApps) state.oxGuildAppoint = false;
+        syncMythfelGuildsShell();
+        return;
+      }
+      const appAdd = ev.target.closest("[data-guild-app-add]");
+      if (appAdd) {
+        if (resolveOriginGuildApplication(appAdd.getAttribute("data-guild-app-add"), true)) {
+          syncMythfelGuildsShell();
+        }
+        return;
+      }
+      const appDrop = ev.target.closest("[data-guild-app-cancel]");
+      if (appDrop) {
+        if (resolveOriginGuildApplication(appDrop.getAttribute("data-guild-app-cancel"), false)) {
+          syncMythfelGuildsShell();
+        }
         return;
       }
       const appointBtn = ev.target.closest("[data-guild-appoint]");
@@ -15237,6 +15331,7 @@ function syncMythfelGuildsShell() {
     }
     if (drill || tab === "guild_hub") {
       state.oxGuildAppoint = false;
+      state.oxGuildApps = false;
       state.oxGuildWarMatch = null;
       if (titleEl) titleEl.textContent = loc("Гильдии", "Guilds");
       if (leadEl) leadEl.textContent = loc("Топ-20 · заявка на вступление", "Top-20 · apply to join");
@@ -15265,6 +15360,7 @@ function syncMythfelGuildsShell() {
       if (titleEl) titleEl.textContent = loc("Моя гильдия", "My guild");
       if (!clan) {
         state.oxGuildAppoint = false;
+        state.oxGuildApps = false;
         if (leadEl) leadEl.textContent = loc("Создайте орден или подайте заявку", "Create an order or apply to join");
         if (badge) badge.hidden = true;
         if (body) {
@@ -15286,22 +15382,44 @@ function syncMythfelGuildsShell() {
           </div>`;
         }
       } else {
-        if (leadEl) leadEl.textContent = `${clan.name} · ${loc("участники по рейтингу", "members by rating")}`;
+        const leader = isOriginGuildLeader();
+        const appsMode = !!(leader && state.oxGuildApps);
+        const appointMode = !!(leader && state.oxGuildAppoint && !appsMode);
+        if (leadEl) {
+          leadEl.textContent = appsMode
+            ? `${clan.name} · ${loc("заявки на вступление", "join requests")}`
+            : `${clan.name} · ${loc("участники по рейтингу", "members by rating")}`;
+        }
         if (badge) {
           badge.hidden = false;
           badge.textContent = `${clan.members?.length || 0}/30`;
         }
-        const leader = isOriginGuildLeader();
-        const appointMode = !!(leader && state.oxGuildAppoint);
         if (actions && leader) {
           actions.hidden = false;
-          actions.innerHTML = `<button type="button" class="mf-shell-guilds__action mf-shell-guilds__action--danger" data-guild-disband="1">${loc("Удалить гильдию", "Delete guild")}</button>
+          actions.innerHTML = `<button type="button" class="mf-shell-guilds__action${appsMode ? " is-on" : ""}" data-guild-apps-toggle="1">${loc("Заявки", "Requests")}</button>
+            <button type="button" class="mf-shell-guilds__action mf-shell-guilds__action--danger" data-guild-disband="1">${loc("Удалить гильдию", "Delete guild")}</button>
             <button type="button" class="mf-shell-guilds__action${appointMode ? " is-on" : ""}" data-guild-appoint-toggle="1">${appointMode ? loc("Отмена", "Cancel") : loc("Назначить лидера", "Appoint leader")}</button>`;
         } else {
           state.oxGuildAppoint = false;
+          state.oxGuildApps = false;
         }
-        const rows = originGuildMemberRows();
-        if (body) {
+        if (body && appsMode) {
+          const apps = ensureOriginGuildApplications(clan);
+          body.innerHTML = apps.length
+            ? `<div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--apps">${apps
+                .map((a, i) => {
+                  return `<div class="mf-shell-guild-pane__row" data-guild-app="${escAttr(a.id)}">
+                    <b>#${i + 1}</b>
+                    <span class="mf-shell-guild-pane__name">${escapeHtml(a.name)}</span>
+                    <em class="mf-shell-guild-pane__score">${a.rating}</em>
+                    <button type="button" class="mf-shell-guild-pane__apply" data-guild-app-add="${escAttr(a.id)}">${loc("Добавить", "Add")}</button>
+                    <button type="button" class="mf-shell-guild-pane__kick" data-guild-app-cancel="${escAttr(a.id)}">${loc("Отменить запрос", "Cancel request")}</button>
+                  </div>`;
+                })
+                .join("")}</div>`
+            : `<p class="mf-shell-guild-pane__note">${loc("Нет заявок", "No requests")}</p>`;
+        } else if (body) {
+          const rows = originGuildMemberRows();
           body.innerHTML = `<div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--members">${rows
             .map((m, i) => {
               let role = "";
@@ -15324,6 +15442,7 @@ function syncMythfelGuildsShell() {
       }
     } else if (tab === "guild_battle") {
       state.oxGuildAppoint = false;
+      state.oxGuildApps = false;
       const inGuild = !!clan;
       const war = originGuildWarStats();
       const openMatch = state.oxGuildWarMatch ? originGuildWarMatchById(state.oxGuildWarMatch) : null;

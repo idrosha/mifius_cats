@@ -14871,7 +14871,8 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   gap: 0.45rem;
 }
 .mf-shell-guild-pane__list--guilds .mf-shell-guild-pane__row,
-.mf-shell-guild-pane__list--members .mf-shell-guild-pane__row {
+.mf-shell-guild-pane__list--members .mf-shell-guild-pane__row,
+.mf-shell-guild-pane__list--apps .mf-shell-guild-pane__row {
   display: grid;
   grid-template-columns: 2.2rem minmax(0, 1fr) auto auto auto;
   gap: 0.4rem;
