@@ -18203,9 +18203,14 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots.mf-ox-slots {
   flex: 1 1 auto;
   min-height: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
   align-content: stretch;
   gap: 0.35rem;
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-panel__head--team-foot {
+  flex: 0 0 auto;
+  padding-top: 0.05rem;
 }
 html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot {
   position: relative;
@@ -18232,8 +18237,8 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot img {
   border: 0;
   box-shadow: none;
   background: transparent;
-  /* art fills PNG edge-to-edge — shrink so ears clear the top labels */
-  transform: scale(0.86);
+  /* taller slots after D-team foot: less shrink, ears still clear labels */
+  transform: scale(0.96);
   transform-origin: center bottom;
   padding-top: 0;
 }
