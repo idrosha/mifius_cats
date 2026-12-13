@@ -311,7 +311,7 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 
 ### §4.5 Бой гильдий (GvG)
 Guild vs guild (клан vs клан). Сторона выставляет **3–12** котов. Soft currency only; без крипты.  
-**MVP / Origin (`D-116`):** вход с «Бои» и «Гильдии → Война»; размер **3** = playable `CreatePvE` (`practice_dummy_1`, `battleMode: guild_demo`); MM клан vs клан не live (HUD demo).  
+**MVP / Origin (`D-116` / `D-120`):** «Бои → Война гильдий» открывает лобби выбора режима без лога битв; «Гильдии → Война» показывает статистику и лог. Размер **3** = playable `CreatePvE` (`practice_dummy_1`, `battleMode: guild_demo`); MM клан vs клан не live (HUD demo).  
 **Soft launch:** HUD-вход + правила; матчмейкинг / полный борд 4–12 = gated tip («Подними ранг в боях») до liveops flag.  
 **Ядро боя:** размер **3** переиспользует текущий 3v3 simulator (`CreatePvE`/`CreatePvP`); 4–12 — расширение battle-core (не в SL MUST).  
 Не путать с **клан-боссом** (§4.4: 1 кот с участника, shared HP).
