@@ -12840,7 +12840,7 @@ html.mf-shell-mobile body {
   height: 100% !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
-  background: #261428 !important;
+  background: #f4e6d6 !important;
 }
 /* Portrait fallback (rotate gate preferred): keep a phone column. */
 html.mf-shell-mobile:not(.mf-shell-land),
@@ -12884,10 +12884,10 @@ html.mf-shell-mobile #mfShellTop {
   align-items: center;
   column-gap: 0.28rem;
   padding: 0.2rem 0.4rem;
-  background: var(--mf-shell-chrome-bg, linear-gradient(180deg, #3a1e38 0%, #261428 100%));
+  background: var(--mf-shell-chrome-bg, linear-gradient(180deg, #fbf4eb 0%, #f4e6d6 100%));
   border-bottom: 3px solid var(--mf-shell-border);
-  box-shadow: 0 4px 0 var(--mf-shell-shadow, rgba(58, 30, 56, 0.35));
-  color: var(--mf-shell-chrome-text, #f8efe6);
+  box-shadow: 0 4px 0 var(--mf-shell-shadow, rgba(122, 44, 42, 0.16));
+  color: var(--mf-shell-chrome-text, #2c1c22);
   box-sizing: border-box;
 }
 html.mf-shell-mobile #app,
@@ -12949,14 +12949,14 @@ html.mf-shell-mobile #mfShellDock {
 }
 .mf-shell-top__who strong {
   font-size: 0.82rem;
-  color: var(--mf-shell-chrome-text, #f8efe6);
+  color: var(--mf-shell-chrome-text, #2c1c22);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .mf-shell-top__who span {
   font-size: 0.65rem;
-  color: var(--mf-shell-chrome-muted, #c4a898);
+  color: var(--mf-shell-chrome-muted, #8a6a62);
 }
 .mf-shell-top__wallet {
   display: grid;
@@ -13062,7 +13062,7 @@ html.mf-shell-mobile #mfShellDock {
   border: 0;
   border-right: 1px solid rgba(154, 106, 88, 0.18);
   background: transparent;
-  color: var(--mf-shell-chrome-muted, #c4a898);
+  color: var(--mf-shell-chrome-muted, #8a6a62);
   min-height: 0;
   height: 100%;
   width: 100%;
@@ -13083,8 +13083,8 @@ html.mf-shell-mobile #mfShellDock {
   font-style: normal;
 }
 .mf-shell-dock__btn.is-on {
-  color: var(--mf-shell-accent-hi, #e8c06a);
-  background: rgba(212, 160, 74, 0.16);
+  color: var(--mf-shell-cta, #a33d38);
+  background: rgba(163, 61, 56, 0.12);
 }
 .mf-shell-sheet {
   position: fixed;
@@ -17171,8 +17171,8 @@ html.mf-shell-mobile #viewPvpFight .pv-ap-num b {
 }
 
 
-/* D-112 · Plum Hearth menus — warm stage + terracotta CTA (supersedes D-101 frost blue).
-   Distinct from competitor cream/mint: peach stage, plum chrome, brass chips, wine CTA. */
+/* D-112 / D-113 · Plum Hearth menus — peach stage + beige top chrome + terracotta CTA.
+   Distinct from competitor cream/mint: peach stage, beige bar, brass chips, wine CTA. */
 html.mf-shell-mobile {
   --mf-shell-sky: linear-gradient(165deg, #edd4bc 0%, #f3e2d0 42%, #f8ecdf 78%, #fbf4eb 100%);
   --mf-shell-panel: linear-gradient(180deg, #fffaf4 0%, #f4e6d6 100%);
@@ -17185,9 +17185,9 @@ html.mf-shell-mobile {
   --mf-shell-ink: #2c1c22;
   --mf-shell-ink-deep: #1c1016;
   --mf-shell-muted: #8a6a62;
-  --mf-shell-chrome-bg: linear-gradient(180deg, #3a1e38 0%, #261428 100%);
-  --mf-shell-chrome-text: #f8efe6;
-  --mf-shell-chrome-muted: #c4a898;
+  --mf-shell-chrome-bg: linear-gradient(180deg, #fbf4eb 0%, #f4e6d6 100%);
+  --mf-shell-chrome-text: #2c1c22;
+  --mf-shell-chrome-muted: #8a6a62;
   --mf-shell-accent: #d4a04a;
   --mf-shell-accent-hi: #e8c06a;
   --mf-shell-cta: #a33d38;
@@ -17195,7 +17195,7 @@ html.mf-shell-mobile {
   --mf-shell-cta-lo: #7a2c2a;
   --mf-shell-cta-text: #fff6f0;
   --mf-shell-thumb: #f3e2d0;
-  --mf-shell-shadow: rgba(58, 30, 56, 0.28);
+  --mf-shell-shadow: rgba(122, 44, 42, 0.16);
 }
 
 /* ============================================================================
@@ -17799,10 +17799,13 @@ html.mf-shell-mobile.mf-shell-land #mfShellDock {
   gap: 0;
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-dock__btn {
-  color: var(--mf-shell-chrome-muted, #c4a898);
+  color: var(--mf-shell-chrome-muted, #8a6a62);
   min-height: 0;
   gap: 0.02rem;
   font-size: 0.44rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-dock__btn.is-on {
+  color: var(--mf-shell-cta, #a33d38);
 }
 html.mf-shell-mobile.mf-shell-land .mf-shell-dock__btn .material-symbols-outlined {
   font-size: 1.12rem;

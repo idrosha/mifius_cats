@@ -4,14 +4,14 @@
 Роль: `web-hud` (+ android packaging). SSOT механики — `docs/FULL-SPEC.md`; IA меню — `D-025` / `D-033` / `D-067`.  
 Арт MVP — `docs/skills/art-cel-mvp.md` (`D-069`).  
 Ориентация — **landscape-first** (`D-070`).  
-Визуал chrome — **Plum Hearth** (`D-112`; supersedes frost `D-101`; не копировать чужой cream/mint).  
+Визуал chrome — **Plum Hearth** (`D-112` / `D-113`; supersedes frost `D-101`; top bar бежевый под stage).  
 Live fight board — ink arena / tray, no foot pedestals (`D-093`); load/victory plates transparent + fit cutouts (`D-094`).
 
 ## Architecture (locked · D-069 / D-070 / D-092)
 
 **Не брать** Mythfel Stitch/desktop UI (тёмное золото, top-tabs, 12-col desk) — даже «ужатый».  
 **Брать** свой mobile shell: top resource bar + dock + inventory-detail (имя → герой → thumbs → 2×3 part cards → CTA).  
-Палитра chrome: `--mf-shell-*` Plum Hearth (`D-112`) — персик / слива / терракота / латунь; не sky-blue и не cream/mint конкурентов.  
+Палитра chrome: `--mf-shell-*` Plum Hearth (`D-112` / `D-113`) — персик stage, бежевая top-планка, терракота / латунь; не sky-blue и не cream/mint конкурентов.  
 **Внутрь** — только арты/имена/карты Mythfel.
 
 Soft-launch chrome (`D-088` / `D-092` / `D-108`): `html.mf-shell-mobile` · `#mfShellTop` · `#mfShellDock` · `#mfShellHome` / `#mfShell*` на **web fullscreen + phone/APK**.  

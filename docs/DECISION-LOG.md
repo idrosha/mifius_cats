@@ -12,6 +12,24 @@ Append-only. Новые записи — **сверху** (после шабло
 6. Одна запись = одно решение. Не смешивать баланс и IA в одном D-id.
 7. В коде/доках ссылайся `D-0xx`, не копируй абзац Context.
 
+## D-113 · 2026-12-13 · Бежевый top chrome под stage
+- **Status:** Accepted
+- **Area:** hud
+- **SSOT:** none (presentation) · continues `D-112`
+- **Owner:** Andrew · web-hud
+- **Patches:** `--mf-shell-chrome-*` beige bar + ink labels; dock on = terracotta
+
+### Context
+После `D-112` stage и карточки бежевые, а верхнее меню осталось тёмно-сливовой планкой. Andrew: меню того же бежевого, что фон вкладок.
+
+### Decision
+1. **Top bar:** `#fbf4eb → #f4e6d6`, текст/иконки ink `#2c1c22` / muted `#8a6a62`.
+2. **Dock on:** терракота `#a33d38` на лёгкой заливке, не золото на тёмном.
+3. Stage / CTA / chips `D-112` без смены.
+
+### Consequences
+Меню читается как продолжение бежевого stage. Тёмная планка снята.
+
 ## D-112 · 2026-12-13 · Plum Hearth menus (тёплый stage, не frost blue)
 - **Status:** Accepted
 - **Area:** hud
