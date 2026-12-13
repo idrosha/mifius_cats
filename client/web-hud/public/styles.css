@@ -17939,6 +17939,18 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-home__grid {
   align-content: start;
   justify-items: stretch;
 }
+/* Сумка / Броня: three visible rows. Cards keep the taller cell. */
+html.mf-shell-mobile.mf-shell-land #mfShellHomePaneInv .mf-shell-home__grid,
+html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__grid {
+  grid-auto-rows: calc((100% - 0.6rem) / 3);
+}
+html.mf-shell-mobile.mf-shell-land #mfShellHomePaneInv .mf-shell-home__cell,
+html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  padding: 0.22rem 0.16rem 0.12rem;
+}
 html.mf-shell-mobile.mf-shell-land .mf-shell-home__play {
   display: none !important;
 }
