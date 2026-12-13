@@ -16224,13 +16224,14 @@ function stopOriginFriendlyHostWatch() {
 function watchOriginFriendlyHost() {
   stopOriginFriendlyHostWatch();
   originFriendlyHostTimer = window.setInterval(async () => {
-    if (!state.friendlyInviteCode || state.pvpMatchId) {
+    if (!state.friendlyInviteCode || state.friendlyMatchSnap || state.pvpMatchId) {
       stopOriginFriendlyHostWatch();
       return;
     }
     try {
       const { data } = await api(`/api/dev/pvp/mm?userId=${encodeURIComponent(pvpMmUserId())}`);
-      if (data?.status === "matched" && applyPvpMmMatch(data)) {
+      if (data?.status === "matched" && originFriendlyMatchReady(data)) {
+        state.friendlyMatchSnap = data;
         stopOriginFriendlyHostWatch();
         syncMythfelPvpShell();
       }
@@ -16238,6 +16239,30 @@ function watchOriginFriendlyHost() {
       console.warn("friendly host poll", err);
     }
   }, 1200);
+}
+
+function originFriendlyMatchReady(snap) {
+  const seat = Number(snap?.seat);
+  return (
+    normalizeTeamLike(snap?.opponent?.team).length === 3 &&
+    normalizeTeamLike(snap?.team1).length === 3 &&
+    normalizeTeamLike(snap?.team2).length === 3 &&
+    (seat === 0 || seat === 1) &&
+    !!String(snap?.matchId || "")
+  );
+}
+
+function syncOriginPvpSearchCta() {
+  const searchBtn = $("mfOxPvpSearch");
+  if (!searchBtn) return;
+  const friendlyRoom = (state.pvpArenaMode || "ranked") === "friendly" && !!state.friendlyInviteCode;
+  if (friendlyRoom) {
+    searchBtn.textContent = loc("Начать бой", "Start battle");
+    searchBtn.disabled = !state.friendlyMatchSnap;
+    return;
+  }
+  searchBtn.disabled = false;
+  searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
 }
 
 function originFriendlyBody() {
@@ -16308,6 +16333,11 @@ function ensureMythfelPvpShell() {
       const mode = ev.target.closest("[data-ox-pvp-mode]")?.getAttribute("data-ox-pvp-mode");
       if (mode) {
         state.pvpArenaMode = mode;
+        if (mode === "friendly" && state.friendlyInviteCode && !state.friendlyMatchSnap && !state.pvpMatchId) {
+          watchOriginFriendlyHost();
+        } else if (mode !== "friendly") {
+          stopOriginFriendlyHostWatch();
+        }
         syncMythfelPvpShell();
         return;
       }
@@ -16335,6 +16365,10 @@ function ensureMythfelPvpShell() {
         return;
       }
       if (ev.target.closest("#mfOxPvpSearch")) {
+        if ((state.pvpArenaMode || "ranked") === "friendly" && state.friendlyInviteCode) {
+          if (state.friendlyMatchSnap) applyPvpMmMatch(state.friendlyMatchSnap);
+          return;
+        }
         if (state.pvpSearching) {
           if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
           else state.pvpSearching = false;
@@ -16358,6 +16392,7 @@ function ensureMythfelPvpShell() {
             if (!data?.ok || !data.inviteCode) return;
             state.friendlyInviteCode = data.inviteCode;
             state.friendlyInviteUrl = `${location.origin}${data.webPath || `/?duel=${data.inviteCode}`}`;
+            state.friendlyMatchSnap = null;
             const input = $("mfOxPvpRoomCode");
             if (input) input.value = data.inviteCode;
             syncMythfelPvpShell();
@@ -16389,7 +16424,11 @@ function ensureMythfelPvpShell() {
           body: JSON.stringify({ ...originFriendlyBody(), inviteCode: code }),
         })
           .then(({ data }) => {
-            if (data?.status === "matched" && applyPvpMmMatch(data)) syncMythfelPvpShell();
+            if (data?.status === "matched" && originFriendlyMatchReady(data)) {
+              state.friendlyInviteCode = code;
+              state.friendlyMatchSnap = data;
+              syncMythfelPvpShell();
+            }
           })
           .catch((err) => {
             const key = err?.data?.error || "";
@@ -16466,7 +16505,9 @@ function syncMythfelPvpSearchPane() {
     const code = state.friendlyInviteCode || "";
     const showRoom = mode === "friendly" && !!code && !searching && !found;
     searchTitle.textContent = showRoom
-      ? loc(`Комната ${code} создана · ждём второго игрока`, `Room ${code} created · waiting for the other player`)
+      ? state.friendlyMatchSnap
+        ? loc(`Комната ${code} · второй игрок вошёл`, `Room ${code} · the other player joined`)
+        : loc(`Комната ${code} создана · ждём второго игрока`, `Room ${code} created · waiting for the other player`)
       : loc("Поиск команды", "Matchmaking");
   }
   const phase = searching ? "searching" : found ? "found" : "idle";
@@ -16520,8 +16561,7 @@ function syncMythfelPvpShell() {
     const p = preset;
     squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
   }
-  const searchBtn = $("mfOxPvpSearch");
-  if (searchBtn) searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  syncOriginPvpSearchCta();
   syncMythfelPvpSearchPane();
   syncMythfelDockActive();
   syncMythfelTopbar();
@@ -27079,8 +27119,7 @@ function syncPvpSearchCtaUi() {
     if (icon) icon.textContent = "swords";
     if (label) label.textContent = "Начать поиск";
   }
-  const oxSearch = $("mfOxPvpSearch");
-  if (oxSearch) oxSearch.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  syncOriginPvpSearchCta();
   if (($("mfOxPvpFoeSlots") || $("mfOxPvpSearchPane")) && typeof syncMythfelPvpSearchPane === "function") {
     syncMythfelPvpSearchPane();
   }
