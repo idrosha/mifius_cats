@@ -13299,7 +13299,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   height: 2.35rem;
   border-radius: 0.45rem;
   border: 2px solid var(--mf-shell-border, #9a6a58);
-  background: var(--mf-shell-panel-solid, #fff8f1);
+  background: #c2b3a3;
   box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
   overflow: hidden;
   display: grid;
@@ -13312,6 +13312,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   opacity: 1 !important;
   padding: 0.12rem;
   box-sizing: border-box;
+  background: #c2b3a3 !important;
 }
 .mf-shell-home__slot .home-equip-tag,
 .mf-shell-home__slot .home-equip-plus {
@@ -13736,10 +13737,10 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   cursor: pointer;
   box-sizing: border-box;
 }
-/* Beat #viewHome #mfShellHome img { background:transparent !important } — gear plates need white (D-111). */
+/* Beat #viewHome #mfShellHome img { background:transparent !important }. Stone plate so light trim reads (D-152). */
 html.mf-shell-mobile .mf-shell-home__cell img,
 .mf-shell-home__cell img {
-  background: #fff !important;
+  background: #c2b3a3 !important;
   position: static !important;
   inset: auto !important;
   width: 100% !important;
@@ -13763,6 +13764,15 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--mf-shell-ink, #2c1c22);
+}
+/* Gear cards are one stone plate, not a cream frame around a separate swatch (D-152). */
+#mfShellHomePaneGear .mf-shell-home__cell {
+  background: #c2b3a3;
+  padding: 0.12rem 0.08rem 0.08rem;
+}
+html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
+  background: #c2b3a3;
+  padding: 0.08rem 0.06rem 0.05rem;
 }
 .mf-shell-home__cell em {
   position: absolute;
@@ -13814,7 +13824,7 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   object-position: center bottom;
   filter: drop-shadow(0 6px 0 rgba(40, 30, 10, 0.12));
 }
-/* Beat `.stitch-view img` dark gradient — hero art/thumbs stay cutout; gear cells keep white (D-111). */
+/* Beat `.stitch-view img` dark gradient — hero art/thumbs stay cutout; gear cells keep the stone plate (D-152). */
 #viewHome #mfShellHome img,
 #viewHome .mf-shell-home__art,
 #viewHome .mf-shell-thumb img {
@@ -13822,8 +13832,9 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   min-height: 0 !important;
 }
 #viewHome #mfShellHome .mf-shell-home__cell img,
-#viewHome .mf-shell-home__cell img {
-  background: #fff !important;
+#viewHome .mf-shell-home__cell img,
+#viewHome #mfShellHome .mf-shell-home__slot .home-equip-img {
+  background: #c2b3a3 !important;
 }
 .mf-shell-home__bubbles {
   position: absolute;

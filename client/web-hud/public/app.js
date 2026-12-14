@@ -2146,7 +2146,7 @@ function loadGearStub() {
         }
         // Belt-and-suspenders: rewrite leftover tavern thumbs to D-109 PNG cutouts.
         if (typeof g.iconSrc === "string" && /\/gear-sets\/thumbs\/.+\.webp/.test(g.iconSrc)) {
-          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate2");
+          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate4");
         }
       }
     }
@@ -8816,14 +8816,14 @@ function setShopCurrencyFilter(cur) {
 }
 
 const SHOP_ARMOR_SET_META = {
-  grey: { name: "Серый сет Льва", rank: "R1", price: 150, blurb: "Common · стартовый комплект", thumb: "/gear-sets/thumbs/grey-armor.png?v=plate2" },
-  green: { name: "Зелёный сет Рыси", rank: "R2", price: 320, blurb: "Rare · листва и скорость", thumb: "/gear-sets/thumbs/green-armor.png?v=plate2" },
-  blue: { name: "Синий сет Короны", rank: "R3", price: 480, blurb: "Rare · королевский синий", thumb: "/gear-sets/thumbs/blue-armor.png?v=plate2" },
-  yellow: { name: "Жёлтый сет Солнца", rank: "R4", price: 720, blurb: "Epic · маг / солнце", thumb: "/gear-sets/thumbs/yellow-armor.png?v=plate2" },
-  purple: { name: "Фиолетовый сет Пантеры", rank: "R5", price: 980, blurb: "Epic · ассасин / крит", thumb: "/gear-sets/thumbs/purple-armor.png?v=plate2" },
-  red: { name: "Красный сет Дракона", rank: "R6", price: 1450, blurb: "Legendary · боец / танк", thumb: "/gear-sets/thumbs/red-armor.png?v=plate2" },
-  solar: { name: "Солнечный сет Пламени", rank: "R7", price: 2100, blurb: "Legendary · R7", thumb: "/gear-sets/thumbs/solar-armor.png?v=plate2" },
-  or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png?v=plate2" },
+  grey: { name: "Серый сет Льва", rank: "R1", price: 150, blurb: "Common · стартовый комплект", thumb: "/gear-sets/thumbs/grey-armor.png?v=plate4" },
+  green: { name: "Зелёный сет Рыси", rank: "R2", price: 320, blurb: "Rare · листва и скорость", thumb: "/gear-sets/thumbs/green-armor.png?v=plate4" },
+  blue: { name: "Синий сет Короны", rank: "R3", price: 480, blurb: "Rare · королевский синий", thumb: "/gear-sets/thumbs/blue-armor.png?v=plate4" },
+  yellow: { name: "Жёлтый сет Солнца", rank: "R4", price: 720, blurb: "Epic · маг / солнце", thumb: "/gear-sets/thumbs/yellow-armor.png?v=plate4" },
+  purple: { name: "Фиолетовый сет Пантеры", rank: "R5", price: 980, blurb: "Epic · ассасин / крит", thumb: "/gear-sets/thumbs/purple-armor.png?v=plate4" },
+  red: { name: "Красный сет Дракона", rank: "R6", price: 1450, blurb: "Legendary · боец / танк", thumb: "/gear-sets/thumbs/red-armor.png?v=plate4" },
+  solar: { name: "Солнечный сет Пламени", rank: "R7", price: 2100, blurb: "Legendary · R7", thumb: "/gear-sets/thumbs/solar-armor.png?v=plate4" },
+  or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png?v=plate4" },
 };
 
 /** Soft-launch shop: all commons 100 золота (D-089). */
@@ -9183,7 +9183,7 @@ function fillShopCardArt(card) {
   if (HERO_CHEST_POOL.includes(sku)) art = catHeroThumb(sku) || catHeroArt(sku) || "";
   else if (sku.startsWith("set_")) {
     const sid = sku.slice(4);
-    art = SHOP_ARMOR_SET_META[sid]?.thumb || `/gear-sets/thumbs/${sid}-armor.png?v=plate2`;
+    art = SHOP_ARMOR_SET_META[sid]?.thumb || `/gear-sets/thumbs/${sid}-armor.png?v=plate4`;
   } else {
     const gear = (state.gearCatalog || []).find((g) => g.id === sku);
     if (gear?.iconSrc) art = gear.iconSrc;
