@@ -2146,7 +2146,7 @@ function loadGearStub() {
         }
         // Belt-and-suspenders: rewrite leftover tavern thumbs to D-109 PNG cutouts.
         if (typeof g.iconSrc === "string" && /\/gear-sets\/thumbs\/.+\.webp/.test(g.iconSrc)) {
-          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate1");
+          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate2");
         }
       }
     }
@@ -3182,6 +3182,14 @@ function catPassiveChance(rank) {
   return 5 + (r - 1);
 }
 
+/** Next rank adds +1% on ranks 2–9 and +2% on rank 10 (D-136). Empty at this cat's cap. */
+function catPassiveRankGain(rank, cap) {
+  const r = Math.max(1, Number(rank) || 1);
+  const max = Math.max(1, Number(cap) || 8);
+  if (r >= max) return loc("макс.", "max");
+  return r >= 9 ? "+2%" : "+1%";
+}
+
 function catMaxRank(cat) {
   const prog = cat?.catId ? getCatProg(cat) : null;
   if (prog?.mythicMix || cat?.mythicMix) return 10;
@@ -4106,6 +4114,7 @@ function teamGearForTemplates(templateIds, lane = "pve") {
       spd: bonus.spd || 0,
       crit: bonus.crit || 0,
       rank: cat ? Math.max(1, Number(getCatProg(cat).rank) || 1) : 1,
+      mythic: cat ? Boolean(getCatProg(cat).mythic || cat.mythic || getCatProg(cat).mythicMix || cat.mythicMix) : false,
     });
   }
   while (out.length < 3) out.push({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0, rank: 1 });
@@ -8807,14 +8816,14 @@ function setShopCurrencyFilter(cur) {
 }
 
 const SHOP_ARMOR_SET_META = {
-  grey: { name: "Серый сет Льва", rank: "R1", price: 150, blurb: "Common · стартовый комплект", thumb: "/gear-sets/thumbs/grey-armor.png" },
-  green: { name: "Зелёный сет Рыси", rank: "R2", price: 320, blurb: "Rare · листва и скорость", thumb: "/gear-sets/thumbs/green-armor.png" },
-  blue: { name: "Синий сет Короны", rank: "R3", price: 480, blurb: "Rare · королевский синий", thumb: "/gear-sets/thumbs/blue-armor.png" },
-  yellow: { name: "Жёлтый сет Солнца", rank: "R4", price: 720, blurb: "Epic · маг / солнце", thumb: "/gear-sets/thumbs/yellow-armor.png" },
-  purple: { name: "Фиолетовый сет Пантеры", rank: "R5", price: 980, blurb: "Epic · ассасин / крит", thumb: "/gear-sets/thumbs/purple-armor.png" },
-  red: { name: "Красный сет Дракона", rank: "R6", price: 1450, blurb: "Legendary · боец / танк", thumb: "/gear-sets/thumbs/red-armor.png" },
-  solar: { name: "Солнечный сет Пламени", rank: "R7", price: 2100, blurb: "Legendary · R7", thumb: "/gear-sets/thumbs/solar-armor.png" },
-  or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png" },
+  grey: { name: "Серый сет Льва", rank: "R1", price: 150, blurb: "Common · стартовый комплект", thumb: "/gear-sets/thumbs/grey-armor.png?v=plate2" },
+  green: { name: "Зелёный сет Рыси", rank: "R2", price: 320, blurb: "Rare · листва и скорость", thumb: "/gear-sets/thumbs/green-armor.png?v=plate2" },
+  blue: { name: "Синий сет Короны", rank: "R3", price: 480, blurb: "Rare · королевский синий", thumb: "/gear-sets/thumbs/blue-armor.png?v=plate2" },
+  yellow: { name: "Жёлтый сет Солнца", rank: "R4", price: 720, blurb: "Epic · маг / солнце", thumb: "/gear-sets/thumbs/yellow-armor.png?v=plate2" },
+  purple: { name: "Фиолетовый сет Пантеры", rank: "R5", price: 980, blurb: "Epic · ассасин / крит", thumb: "/gear-sets/thumbs/purple-armor.png?v=plate2" },
+  red: { name: "Красный сет Дракона", rank: "R6", price: 1450, blurb: "Legendary · боец / танк", thumb: "/gear-sets/thumbs/red-armor.png?v=plate2" },
+  solar: { name: "Солнечный сет Пламени", rank: "R7", price: 2100, blurb: "Legendary · R7", thumb: "/gear-sets/thumbs/solar-armor.png?v=plate2" },
+  or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png?v=plate2" },
 };
 
 /** Soft-launch shop: all commons 100 золота (D-089). */
@@ -9174,7 +9183,7 @@ function fillShopCardArt(card) {
   if (HERO_CHEST_POOL.includes(sku)) art = catHeroThumb(sku) || catHeroArt(sku) || "";
   else if (sku.startsWith("set_")) {
     const sid = sku.slice(4);
-    art = SHOP_ARMOR_SET_META[sid]?.thumb || `/gear-sets/thumbs/${sid}-armor.png`;
+    art = SHOP_ARMOR_SET_META[sid]?.thumb || `/gear-sets/thumbs/${sid}-armor.png?v=plate2`;
   } else {
     const gear = (state.gearCatalog || []).find((g) => g.id === sku);
     if (gear?.iconSrc) art = gear.iconSrc;
@@ -13393,21 +13402,194 @@ function syncMythfelHomePanes(cat) {
   }
 }
 
+function homeTreeIcon(key) {
+  const file = key === "hp" ? "stat_hp" : key === "atk" ? "stat_atk" : key === "def" ? "stat_def" : key === "crit" ? "stat_crit" : "stat_spd";
+  return `<img class="mf-shell-home__tree-ico" src="/stitch-assets/hero-icons/${file}.webp" alt="" width="16" height="16" />`;
+}
+
+function homeTreeAllocHtml(key, label, dis5) {
+  return `<span class="mf-shell-home__tree-alloc">
+      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>+5</button>
+    </span>`;
+}
+
+function treeDraftSpent(catId) {
+  const d = state.treeAllocDraft?.[catId];
+  if (!d) return 0;
+  return (Number(d.atk) || 0) + (Number(d.hp) || 0) + (Number(d.def) || 0);
+}
+
+function treeFreePoints(catId) {
+  return Math.max(0, (getCatProg(catId).unspentPoints || 0) - treeDraftSpent(catId));
+}
+
+function treeShownStat(cat, key) {
+  const s = statsForCat(cat);
+  const add = Math.max(0, Number(state.treeAllocDraft?.[cat.catId]?.[key]) || 0);
+  if (!add || key === "spd") return s[key];
+  const tid = cat?.templateId;
+  const raw = (tid && CONTENT_CAT_BASE[tid]) || ROLE_CAT_BASE[cat?.role] || ROLE_CAT_BASE.fighter;
+  const prog = getCatProg(cat);
+  const rankBonus = Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS;
+  const mythicMul = prog?.mythic || cat?.mythic ? 1.15 : 1;
+  const rawKey = key === "def" ? 0 : raw[key];
+  const nextBase = Math.round((rawKey + rankBonus + (prog.allocated?.[key] || 0) + add + (cat?.inheritBonus || 0)) * mythicMul);
+  return s[key] - s.base[key] + nextBase;
+}
+
+function stageTreeAlloc(catId, statKey, amount = 5) {
+  if (statKey !== "atk" && statKey !== "hp" && statKey !== "def") return false;
+  const n = Math.max(1, Number(amount) || 5);
+  if (treeFreePoints(catId) < n) {
+    toast("Нет свободных очков характеристик");
+    return false;
+  }
+  if (!state.treeAllocDraft) state.treeAllocDraft = {};
+  const d = state.treeAllocDraft[catId] || { atk: 0, hp: 0, def: 0 };
+  d[statKey] = (d[statKey] || 0) + n;
+  state.treeAllocDraft[catId] = d;
+  renderHome();
+  return true;
+}
+
+function saveTreeAlloc(catId) {
+  const spent = treeDraftSpent(catId);
+  if (!spent) return false;
+  const prog = getCatProg(catId);
+  if (spent > prog.unspentPoints) return false;
+  const d = state.treeAllocDraft[catId];
+  prog.unspentPoints -= spent;
+  prog.allocated.atk = (prog.allocated.atk || 0) + (d.atk || 0);
+  prog.allocated.hp = (prog.allocated.hp || 0) + (d.hp || 0);
+  prog.allocated.def = (prog.allocated.def || 0) + (d.def || 0);
+  delete state.treeAllocDraft[catId];
+  persistCatProgression();
+  const gene = catGeneInfo(catId);
+  toast(gene.quality < 85 ? `Очки сохранены · ${gene.status.toLowerCase()} (${gene.quality}%)` : "Очки сохранены");
+  renderHome();
+  renderBreeding();
+  return true;
+}
+
 function homeTreeStatHtml(cat, key) {
   const prog = getCatProg(cat);
-  const s = statsForCat(cat);
-  const dis1 = prog.unspentPoints <= 0 ? "disabled" : "";
-  const dis5 = prog.unspentPoints < 5 ? "disabled" : "";
-  const sign = `<img class="mf-shell-home__tree-sign" src="/stitch-assets/hero-icons/stat_${key}.webp" alt="" width="12" height="12" />`;
+  const passive = key === "spd";
+  const dis5 = treeFreePoints(cat.catId) < 5 ? "disabled" : "";
   const label = catStatLabel(cat, key);
-  const shown = key === "spd" ? formatPassivePct(catPassiveChance(prog.rank)) : formatSheetNum(s[key]);
+  const shown = passive ? formatPassivePct(catPassiveChance(prog.rank)) : formatSheetNum(treeShownStat(cat, key));
+  const rankRaw = passive ? catPassiveRankGain(prog.rank, catMaxRank(cat)) : "";
+  const rankGain = passive
+    ? rankRaw === loc("макс.", "max")
+      ? loc("Макс", "Max")
+      : rankRaw
+    : prog.rank >= catMaxRank(cat)
+      ? loc("Макс", "Max")
+      : `+${CAT_RANK_AUTO_BONUS}`;
+  const self = passive
+    ? `<span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--self"></span>`
+    : `<span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--self">${homeTreeAllocHtml(key, label, dis5)}</span>`;
   return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--${key}">
-    <span><em>${label}</em><b>${shown}</b><small>+${prog.allocated?.[key] || 0}</small></span>
-    <span class="mf-shell-home__tree-alloc">
-      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="1" aria-label="${label} +1" ${dis1}>${sign}+1</button>
-      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>${sign}+5</button>
-    </span>
+    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${homeTreeIcon(passive ? "crit" : key)}<em>${label}</em></span>
+    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${shown}</b></span>
+    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${rankGain}</small></span>
+    ${self}
   </div>`;
+}
+
+function catPassiveLayers(role) {
+  if (role === "tank") {
+    return [
+      { rank: 1, ru: "Блок снимает удар", en: "Block negates the hit" },
+      { rank: 8, ru: "Отдельного слоя нет", en: "No extra layer" },
+    ];
+  }
+  if (role === "assassin") {
+    return [
+      { rank: 1, ru: "Уворот снимает удар", en: "Dodge negates the hit" },
+      { rank: 8, ru: "Яд 1 на своём ударе", en: "Poison 1 on own hit" },
+      { rank: 9, ru: "Яд 1 атакующему, если удар снял HP", en: "Poison 1 on the attacker if the hit took HP" },
+    ];
+  }
+  if (role === "ranger") {
+    return [
+      { rank: 1, ru: "Всегда пробивает 50% брони", en: "Always pierces 50% armor" },
+      { rank: 8, ru: "Удар без брони", en: "Hit ignores armor" },
+      { rank: 9, ru: "Удар без щита", en: "Hit ignores shield" },
+    ];
+  }
+  if (role === "mage") {
+    return [
+      { rank: 1, ru: "Всегда пробивает 50% щита", en: "Always pierces 50% shield" },
+      { rank: 8, ru: "Удар без щита", en: "Hit ignores shield" },
+      { rank: 9, ru: "Повтор 30% того же удара", en: "Repeats 30% of that hit" },
+    ];
+  }
+  if (role === "support") {
+    return [
+      { rank: 1, ru: "Раз за ход снимает 1 дебафф", en: "Once a turn, removes 1 debuff" },
+      { rank: 8, ru: "После хила второй союзник получает 50%", en: "After a heal, a second ally gets 50%" },
+      { rank: 9, ru: "Все живые союзники получают 30%", en: "All living allies get 30%" },
+    ];
+  }
+  return [
+    { rank: 1, ru: "Крит ×1.5", en: "Crit ×1.5" },
+    { rank: 8, ru: "Кровотечение 1 на 2 хода", en: "Bleed 1 for 2 turns" },
+    { rank: 9, ru: "Лечит 50% HP этого удара", en: "Heals 50% of HP from that hit" },
+  ];
+}
+
+function homeTreePassivesHtml(cat) {
+  const prog = getCatProg(cat);
+  const role = cat?.role || starterMeta(cat?.templateId)?.role || "fighter";
+  const icon = homeTreeIcon(role === "fighter" || !role ? "crit" : "spd");
+  const rows = catPassiveLayers(role)
+    .map((row) => {
+      const mythic = Boolean(prog.mythic || cat?.mythic || prog.mythicMix || cat?.mythicMix);
+      const open = row.rank < 8 ? prog.rank >= row.rank : mythic && prog.rank >= row.rank;
+      const now = open ? loc(row.ru, row.en) : loc("закрыто", "locked");
+      const rankGain = row.rank <= 1 ? loc("есть", "on") : open ? loc("есть", "on") : loc(`${row.rank} ранг`, `rank ${row.rank}`);
+      return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--pass${open ? "" : " is-lock"}">
+        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${icon}<em>${row.rank <= 1 ? loc("Сейчас", "Now") : loc(`${row.rank} ранг`, `rank ${row.rank}`)}</em></span>
+        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${now}</b></span>
+        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${rankGain}</small></span>
+      </div>`;
+    })
+    .join("");
+  const team = `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--pass">
+      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${icon}<em>${loc("Команда", "Team")}</em></span>
+      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${loc("3 одной стихии", "3 one element")}</b></span>
+      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${loc("урон +10%", "damage +10%")}</small></span>
+    </div>`;
+  return `<aside class="mf-shell-home__tree-pass">${rows}${team}</aside>`;
+}
+
+function homeTreeLoreHtml(cat) {
+  const prog = getCatProg(cat);
+  const cap = catMaxRank(cat);
+  const mythic = Boolean(prog.mythic || cat?.mythic);
+  const mix = Boolean(prog.mythicMix || cat?.mythicMix);
+  const mythTitle = mythic
+    ? loc(mix ? "Смесь мификов" : "Мифик", mix ? "Mixed mythic" : "Mythic")
+    : loc("Когда станет мификом", "When it becomes mythic");
+  const mythText = mythic
+    ? loc(
+        `Усиленные статы, колода из 6 сильнейших карт родителей, ранг до ${cap}.`,
+        `Stronger sheet stats, a deck of the 6 strongest parent cards, rank up to ${cap}.`,
+      )
+    : loc(
+        "Усиленные статы, колода из 6 сильнейших карт родителей, ранг до 9. Смесь двух мификов — до 10.",
+        "Stronger sheet stats, a deck of the 6 strongest parent cards, rank up to 9. A child of two mythics goes to 10.",
+      );
+  const gain = catPassiveRankGain(prog.rank, cap);
+  const rankLine =
+    gain === loc("макс.", "max")
+      ? loc("Шанс пассивки на потолке этого ранга.", "Passive chance is at this rank cap.")
+      : loc(`Следующий ранг даёт пассивке ${gain}.`, `The next rank gives the passive ${gain}.`);
+  return `<p class="mf-shell-home__tree-myth"><b>${mythTitle}.</b> ${mythText} ${rankLine}</p>
+    <p class="mf-shell-home__tree-myth">${loc(
+      "Стихия в бою: карта своей стихии даёт коту +10% к атаке или щиту этой карты. Против слабой стихии цели карта бьёт на +15%, против сильной — на −15%. Три кота одной стихии дают стороне +10% урона карт до конца боя.",
+      "Element in battle: a card of the cat's own element gives +10% attack or shield on that card. Against a weak target element the card hits +15%, against a strong one −15%. Three cats of one element give that side +10% card damage for the fight.",
+    )}</p>`;
 }
 
 /** Origin Коты · Древо: ранг и свободные очки, без силуэта (wiki §7). */
@@ -13425,17 +13607,23 @@ function renderMythfelHomeTree(cat) {
   const heroUse =
     CAT_HERO_LORE[tid] ||
     `${CAT_ROLE_RU[role] || role} · ${CAT_ELEMENT_RU[el] || el}`;
-  const hint =
-    prog.unspentPoints > 0
+  const draftSpent = treeDraftSpent(cat.catId);
+  const freeNow = treeFreePoints(cat.catId);
+  const hint = draftSpent
+    ? loc("Сохраните очки", "Save the points")
+    : freeNow > 0
       ? loc("Распределите свободные очки", "Spend free points")
       : loc("После ранга появится 10 очков", "Rank-up grants 10 points");
   root.innerHTML = `
     <div class="mf-shell-home__tree-head">
       <strong>${loc("Ранг", "Rank")} ${prog.rank}${prog.mythic ? " · МИФИК" : ""}</strong>
-      <span>${loc("Свободные очки", "Free points")} <b data-tree-free>${prog.unspentPoints}</b></span>
+      <span>${loc("Свободные очки", "Free points")} <b data-tree-free>${freeNow}</b></span>
       <span class="mf-shell-home__tree-actions">
         <button type="button" class="mf-shell-home__tree-rank is-beige" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""}>
           ${maxRank ? loc("Макс. ранг", "Max rank") : loc("Повысить ранг", "Rank up")}
+        </button>
+        <button type="button" class="mf-shell-home__tree-rank" data-tree-save="${cat.catId}" ${draftSpent ? "" : "disabled"}>
+          ${loc("Сохранить", "Save")}
         </button>
         <button type="button" class="mf-shell-home__tree-rank" data-cat-rankreset="${cat.catId}" ${canReset ? "" : "disabled"}>
           ${loc("Сбросить ранг", "Reset rank")} · ${CAT_RANK_RESET_GOLD}
@@ -13443,18 +13631,35 @@ function renderMythfelHomeTree(cat) {
       </span>
     </div>
     <p class="mf-shell-home__tree-hero"><b>${escapeCardHtml(catSheetName(cat))}</b> · ${escapeCardHtml(heroUse)}</p>
+    ${homeTreeLoreHtml(cat)}
     <p class="mf-shell-home__tree-gene">${loc("Генотип", "Genotype")} ${Math.round(Number(gene.quality) || 0)}% · ${gene.status} · ${hint}</p>
     <div class="mf-shell-home__tree-board">
-      ${homeTreeStatHtml(cat, "atk")}
-      ${homeTreeStatHtml(cat, "hp")}
-      ${homeTreeStatHtml(cat, "def")}
-      ${homeTreeStatHtml(cat, "spd")}
+      <div class="mf-shell-home__tree-stats">
+        ${homeTreeStatHtml(cat, "atk")}
+        ${homeTreeStatHtml(cat, "hp")}
+        ${homeTreeStatHtml(cat, "def")}
+        ${homeTreeStatHtml(cat, "spd")}
+      </div>
+      ${homeTreePassivesHtml(cat)}
     </div>`;
-  root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => rankUpCat(cat.catId, false));
-  root.querySelector("[data-cat-rankreset]")?.addEventListener("click", () => resetCatRank(cat.catId));
+  root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
+    if (treeDraftSpent(cat.catId)) {
+      toast(loc("Сначала сохраните очки", "Save the points first"));
+      return;
+    }
+    rankUpCat(cat.catId, false);
+  });
+  root.querySelector("[data-tree-save]")?.addEventListener("click", () => saveTreeAlloc(cat.catId));
+  root.querySelector("[data-cat-rankreset]")?.addEventListener("click", () => {
+    if (treeDraftSpent(cat.catId)) {
+      toast(loc("Сначала сохраните очки", "Save the points first"));
+      return;
+    }
+    resetCatRank(cat.catId);
+  });
   root.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      allocateCatStat(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 1);
+      stageTreeAlloc(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 5);
     });
   });
 }

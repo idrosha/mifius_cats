@@ -95,6 +95,9 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 				dmg += int(math.Floor(float64(dmg) * float64(actor.Skill) / 500.0))
 			}
 			mul := DamageMul(card.Element, actor.Element, t.Element)
+			if actor != nil && b.monoElementSide(int(actor.Side)) {
+				mul *= 1.10 // D-151
+			}
 			if actor.hasStatus("claw_mode") {
 				mul *= 1.5
 			}
@@ -188,7 +191,7 @@ func (b *Battle) applyHit(attacker, target *Unit, amount int, ignoreShield, crit
 			}
 		}
 	}
-	if hpLost > 0 && target != nil && target.ClassPassive && target.Role == "assassin" && target.passiveRank() >= 9 && attacker != nil {
+	if hpLost > 0 && target != nil && target.ClassPassive && target.Role == "assassin" && target.layerRank() >= 9 && attacker != nil {
 		if b.takeProc(target, "hurt") == "poison" {
 			attacker.addStatus("poison", 1, 0)
 			b.emit(CombatEvent{Kind: "status", SourceID: target.ID, TargetID: attacker.ID, Status: "poison", StatusOp: "apply", Amount: 1})

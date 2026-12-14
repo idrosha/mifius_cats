@@ -29,7 +29,8 @@ type GearBonus struct {
 	Def  int `json:"def"`
 	Spd  int `json:"spd"`
 	Crit int `json:"crit,omitempty"` // 1 point = 1% chance to crit a non-crit card
-	Rank int `json:"rank,omitempty"` // cat rank for passive chance (D-136)
+	Rank   int  `json:"rank,omitempty"`   // cat rank for passive chance (D-136)
+	Mythic bool `json:"mythic,omitempty"` // mythic layers only (D-150)
 }
 
 // SpawnUnit — one catalog cat or stage enemy. ClassPassive is set only for cats (D-136).
@@ -133,6 +134,7 @@ func spawn(s SpawnUnit, side Side, lane int, rng *RNG) (*Unit, error) {
 		Spd:          st.Spd,
 		ClassPassive: s.ClassPassive,
 		Rank:         spawnRank(s),
+		Mythic:       s.ClassPassive && s.Gear.Mythic,
 		Skill:        st.Skill,
 		Charm:        st.Charm,
 		Deck:         append([]content.CardDef(nil), s.Deck...),

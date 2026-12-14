@@ -15,6 +15,18 @@ func seedThatRolls(p int) int64 {
 	return 1
 }
 
+func TestFighterBleed_OnlyMythic(t *testing.T) {
+	ordinary := &Unit{Role: "fighter", ClassPassive: true, Rank: 8}
+	if got := ordinary.passiveList(""); len(got) != 1 || got[0] != "crit" {
+		t.Fatalf("ordinary rank 8 must not open bleed: %v", got)
+	}
+	mythic := &Unit{Role: "fighter", ClassPassive: true, Rank: 8, Mythic: true}
+	got := mythic.passiveList("")
+	if len(got) != 2 || got[1] != "bleed" {
+		t.Fatalf("mythic rank 8 bleed: %v", got)
+	}
+}
+
 func TestPassiveChance_RankCurve(t *testing.T) {
 	if passiveChance(1) != 5 || passiveChance(8) != 12 || passiveChance(9) != 13 || passiveChance(10) != 15 {
 		t.Fatalf("curve 1/8/9/10 = %d/%d/%d/%d", passiveChance(1), passiveChance(8), passiveChance(9), passiveChance(10))

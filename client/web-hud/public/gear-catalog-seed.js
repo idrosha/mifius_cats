@@ -186,7 +186,7 @@ const SET_DEFS = {
 
 function thumbFor(setId, slot) {
   // Opaque white plates (D-111). Cache-bust drops cut1/tavern stubs.
-  return `/gear-sets/thumbs/${setId}-${slot}.png?v=plate1`;
+  return `/gear-sets/thumbs/${setId}-${slot}.png?v=plate2`;
 }
 
 function weaponRow(row) {
@@ -244,7 +244,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-staff.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/yellow-staff.png?v=plate2",
     }),
     weaponRow({
       id: "yellow_wand",
@@ -260,7 +260,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-wand.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/yellow-wand.png?v=plate2",
     }),
     weaponRow({
       id: "mage_book",
@@ -276,7 +276,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: "yellow",
       roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/mage-book.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/mage-book.png?v=plate2",
     }),
     weaponRow({
       id: "blue_staff",
@@ -292,7 +292,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "blue",
       roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/turquoise-staff.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/turquoise-staff.png?v=plate2",
     }),
     weaponRow({
       id: "support_scroll",
@@ -308,7 +308,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "blue",
       roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/support-scroll.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/support-scroll.png?v=plate2",
     }),
     weaponRow({
       id: "tank_mace",
@@ -324,7 +324,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-mace.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/tank-mace.png?v=plate2",
     }),
     weaponRow({
       id: "tank_spear",
@@ -340,7 +340,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-spear.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/tank-spear.png?v=plate2",
     }),
     weaponRow({
       id: "tank_shield_large",
@@ -356,7 +356,7 @@ function buildWeapons() {
       enhanceCap: 10,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-large.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/tank-shield-large.png?v=plate2",
     }),
     weaponRow({
       id: "tank_shield_small",
@@ -372,7 +372,7 @@ function buildWeapons() {
       enhanceCap: 6,
       set: null,
       roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-small.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/tank-shield-small.png?v=plate2",
     }),
     weaponRow({
       id: "fighter_greatsword",
@@ -388,7 +388,7 @@ function buildWeapons() {
       enhanceCap: 10,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-greatsword.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/fighter-greatsword.png?v=plate2",
     }),
     weaponRow({
       id: "fighter_axe_a",
@@ -404,7 +404,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-a.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/fighter-axe-a.png?v=plate2",
     }),
     weaponRow({
       id: "fighter_axe_b",
@@ -420,7 +420,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "red",
       roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-b.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/fighter-axe-b.png?v=plate2",
     }),
     weaponRow({
       id: "assassin_dagger_a",
@@ -436,7 +436,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "purple",
       roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-a.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/assassin-dagger-a.png?v=plate2",
     }),
     weaponRow({
       id: "assassin_dagger_b",
@@ -452,7 +452,7 @@ function buildWeapons() {
       enhanceCap: 8,
       set: "purple",
       roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-b.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/assassin-dagger-b.png?v=plate2",
     }),
     weaponRow({
       id: "green_bow",
@@ -468,7 +468,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-bow.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/green-bow.png?v=plate2",
     }),
     weaponRow({
       id: "green_crossbow",
@@ -484,7 +484,7 @@ function buildWeapons() {
       enhanceCap: 4,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-crossbow.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/green-crossbow.png?v=plate2",
     }),
     weaponRow({
       id: "green_arrows",
@@ -500,7 +500,7 @@ function buildWeapons() {
       enhanceCap: 2,
       set: "green",
       roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-arrows.png?v=plate1",
+      iconSrc: "/gear-sets/thumbs/green-arrows.png?v=plate2",
     }),
   ];
 }

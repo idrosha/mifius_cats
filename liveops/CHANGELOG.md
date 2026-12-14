@@ -2,6 +2,8 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-14: A side that fields three cats of one element deals +10% card damage for the fight. Shields are unchanged (`D-151`).
+- 2026-12-14: Mythic passive layers (rank 8 and 9) open only for mythic and mixed-mythic cats. An ordinary cat keeps the base passive even at rank 8 (`D-150`).
 - 2026-12-14: Class passives always on; chance from rank 5%→15% at rank 10; caps ordinary 8 / mythic 9 / mixed mythic 10 (`D-136`). Shared shield stays one pool; ranger pierces DEF, mage pierces shield.
 - 2026-12-13: Class passive % procs only while that cat is the last living unit on its side (`D-134`). Gear crit still rolls earlier.
 - 2026-12-13: Cat sheet speed becomes class passive % (`D-133`): tank block, assassin dodge, fighter/mage/ranger/support crit; 1 former spd point = 1%, proc cap 100. Gear `+spd` adds the same points. Monsters unchanged.

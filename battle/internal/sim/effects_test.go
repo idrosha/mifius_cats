@@ -6,6 +6,28 @@ import (
 	"github.com/idrosha/mir_games/battle/internal/content"
 )
 
+func TestMonoElementDamage(t *testing.T) {
+	hit := func(els [3]string) int {
+		b := &Battle{ID: "mono", rng: NewRNG(1), cardsPlayedByUnit: map[string]int{}}
+		actor := &Unit{ID: "a", Side: SideP1, Alive: true, Element: els[0]}
+		b.Units = []*Unit{
+			actor,
+			&Unit{ID: "b", Side: SideP1, Alive: true, Element: els[1]},
+			&Unit{ID: "c", Side: SideP1, Alive: false, Element: els[2]},
+			&Unit{ID: "t", Side: SideP2, Alive: true, HP: 100, MaxHP: 100, Element: "water"},
+		}
+		card := content.CardDef{Atk: 10, Hits: 1, TargetRule: "nearest"}
+		b.resolveCard(actor, card, []*Unit{b.Units[3]})
+		return 100 - b.Units[3].HP
+	}
+	if got := hit([3]string{"fire", "fire", "fire"}); got != 11 {
+		t.Fatalf("mono fire want 11, got %d", got)
+	}
+	if got := hit([3]string{"fire", "water", "fire"}); got != 10 {
+		t.Fatalf("mixed side want 10, got %d", got)
+	}
+}
+
 func TestCritIsDouble(t *testing.T) {
 	b := &Battle{ID: "crit", rng: NewRNG(1), cardsPlayedByUnit: map[string]int{}}
 	// empty elements → mul 1.0 (no kinship / matchup)

@@ -46,3 +46,27 @@ func DamageMul(cardElement, unitElement, targetElement string) float64 {
 	}
 	return mul
 }
+
+// monoElementSide is true when this side fielded 3 cats of one element (D-151).
+func (b *Battle) monoElementSide(side int) bool {
+	if b == nil {
+		return false
+	}
+	el := ""
+	n := 0
+	for _, u := range b.Units {
+		if u == nil || int(u.Side) != side {
+			continue
+		}
+		n++
+		if u.Element == "" {
+			return false
+		}
+		if el == "" {
+			el = u.Element
+		} else if u.Element != el {
+			return false
+		}
+	}
+	return n == 3
+}

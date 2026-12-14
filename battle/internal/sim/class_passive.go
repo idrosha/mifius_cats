@@ -21,6 +21,14 @@ func (u *Unit) passiveRank() int {
 	return u.Rank
 }
 
+// Mythic layers open only on a mythic cat (D-150). Rank alone is not enough.
+func (u *Unit) layerRank() int {
+	if u == nil || !u.Mythic {
+		return 1
+	}
+	return u.passiveRank()
+}
+
 func (b *Battle) rollPassive(u *Unit) bool {
 	if b == nil || u == nil || !u.ClassPassive || !u.Alive || b.passiveRoller() == nil {
 		return false
@@ -42,7 +50,7 @@ func (u *Unit) passiveList(kind string) []string {
 	if u == nil || !u.ClassPassive {
 		return nil
 	}
-	rank := u.passiveRank()
+	rank := u.layerRank()
 	switch u.Role {
 	case "fighter":
 		out := []string{"crit"}
@@ -162,7 +170,7 @@ func (b *Battle) supportHealSplash(actor *Unit, healed *Unit, gained int) {
 		return
 	}
 	// Rank 8+: second living ally gets 50%. Rank 9 keeps that and also heals every living ally 30%.
-	if actor.passiveRank() >= 8 {
+	if actor.layerRank() >= 8 {
 		var second *Unit
 		for _, ally := range b.living(actor.Side) {
 			if ally.ID == healed.ID {
@@ -176,7 +184,7 @@ func (b *Battle) supportHealSplash(actor *Unit, healed *Unit, gained int) {
 			b.healUnit(actor, second, gained/2)
 		}
 	}
-	if actor.passiveRank() >= 9 {
+	if actor.layerRank() >= 9 {
 		amt := gained * 30 / 100
 		if amt < 1 {
 			amt = 1

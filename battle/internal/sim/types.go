@@ -37,6 +37,7 @@ type Unit struct {
 	Spd          int               `json:"spd"`                    // sheet storage; fight chance uses Rank (D-136)
 	ClassPassive bool              `json:"classPassive,omitempty"` // cat class passives (D-136)
 	Rank         int               `json:"rank,omitempty"`
+	Mythic       bool              `json:"mythic,omitempty"`
 	PassiveStep  int               `json:"-"`
 	Skill        int               `json:"skill"`
 	Charm        int               `json:"charm"`
