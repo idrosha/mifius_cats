@@ -104,6 +104,7 @@ html, body {
   isolation: isolate;
 }
 .mf-tavern-page-bg {
+  display: none !important;
   position: absolute;
   inset: 0;
   z-index: 0;
