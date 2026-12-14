@@ -2,6 +2,22 @@
 
 Append-only. Новые записи — **сверху** (после шаблона). Id: `D-001`… монотонно.
 
+## D-152 · 2026-12-14 · Склад: каменная плашка вместо белой
+- **Status:** Accepted
+- **Area:** hud | content
+- **SSOT:** none (HUD stub warehouse · `D-028`)
+- **Owner:** Andrew / web-hud
+- **Related:** Partially supersedes D-111 (white plate only; gloves stock stays)
+
+### Context
+Белая плашка D-111 прятала светлую отделку и щели cutout: зелёный сет и светлая кираса на складе снова читались как прозрачные.
+
+### Decision
+Inventory thumbs — непрозрачная каменная плашка `#c2b3a3` (`?v=plate4`), обрезанные по силуэту. Карточка брони и слоты склада залиты той же плашкой, без кремовой рамки вокруг отдельного квадрата. Перчатки без cutout перекрашивают только белое поле от края.
+
+### Consequences
+Светлые шнурки, поля шляпы и щели брони видны на плашке. Белый фон склада больше не канон. Карточка и иконка — одно поле.
+
 ## D-151 · 2026-12-14 · Три кота одной стихии: урон +10%
 - **Status:** Accepted
 - **Area:** battle
@@ -633,7 +649,7 @@ Frost Light (`D-101`) читался как синий «чужой» chrome. Н
 Меню/вкладки/кнопки одной тёплой системой. Синие frost-остатки на shell-экранах сняты.
 
 ## D-111 · 2026-12-11 · Gloves stocked · opaque white inventory plates
-- **Status:** Accepted
+- **Status:** Accepted · plate color superseded by D-152
 - **Area:** content | hud
 - **SSOT:** none (HUD stub warehouse · `D-028`)
 - **Owner:** Andrew / art + web-hud

@@ -1,7 +1,7 @@
 # Gear color sets (R1–R8 · PvP × PvE)
 
 Slot model: **helm · armor · belt · boots · ring** + class **weapon** / tank **shield** (`D-109`: no cloak).  
-Inventory art: cartoon RGBA cutouts (hero style) — no tavern / pedestal.
+Inventory art: cartoon cutouts on an opaque stone plate `#c2b3a3` (`D-152`) — no tavern / pedestal. Cutout gaps stay the plate, not a scenic background. Warehouse armor cards use that same plate as the card fill.
 
 **Lanes:** each set exists as **PvP** (shop) and **PvE** (`pve_` copies).  
 **Earn:** battle pass grants one full set for a cat; PvE / dungeons / raids drop pieces + runes at low chance.  
