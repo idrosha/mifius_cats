@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-14: Class passives always on; chance from rank 5%→15% at rank 10; caps ordinary 8 / mythic 9 / mixed mythic 10 (`D-136`). Shared shield stays one pool; ranger pierces DEF, mage pierces shield.
 - 2026-12-13: Class passive % procs only while that cat is the last living unit on its side (`D-134`). Gear crit still rolls earlier.
 - 2026-12-13: Cat sheet speed becomes class passive % (`D-133`): tank block, assassin dodge, fighter/mage/ranger/support crit; 1 former spd point = 1%, proc cap 100. Gear `+spd` adds the same points. Monsters unchanged.
 - 2026-12-13: Battle pass paid days **10** and **20** grant **1500** gold each; armor chest moves from day 20 to day 29; free day 30 finale **3000** gold (`D-125`)

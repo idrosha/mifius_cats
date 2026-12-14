@@ -34,8 +34,10 @@ type Unit struct {
 	Def          int               `json:"def"`                    // armor mitigation (PvE/PvP gear); enemies stay 0
 	GearAtk      int               `json:"gearAtk"`                // weapon power added to card hits
 	GearCrit     int               `json:"gearCrit,omitempty"`     // gear crit rating; 1 = 1% proc
-	Spd          int               `json:"spd"`                    // class passive chance, 1 = 1% (D-133)
-	ClassPassive bool              `json:"classPassive,omitempty"` // cat; procs only as last living ally (D-134)
+	Spd          int               `json:"spd"`                    // sheet storage; fight chance uses Rank (D-136)
+	ClassPassive bool              `json:"classPassive,omitempty"` // cat class passives (D-136)
+	Rank         int               `json:"rank,omitempty"`
+	PassiveStep  int               `json:"-"`
 	Skill        int               `json:"skill"`
 	Charm        int               `json:"charm"`
 	Shield       int               `json:"shield"`
@@ -129,6 +131,8 @@ type Battle struct {
 	PotionsP2         map[string]bool
 	cardsPlayedByUnit map[string]int // for skill combo §2.4
 	Events            []CombatEvent  // cleared at start of each action; copied into stateDiff
+	hitProc           string         // current class passive proc for this hit
+	passiveRng        *RNG           // class passive rolls; does not advance combat RNG
 	// P2Human — live MM duel: both sides human; AdvancePvEBots must not auto-play P2 (D-061).
 	P2Human bool
 	// TurnTimerSec — per-side turn budget (0 = no deadline). Soft-launch PvP live = 30.

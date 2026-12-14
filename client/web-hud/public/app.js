@@ -30,7 +30,7 @@ window.MythfelBattleFx = {
   findBattleUnitEl,
 };
 /** Side-effect: fills window.CODEX_TOPICS / CODEX_FILTERS (survives stitch HTML rebakes). */
-import "./codex-topics.js";
+import "./codex-topics.js?v=chrome213";
 import {
   GEAR_STUB_VERSION,
   GEAR_HERO_STOCK,
@@ -3154,7 +3154,7 @@ const ROLE_CAT_BASE = {
   farm: { atk: 1, hp: 20, spd: 3, skill: 1, charm: 1 },
 };
 
-const CAT_MAX_RANK = 15;
+const CAT_MAX_RANK = 10;
 const CAT_RANK_AUTO_BONUS = 10;
 const CAT_RANK_FREE_POINTS = 10;
 const CAT_RANK_RESET_GOLD = 500;
@@ -3166,11 +3166,27 @@ const CAT_STAT_LABELS_RU = {
   spd: "Скорость",
 };
 
-/** D-133: 4th cat stat is a class passive %. Storage key stays `spd`. */
+/** D-136: 4th sheet slot is the class passive. Chance comes from rank, not spd points. */
 function catPassiveMeta(role) {
   if (role === "tank") return { ru: "Блок", en: "Block", short: "БЛОК", enShort: "BLK" };
   if (role === "assassin") return { ru: "Уворот", en: "Dodge", short: "УВОР", enShort: "DDG" };
+  if (role === "fighter") return { ru: "Крит", en: "Crit", short: "КРИТ", enShort: "CRT" };
+  if (role === "ranger" || role === "mage") return { ru: "Пробой", en: "Pierce", short: "ПРОБ", enShort: "PRC" };
+  if (role === "support") return { ru: "Очист", en: "Cleanse", short: "ОЧИС", enShort: "CLN" };
   return { ru: "Крит", en: "Crit", short: "КРИТ", enShort: "CRT" };
+}
+
+function catPassiveChance(rank) {
+  const r = Math.max(1, Number(rank) || 1);
+  if (r >= 10) return 15;
+  return 5 + (r - 1);
+}
+
+function catMaxRank(cat) {
+  const prog = cat?.catId ? getCatProg(cat) : null;
+  if (prog?.mythicMix || cat?.mythicMix) return 10;
+  if (prog?.mythic || cat?.mythic) return 9;
+  return 8;
 }
 
 function catPassiveOf(catOrId) {
@@ -3296,6 +3312,7 @@ function getCatProg(catOrId) {
       allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
       generation: Math.max(1, Number(cat?.generation) || 1),
       mythic: Boolean(cat?.mythic),
+      mythicMix: Boolean(cat?.mythicMix),
     };
   }
   return state.catProgression[catId];
@@ -3355,8 +3372,10 @@ function catRankUpCost(rank) {
 
 function rankUpCat(catId, spendGold = true) {
   const prog = getCatProg(catId);
-  if (prog.rank >= CAT_MAX_RANK) {
-    toast(`Максимальный ранг (${CAT_MAX_RANK}) достигнут`);
+  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
+  const cap = catMaxRank(cat || { catId });
+  if (prog.rank >= cap) {
+    toast(`Максимальный ранг (${cap}) достигнут`);
     return false;
   }
   if (spendGold) {
@@ -4086,9 +4105,10 @@ function teamGearForTemplates(templateIds, lane = "pve") {
       def: bonus.def || 0,
       spd: bonus.spd || 0,
       crit: bonus.crit || 0,
+      rank: cat ? Math.max(1, Number(getCatProg(cat).rank) || 1) : 1,
     });
   }
-  while (out.length < 3) out.push({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0 });
+  while (out.length < 3) out.push({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0, rank: 1 });
   return out.slice(0, 3);
 }
 
@@ -13329,7 +13349,7 @@ function syncMythfelHomeShell(cat) {
       ["АТК", formatSheetNum(s.atk), "atk"],
       ["HP", formatSheetNum(s.hp), "hp"],
       ["ЗАЩ", formatSheetNum(s.def), "def"],
-      [catPassiveOf(cat).short, formatPassivePct(s.spd), "spd"],
+      [catPassiveOf(cat).short, formatPassivePct(catPassiveChance(getCatProg(cat).rank)), "spd"],
       [loc("Генотип", "Genotype"), `${Math.round(Number(gene.quality) || 0)}%`, "gene"],
     ]
       .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${v}</b></span>`)
@@ -13380,7 +13400,7 @@ function homeTreeStatHtml(cat, key) {
   const dis5 = prog.unspentPoints < 5 ? "disabled" : "";
   const sign = `<img class="mf-shell-home__tree-sign" src="/stitch-assets/hero-icons/stat_${key}.webp" alt="" width="12" height="12" />`;
   const label = catStatLabel(cat, key);
-  const shown = key === "spd" ? formatPassivePct(s[key]) : formatSheetNum(s[key]);
+  const shown = key === "spd" ? formatPassivePct(catPassiveChance(prog.rank)) : formatSheetNum(s[key]);
   return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--${key}">
     <span><em>${label}</em><b>${shown}</b><small>+${prog.allocated?.[key] || 0}</small></span>
     <span class="mf-shell-home__tree-alloc">
@@ -13397,7 +13417,7 @@ function renderMythfelHomeTree(cat) {
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
   const canReset = catRankCanReset(cat.catId);
-  const maxRank = prog.rank >= CAT_MAX_RANK;
+  const maxRank = prog.rank >= catMaxRank(cat);
   const tid = cat.templateId || "";
   const meta = starterMeta(tid);
   const role = cat.role || meta.role || "";
@@ -14555,19 +14575,25 @@ function oxBreedRunRitual() {
     isBred: true,
     origin: "nursery",
     rarity: mythic ? "mythic" : "common",
+    mythicMix: Boolean((getCatProg(father).mythic || father.mythic) && (getCatProg(mother).mythic || mother.mythic)),
   };
+  if (newCat.mythicMix) {
+    newCat.mythic = true;
+    newCat.rarity = "mythic";
+  }
   if (state.profile && Array.isArray(state.profile.cats)) state.profile.cats.push(newCat);
   state.catProgression[catId] = {
     rank: 1,
     unspentPoints: 0,
     allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
     generation: newCat.generation,
-    mythic,
+    mythic: Boolean(newCat.mythic),
+    mythicMix: Boolean(newCat.mythicMix),
   };
   persistCatProgression();
   state.breedResult = {
     ok: true,
-    mythic,
+    mythic: Boolean(newCat.mythic),
     catId,
     templateId: child.templateId,
     name: kitName,
@@ -14642,7 +14668,7 @@ function oxBreedParentInfoHtml(cat) {
     <li>${loc("АТК", "ATK")} ${formatSheetNum(st.atk)}</li>
     <li>${loc("ЗЩ", "DEF")} ${formatSheetNum(st.def)}</li>
     <li>${loc("ЖИЗ", "HP")} ${formatSheetNum(st.hp)}</li>
-    <li>${loc(catPassiveOf(cat).ru, catPassiveOf(cat).en)} ${formatPassivePct(st.spd)}</li>
+    <li>${loc(catPassiveOf(cat).ru, catPassiveOf(cat).en)} ${formatPassivePct(catPassiveChance(prog.rank))}</li>
   </ul>`;
 }
 
@@ -17713,7 +17739,7 @@ function renderHomeRankGenetics(root, cat) {
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
   const cost = catRankUpCost(prog.rank);
-  const maxRank = prog.rank >= CAT_MAX_RANK;
+  const maxRank = prog.rank >= catMaxRank(cat);
   let panel = $("homeRankGeneticsPanel");
   if (!panel) {
     panel = document.createElement("div");
@@ -22513,6 +22539,8 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   if (cc) b.classList.add("mf-atk-card--stunned");
   if (busy) b.classList.add("is-busy-wait");
   if (selected) b.classList.add("is-selected");
+  const order = (state.handSelection || []).findIndex((s) => handSelKey(s) === handSelKey(c));
+  if (selected && order >= 0) b.dataset.playOrder = String(order + 1);
   b.disabled =
     !c.playable || cc || !!diff.result || (diff.active | 0) !== pvpMySeat() || busy;
   b.dataset.cardId = c.cardId || "";
@@ -22535,7 +22563,8 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
     const live = `<div class="mf-atk-card__live" aria-hidden="true"><b class="mf-atk-card__live-title">${liveTitle}</b>${
       liveEffect ? `<span class="mf-atk-card__live-effect">${liveEffect}</span>` : ""
     }</div>`;
-    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${costBadge}${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
+    const orderBadge = selected && order >= 0 ? `<span class="mf-atk-card__order" aria-hidden="true">${order + 1}</span>` : "";
+    b.innerHTML = `<img alt="${title}" src="${art}" draggable="false"/>${costBadge}${orderBadge}${live}<b class="mf-atk-card__meta">${title}</b><span class="mf-atk-card__sub">${cost} AP</span>`;
     const img = b.querySelector("img");
     img?.addEventListener("error", () => {
       // Missing/broken plate → text card instead of empty black tile.
@@ -22543,11 +22572,13 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
       b.classList.add("mf-atk-card--text");
       img.remove();
       const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
-      b.innerHTML = `${costBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+      const orderBadge = selected && order >= 0 ? `<span class="mf-atk-card__order" aria-hidden="true">${order + 1}</span>` : "";
+      b.innerHTML = `${costBadge}${orderBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
     });
   } else {
     const effect = liveEffect ? `<span class="mf-atk-card__sub">${liveEffect}</span>` : "";
-    b.innerHTML = `${costBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
+    const orderBadge = selected && order >= 0 ? `<span class="mf-atk-card__order" aria-hidden="true">${order + 1}</span>` : "";
+    b.innerHTML = `${costBadge}${orderBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
   }
 
   b.addEventListener("click", () => {

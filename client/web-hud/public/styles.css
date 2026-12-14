@@ -9779,6 +9779,21 @@ body:has(#viewBreeding:not(.hidden)) #app { height: 100dvh !important; max-heigh
 #viewPracticeFight .pf-card.is-selected:disabled {
   opacity: 1;
 }
+.mf-atk-card__order {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  z-index: 3;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #1c1408;
+  font: 700 0.72rem/1.15rem system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
 @keyframes mf-opp-throw-in {
   0% {
     opacity: 0;

@@ -75,20 +75,10 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 		hits = 1
 	}
 	pierce := hasTag(card.Tags, "pierce")
-	crit := hasTag(card.Tags, "crit")
-	// Gear crit + class crit (fighter/mage/ranger/support) share one roll. Tagged crit stays ×2.
-	critChance := 0
-	if actor != nil {
-		critChance = actor.GearCrit
-		if classPassiveReady(b, actor) && classCritRole(actor.Role) {
-			critChance += classPassiveChance(actor)
-		}
-	}
-	if critChance > 100 {
-		critChance = 100
-	}
-	if !crit && critChance > 0 && b.rng != nil && b.rng.ChancePercent(critChance) {
-		crit = true
+	taggedCrit := hasTag(card.Tags, "crit")
+	gearCrit := false
+	if !taggedCrit && actor != nil && actor.GearCrit > 0 && b.rng != nil && b.rng.ChancePercent(actor.GearCrit) {
+		gearCrit = true
 	}
 	// FULL-SPEC: AoE primary = full hit; secondary targets = 50%.
 	aoe := hasTag(card.Tags, "aoe") || card.TargetRule == "all_enemies"
@@ -108,8 +98,20 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 			if actor.hasStatus("claw_mode") {
 				mul *= 1.5
 			}
-			if crit {
+			crit := taggedCrit || gearCrit
+			proc := ""
+			if actor != nil && actor.ClassPassive && actor.Role == "fighter" {
+				proc = b.takeProc(actor, "hit")
+				if proc == "crit" && !crit {
+					crit = true
+				}
+			} else if actor != nil {
+				proc = b.takeProc(actor, "hit")
+			}
+			if taggedCrit || gearCrit {
 				mul *= 2.0 // FULL-SPEC / MF-59 (was 1.5 SL stub)
+			} else if crit {
+				mul *= 1.5 // D-136 fighter passive crit
 			}
 			if t.hasStatus("vuln") {
 				mul *= 1.25
@@ -123,41 +125,16 @@ func (b *Battle) resolveCard(actor *Unit, card content.CardDef, targets []*Unit)
 				dealt = int(math.Floor(float64(dealt) * 0.5))
 			}
 			primary = false
-			ignoreShield := pierce || t.hasStatus("fragile")
+			ignoreShield := pierce || t.hasStatus("fragile") || proc == "noshield"
+			b.hitProc = proc
 			b.applyHit(actor, t, dealt, ignoreShield, crit, pierce, aoeSec)
+			b.hitProc = ""
 		}
 	}
 
 	for _, op := range card.EffectOps {
 		b.applyOp(actor, targets, op)
 	}
-}
-
-// classPassiveReady — D-134: class % procs only while this cat is the last living unit on its side.
-func classPassiveReady(b *Battle, u *Unit) bool {
-	if b == nil || u == nil || !u.ClassPassive || !u.Alive {
-		return false
-	}
-	return len(b.living(u.Side)) == 1
-}
-
-func classCritRole(role string) bool {
-	switch role {
-	case "fighter", "mage", "ranger", "support":
-		return true
-	default:
-		return false
-	}
-}
-
-func classPassiveChance(u *Unit) int {
-	if u == nil || u.Spd <= 0 {
-		return 0
-	}
-	if u.Spd > 100 {
-		return 100
-	}
-	return u.Spd
 }
 
 func kinshipOnly(cardEl, unitEl string) float64 {
@@ -177,20 +154,46 @@ func (b *Battle) applyHit(attacker, target *Unit, amount int, ignoreShield, crit
 		b.emit(CombatEvent{Kind: "dodge", SourceID: src, TargetID: target.ID})
 		return
 	}
-	// D-133 / D-134: assassin dodge / tank block, only as the last living ally. Chance = spd %, cap 100.
-	if classPassiveReady(b, target) && b.rng != nil {
-		p := classPassiveChance(target)
-		if p > 0 && target.Role == "assassin" && b.rng.ChancePercent(p) {
+	// D-136: assassin dodge / tank block every fight. Chance follows rank.
+	if target != nil && target.ClassPassive && b.rng != nil {
+		roller := b.passiveRoller()
+		if roller != nil && target.Role == "assassin" && roller.ChancePercent(passiveChance(target.passiveRank())) {
 			b.emit(CombatEvent{Kind: "dodge", SourceID: src, TargetID: target.ID})
 			return
 		}
-		if p > 0 && target.Role == "tank" && b.rng.ChancePercent(p) {
+		if roller != nil && target.Role == "tank" && roller.ChancePercent(passiveChance(target.passiveRank())) {
 			b.emit(CombatEvent{Kind: "block", SourceID: src, TargetID: target.ID})
 			return
 		}
 	}
 	hadTaunt := target.hasStatus("taunt")
 	hpLost, shAbs, killed := b.applyDamage(attacker, target, amount, ignoreShield)
+	if hpLost > 0 && attacker != nil && attacker.ClassPassive {
+		if b.hitProc == "bleed" {
+			target.addStatus("bleed", 1, 2)
+			b.emit(CombatEvent{Kind: "status", SourceID: attacker.ID, TargetID: target.ID, Status: "bleed", StatusOp: "apply", Amount: 1})
+		}
+		if b.hitProc == "poison" && attacker.Role == "assassin" {
+			target.addStatus("poison", 1, 0)
+			b.emit(CombatEvent{Kind: "status", SourceID: attacker.ID, TargetID: target.ID, Status: "poison", StatusOp: "apply", Amount: 1})
+		}
+		if b.hitProc == "leech" {
+			b.healUnit(attacker, attacker, hpLost/2)
+		}
+		if b.hitProc == "echo" && target.Alive {
+			echo := amount * 30 / 100
+			if echo > 0 {
+				echoLost, echoAbs, echoKill := b.applyDamage(attacker, target, echo, true)
+				b.emit(CombatEvent{Kind: "hit", SourceID: attacker.ID, TargetID: target.ID, Amount: echoLost, ShieldAbsorb: echoAbs, Pierce: true, Kill: echoKill})
+			}
+		}
+	}
+	if hpLost > 0 && target != nil && target.ClassPassive && target.Role == "assassin" && target.passiveRank() >= 9 && attacker != nil {
+		if b.takeProc(target, "hurt") == "poison" {
+			attacker.addStatus("poison", 1, 0)
+			b.emit(CombatEvent{Kind: "status", SourceID: target.ID, TargetID: attacker.ID, Status: "poison", StatusOp: "apply", Amount: 1})
+		}
+	}
 	if hpLost == 0 && shAbs == 0 {
 		return
 	}
@@ -241,8 +244,12 @@ func (b *Battle) applyDamage(attacker, target *Unit, amount int, ignoreShield bo
 		return 0, 0, false
 	}
 	wasAlive := target.Alive
-	if !ignoreShield && target.Def > 0 {
+	physical := !magicHit(attacker)
+	if physical && !ignoreShield && b.hitProc != "fulldef" && target.Def > 0 {
 		mit := target.Def / 2
+		if attacker != nil && attacker.ClassPassive && attacker.Role == "ranger" {
+			mit = mit / 2
+		}
 		if mit > 0 {
 			amount -= mit
 			if amount < 1 {
@@ -251,13 +258,20 @@ func (b *Battle) applyDamage(attacker, target *Unit, amount int, ignoreShield bo
 		}
 	}
 	if !ignoreShield && target.Shield > 0 {
-		if amount <= target.Shield {
+		absorbCap := target.Shield
+		if magicHit(attacker) {
+			absorbCap = (amount + 1) / 2
+			if absorbCap > target.Shield {
+				absorbCap = target.Shield
+			}
+		}
+		if amount <= absorbCap {
 			target.Shield -= amount
 			return 0, amount, false
 		}
-		shieldAbs = target.Shield
-		amount -= target.Shield
-		target.Shield = 0
+		shieldAbs = absorbCap
+		amount -= absorbCap
+		target.Shield -= absorbCap
 	}
 	before := target.HP
 	target.HP -= amount
@@ -348,6 +362,7 @@ func (b *Battle) applyOp(actor *Unit, targets []*Unit, op map[string]any) {
 					src = actor.ID
 				}
 				b.emit(CombatEvent{Kind: "heal", SourceID: src, TargetID: t.ID, Amount: gained})
+				b.supportHealSplash(actor, t, gained)
 			}
 		}
 	case "cleanse":

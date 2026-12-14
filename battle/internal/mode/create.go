@@ -110,7 +110,7 @@ func spawnStarters(cat *content.Catalog, ids []string, prefix string, carryAlive
 			Template:     t,
 			Deck:         deck,
 			Parts:        parts,
-			ClassPassive: true, // D-133: cat spd is the class passive %
+			ClassPassive: true, // D-136: cat class passives; chance from Gear.Rank
 		}
 		if teamGear != nil {
 			su.Gear = teamGear[i]

@@ -29,9 +29,10 @@ type GearBonus struct {
 	Def  int `json:"def"`
 	Spd  int `json:"spd"`
 	Crit int `json:"crit,omitempty"` // 1 point = 1% chance to crit a non-crit card
+	Rank int `json:"rank,omitempty"` // cat rank for passive chance (D-136)
 }
 
-// SpawnUnit — one catalog cat or stage enemy. ClassPassive is set only for cats (D-133).
+// SpawnUnit — one catalog cat or stage enemy. ClassPassive is set only for cats (D-136).
 
 type SpawnUnit struct {
 	ID           string
@@ -39,7 +40,7 @@ type SpawnUnit struct {
 	Deck         []content.CardDef
 	Parts        map[string]content.PartDef // for passiveOps
 	Gear         GearBonus                  // player loadout; zero for bots
-	ClassPassive bool                       // cat: spd is block/crit/dodge %
+	ClassPassive bool                       // cat class passives; chance from Rank
 	// CarryAlive: nil = alive at MaxHP; false = spawn dead (Mythmir wave carry, D-039 / §4.1).
 	// true = living unit restored to MaxHP on the next chapter level.
 	CarryAlive *bool
@@ -60,6 +61,7 @@ func NewBattle(p CreateParams) (*Battle, error) {
 		Active:            SideP1,
 		First:             SideP1,
 		rng:               NewRNG(p.Seed),
+		passiveRng:        NewRNG(p.Seed ^ 0xD136),
 		PotionsP1:         potionSet(p.PotionsP1),
 		PotionsP2:         potionSet(p.PotionsP2),
 		cardsPlayedByUnit: map[string]int{},
@@ -98,6 +100,19 @@ func potionSet(ids []string) map[string]bool {
 	return m
 }
 
+func spawnRank(s SpawnUnit) int {
+	if s.Gear.Rank > 0 {
+		if s.Gear.Rank > 10 {
+			return 10
+		}
+		return s.Gear.Rank
+	}
+	if s.ClassPassive {
+		return 1
+	}
+	return 0
+}
+
 func spawn(s SpawnUnit, side Side, lane int, rng *RNG) (*Unit, error) {
 	n := len(s.Deck)
 	if n < 4 || n > 6 {
@@ -105,22 +120,23 @@ func spawn(s SpawnUnit, side Side, lane int, rng *RNG) (*Unit, error) {
 	}
 	st := s.Template.BaseStats
 	u := &Unit{
-		ID:      s.ID,
-		Side:    side,
-		Lane:    lane,
-		Role:    s.Template.Role,
-		Element: s.Template.Element,
-		MaxHP:   st.HP,
-		HP:      st.HP,
-		Atk:     st.Atk,
-		Def:     0,
-		GearAtk: 0,
+		ID:           s.ID,
+		Side:         side,
+		Lane:         lane,
+		Role:         s.Template.Role,
+		Element:      s.Template.Element,
+		MaxHP:        st.HP,
+		HP:           st.HP,
+		Atk:          st.Atk,
+		Def:          0,
+		GearAtk:      0,
 		Spd:          st.Spd,
 		ClassPassive: s.ClassPassive,
+		Rank:         spawnRank(s),
 		Skill:        st.Skill,
 		Charm:        st.Charm,
-		Deck:    append([]content.CardDef(nil), s.Deck...),
-		Alive:   true,
+		Deck:         append([]content.CardDef(nil), s.Deck...),
+		Alive:        true,
 	}
 	for _, p := range s.Parts {
 		for _, op := range p.PassiveOps {
@@ -198,6 +214,7 @@ func (b *Battle) beginSideTurn(side Side, isRoundStart bool) {
 			continue
 		}
 	}
+	b.supportCleanseTurn(side)
 	b.refreshTurnDeadline()
 	_ = isRoundStart
 }
