@@ -13562,15 +13562,17 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 }
 .mf-shell-home__tree-cell--name {
   justify-content: flex-start;
-  gap: 0.14rem;
+  gap: 0.1rem;
+  padding-left: 0.06rem;
+  padding-right: 0.06rem;
 }
 .mf-shell-home__tree-cell--self {
   justify-content: stretch;
   gap: 0.12rem;
 }
 .mf-shell-home__tree-ico {
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 0.78rem;
+  height: 0.78rem;
   object-fit: contain;
   flex: 0 0 auto;
 }
@@ -13587,24 +13589,24 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__tree-stat--pass.is-stub .mf-shell-home__tree-cell { border-left-style: dashed; }
 .mf-shell-home__tree-stat em {
   font-style: normal;
-  font-size: 0.56rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: var(--mf-shell-muted, #8a6a62);
   white-space: nowrap;
 }
 .mf-shell-home__tree-stat b {
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: var(--mf-shell-ink, #2c1c22);
 }
 .mf-shell-home__tree-stat--pass .mf-shell-home__tree-cell--now b {
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   line-height: 1.05;
   text-align: center;
   white-space: normal;
 }
 .mf-shell-home__tree-stat small {
-  font-size: 0.56rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: var(--mf-shell-cta, #5c3b2e);
   white-space: nowrap;
@@ -13633,14 +13635,17 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   line-height: 1;
   box-sizing: border-box;
   border-radius: 0.28rem;
-  border: 2px solid var(--mf-shell-border, #9a6a58);
-  background: #fff8f0;
-  color: var(--mf-shell-cta, #5c3b2e);
-  font-size: 0.52rem;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff;
+  font-size: 0.68rem;
   font-weight: 800;
   cursor: pointer;
 }
 .mf-shell-home__tree-alloc button:disabled {
+  border-color: var(--mf-shell-border, #9a6a58);
+  background: #fff8f0;
+  color: var(--mf-shell-cta, #5c3b2e);
   opacity: 0.38;
   cursor: default;
 }
