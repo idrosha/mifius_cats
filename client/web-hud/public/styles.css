@@ -23489,39 +23489,35 @@ html.mf-shell-mobile .raid-load .dojo-load-ui {
   height: 100%;
   min-height: 0;
 }
-.mf-shell-gvg-hub {
+.mf-shell-gvg-hub.mf-ox-world.mf-ox-battles {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
   gap: 0.35rem;
-  padding: 0.15rem 0.1rem 0.1rem;
-}
-.mf-shell-gvg-hub__bar {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: 0 0 auto;
-}
-.mf-shell-gvg-hub__bar strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--mf-shell-cta, #5c3b2e);
-  line-height: 1.1;
-}
-.mf-shell-gvg-hub__bar em {
-  display: block;
-  font-style: normal;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--mf-shell-muted, #8a6a62);
+  padding: 0.15rem 0.25rem 0.25rem;
+  height: 100%;
 }
 .mf-shell-gvg-hub .mf-ox-modes {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  height: 100%;
 }
-.mf-ox-world--gvg {
+.mf-shell-gvg-hub .mf-ox-battles-arrow {
+  align-self: stretch;
+  min-height: 4.5rem;
+}
+html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
+  flex: 0 0 2.1rem;
+  width: 2.1rem;
+}
+.mf-ox-world--gvg.mf-ox-world--pvp {
   position: relative;
   width: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
+.mf-ox-world--gvg.mf-ox-world--pvp:has(.is-place) {
+  grid-template-rows: minmax(10.5rem, 1.5fr) minmax(0, 0.85fr) auto !important;
 }
 .mf-ox-gvg-guild {
   display: flex;
@@ -23567,6 +23563,106 @@ html.mf-shell-mobile .raid-load .dojo-load-ui {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-gvg-guild.is-place {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__list {
+  flex-direction: column;
+  overflow: hidden;
+}
+.mf-ox-gvg-squads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+.mf-ox-gvg-squads__drop {
+  border: 1px solid rgba(201, 149, 74, 0.55);
+  border-radius: 999px;
+  background: var(--mf-shell-panel, #fff8f0);
+  color: var(--mf-shell-cta, #5c3b2e);
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.12rem 0.4rem;
+  cursor: pointer;
+}
+.mf-ox-gvg-place {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(1.7rem, 1fr));
+  gap: 0.22rem;
+  flex: 1 1 auto;
+  min-height: 5.4rem;
+}
+.mf-ox-gvg-guild.is-place:has(.mf-ox-gvg-pick) .mf-ox-gvg-place {
+  min-height: 0;
+  grid-template-rows: repeat(3, minmax(1.15rem, 1fr));
+}
+.mf-ox-gvg-place__cell {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 0;
+  padding: 0.12rem 0.28rem;
+  border-radius: 0.55rem;
+  border: 2px dashed rgba(201, 149, 74, 0.7);
+  background: rgba(255, 248, 240, 0.9);
+  color: var(--mf-shell-cta, #5c3b2e);
+  cursor: pointer;
+}
+.mf-ox-gvg-place__cell:not(.is-empty) {
+  border-style: solid;
+}
+.mf-ox-gvg-place__cell.is-pick {
+  border-color: #8a4b2a;
+  box-shadow: 0 0 0 2px rgba(138, 75, 42, 0.25);
+}
+.mf-ox-gvg-place__cell span {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.mf-ox-gvg-place__cell em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb,
+.mf-ox-gvg-pick .mf-ox-gvg-guild__thumb {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) .mf-ox-panel--pvp-squad {
+  flex: 0 1 42%;
+  min-height: 0;
+}
+.mf-ox-gvg-pick {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  flex: 0 0 auto;
+  min-height: 2.05rem;
+}
+.mf-ox-gvg-pick button {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  border: 2px solid #d7a35a;
+  border-radius: 0.5rem;
+  background: #fff8f0;
+  padding: 0.1rem 0.28rem;
+  cursor: pointer;
+}
+.mf-ox-gvg-pick span,
+.mf-ox-gvg-pick p {
+  font-size: 0.62rem;
+  font-weight: 800;
+  margin: 0;
 }
 .mf-ox-gvg-guild__card {
   flex: 0 0 auto;
@@ -23769,4 +23865,84 @@ html.mf-shell-mobile .mf-shell-guild-war-detail__squad--9.mf-vic__squad {
   gap: 0.25rem !important;
   width: 100% !important;
   max-width: none !important;
+}
+
+/* D-156: 6x6 / 9x9 guild board — short hand tray, heroes small enough to fit. */
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-console,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-console-row,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .mf-attack-hand {
+  --mf-hand-h: clamp(4.35rem, 22vh, 6.1rem) !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-cmd {
+  --mf-hand-h: clamp(4.35rem, 22vh, 6.1rem);
+  height: var(--mf-hand-h) !important;
+  min-height: var(--mf-hand-h) !important;
+  max-height: var(--mf-hand-h) !important;
+  width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  max-width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  flex-basis: calc(var(--mf-hand-h) * 2 / 3) !important;
+  gap: 0.1rem;
+  padding: 0.12rem;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand {
+  justify-content: flex-start !important;
+  gap: 0.16rem !important;
+  overflow-x: auto;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand > .mf-atk-card,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-hand-slot {
+  width: calc(var(--mf-hand-h) * 2 / 3) !important;
+  height: var(--mf-hand-h) !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfAllies,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfEnemies {
+  display: grid !important;
+  grid-template-columns: repeat(3, max-content);
+  align-items: end;
+  justify-items: center;
+  gap: 0.08rem 0.16rem !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] em,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .w-full.h-2\.5,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] > .flex.items-center.gap-1 {
+  display: none !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfAutoBattle,
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pv-pots {
+  display: none !important;
+}
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfAllies > *,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies > *,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(3.45rem * var(--mf-role-w, 1)) !important;
+  max-width: calc(3.45rem * var(--mf-role-w, 1)) !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(4.05rem * var(--mf-role-h, 1)) !important;
+  max-height: calc(4.05rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfAllies > *,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfEnemies > *,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight [data-slot].mf-battle-unit--cutout,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(2.7rem * var(--mf-role-w, 1)) !important;
+  max-width: calc(2.7rem * var(--mf-role-w, 1)) !important;
+  flex: 0 0 auto !important;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
+  height: calc(3.05rem * var(--mf-role-h, 1)) !important;
+  max-height: calc(3.05rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .font-headline-md {
+  font-size: 0.52rem !important;
+  max-width: 100%;
 }
