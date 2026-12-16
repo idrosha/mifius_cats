@@ -23482,3 +23482,291 @@ html.mf-shell-mobile .raid-path-vote-card {
 html.mf-shell-mobile .raid-load .dojo-load-ui {
   color: #fff6f0;
 }
+
+/* Guild war: picture tabs like guild hub, then arena-style battle lobby. */
+.mf-shell-guild-pane[data-guild-pane="guild_battle"] .mf-shell-gvg-hub,
+.mf-shell-guild-pane[data-guild-pane="guild_battle"] .mf-ox-world--gvg {
+  height: 100%;
+  min-height: 0;
+}
+.mf-shell-gvg-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.15rem 0.1rem 0.1rem;
+}
+.mf-shell-gvg-hub__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+}
+.mf-shell-gvg-hub__bar strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #5c3b2e);
+  line-height: 1.1;
+}
+.mf-shell-gvg-hub__bar em {
+  display: block;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-shell-gvg-hub .mf-ox-modes {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.mf-ox-world--gvg {
+  position: relative;
+  width: 100%;
+}
+.mf-ox-gvg-guild {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-height: 7.1rem;
+  padding: 0.4rem 0.5rem 0.45rem;
+  border-radius: 0.85rem;
+  border: 2px solid rgba(201, 149, 74, 0.55);
+  background: rgba(244, 230, 214, 0.94);
+  overflow: hidden;
+}
+.mf-ox-gvg-guild__head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+.mf-ox-gvg-guild__head strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--mf-shell-cta, #5c3b2e);
+  line-height: 1.1;
+}
+.mf-ox-gvg-guild__head em {
+  display: block;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-gvg-guild__list {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: stretch;
+}
+.mf-ox-gvg-guild__list p {
+  margin: auto 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-gvg-guild__card {
+  flex: 0 0 auto;
+  min-width: 11.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.12rem 0.35rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 0.65rem;
+  border: 2px solid #d7a35a;
+  background: var(--mf-shell-panel, #fff8f0);
+}
+.mf-ox-gvg-guild__card b {
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-ox-gvg-guild__card span {
+  display: flex;
+  gap: 0.15rem;
+  min-height: 2.1rem;
+  grid-column: 1 / -1;
+}
+.mf-ox-gvg-guild__thumb {
+  width: 2.1rem;
+  height: 2.1rem;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 0.4rem;
+  background: #2a1c10;
+}
+.mf-ox-gvg-guild__card button {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--mf-shell-cta, #5c3b2e);
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0;
+  cursor: pointer;
+}
+.mf-ox-slots--gvg[data-size="6"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.mf-ox-slots--gvg[data-size="9"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg {
+  padding: 0 0 0.15rem !important;
+  gap: 0.28rem !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-arena-modes--full,
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-panel--pvp-squad,
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-cta-row--pvp,
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-gvg-guild {
+  width: auto !important;
+  max-width: none;
+  margin-inline: 0.35rem;
+  box-sizing: border-box;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-chip--inline {
+  min-height: 1.55rem !important;
+  padding: 0.16rem 0.4rem !important;
+  font-size: 0.66rem !important;
+  border-radius: 0.55rem;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-chip--inline em {
+  font-size: 0.62rem !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-cta-row--pvp {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.4rem !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-cta-row--pvp > .mf-ox-btn {
+  width: 100%;
+  min-height: 2.55rem;
+  font-family: Cinzel, Rubik, serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-sheet {
+  position: absolute;
+  left: 0.35rem;
+  bottom: 2.95rem;
+  z-index: 20;
+  width: calc(50% - 0.55rem);
+  display: block;
+  padding: 0;
+  background: none;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-sheet.hidden {
+  display: none !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-sheet__card {
+  width: 100%;
+  background: rgba(244, 230, 214, 0.98);
+  border: 3px solid var(--mf-shell-border);
+  border-radius: 0.85rem;
+  padding: 0.35rem;
+  box-shadow: 0 8px 18px rgba(58, 36, 28, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.65rem;
+  border: 2px solid #d7a35a;
+  background: var(--mf-shell-surface, #f4e6d6);
+  color: var(--mf-shell-ink, #2c1c22);
+  text-align: left;
+  font-weight: 800;
+  cursor: pointer;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-pick em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--mf-shell-muted, #8a6a62);
+  font-weight: 700;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-pick.is-on {
+  border-color: var(--mf-shell-cta, #5c3b2e);
+  background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
+  color: #fff;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pve-squad-pick.is-on em {
+  color: rgba(255, 255, 255, 0.9);
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-panel--pvp-squad {
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0.35rem 0.4rem 0.4rem !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pvp-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  justify-content: flex-end;
+  padding: 0.1rem 0.08rem 0.95rem;
+  overflow: hidden;
+  background: var(--mf-shell-panel);
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  border: 0;
+  background: transparent !important;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot em {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08rem;
+  text-align: center;
+  font-size: 0.52rem;
+  background: linear-gradient(180deg, transparent, rgba(244, 230, 214, 0.95));
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot.is-mystery {
+  justify-content: center;
+  align-items: center;
+  padding: 0.12rem;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot.is-mystery > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.1rem, 4.2vh, 1.8rem);
+}
+html.mf-shell-mobile .mf-shell-guild-war-detail__squad--9.mf-vic__squad {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.25rem !important;
+  width: 100% !important;
+  max-width: none !important;
+}

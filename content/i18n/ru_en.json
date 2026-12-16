@@ -680,16 +680,16 @@
     "en": "Guild vs guild (GvG)"
   },
   "guild.battle.lead": {
-    "ru": "3–12 котов на сторону. Матчмейкинг gated; размер 3 → демо 3v3 на ядре боя.",
-    "en": "3–12 cats per side. Matchmaking gated; size 3 → 3v3 core demo."
+    "ru": "3, 6 или 9 котов на сторону. Матчмейкинг 6×6 и 9×9 закрыт рангом; размер 3 → демо 3v3 на ядре боя.",
+    "en": "3, 6, or 9 cats per side. 6v6 and 9v9 matchmaking is rank-gated; size 3 → 3v3 core demo."
   },
   "guild.battle.start": {
     "ru": "В бой гильдий",
     "en": "Start guild battle"
   },
   "guild.battle.gate": {
-    "ru": "Бой гильдий 4–12 — подними ранг в боях",
-    "en": "Guild battle 4–12 — rank up in fights"
+    "ru": "Бой гильдий 6×6 и 9×9 — подними ранг в боях",
+    "en": "Guild battle 6v6 and 9v9 — rank up in fights"
   },
   "guild.battle.demo": {
     "ru": "GvG demo 3v3 — ядро боя; матчмейкинг не live",

@@ -71,7 +71,7 @@
 **MUST**
 - Tutorial / онбординг
 - Practice 3v3; PvE 3v3 ≈ **30** узлов; PvP ranked 3v3; PvP **unranked** 3v3; friendly duel (инвайт/ссылка)
-- Данж / рейд / война гильдий с Origin «Бои» (`D-116`): лобби + бой крыла 3v3; GvG 6/12 — tip, не live board
+- Данж / рейд / война гильдий с Origin «Бои» (`D-116`): лобби + бой крыла 3v3; GvG 6/9 — tip, не live board (`D-154`)
 - Команды/пресеты; коллекция; прокачка котов **R1–R8** (без отдельного account-level XP track)
 - Рейтинги + сезоны ~28д + призы победителям (LiveOps; анти-P2W)
 - Реплеи ≤ **10**; чат; настройки; минимальная База знаний; Новости (in-game + TG pin)
@@ -314,10 +314,10 @@ Season 28 days. Rating. Same anti-P2W. Soft-cap pendant/bow rarity optional via 
 **MUST NOT:** клиент как SoT награды/набора карт мифика; NFT/mint язык; безлимитный free breed.
 
 ### §4.5 Бой гильдий (GvG)
-Guild vs guild (клан vs клан). Сторона выставляет **3–12** котов. Soft currency only; без крипты.  
-**MVP / Origin (`D-116` / `D-120`):** «Бои → Война гильдий» открывает лобби выбора режима без лога битв; «Гильдии → Война» показывает статистику и лог. Размер **3** = playable `CreatePvE` (`practice_dummy_1`, `battleMode: guild_demo`); MM клан vs клан не live (HUD demo).  
-**Soft launch:** HUD-вход + правила; матчмейкинг / полный борд 4–12 = gated tip («Подними ранг в боях») до liveops flag.  
-**Ядро боя:** размер **3** переиспользует текущий 3v3 simulator (`CreatePvE`/`CreatePvP`); 4–12 — расширение battle-core (не в SL MUST).  
+Guild vs guild (клан vs клан). Сторона выставляет **3–9** котов. Soft currency only; без крипты.  
+**MVP / Origin (`D-116` / `D-120` / `D-154`):** «Бои → Война гильдий» открывает три вкладки **3×3 / 6×6 / 9×9**; вкладка ведёт в лобби боя как у арены, без Ranked / Unranked / Дружеский. Вместо баннера — отряды гильдии. «Гильдии → Война» показывает статистику и лог. Размер **3** = playable `CreatePvE` (`practice_dummy_1`, `battleMode: guild_demo`); MM клан vs клан не live (HUD demo).  
+**Soft launch:** HUD-вход + правила; матчмейкинг / полный борд 6 и 9 = gated tip («Подними ранг в боях») до liveops flag.  
+**Ядро боя:** размер **3** переиспользует текущий 3v3 simulator (`CreatePvE`/`CreatePvP`); 6 и 9 — расширение battle-core (не в SL MUST).  
 Не путать с **клан-боссом** (§4.4: 1 кот с участника, shared HP).
 
 ---

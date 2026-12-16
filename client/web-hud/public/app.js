@@ -1277,6 +1277,9 @@ const state = {
   codexRankFocus: 6,
   guildBattleSize: 3,
   oxGvgLobby: false,
+  oxGvgFightLobby: false,
+  oxGvgAdded: [],
+  oxGvgSheetOpen: false,
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -5901,7 +5904,7 @@ const SOFT_NAV_LEGACY = [
     ["выступить легионом", () => navigate("formation")],
     ["штурмовать данж", () => navigate("formation")],
     ["штурмовать башн", () => startGuildBattle()],
-    ["штурмовать врата", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
+    ["штурмовать врата", () => openOriginGvgModes()],
     ["штурмовать", () => navigate("formation")],
     ["вступить в рейд", () => navigate("boss_raid")],
     ["вступить в группу", () => navigate("boss_dungeon")],
@@ -5914,10 +5917,10 @@ const SOFT_NAV_LEGACY = [
     ["данж", () => navigate("boss_dungeon")],
     ["подземел", () => navigate("boss_dungeon")],
     ["к рейду", () => navigate("boss_raid")],
-    ["к осаде", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
+    ["к осаде", () => openOriginGvgModes()],
     ["рейд", () => navigate("boss_raid")],
     ["легион", () => navigate("boss_raid")],
-    ["война гильдий", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
+    ["война гильдий", () => openOriginGvgModes()],
     ["зал гильдии", () => navigate("guild")],
     ["главный хаб", () => navigate("hub")],
     ["мифмир", () => navigate("yard")],
@@ -5944,7 +5947,7 @@ const SOFT_NAV_LEGACY = [
     ["расстанов", () => navigate("formation")],
     ["сменить отряд", () => navigate("formation")],
     ["строй", () => navigate("formation")],
-    ["бой гильдий", () => { state.oxGvgLobby = true; navigate("guild_battle", { primary: "combat" }); }],
+    ["бой гильдий", () => openOriginGvgModes()],
     ["гильдия", () => navigate("guild")],
     ["клан", () => navigate("guild")],
     ["ферма", () => navigate("farm", { soon: "farm" })],
@@ -10831,12 +10834,12 @@ function renderGuild() {
   lead.className = "meta mb-2";
   lead.textContent = t(
     "guild.battle.lead",
-    "3–12 котов на сторону. Матчмейкинг gated; размер 3 → демо 3v3 на ядре боя.",
+    "3–9 котов на сторону. Матчмейкинг gated; размер 3 → демо 3v3 на ядре боя.",
   );
   host.appendChild(lead);
   const sizes = document.createElement("div");
   sizes.className = "grid grid-cols-3 gap-2 mb-2";
-  for (const n of [3, 6, 12]) {
+  for (const n of [3, 6, 9]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "mission-fight";
@@ -15328,8 +15331,7 @@ function ensureMythfelBattlesShell() {
       else if (mode === "dungeon") navigate("boss_dungeon", { primary: "combat" });
       else if (mode === "raid") navigate("boss_raid", { primary: "combat" });
       else if (mode === "guild") {
-        state.oxGvgLobby = true;
-        navigate("guild_battle", { primary: "combat" });
+        openOriginGvgModes();
       }
     });
   }
@@ -15626,7 +15628,7 @@ function syncMythfelPohodyShell() {
 }
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
-const ORIGIN_GUILDS_V = "34";
+const ORIGIN_GUILDS_V = "36";
 const GUILD_BROWSE_LIST_SIZE = 20;
 const GUILD_SHELL_VIEWS = {
   guild_hub: "viewGuildHub",
@@ -15886,6 +15888,250 @@ function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) 
   };
 }
 
+function originGuildWarSize(size) {
+  const n = Number(size) || 3;
+  if (n >= 9) return 9;
+  if (n >= 6) return 6;
+  return 3;
+}
+
+function originGvgSize() {
+  return originGuildWarSize(state.guildBattleSize);
+}
+
+function openOriginGvgModes() {
+  state.oxGvgLobby = true;
+  state.oxGvgFightLobby = false;
+  state.oxGvgSheetOpen = false;
+  navigate("guild_battle", { primary: "combat" });
+}
+
+function returnToOriginGvgFightLobby() {
+  state.battle = null;
+  state.lastResult = null;
+  state.oxGvgLobby = true;
+  state.oxGvgFightLobby = true;
+  state.oxGvgSheetOpen = false;
+  state.oxGvgSearching = false;
+  navigate("guild_battle", { primary: "combat" });
+}
+
+function originGvgModeCards() {
+  return [
+    {
+      n: 3,
+      title: "3×3",
+      body: loc("Лобби боя", "Battle lobby"),
+      art: "/stitch-assets/mode-banners/gvg-mode-3.png?v=gvg1",
+    },
+    {
+      n: 6,
+      title: "6×6",
+      body: loc("Лобби боя", "Battle lobby"),
+      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg1",
+    },
+    {
+      n: 9,
+      title: "9×9",
+      body: loc("Лобби боя", "Battle lobby"),
+      art: "/stitch-assets/mode-banners/gvg-mode-9.png?v=gvg1",
+    },
+  ];
+}
+
+const ORIGIN_GVG_MEMBER_TEAMS = [
+  ["starter_tank_stone", "starter_fighter_fire", "starter_support_water"],
+  ["shop_tank_fire", "shop_fighter_water", "shop_support_wind"],
+  ["shop_tank_water", "shop_assassin_fire", "shop_mage_wind"],
+  ["shop_tank_wind", "shop_ranger_fire", "shop_support_water"],
+  ["shop_fighter_wind", "shop_mage_fire", "shop_support_fire"],
+  ["shop_assassin_water", "shop_ranger_wind", "shop_mage_water"],
+];
+
+function originGvgSelfId() {
+  return String(state.session?.userId || state.profile?.userId || state.profile?.name || "me");
+}
+
+function originGvgSquadSources() {
+  const rows = hasOriginGuild() ? originGuildMemberRows() : [];
+  const selfName = String(state.profile?.name || state.session?.name || loc("Вы", "You"));
+  const selfId = originGvgSelfId();
+  const mapped = rows.map((m) => ({
+    ...m,
+    mine: m.id === selfId || m.name === selfName || (!!m.leader && rows.length === 1),
+  }));
+  if (!mapped.some((m) => m.mine)) {
+    mapped.unshift({ id: selfId, name: selfName, rating: 4850, leader: true, mine: true });
+  }
+  // Lobby needs extra guild squads even before a full roster is saved.
+  let n = 0;
+  while (mapped.length < 3 && n < GUILD_STUB_MEMBER_NAMES.length) {
+    const name = GUILD_STUB_MEMBER_NAMES[n];
+    n += 1;
+    if (mapped.some((m) => m.name === name || m.id === name)) continue;
+    mapped.push({
+      id: `gvg_ally_${name}`,
+      name,
+      rating: 4600 - mapped.length * 30,
+      leader: false,
+      mine: false,
+    });
+  }
+  return mapped;
+}
+
+function originGvgMemberTeam(member, index) {
+  if (member?.mine) {
+    if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
+    const pi = typeof pvpArenaPresetIndex === "function" ? pvpArenaPresetIndex() : 0;
+    const preset = state.profile?.presets?.[pi];
+    const ids = [0, 1, 2].map((i) => {
+      const cat = typeof collectionCatById === "function" ? collectionCatById(preset?.catIds?.[i]) : null;
+      return cat?.templateId || STARTERS[i] || "";
+    });
+    if (ids.filter(Boolean).length) return ids;
+  }
+  return ORIGIN_GVG_MEMBER_TEAMS[index % ORIGIN_GVG_MEMBER_TEAMS.length].slice();
+}
+
+function ensureOriginGvgSquads() {
+  const need = originGvgSize() / 3;
+  const sources = originGvgSquadSources();
+  const known = new Set(sources.map((m) => String(m.id)));
+  let added = Array.isArray(state.oxGvgAdded) ? state.oxGvgAdded.map(String).filter((id) => known.has(id)) : [];
+  if (!added.length) {
+    const mine = sources.find((m) => m.mine) || sources[0];
+    if (mine) added = [String(mine.id)];
+  }
+  state.oxGvgAdded = added.slice(0, need);
+  return state.oxGvgAdded;
+}
+
+function originGvgOwnTids() {
+  const sources = originGvgSquadSources();
+  const added = ensureOriginGvgSquads();
+  const tids = [];
+  added.forEach((id) => {
+    const idx = Math.max(0, sources.findIndex((m) => String(m.id) === String(id)));
+    const member = sources[idx] || sources[0];
+    tids.push(...originGvgMemberTeam(member, idx));
+  });
+  while (tids.length < originGvgSize()) tids.push("");
+  return tids.slice(0, originGvgSize());
+}
+
+function originGvgModesHtml() {
+  return `<div class="mf-shell-gvg-hub mf-ox-world mf-ox-battles mf-ox-guilds">
+    <div class="mf-shell-gvg-hub__bar">
+      <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К боям", "Back to battles")}">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+      <div>
+        <strong>${loc("Война гильдий", "Guild war")}</strong>
+        <em>${loc("Выберите формат боя", "Choose a battle format")}</em>
+      </div>
+    </div>
+    <div class="mf-ox-modes" role="list">
+      ${originGvgModeCards()
+        .map(
+          (m, i) => `<button type="button" class="mf-ox-mode" data-ox-gvg-open="${m.n}">
+            <span class="mf-ox-mode__art-wrap">
+              ${mfImgHtml(m.art, { lazy: i > 0, high: i === 0, cls: "mf-ox-mode__art" })}
+            </span>
+            <strong>${m.title}</strong>
+            <em>${m.body}</em>
+          </button>`,
+        )
+        .join("")}
+    </div>
+  </div>`;
+}
+
+function originGvgFightLobbyHtml() {
+  const size = originGvgSize();
+  const need = size / 3;
+  const sources = originGvgSquadSources();
+  const added = ensureOriginGvgSquads();
+  const own = originGvgOwnTids();
+  const filled = own.filter(Boolean).length;
+  const chips = originGvgModeCards()
+    .map((m) => {
+      const on = m.n === size;
+      const note = m.n === 3 ? loc("свой отряд", "your squad") : loc(`${m.n / 3} отряда`, `${m.n / 3} squads`);
+      return `<button type="button" class="mf-ox-chip mf-ox-chip--inline${on ? " is-on" : ""}" data-ox-gvg-size="${m.n}">${m.title} <em>(${note})</em></button>`;
+    })
+    .join("");
+  const guildCards = added
+    .map((id) => {
+      const idx = Math.max(0, sources.findIndex((m) => String(m.id) === String(id)));
+      const member = sources[idx];
+      const team = originGvgMemberTeam(member, idx);
+      const thumbs = team
+        .map((tid) => {
+          const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
+          return art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : "";
+        })
+        .join("");
+      return `<article class="mf-ox-gvg-guild__card">
+        <b>${escapeHtml(member?.name || loc("Отряд", "Squad"))}</b>
+        <span>${thumbs}</span>
+        <button type="button" data-ox-gvg-drop="${escAttr(id)}">${loc("Убрать", "Remove")}</button>
+      </article>`;
+    })
+    .join("");
+  const slots = own
+    .map((tid) => (tid ? originPvpFilledSlotHtml(tid) : `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`))
+    .join("");
+  const foes = Array.from({ length: size }, () => originPvpMysterySlotHtml(!!state.oxGvgSearching)).join("");
+  const sheet = state.oxGvgSheetOpen
+    ? `<div id="mfOxGvgSquadSheet" class="mf-ox-pve-squad-sheet" role="dialog" aria-label="${loc("Отряды гильдии", "Guild squads")}">
+        <div class="mf-ox-pve-squad-sheet__card">
+          <div class="mf-ox-pve-squad-sheet__list">${sources
+            .map((m, i) => {
+              const on = added.includes(String(m.id));
+              const full = !on && added.length >= need;
+              return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-gvg-add="${escAttr(m.id)}" ${full ? "disabled" : ""}>
+                <strong>${escapeHtml(m.name)}</strong><em>${on ? loc("в строю", "in line") : "3 / 3"}</em>
+              </button>`;
+            })
+            .join("")}</div>
+        </div>
+      </div>`
+    : `<div id="mfOxGvgSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog"></div>`;
+  return `<div class="mf-ox-world mf-ox-world--pvp mf-ox-world--gvg">
+    <section class="mf-ox-gvg-guild" aria-label="${loc("Отряды гильдии", "Guild squads")}">
+      <div class="mf-ox-gvg-guild__head">
+        <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К форматам", "Back to formats")}">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+          <strong>${loc("Отряды гильдии", "Guild squads")}</strong>
+          <em>${loc(`Добавлено ${added.length} / ${need}`, `Added ${added.length} / ${need}`)}</em>
+        </div>
+      </div>
+      <div class="mf-ox-gvg-guild__list">${guildCards || `<p>${loc("Добавьте отряд из состава гильдии", "Add a squad from the guild roster")}</p>`}</div>
+    </section>
+    <div class="mf-ox-arena-modes mf-ox-arena-modes--full" role="tablist" aria-label="${loc("Формат боя", "Battle format")}">${chips}</div>
+    <section class="mf-ox-panel mf-ox-panel--pvp-squad">
+      <div class="mf-ox-pvp-split">
+        <div class="mf-ox-pvp-split__team">
+          <div class="mf-ox-panel__head"><span>${loc("Наш строй", "Our line")}</span><span>${filled} / ${size}</span></div>
+          <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${slots}</div>
+        </div>
+        <div class="mf-ox-pvp-split__search">
+          <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span>${state.oxGvgSearching ? loc("поиск", "search") : loc("ожидание", "waiting")}</span></div>
+          <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${foes}</div>
+        </div>
+      </div>
+    </section>
+    <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
+      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-gvg-sheet="1">${loc("Добавить отряд", "Add squad")}</button>
+      <button type="button" class="mf-ox-btn" data-gvg-start="1">${state.oxGvgSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match")}</button>
+    </div>
+    ${sheet}
+  </div>`;
+}
+
 function originGuildWarSlotMeta(i, size) {
   if (size === 3) return VICTORY_SLOT_META[i] || VICTORY_SLOT_META[0];
   const lanes = [
@@ -15902,14 +16148,14 @@ function originGuildWarSlotMeta(i, size) {
 }
 
 function originGuildWarRoster(size, seed, asWinner) {
-  const n = size === 12 ? 12 : 3;
+  const n = originGuildWarSize(size);
   const out = [];
   for (let i = 0; i < n; i += 1) {
     const p = GVG_ROSTER_POOL[(seed + i * 3) % GVG_ROSTER_POOL.length];
     const dmg = asWinner ? 8 + ((seed + i * 5) % 18) : 3 + ((seed + i * 4) % 12);
     const shield = 2 + ((seed + i * 2) % 16);
     const taken = asWinner ? 6 + ((seed + i) % 14) : 14 + ((seed + i * 3) % 16);
-    const mvp = asWinner && i === (n === 3 ? 1 : 5);
+    const mvp = asWinner && i === (n === 3 ? 1 : n === 6 ? 4 : 7);
     out.push(
       originGuildWarFighter(
         p.tid,
@@ -15940,13 +16186,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_spark",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Искрящий Клан", "Spark Clan"),
       score: "8:4",
-      winners: originGuildWarRoster(12, 2, true),
-      losers: originGuildWarRoster(12, 7, false),
+      winners: originGuildWarRoster(9, 2, true),
+      losers: originGuildWarRoster(9, 7, false),
     },
     {
       id: "gvg_purr",
@@ -15960,13 +16206,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_tide",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Прилив Лап", "Tide Paws"),
       score: "9:3",
-      winners: originGuildWarRoster(12, 3, true),
-      losers: originGuildWarRoster(12, 8, false),
+      winners: originGuildWarRoster(9, 3, true),
+      losers: originGuildWarRoster(9, 8, false),
     },
     {
       id: "gvg_ash",
@@ -15980,13 +16226,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_whisk",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Звёздный Ус", "Star Whisker"),
       score: "7:5",
-      winners: originGuildWarRoster(12, 4, true),
-      losers: originGuildWarRoster(12, 6, false),
+      winners: originGuildWarRoster(9, 4, true),
+      losers: originGuildWarRoster(9, 6, false),
     },
     {
       id: "gvg_storm",
@@ -16000,13 +16246,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_dawn",
-      size: 12,
+      size: 9,
       result: "L",
       us,
       them: loc("Оскал Зари", "Dawn Fang"),
       score: "5:6",
-      winners: originGuildWarRoster(12, 9, true),
-      losers: originGuildWarRoster(12, 1, false),
+      winners: originGuildWarRoster(9, 9, true),
+      losers: originGuildWarRoster(9, 1, false),
     },
     {
       id: "gvg_mist",
@@ -16020,13 +16266,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_north",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Коготь Севера", "North Claw"),
       score: "10:2",
-      winners: originGuildWarRoster(12, 5, true),
-      losers: originGuildWarRoster(12, 10, false),
+      winners: originGuildWarRoster(9, 5, true),
+      losers: originGuildWarRoster(9, 10, false),
     },
     {
       id: "gvg_amber",
@@ -16040,13 +16286,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_ruin",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Сияние Руин", "Ruin Shine"),
       score: "6:5",
-      winners: originGuildWarRoster(12, 8, true),
-      losers: originGuildWarRoster(12, 2, false),
+      winners: originGuildWarRoster(9, 8, true),
+      losers: originGuildWarRoster(9, 2, false),
     },
     {
       id: "gvg_ember",
@@ -16060,13 +16306,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_moon",
-      size: 12,
+      size: 9,
       result: "L",
       us,
       them: loc("Лунная Стая", "Moon Pack"),
       score: "4:8",
-      winners: originGuildWarRoster(12, 11, true),
-      losers: originGuildWarRoster(12, 12, false),
+      winners: originGuildWarRoster(9, 11, true),
+      losers: originGuildWarRoster(9, 12, false),
     },
     {
       id: "gvg_stone",
@@ -16080,13 +16326,13 @@ function originGuildWarMatches() {
     },
     {
       id: "gvg_wind",
-      size: 12,
+      size: 9,
       result: "W",
       us,
       them: loc("Шёпот Ветра", "Wind Whisper"),
       score: "11:1",
-      winners: originGuildWarRoster(12, 14, true),
-      losers: originGuildWarRoster(12, 16, false),
+      winners: originGuildWarRoster(9, 14, true),
+      losers: originGuildWarRoster(9, 16, false),
     },
   ];
 }
@@ -16111,7 +16357,7 @@ function originGuildWarMatchHtml(match) {
   const wonUs = match.result === "W";
   const winnerName = wonUs ? match.us : match.them;
   const loserName = wonUs ? match.them : match.us;
-  const size = match.size === 12 ? 12 : 3;
+  const size = originGuildWarSize(match.size);
   const side = state.oxGuildWarSide === "losers" ? "losers" : "winners";
   const cards = (side === "winners" ? match.winners : match.losers).slice(0, size);
   const sideGuild = side === "winners" ? winnerName : loserName;
@@ -16305,6 +16551,7 @@ function ensureMythfelGuildsShell() {
         } else if (mode === "war") {
           state.oxGuildDrill = null;
           state.oxGvgLobby = false;
+          state.oxGvgFightLobby = false;
           navigate("guild_battle", { primary: "guilds" });
         }
         return;
@@ -16396,14 +16643,71 @@ function ensureMythfelGuildsShell() {
         if (ok) syncMythfelGuildsShell();
         return;
       }
+      const gvgOpen = ev.target.closest("[data-ox-gvg-open]");
+      if (gvgOpen) {
+        state.guildBattleSize = originGuildWarSize(gvgOpen.getAttribute("data-ox-gvg-open"));
+        state.oxGvgFightLobby = true;
+        state.oxGvgSheetOpen = false;
+        state.oxGvgSearching = false;
+        ensureOriginGvgSquads();
+        syncMythfelGuildsShell();
+        return;
+      }
+      const gvgLobbySize = ev.target.closest("[data-ox-gvg-size]");
+      if (gvgLobbySize) {
+        state.guildBattleSize = originGuildWarSize(gvgLobbySize.getAttribute("data-ox-gvg-size"));
+        state.oxGvgSheetOpen = false;
+        ensureOriginGvgSquads();
+        syncMythfelGuildsShell();
+        return;
+      }
       const gvgSize = ev.target.closest("[data-gvg-size]");
       if (gvgSize) {
-        state.guildBattleSize = Number(gvgSize.getAttribute("data-gvg-size")) || 3;
+        state.guildBattleSize = originGuildWarSize(gvgSize.getAttribute("data-gvg-size"));
+        syncMythfelGuildsShell();
+        return;
+      }
+      const gvgSheet = ev.target.closest("[data-ox-gvg-sheet]");
+      if (gvgSheet) {
+        state.oxGvgSheetOpen = !state.oxGvgSheetOpen;
+        syncMythfelGuildsShell();
+        return;
+      }
+      const gvgAdd = ev.target.closest("[data-ox-gvg-add]");
+      if (gvgAdd) {
+        const id = String(gvgAdd.getAttribute("data-ox-gvg-add") || "");
+        const need = originGvgSize() / 3;
+        const added = ensureOriginGvgSquads();
+        if (added.includes(id)) {
+          state.oxGvgAdded = added.filter((x) => x !== id);
+        } else if (added.length < need) {
+          state.oxGvgAdded = [...added, id];
+        } else {
+          toast(loc(`В строю уже ${need} отряда`, `${need} squads already in line`));
+        }
+        state.oxGvgSheetOpen = state.oxGvgAdded.length < need;
+        syncMythfelGuildsShell();
+        return;
+      }
+      const gvgDrop = ev.target.closest("[data-ox-gvg-drop]");
+      if (gvgDrop) {
+        const id = String(gvgDrop.getAttribute("data-ox-gvg-drop") || "");
+        state.oxGvgAdded = ensureOriginGvgSquads().filter((x) => x !== id);
         syncMythfelGuildsShell();
         return;
       }
       const gvgStart = ev.target.closest("[data-gvg-start]");
       if (gvgStart) {
+        if (state.oxGvgFightLobby) {
+          const need = originGvgSize();
+          const filled = originGvgOwnTids().filter(Boolean).length;
+          if (filled < need) {
+            toast(loc(`Добавьте отряды гильдии: ${filled}/${need}`, `Add guild squads: ${filled}/${need}`));
+            state.oxGvgSheetOpen = true;
+            syncMythfelGuildsShell();
+            return;
+          }
+        }
         startGuildBattle();
         return;
       }
@@ -16429,6 +16733,13 @@ function ensureMythfelGuildsShell() {
       }
       const lobbyBack = ev.target.closest("[data-gvg-lobby-back]");
       if (lobbyBack) {
+        if (state.oxGvgFightLobby) {
+          state.oxGvgFightLobby = false;
+          state.oxGvgSheetOpen = false;
+          state.oxGvgSearching = false;
+          syncMythfelGuildsShell();
+          return;
+        }
         state.oxBattlesPage = 1;
         navigate("battle_hub", { primary: "combat" });
         return;
@@ -16607,40 +16918,12 @@ function syncMythfelGuildsShell() {
       state.oxGuildAppoint = false;
       state.oxGuildApps = false;
       state.oxGuildWarMatch = null;
-      const sizeN = state.guildBattleSize || 3;
-      const modes = [
-        [3, loc("3v3", "3v3"), loc("Бой сейчас", "Fight now"), "/stitch-assets/mode-banners/gvg-mode-3.png?v=gvg1"],
-        [6, loc("6v6", "6v6"), loc("Поднимите ранг", "Raise rank"), "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg1"],
-        [12, loc("12v12", "12v12"), loc("Поднимите ранг", "Raise rank"), "/stitch-assets/mode-banners/gvg-mode-12.png?v=gvg1"],
-      ];
       if (titleEl) titleEl.textContent = loc("Война гильдий", "Guild war");
-      if (leadEl) leadEl.textContent = loc("Выберите режим боя", "Choose a battle mode");
+      if (leadEl) leadEl.textContent = state.oxGvgFightLobby
+        ? loc("Лобби боя", "Battle lobby")
+        : loc("Выберите формат боя", "Choose a battle format");
       if (badge) badge.hidden = true;
-      if (body) {
-        body.innerHTML = `<div class="mf-shell-guild-war is-lobby">
-          <section class="mf-shell-guild-war__panel">
-            <div class="mf-shell-guild-war__top">
-              <div class="mf-shell-guild-war__brand">
-                <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К боям", "Back to battles")}">
-                  <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-                </button>
-                <div>
-                  <strong>${loc("Война гильдий", "Guild war")}</strong>
-                  <em>${loc("Выберите режим боя", "Choose a battle mode")}</em>
-                </div>
-              </div>
-            </div>
-            <div class="mf-ox-gvg-modes" role="group" aria-label="${loc("Режим боя", "Battle mode")}">${modes
-              .map(
-                ([n, title, note, art]) =>
-                  `<button type="button" class="mf-ox-gvg-mode${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${mfImgHtml(art, { lazy: n !== 3, high: n === 3, cls: "mf-ox-gvg-mode__art" })}<strong>${title}</strong><em>${note}</em></button>`,
-              )
-              .join("")}</div>
-            <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6/12 — поднимите ранг.", "3v3 fights now. 6/12 needs a higher rank.")}</p>
-            <button type="button" class="mf-ox-btn" data-gvg-start="1">${loc("В бой", "Fight")}</button>
-          </section>
-        </div>`;
-      }
+      if (body) body.innerHTML = state.oxGvgFightLobby ? originGvgFightLobbyHtml() : originGvgModesHtml();
     } else if (tab === "guild_battle") {
       state.oxGuildAppoint = false;
       state.oxGuildApps = false;
@@ -16669,8 +16952,8 @@ function syncMythfelGuildsShell() {
           const joinHint = inGuild
             ? ""
             : `<p class="mf-shell-guild-pane__note">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
-          const sizeN = state.guildBattleSize || 3;
-          const sizeBtns = [3, 6, 12]
+          const sizeN = originGvgSize();
+          const sizeBtns = [3, 6, 9]
             .map(
               (n) =>
                 `<button type="button" class="mf-ox-gvg-size${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${n}v${n}</button>`,
@@ -16696,11 +16979,11 @@ function syncMythfelGuildsShell() {
               <div class="mf-ox-gvg-sizes" role="group" aria-label="${loc("Формат", "Format")}">${sizeBtns}</div>
               <button type="button" class="mf-ox-btn" data-gvg-start="1">${loc("В бой", "Fight")}</button>
             </div>
-            <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6/12 — поднимите ранг.", "3v3 fights now. 6/12 needs a higher rank.")}</p>
+            <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6×6 и 9×9 — поднимите ранг.", "3v3 fights now. 6×6 and 9×9 need a higher rank.")}</p>
             <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
-                const size = r.size === 12 ? 12 : 3;
+                const size = originGuildWarSize(r.size);
                 return `<button type="button" class="mf-shell-guild-pane__row mf-shell-guild-pane__row--war" data-guild-war-open="${r.id}">
                 <b class="${r.result === "W" ? "is-win" : "is-loss"}">${r.result}</b>
                 <span class="mf-shell-guild-pane__name">${r.us} <span class="mf-shell-guild-pane__vs">vs</span> ${r.them} <span class="mf-shell-guild-pane__fmt">${size}v${size}</span></span>
@@ -18241,15 +18524,27 @@ function renderEquipCards() {
 }
 
 function startGuildBattle() {
-  const n = state.guildBattleSize || 3;
+  const n = originGvgSize();
   if (n !== 3) {
-    showGateTip(t("guild.battle.gate", "Бой гильдий 4–12 — подними ранг в боях"));
+    showGateTip(t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях"));
     return;
   }
   // Reuse 3v3 battle core as GvG size-3 demo (FULL-SPEC §4.5 / D-116). Not Mythmir.
   state.battleMode = "guild_demo";
   state.selectedStageId = PRACTICE_STAGE;
-  const team = combatSquadIds();
+  let team = combatSquadIds();
+  if (state.oxGvgFightLobby) {
+    const sources = originGvgSquadSources();
+    const added = ensureOriginGvgSquads();
+    const mine = sources.find((m) => m.mine);
+    if (mine && added.includes(String(mine.id))) {
+      const combat = collectionPresetTemplateIds(pvpArenaPresetIndex());
+      if (combat && combat.length === 3) team = combat;
+    } else {
+      const own = originGvgOwnTids().filter(Boolean);
+      if (own.length === 3) team = own.slice(0, 3);
+    }
+  }
   if (!Array.isArray(team) || team.length !== 3) {
     toast(loc("Соберите отряд из 3 котиков", "Pick a 3-cat squad"));
     return;
@@ -21416,9 +21711,18 @@ function bindVictoryHall() {
         });
         return;
       }
+      if (mode === "guild_demo" && state.oxGvgLobby) {
+        state.battleMode = "guild_demo";
+        startGuildBattle();
+        return;
+      }
       state.battleMode = "";
       if (mode === "pvp") pvpStart();
       else startYard(false);
+      return;
+    }
+    if (mode === "guild_demo" && state.oxGvgLobby) {
+      returnToOriginGvgFightLobby();
       return;
     }
     state.battle = null;
@@ -23847,6 +24151,10 @@ function leaveLiveFightHud() {
   }
   state.battle = null;
   state.lastResult = null;
+  if (mode === "guild_demo" && state.oxGvgLobby) {
+    returnToOriginGvgFightLobby();
+    return;
+  }
   if (mode === "pve") navigate("yard", { primary: "combat" });
   else navigate("practice");
 }
