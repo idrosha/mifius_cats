@@ -22,6 +22,7 @@ Idle ×18 влиты в `client/web-hud/public/stitch-assets/cat-heroes/`.
 | Обычные | `idle/{role}-{element}.jpg` | без glow |
 | Мифические, старые пробы | `idle/mythic/{role}-{element}.jpg` | со свечением, до правила вида |
 | 8 ранг · пумы (огонь+огонь) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/puma-{role}.jpg` | зафиксировано 2026-12-16 |
+| 8 ранг · дымчатые леопарды (ветер+ветер) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/smoky-leopard-{role}.jpg` | зафиксировано 2026-12-16 |
 
 Галерея: [`idle-gallery.html`](idle-gallery.html) — вкладки **Обычные / Мифические**.
 
