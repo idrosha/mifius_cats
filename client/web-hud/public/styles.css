@@ -23640,16 +23640,39 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   cursor: pointer;
 }
 .mf-ox-gvg-place {
-  display: grid;
+  display: flex;
   width: 100%;
-  grid-template-columns: repeat(3, minmax(4.4rem, 5.4rem));
-  grid-template-rows: repeat(3, 2.95rem);
   justify-content: center;
-  justify-items: stretch;
-  gap: 0.18rem 1.5rem;
+  align-items: stretch;
+  gap: 0.55rem;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 1.42rem 0.4rem 0.4rem;
+  padding: 1.22rem 0.3rem 0.34rem;
+  box-sizing: border-box;
+}
+.mf-ox-gvg-lane {
+  display: flex;
+  align-items: center;
+  gap: 0.16rem;
+  min-width: 0;
+}
+.mf-ox-gvg-lane b {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  flex: 0 0 auto;
+  padding: 0.22rem 0.08rem;
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.94);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #5c3b2e;
+  line-height: 1;
+}
+.mf-ox-gvg-lane__cells {
+  display: grid;
+  grid-template-rows: repeat(3, 2.55rem);
+  gap: 0.12rem;
 }
 .mf-ox-gvg-place__cell {
   display: flex;
@@ -23657,11 +23680,11 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   align-items: center;
   justify-content: flex-end;
   gap: 0;
-  width: 100%;
+  width: 5.1rem;
   max-width: 100%;
-  min-height: 2.95rem;
-  min-block-size: 2.95rem;
-  height: 2.95rem;
+  min-height: 2.55rem;
+  min-block-size: 2.55rem;
+  height: 2.55rem;
   align-self: stretch;
   box-sizing: border-box;
   padding: 0.06rem 0.12rem 0.04rem;
@@ -23701,9 +23724,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 }
 /* Beat the coarse-pointer 36px button floor; cells stay tall enough for full-body cutouts. */
 html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
-  min-height: 2.95rem !important;
-  min-block-size: 2.95rem !important;
-  height: 2.95rem;
+  min-height: 2.55rem !important;
+  min-block-size: 2.55rem !important;
+  height: 2.55rem;
 }
 .mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb {
   flex: 1 1 auto;
@@ -23717,8 +23740,8 @@ html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
   background: transparent;
 }
 .mf-ox-gvg-pick .mf-ox-gvg-guild__thumb {
-  width: 1.45rem;
-  height: 1.45rem;
+  width: 1rem;
+  height: 1rem;
 }
 .mf-ox-gvg-players {
   display: flex;
@@ -23767,32 +23790,47 @@ html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--gvg .mf-ox-slot {
   min-height: 0;
   height: 100%;
 }
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-panel--pvp-squad {
+  position: relative;
+}
 .mf-ox-gvg-pick {
   position: absolute;
   left: 50%;
-  bottom: 0.22rem;
-  z-index: 2;
+  top: 0.08rem;
+  z-index: 4;
   display: flex;
+  align-items: center;
   width: max-content;
   max-width: calc(100% - 0.8rem);
+  height: 1.7rem;
+  max-height: 1.7rem;
   transform: translateX(-50%);
-  gap: 0.25rem;
+  gap: 0.2rem;
   overflow-x: auto;
+  overflow-y: hidden;
   min-height: 0;
   margin: 0;
-  padding: 0.12rem;
+  padding: 0.04rem 0.08rem;
+  box-sizing: border-box;
   border-radius: 0.45rem;
-  background: rgba(255, 248, 240, 0.94);
+  background: rgba(255, 248, 240, 0.96);
 }
 .mf-ox-gvg-pick button {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.16rem;
+  height: 1.48rem;
   border: 2px solid #d7a35a;
-  border-radius: 0.5rem;
+  border-radius: 0.45rem;
   background: #fff8f0;
-  padding: 0.1rem 0.28rem;
+  padding: 0 0.18rem;
+  box-sizing: border-box;
   cursor: pointer;
+}
+html.mf-shell-mobile .stitch-view .mf-ox-gvg-pick button {
+  min-height: 1.48rem !important;
+  min-block-size: 1.48rem !important;
+  height: 1.48rem;
 }
 .mf-ox-gvg-pick span,
 .mf-ox-gvg-pick p {

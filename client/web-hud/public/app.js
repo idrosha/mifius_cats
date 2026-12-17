@@ -16413,26 +16413,31 @@ function originGvgFightLobbyHtml() {
       </article>`;
         })
         .join("")
-    : `<div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${place
-        .map((key, i) => {
-          const cat = roster.find((c) => c.key === key);
-          const art = cat && typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "";
-          const label = lanes[i % 3];
-          return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxGvgPickCell === i ? " is-pick" : ""}" data-ox-gvg-cell="${i}">
+    : `<div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${lanes
+        .map((label, col) => {
+          const cells = [0, 1, 2]
+            .map((row) => {
+              const i = col + row * 3;
+              const cat = roster.find((c) => c.key === place[i]);
+              const art = cat && typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "";
+              return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxGvgPickCell === i ? " is-pick" : ""}" data-ox-gvg-cell="${i}">
             ${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : `<span>+</span>`}
-            <em>${cat ? escapeHtml(catRoleLabel(cat.role)) : label}</em>
+            ${cat ? `<em>${escapeHtml(catRoleLabel(cat.role))}</em>` : ""}
           </button>`;
-        })
-        .join("")}</div>
-      ${state.oxGvgPickCell == null
-        ? ""
-        : `<div class="mf-ox-gvg-pick" role="listbox" aria-label="${loc("Кого поставить", "Who to place")}">${roster
-            .filter((c) => !placed.has(c.key))
-            .map((c) => {
-              const art = typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "";
-              return `<button type="button" data-ox-gvg-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(c.name)}</span></button>`;
             })
-            .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`}`;
+            .join("");
+          return `<div class="mf-ox-gvg-lane" role="group" aria-label="${label}"><b>${label}</b><div class="mf-ox-gvg-lane__cells">${cells}</div></div>`;
+        })
+        .join("")}</div>`;
+  const pickBar = size === 3 || state.oxGvgPickCell == null
+    ? ""
+    : `<div class="mf-ox-gvg-pick" role="listbox" aria-label="${loc("Кого поставить", "Who to place")}">${roster
+        .filter((c) => !placed.has(c.key))
+        .map((c) => {
+          const art = typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "";
+          return `<button type="button" data-ox-gvg-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(c.name)}</span></button>`;
+        })
+        .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`;
   const slots = (size === 3 ? own : lineTids)
     .map((tid) => {
       if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
@@ -16482,6 +16487,7 @@ function originGvgFightLobbyHtml() {
   return `<div class="mf-ox-world mf-ox-world--pvp mf-ox-world--gvg">
     ${top}
     <section class="mf-ox-panel mf-ox-panel--pvp-squad">
+      ${pickBar}
       <div class="mf-ox-pvp-split">
         <div class="mf-ox-pvp-split__team">
           <div class="mf-ox-panel__head">${size === 3 ? `<span>${loc("Наш строй", "Our line")}</span>` : originGvgPlayerTabsHtml("own")}<span>${(size === 3 ? own : lineTids).filter(Boolean).length} / ${size}</span></div>
