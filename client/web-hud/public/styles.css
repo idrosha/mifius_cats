@@ -23529,6 +23529,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   max-height: none !important;
   object-fit: fill !important;
   object-position: center top !important;
+  transform: translateY(-12%);
 }
 .mf-ox-pvp-hero__back {
   position: absolute;
