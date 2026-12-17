@@ -15931,8 +15931,8 @@ function originGvgModeCards() {
       n: 6,
       title: "6×6",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg6",
-      fit: "object-fit:contain !important;object-position:center center !important;background:#2a1c10",
+      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg7",
+      fit: "object-fit:cover !important;object-position:center center !important",
     },
     {
       n: 9,
