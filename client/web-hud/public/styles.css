@@ -23642,28 +23642,30 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 .mf-ox-gvg-place {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(3, 6.4rem);
-  grid-template-rows: repeat(3, auto);
+  grid-template-columns: repeat(3, minmax(4.4rem, 5.4rem));
+  grid-template-rows: repeat(3, 3.15rem);
   justify-content: center;
-  justify-items: center;
-  gap: 0.28rem 3.2rem;
+  justify-items: stretch;
+  gap: 0.18rem 1.5rem;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 3.15rem 0.4rem 0.85rem;
+  padding: 1.55rem 0.4rem 0.22rem;
 }
 .mf-ox-gvg-place__cell {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.22rem;
-  width: 6.4rem;
+  justify-content: flex-end;
+  gap: 0;
+  width: 100%;
   max-width: 100%;
-  min-height: 1.35rem;
-  min-block-size: 1.35rem;
-  height: 1.35rem;
-  align-self: center;
+  min-height: 3.15rem;
+  min-block-size: 3.15rem;
+  height: 3.15rem;
+  align-self: stretch;
   box-sizing: border-box;
-  padding: 0 0.18rem;
+  padding: 0.06rem 0.12rem 0.04rem;
+  overflow: hidden;
   border-radius: 0.4rem;
   border: 1.5px dashed rgba(92, 59, 46, 0.55);
   background: rgba(255, 248, 240, 0.55);
@@ -23677,37 +23679,77 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   border-color: #8a4b2a;
   box-shadow: 0 0 0 2px rgba(138, 75, 42, 0.25);
 }
+.mf-ox-gvg-place__cell.is-empty {
+  justify-content: center;
+  gap: 0.06rem;
+}
 .mf-ox-gvg-place__cell span {
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1;
 }
 .mf-ox-gvg-place__cell em {
+  flex: 0 0 auto;
+  max-width: 100%;
   font-style: normal;
-  font-size: 0.62rem;
+  font-size: 0.52rem;
   font-weight: 800;
+  line-height: 0.68rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Beat the coarse-pointer 36px button floor so the formation stays short. */
+/* Beat the coarse-pointer 36px button floor; cells stay tall enough for full-body cutouts. */
 html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
-  min-height: 1.35rem !important;
-  min-block-size: 1.35rem !important;
-  height: 1.35rem;
+  min-height: 3.15rem !important;
+  min-block-size: 3.15rem !important;
+  height: 3.15rem;
 }
 .mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb {
-  width: 1rem;
-  height: 1rem;
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 0;
+  background: transparent;
 }
 .mf-ox-gvg-pick .mf-ox-gvg-guild__thumb {
   width: 1.45rem;
   height: 1.45rem;
 }
+.mf-ox-gvg-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.16rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.mf-ox-gvg-player {
+  border: 1px solid rgba(201, 149, 74, 0.55);
+  border-radius: 999px;
+  padding: 0.02rem 0.28rem;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  background: rgba(255, 248, 240, 0.82);
+  white-space: nowrap;
+}
+.mf-ox-gvg-player.is-on {
+  border-color: #8a5a42;
+  color: #5c3b2e;
+}
+.mf-ox-gvg-player.is-ready {
+  background: #5c3b2e;
+  color: #fff;
+  border-color: #5c3b2e;
+}
 html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) {
   height: 100%;
   overflow: hidden;
-  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  grid-template-rows: auto minmax(8.4rem, 1fr) auto !important;
 }
 html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) .mf-ox-panel--pvp-squad {
   min-height: 0;
@@ -24092,4 +24134,43 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live
   line-height: 1.1 !important;
   max-height: 2.3em !important;
   overflow: hidden !important;
+}
+/* 6x6 arena and 9x9 castle siege keep the same fight shell; only the field changes. */
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .pf-stage {
+  background-position: center 42% !important;
+}
+html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .pf-arena::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 22%;
+  bottom: 8%;
+  border: 2px solid rgba(255, 214, 150, 0.42);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 10px rgba(92, 59, 46, 0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-stage {
+  background-position: center 62% !important;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::before,
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.15rem;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(#6d6258, #6d6258) 0 0 / 100% 0.7rem repeat-y,
+    linear-gradient(90deg, #3f3832, #8a7d70 45%, #3f3832);
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::before {
+  left: 0;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
+  right: 0;
 }

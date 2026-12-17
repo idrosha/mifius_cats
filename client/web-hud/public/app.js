@@ -1287,6 +1287,12 @@ const state = {
   oxGvgLoad: false,
   oxGvgFoePlace: [],
   oxGvgFoeTeam: [],
+  oxGvgReady: false,
+  oxGvgFoeJoined: 0,
+  oxGvgFoeReady: false,
+  oxGvgCount: 0,
+  oxGvgReadyTimer: null,
+  oxGvgCountTimer: null,
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -16056,6 +16062,68 @@ function openOriginGvgModes() {
   navigate("guild_battle", { primary: "combat" });
 }
 
+function clearOriginGvgReady() {
+  clearTimeout(state.oxGvgReadyTimer);
+  clearInterval(state.oxGvgCountTimer);
+  state.oxGvgReadyTimer = null;
+  state.oxGvgCountTimer = null;
+  state.oxGvgReady = false;
+  state.oxGvgFoeJoined = 0;
+  state.oxGvgFoeReady = false;
+  state.oxGvgCount = 0;
+}
+
+function originGvgPlayerTabsHtml(side) {
+  const n = Math.max(1, originGvgSize() / 3);
+  const joined = side === "foe" ? state.oxGvgFoeJoined || 0 : ensureOriginGvgSquads().length;
+  const ready = side === "foe" ? !!state.oxGvgFoeReady : !!state.oxGvgReady;
+  return `<div class="mf-ox-gvg-players">${Array.from({ length: n }, (_, i) => {
+    const on = i < joined;
+    return `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${loc("подключился", "connected")}` : ""}</span>`;
+  }).join("")}</div>`;
+}
+
+function armOriginGvgCountdown() {
+  if (!state.oxGvgReady || !state.oxGvgFoeReady || state.oxGvgCountTimer) return;
+  state.oxGvgCount = 10;
+  state.oxGvgCountTimer = setInterval(() => {
+    state.oxGvgCount -= 1;
+    if (state.oxGvgCount > 0) {
+      syncMythfelGuildsShell();
+      return;
+    }
+    clearInterval(state.oxGvgCountTimer);
+    state.oxGvgCountTimer = null;
+    state.oxGvgCount = 0;
+    startGuildBattle();
+  }, 1000);
+  syncMythfelGuildsShell();
+}
+
+function toggleOriginGvgReady() {
+  if (state.oxGvgReady || state.oxGvgCount > 0) {
+    clearOriginGvgReady();
+    syncMythfelGuildsShell();
+    return;
+  }
+  const need = originGvgSize();
+  const filled = originGvgOwnTids().filter(Boolean).length;
+  if (filled < need) {
+    toast(loc(`Расставьте котиков: ${filled}/${need}`, `Place cats: ${filled}/${need}`));
+    syncMythfelGuildsShell();
+    return;
+  }
+  state.oxGvgReady = true;
+  state.oxGvgFoeJoined = need / 3;
+  state.oxGvgReadyTimer = setTimeout(() => {
+    state.oxGvgReadyTimer = null;
+    if (!state.oxGvgReady) return;
+    state.oxGvgFoeReady = true;
+    armOriginGvgCountdown();
+  }, 700);
+  syncMythfelGuildsShell();
+}
+
 function returnToOriginGvgFightLobby() {
   state.battle = null;
   state.lastResult = null;
@@ -16063,6 +16131,7 @@ function returnToOriginGvgFightLobby() {
   state.oxGvgFightLobby = true;
   state.oxGvgSheetOpen = false;
   state.oxGvgSearching = false;
+  clearOriginGvgReady();
   navigate("guild_battle", { primary: "combat" });
 }
 
@@ -16323,9 +16392,6 @@ function originGvgFightLobbyHtml() {
         })
         .concat(Array(size).fill(""))
         .slice(0, size);
-  const lineNames = added
-    .map((id) => sources.find((m) => String(m.id) === String(id))?.name)
-    .filter(Boolean);
   const placed = new Set(place.filter(Boolean));
   const lanes = [loc("Тыл", "Rear"), loc("Центр", "Mid"), loc("Авангард", "Front")];
   const guildCards = size === 3
@@ -16350,7 +16416,7 @@ function originGvgFightLobbyHtml() {
     : `<div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${place
         .map((key, i) => {
           const cat = roster.find((c) => c.key === key);
-          const art = cat && typeof catHeroListArt === "function" ? catHeroListArt(cat.tid) : "";
+          const art = cat && typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "";
           const label = lanes[i % 3];
           return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxGvgPickCell === i ? " is-pick" : ""}" data-ox-gvg-cell="${i}">
             ${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : `<span>+</span>`}
@@ -16418,18 +16484,18 @@ function originGvgFightLobbyHtml() {
     <section class="mf-ox-panel mf-ox-panel--pvp-squad">
       <div class="mf-ox-pvp-split">
         <div class="mf-ox-pvp-split__team">
-          <div class="mf-ox-panel__head"><span>${size === 3 || !lineNames.length ? loc("Наш строй", "Our line") : escapeHtml(lineNames.join(" · "))}</span><span>${(size === 3 ? own : lineTids).filter(Boolean).length} / ${size}</span></div>
+          <div class="mf-ox-panel__head">${size === 3 ? `<span>${loc("Наш строй", "Our line")}</span>` : originGvgPlayerTabsHtml("own")}<span>${(size === 3 ? own : lineTids).filter(Boolean).length} / ${size}</span></div>
           <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${slots}</div>
         </div>
         <div class="mf-ox-pvp-split__search">
-          <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span>${state.oxGvgSearching ? loc("поиск", "search") : loc("ожидание", "waiting")}</span></div>
+          <div class="mf-ox-panel__head">${size === 3 ? `<span>${loc("Поиск команды", "Matchmaking")}</span><span>${state.oxGvgSearching ? loc("поиск", "search") : loc("ожидание", "waiting")}</span>` : `${originGvgPlayerTabsHtml("foe")}<span>${state.oxGvgFoeReady ? loc("готовы", "ready") : loc("ожидание", "waiting")}</span>`}</div>
           <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${foes}</div>
         </div>
       </div>
     </section>
     <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
       <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-gvg-sheet="1">${loc("Выбрать отряд", "Choose squad")}</button>
-      <button type="button" class="mf-ox-btn" data-gvg-start="1">${state.oxGvgSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match")}</button>
+      <button type="button" class="mf-ox-btn" data-gvg-start="1">${size === 3 ? (state.oxGvgSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match")) : state.oxGvgCount > 0 ? String(state.oxGvgCount) : state.oxGvgReady ? loc("Отмена", "Cancel") : loc("Готов", "Ready")}</button>
     </div>
     ${sheet}
   </div>`;
@@ -16954,6 +17020,7 @@ function ensureMythfelGuildsShell() {
         state.oxGvgSearching = false;
         state.oxGvgPlace = [];
         state.oxGvgPickCell = null;
+        clearOriginGvgReady();
         ensureOriginGvgSquads();
         syncMythfelGuildsShell();
         return;
@@ -16993,6 +17060,7 @@ function ensureMythfelGuildsShell() {
           toast(loc(`В строю уже ${need} отряда`, `${need} squads already in line`));
         }
         state.oxGvgSheetOpen = state.oxGvgAdded.length < need;
+        clearOriginGvgReady();
         syncMythfelGuildsShell();
         return;
       }
@@ -17002,6 +17070,7 @@ function ensureMythfelGuildsShell() {
         state.oxGvgAdded = ensureOriginGvgSquads().filter((x) => x !== id);
         state.oxGvgPickCell = null;
         ensureOriginGvgPlace();
+        clearOriginGvgReady();
         syncMythfelGuildsShell();
         return;
       }
@@ -17018,6 +17087,7 @@ function ensureMythfelGuildsShell() {
           toast(loc("Сначала выберите отряд", "Choose a squad first"));
           state.oxGvgSheetOpen = true;
         }
+        clearOriginGvgReady();
         syncMythfelGuildsShell();
         return;
       }
@@ -17030,11 +17100,16 @@ function ensureMythfelGuildsShell() {
           state.oxGvgPlace = place.map((cur, i) => (i === cell ? key : cur));
         }
         state.oxGvgPickCell = null;
+        clearOriginGvgReady();
         syncMythfelGuildsShell();
         return;
       }
       const gvgStart = ev.target.closest("[data-gvg-start]");
       if (gvgStart) {
+        if (state.oxGvgFightLobby && originGvgSize() !== 3) {
+          toggleOriginGvgReady();
+          return;
+        }
         if (state.oxGvgFightLobby) {
           const need = originGvgSize();
           const filled = originGvgOwnTids().filter(Boolean).length;
@@ -17079,6 +17154,7 @@ function ensureMythfelGuildsShell() {
           state.oxGvgFightLobby = false;
           state.oxGvgSheetOpen = false;
           state.oxGvgSearching = false;
+          clearOriginGvgReady();
           syncMythfelGuildsShell();
           return;
         }
@@ -19005,7 +19081,12 @@ function openOriginGvgBoard() {
     );
   });
   if ($("pfRound")) {
-    $("pfRound").textContent = loc(`ВОЙНА ГИЛЬДИЙ · ${size}×${size}`, `GUILD WAR · ${size}x${size}`);
+    $("pfRound").textContent =
+      size === 6
+        ? loc("АРЕНА · 6×6", "ARENA · 6x6")
+        : size === 9
+          ? loc("ОСАДА ЗАМКА · 9×9", "CASTLE SIEGE · 9x9")
+          : loc(`ВОЙНА ГИЛЬДИЙ · ${size}×${size}`, `GUILD WAR · ${size}x${size}`);
   }
   if ($("pfEnergy")) {
     $("pfEnergy").textContent = t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях");
@@ -19070,6 +19151,9 @@ async function startOriginGvgPvpStub() {
 }
 
 function openOriginGvgLoad() {
+  clearInterval(state.oxGvgCountTimer);
+  state.oxGvgCountTimer = null;
+  state.oxGvgCount = 0;
   state.oxGvgLoad = true;
   state.battleMode = "guild_demo";
   state.pvpStarting = false;
@@ -24321,10 +24405,15 @@ function applyPracticeFightBackdrop() {
   const bg = document.querySelector("#viewPracticeFight .pf-arena > .absolute.inset-0.bg-cover");
   const stage = document.querySelector("#viewPracticeFight .pf-stage");
   // D-076b: one full-bleed plate on .pf-stage; .pf-top floats inside .pf-arena (no second crop strip).
+  const gvgSize = state.battleMode === "guild_demo" ? originGvgSize() : 0;
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
-      : "/stitch-assets/fight-arenas/practice.webp?v=dojo1";
+      : gvgSize === 6
+        ? "/stitch-assets/fight-arenas/pvp.webp?v=ox3"
+        : gvgSize === 9
+          ? "/stitch-assets/pve-fight/ch1-entrance.webp?v=d118"
+          : "/stitch-assets/fight-arenas/practice.webp?v=dojo1";
   if (state.battleMode === "pve") preloadImages([url]);
   if (stage) {
     stage.style.backgroundImage = `url('${url}')`;
