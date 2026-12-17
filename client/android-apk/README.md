@@ -73,12 +73,22 @@ WEB_APP_URL='https://YOUR-LIVE-HUD.example/' npx cap add android
 
 IPA / TestFlight needs macOS + Xcode. Solo smoke without App Store:
 
+```bash
+cd client/android-apk
+npm run build:ios-web
+# → artifacts/ios-web/mythfel-mvp-ios-web.zip
+# → artifacts/mobile-solo/mythfel-iphone-solo-web.zip
+```
+
+Also kept next to the APK solo pair:
+
 ```text
 artifacts/mobile-solo/mythfel-android-solo.apk
 artifacts/mobile-solo/mythfel-iphone-solo-web.zip
 ```
 
-Unzip the iPhone zip → serve over HTTPS/LAN → Safari → Add to Home Screen (`?apk_local=1`). Same stub HUD as the APK.
+Unzip → serve folder over HTTPS/LAN → Safari → Add to Home Screen (`?apk_local=1` optional).  
+Config uses `local_stub` + empty `apiOrigin` (apk-stub fixtures; no loopback host on device).
 
 ## Not in this package
 
