@@ -15997,7 +15997,8 @@ function originGvgRosterCats() {
       if (tid) {
         const who = member?.name || "";
         const cat = typeof catNameByTid === "function" ? catNameByTid(tid) : tid;
-        cats.push({ key: `${id}:${slot}`, tid, name: who ? `${cat} · ${who}` : cat });
+        const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+        cats.push({ key: `${id}:${slot}`, tid, role, name: who ? `${cat} · ${who}` : cat });
       }
     });
   });
@@ -16101,7 +16102,7 @@ function originGvgFightLobbyHtml() {
           const label = lanes[i % 3];
           return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxGvgPickCell === i ? " is-pick" : ""}" data-ox-gvg-cell="${i}">
             ${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : `<span>+</span>`}
-            <em>${cat ? escapeHtml(cat.name) : label}</em>
+            <em>${cat ? escapeHtml(catRoleLabel(cat.role)) : label}</em>
           </button>`;
         })
         .join("")}</div>
@@ -16115,7 +16116,13 @@ function originGvgFightLobbyHtml() {
             })
             .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`}`;
   const slots = own
-    .map((tid) => (tid ? originPvpFilledSlotHtml(tid) : `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`))
+    .map((tid) => {
+      if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
+      if (size === 3) return originPvpFilledSlotHtml(tid);
+      const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
+      const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+      return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${escapeHtml(catRoleLabel(role))}</em></div>`;
+    })
     .join("");
   const foes = Array.from({ length: size }, () => originPvpMysterySlotHtml(!!state.oxGvgSearching)).join("");
   const sheet = state.oxGvgSheetOpen
