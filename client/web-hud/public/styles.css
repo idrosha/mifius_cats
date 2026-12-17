@@ -23639,10 +23639,10 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   grid-template-rows: repeat(3, auto);
   justify-content: center;
   justify-items: center;
-  gap: 0.9rem 3.2rem;
+  gap: 0.28rem 3.2rem;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 2.7rem 0.4rem 2.25rem;
+  padding: 3.15rem 0.4rem 0.85rem;
 }
 .mf-ox-gvg-place__cell {
   display: flex;
@@ -23651,10 +23651,12 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   gap: 0.22rem;
   width: 6.4rem;
   max-width: 100%;
-  min-height: 0;
+  min-height: 1.35rem;
+  min-block-size: 1.35rem;
+  height: 1.35rem;
   align-self: center;
   box-sizing: border-box;
-  padding: 0.08rem 0.28rem;
+  padding: 0 0.18rem;
   border-radius: 0.4rem;
   border: 1.5px dashed rgba(92, 59, 46, 0.55);
   background: rgba(255, 248, 240, 0.55);
@@ -23669,8 +23671,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   box-shadow: 0 0 0 2px rgba(138, 75, 42, 0.25);
 }
 .mf-ox-gvg-place__cell span {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 800;
+  line-height: 1;
 }
 .mf-ox-gvg-place__cell em {
   font-style: normal;
@@ -23680,7 +23683,16 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb,
+/* Beat the coarse-pointer 36px button floor so the formation stays short. */
+html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
+  min-height: 1.35rem !important;
+  min-block-size: 1.35rem !important;
+  height: 1.35rem;
+}
+.mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb {
+  width: 1rem;
+  height: 1rem;
+}
 .mf-ox-gvg-pick .mf-ox-gvg-guild__thumb {
   width: 1.45rem;
   height: 1.45rem;
@@ -23911,7 +23923,7 @@ html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--pvp .mf-ox-slot {
   min-height: 0;
   height: 100%;
   justify-content: flex-end;
-  padding: 0.1rem 0.08rem 0.95rem;
+  padding: 0.04rem 0.06rem 0.62rem;
   overflow: hidden;
   background: var(--mf-shell-panel);
 }
