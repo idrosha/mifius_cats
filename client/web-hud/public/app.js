@@ -16094,13 +16094,7 @@ function originGvgFightLobbyHtml() {
       </article>`;
         })
         .join("")
-    : `<div class="mf-ox-gvg-squads">${added
-        .map((id) => {
-          const member = sources.find((m) => String(m.id) === String(id));
-          return `<button type="button" class="mf-ox-gvg-squads__drop" data-ox-gvg-drop="${escAttr(id)}">${escapeHtml(member?.name || loc("Отряд", "Squad"))} · ${loc("Убрать", "Remove")}</button>`;
-        })
-        .join("")}</div>
-      <div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${place
+    : `<div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${place
         .map((key, i) => {
           const cat = roster.find((c) => c.key === key);
           const art = cat && typeof catHeroListArt === "function" ? catHeroListArt(cat.tid) : "";

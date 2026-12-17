@@ -23583,11 +23583,12 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   color: var(--mf-shell-muted, #8a6a62);
 }
 .mf-ox-gvg-guild.is-place {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   overflow: hidden;
 }
 .mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__list {
+  flex: 0 0 auto;
   flex-direction: column;
   overflow: hidden;
 }
@@ -23609,11 +23610,15 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 }
 .mf-ox-gvg-place {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(1.7rem, 1fr));
-  gap: 0.22rem;
-  flex: 1 1 auto;
-  min-height: 5.4rem;
+  grid-template-columns: repeat(3, minmax(0, 8.2rem));
+  grid-template-rows: repeat(3, 1.28rem);
+  justify-content: center;
+  gap: 0.28rem;
+  flex: 0 0 auto;
+  min-height: 5.5rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.65rem;
+  background: #6d8a45 url("/stitch-assets/mode-banners/gvg-formation-grass.png?v=gvg1") center 58% / cover no-repeat;
 }
 .mf-ox-gvg-guild.is-place:has(.mf-ox-gvg-pick) .mf-ox-gvg-place {
   min-height: 0;
@@ -23624,10 +23629,10 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   align-items: center;
   gap: 0.28rem;
   min-height: 0;
-  padding: 0.12rem 0.28rem;
-  border-radius: 0.55rem;
-  border: 2px dashed rgba(201, 149, 74, 0.7);
-  background: rgba(255, 248, 240, 0.9);
+  padding: 0.02rem 0.22rem;
+  border-radius: 0.4rem;
+  border: 1.5px dashed rgba(92, 59, 46, 0.55);
+  background: rgba(255, 248, 240, 0.62);
   color: var(--mf-shell-cta, #5c3b2e);
   cursor: pointer;
 }
@@ -23655,9 +23660,26 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   width: 1.45rem;
   height: 1.45rem;
 }
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) {
+  height: 100%;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
 html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) .mf-ox-panel--pvp-squad {
-  flex: 0 1 42%;
   min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) .mf-ox-pvp-split,
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-world--gvg:has(.is-place) .mf-ox-slots--gvg {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--gvg .mf-ox-slot {
+  min-height: 0;
+  height: 100%;
 }
 .mf-ox-gvg-pick {
   display: flex;
