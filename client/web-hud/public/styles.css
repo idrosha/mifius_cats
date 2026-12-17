@@ -23520,7 +23520,16 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   grid-template-rows: minmax(8.6rem, 1.15fr) minmax(0, 1.2fr) auto !important;
 }
 #mfShellGuild_guild_battle .mf-ox-pvp-hero__bg {
-  object-position: center top;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  object-position: center top !important;
+  transform: translateY(-4%);
 }
 .mf-ox-pvp-hero__back {
   position: absolute;
