@@ -1285,6 +1285,8 @@ const state = {
   oxGvgPlace: [],
   oxGvgPickCell: null,
   oxGvgLoad: false,
+  oxGvgFoePlace: [],
+  oxGvgFoeTeam: [],
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -16204,6 +16206,85 @@ function originGvgFightTeam() {
   return originGvgOwnTids().filter(Boolean).slice(0, 3);
 }
 
+function originGvgHash(text) {
+  let h = 2166136261;
+  const s = String(text || "");
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function originGvgSquadSeed() {
+  const sources = originGvgSquadSources();
+  return ensureOriginGvgSquads()
+    .map((id) => {
+      const member = sources.find((m) => String(m.id) === String(id));
+      return `${id}:${originGvgMemberTeam(member).join(",")}`;
+    })
+    .join("|");
+}
+
+const GVG_FOE_CELLS_6 = [
+  [0, 1, 2, 3, 4, 5],
+  [0, 2, 3, 5, 6, 8],
+  [1, 2, 4, 5, 7, 8],
+  [0, 1, 3, 4, 6, 7],
+  [0, 2, 4, 6, 7, 8],
+  [1, 3, 4, 5, 6, 8],
+];
+
+function originGvgLanePred(cell) {
+  const lane = cell % 3;
+  if (lane === 2) return (h) => h.role === "tank" || h.role === "fighter";
+  if (lane === 1) return (h) => PVP_DPS_ROLES.has(h.role);
+  return (h) => h.role === "ranger" || h.role === "mage" || h.role === "support";
+}
+
+function originGvgPickHero(pred, used, seed, salt) {
+  const pool = Object.values(PRACTICE_HEROES).filter((h) => h && pred(h));
+  const fresh = pool.filter((h) => !used.has(h.templateId));
+  const list = fresh.length ? fresh : pool;
+  if (!list.length) return "";
+  const pick = list[(seed + salt) % list.length];
+  if (pick?.templateId) used.add(pick.templateId);
+  return pick?.templateId || "";
+}
+
+/** Enemy heroes for the guild demo stub. Cell mask follows the added squads. */
+function rollOriginGvgFoes() {
+  const size = originGvgSize();
+  const squadHash = originGvgHash(originGvgSquadSeed());
+  const seed = originGvgHash(`${originGvgSquadSeed()}|${Date.now()}|${Math.random()}`);
+  if (size === 3) {
+    const used = new Set(originGvgFightTeam());
+    state.oxGvgFoeTeam = [
+      originGvgPickHero((h) => h.role === "tank" || h.role === "fighter", used, seed, 1),
+      originGvgPickHero((h) => PVP_DPS_ROLES.has(h.role), used, seed, 7),
+      originGvgPickHero((h) => h.role === "ranger" || h.role === "mage" || h.role === "support", used, seed, 13),
+    ].filter(Boolean);
+    state.oxGvgFoePlace = [];
+    return state.oxGvgFoeTeam;
+  }
+  const cells = size === 6 ? GVG_FOE_CELLS_6[squadHash % GVG_FOE_CELLS_6.length] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const used = new Set();
+  const place = Array(9).fill("");
+  cells.forEach((cell, i) => {
+    place[cell] = originGvgPickHero(originGvgLanePred(cell), used, seed + squadHash, i * 17 + cell);
+  });
+  state.oxGvgFoePlace = place;
+  state.oxGvgFoeTeam = place.filter(Boolean);
+  return state.oxGvgFoeTeam;
+}
+
+function ensureOriginGvgFoes() {
+  const size = originGvgSize();
+  if (size === 3) {
+    if (!Array.isArray(state.oxGvgFoeTeam) || state.oxGvgFoeTeam.length !== 3) rollOriginGvgFoes();
+    return state.oxGvgFoeTeam;
+  }
+  if (!Array.isArray(state.oxGvgFoePlace) || state.oxGvgFoePlace.filter(Boolean).length !== size) rollOriginGvgFoes();
+  return state.oxGvgFoePlace;
+}
+
 function originGvgModesHtml() {
   return `<div class="mf-shell-gvg-hub mf-ox-world mf-ox-battles mf-ox-guilds">
     <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" data-gvg-lobby-back="1" aria-label="${loc("К боям", "Back to battles")}">
@@ -18876,12 +18957,7 @@ function openOriginGvgBoard() {
   bindPracticeFight();
   const allies = [...document.querySelectorAll("#viewPracticeFight #pfAllies [data-slot]")];
   const enemies = [...document.querySelectorAll("#viewPracticeFight #pfEnemies [data-slot]")];
-  const dummyArt = [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
-  ];
-  const dummyRole = ["tank", "fighter", "support"];
+  const foes = ensureOriginGvgFoes();
   allies.forEach((card, i) => {
     const tid = cells[i] || "";
     if (!tid) {
@@ -18906,22 +18982,24 @@ function openOriginGvgBoard() {
     );
   });
   enemies.forEach((card, i) => {
-    if (!cells[i]) {
+    const tid = foes[i] || "";
+    if (!tid) {
       markOriginGvgEmptySlot(card);
       return;
     }
     card.classList.remove("is-empty-lane");
+    const meta = starterMeta(tid) || {};
     paintOriginGvgBoardUnit(
       card,
       {
-        id: `gvg_dummy_${i}`,
-        templateId: "dummy",
-        role: dummyRole[i % 3],
-        element: "",
+        id: `gvg_foe_${i}`,
+        templateId: tid,
+        role: meta.role && meta.role !== "?" ? meta.role : "fighter",
+        element: meta.element && meta.element !== "?" ? meta.element : "",
         lane: i % 3,
         alive: true,
-        name: "",
-        art: dummyArt[i % 3] || "",
+        name: catNameByTid(tid),
+        art: catHeroBattleArt(tid),
       },
       "left",
     );
@@ -18950,9 +19028,45 @@ function enterOriginGvgFight() {
   ensureOriginGvgFightSlots(3);
   originGvgBoardClass(3);
   state.battleMode = "guild_demo";
-  state.selectedStageId = PRACTICE_STAGE;
   toast(t("guild.battle.demo", "Война гильдий · 3v3 · матчмейкинг кланов ещё demo"));
-  startYard(false);
+  startOriginGvgPvpStub();
+}
+
+async function startOriginGvgPvpStub() {
+  if (state.pvpStarting) return;
+  state.pvpStarting = true;
+  state._abandonedBattleId = "";
+  try {
+    state.battleMode = "guild_demo";
+    state.pvpLiveHuman = false;
+    state.pvpSeat = 0;
+    state.pvpMatchId = "";
+    const team1 = originGvgFightTeam();
+    const team2 = ensureOriginGvgFoes();
+    state.pvpOpponentTeam = [...team2];
+    const { data } = await api("/api/battle/v1/CreatePvP", {
+      method: "POST",
+      body: JSON.stringify({
+        matchId: `gvg_${Date.now()}`,
+        team1,
+        team2,
+        seed: Date.now() % 1e9,
+        autoPlay: false,
+        humanP2: false,
+        turnTimerSec: 0,
+        teamGear1: teamGearForTemplates(team1, "pvp"),
+        teamGear2: teamGearForTemplates(team2, "pvp"),
+      }),
+    });
+    state.pvpAutoBattle = false;
+    resetPvpFightPots();
+    await applyDiff(data, "CreatePvP guild_demo");
+  } catch (err) {
+    log(`Guild demo fail: ${err.message}`, "pvp");
+    alert(err.message);
+  } finally {
+    state.pvpStarting = false;
+  }
 }
 
 function openOriginGvgLoad() {
@@ -18960,6 +19074,7 @@ function openOriginGvgLoad() {
   state.battleMode = "guild_demo";
   state.pvpStarting = false;
   state.pvpLoadPct = 0;
+  rollOriginGvgFoes();
   clearInterval(state.pvpLoadTimer);
   state.pvpLoadTimer = null;
   navigate("pvp_load", { primary: "combat" });
@@ -26800,31 +26915,13 @@ ${face}
 </article>`;
 }
 
-function originGvgDummyLoadEntry(i) {
-  const arts = [
-    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
-    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
-    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
-  ];
-  const roles = ["tank", "fighter", "support"];
-  const role = roles[i % 3];
-  return {
-    templateId: "dummy",
-    name: loc("Манекен", "Dummy"),
-    fullName: loc("Манекен", "Dummy"),
-    roleKey: role,
-    lvl: 1,
-    hp: 100,
-    art: arts[i % 3],
-  };
-}
-
 function originGvgLoadRosters() {
   const size = originGvgSize();
   const allyIds = size === 3 ? originGvgFightTeam() : originGvgBoardTids().filter(Boolean);
+  const foeIds = size === 3 ? ensureOriginGvgFoes() : ensureOriginGvgFoes().filter(Boolean);
   return {
     ally: allyIds.map(pvpRosterEntry),
-    foe: Array.from({ length: size }, (_, i) => originGvgDummyLoadEntry(i)),
+    foe: foeIds.map(pvpRosterEntry),
   };
 }
 
@@ -26883,7 +26980,11 @@ function startPvpLoadSync() {
   setPvpLoadProgress(0);
   state.battleMode = state.oxGvgLoad ? "guild_demo" : "pvp";
   preloadScreenBgs("pvpLoad", "arenaInterior");
-  prefetchSquadCardArt(state.oxGvgLoad ? originGvgLoadRosters().ally.map((c) => c.templateId) : combatSquadForPrefetch());
+  prefetchSquadCardArt(
+    state.oxGvgLoad
+      ? [...originGvgLoadRosters().ally, ...originGvgLoadRosters().foe].map((c) => c.templateId)
+      : combatSquadForPrefetch(),
+  );
   let pct = 0;
   state.pvpLoadTimer = setInterval(() => {
     if (state.tab !== "pvp_load") {
