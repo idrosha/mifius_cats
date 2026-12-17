@@ -23614,6 +23614,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   width: 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, 1.32rem);
+  justify-items: center;
   gap: 0.22rem 0.5rem;
   flex: 0 0 auto;
   min-height: 0;
@@ -23624,9 +23625,12 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 .mf-ox-gvg-place__cell {
   display: flex;
   align-items: center;
-  gap: 0.28rem;
+  justify-content: center;
+  gap: 0.22rem;
+  width: 6.4rem;
+  max-width: 100%;
   min-height: 0;
-  padding: 0.02rem 0.22rem;
+  padding: 0.02rem 0.28rem;
   border-radius: 0.4rem;
   border: 1.5px dashed rgba(92, 59, 46, 0.55);
   background: rgba(255, 248, 240, 0.55);
