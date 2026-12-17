@@ -11055,12 +11055,13 @@ function catHeroListArt(templateId) {
   return catHeroThumb(templateId) || catHeroArt(templateId) || catHeroBattleArt(templateId) || "";
 }
 
-function mfImgHtml(src, { lazy = true, high = false, cls = "" } = {}) {
+function mfImgHtml(src, { lazy = true, high = false, cls = "", style = "" } = {}) {
   if (!src) return "";
   const bits = [`alt=""`, `src="${src}"`, `decoding="async"`];
   if (lazy) bits.push(`loading="lazy"`);
   if (high) bits.push(`fetchpriority="high"`);
   if (cls) bits.push(`class="${cls}"`);
+  if (style) bits.push(`style="${style}"`);
   return `<img ${bits.join(" ")}/>`;
 }
 
@@ -15930,13 +15931,15 @@ function originGvgModeCards() {
       n: 6,
       title: "6×6",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg3",
+      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg5",
+      fit: "object-fit:contain !important;object-position:center center !important;background:#2a1c10",
     },
     {
       n: 9,
       title: "9×9",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-9.png?v=gvg3",
+      art: "/stitch-assets/mode-banners/gvg-mode-9.png?v=gvg4",
+      fit: "object-position:center 16% !important",
     },
   ];
 }
@@ -16076,7 +16079,7 @@ function originGvgModesHtml() {
         .map(
           (m, i) => `<button type="button" class="mf-ox-mode" data-ox-gvg-open="${m.n}">
             <span class="mf-ox-mode__art-wrap">
-              ${mfImgHtml(m.art, { lazy: i > 0, high: i === 0, cls: "mf-ox-mode__art" })}
+              ${mfImgHtml(m.art, { lazy: i > 0, high: i === 0, cls: "mf-ox-mode__art", style: m.fit || "" })}
             </span>
             <strong>${m.title}</strong>
             <em>${m.body}</em>
