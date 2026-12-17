@@ -43,5 +43,5 @@ Idle ×18 влиты в `client/web-hud/public/stitch-assets/cat-heroes/`.
 1. True transparent PNG cutouts (D-037) если нужен альфа-канал
 2. Gear overlays (paper-doll)
 3. Attack sprite sheets
-4. Подключить mythic-арт к nursery / rarity mythic
+4. Mythic-арт подключён к скрещиванию (D-159): вид пары, слева в Отряде и Скрещевании
 

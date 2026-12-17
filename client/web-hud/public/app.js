@@ -1109,6 +1109,8 @@ const BREED_RUNES = {
   breed_rune_bond: { bonus: 35, shortRu: "Связь", shortEn: "Bond" },
 };
 const BREED_SUCCESS_CAP = 80;
+/** Temporary breeding QA: every attempt succeeds and the child is the pair's mythic. */
+const BREED_TEST_ALWAYS_SUCCESS = true;
 const BREED_RUNE_DROP = {
   dungeonNode: { chanceKey: "dungeonNode", knot: 70, bond: 30 },
   dungeonBoss: { chanceKey: "dungeonBoss", knot: 70, bond: 30 },
@@ -3275,6 +3277,8 @@ function persistCatProgression() {
 }
 
 const CATS_RANK_ONE_KEY = "mythfel_cats_rank1_v1";
+/** One-shot breeding QA: ordinary cats rank 8, mythics 9, mythic mixes 10. */
+const CATS_BREED_TEST_RANK_KEY = "mythfel_cats_breed_test_rank_v1";
 
 /** One-shot: every owned cat starts this roster at rank 1. Later rank-ups stay. */
 function ensureCatsRankOne() {
@@ -3309,6 +3313,39 @@ function ensureCatsRankOne() {
     localStorage.setItem(CATS_RANK_ONE_KEY, "1");
   } catch (_) {}
   state.catsRankOneDone = true;
+}
+
+function breedTestRankFor(cat, prog) {
+  const mix = Boolean(prog?.mythicMix || cat?.mythicMix);
+  const mythic = mix || Boolean(prog?.mythic || cat?.mythic);
+  if (mix) return 10;
+  if (mythic) return 9;
+  return 8;
+}
+
+/** Breeding QA: ordinary roster at 8 so same-element pairs work; mythics at 9 so they can cross. */
+function ensureBreedTestRanks() {
+  if (state.breedTestRanksDone) return;
+  try {
+    if (localStorage.getItem(CATS_BREED_TEST_RANK_KEY) === "1") {
+      state.breedTestRanksDone = true;
+      return;
+    }
+  } catch (_) {}
+  loadCatProgression();
+  const cats = (state.profile?.cats || []).filter((c) => c?.catId && c.role !== "farm");
+  if (!cats.length) return;
+  for (const cat of cats) {
+    const prog = getCatProg(cat);
+    const rank = breedTestRankFor(cat, prog);
+    prog.rank = rank;
+    cat.rank = rank;
+  }
+  persistCatProgression();
+  try {
+    localStorage.setItem(CATS_BREED_TEST_RANK_KEY, "1");
+  } catch (_) {}
+  state.breedTestRanksDone = true;
 }
 
 function getCatProg(catOrId) {
@@ -3709,6 +3746,7 @@ function breedRuneBonus() {
 function breedSuccessChance(ev) {
   const base = Number(ev?.successChance) || 0;
   if (!base) return 0;
+  if (BREED_TEST_ALWAYS_SUCCESS) return 100;
   return Math.min(BREED_SUCCESS_CAP, base + breedRuneBonus());
 }
 
@@ -8909,7 +8947,7 @@ function grantShopHero(templateId, { silent = false } = {}) {
     if (!silent) toast(state.locale === "ru" ? "Неизвестный герой" : "Unknown hero");
     return false;
   }
-  const owned = (state.profile.cats || []).some((c) => c.templateId === templateId);
+  const owned = ownsShopTemplate(templateId);
   if (owned) {
     if (!silent) toast(state.locale === "ru" ? "Герой уже куплен" : "Hero already owned");
     return false;
@@ -9037,7 +9075,7 @@ function purchaseShopSku(sku, price, card) {
     return true;
   }
   if (id.startsWith("shop_") && HERO_CHEST_POOL.includes(id)) {
-    if ((state.profile?.cats || []).some((c) => c.templateId === id)) {
+    if (ownsShopTemplate(id)) {
       toast(state.locale === "ru" ? "Герой уже куплен" : "Already owned");
       return false;
     }
@@ -11055,6 +11093,39 @@ function catHeroListArt(templateId) {
   return catHeroThumb(templateId) || catHeroArt(templateId) || catHeroBattleArt(templateId) || "";
 }
 
+/** Bred mythic portrait (D-153). Domestic cats keep the shop thumb. */
+function catDisplayArt(cat) {
+  const species = cat?.mythicSpecies;
+  const role = cat?.role || starterMeta(cat?.templateId)?.role;
+  if (species && role) {
+    return `/stitch-assets/cat-heroes/mythic/${species}-${role}.jpg?v=myth1`;
+  }
+  const tid = (typeof deckShopTemplate === "function" ? deckShopTemplate(cat?.templateId) : null) || cat?.templateId;
+  return catHeroListArt(tid) || "";
+}
+
+function ownsShopTemplate(templateId) {
+  return (state.profile?.cats || []).some(
+    (c) => c?.templateId === templateId && !c.isBred && !c.mythicSpecies,
+  );
+}
+
+function isBredCat(cat) {
+  return Boolean(cat && (cat.isBred || cat.mythicSpecies));
+}
+
+/** Newest breed first — these thumbs sit on the left of Отряд and Скрещевание. */
+function bredCatsNewestFirst(cats, roleFilter) {
+  const list = (cats || []).filter((c) => {
+    if (!isBredCat(c)) return false;
+    if (!roleFilter || roleFilter === "all") return true;
+    const role = c.role || starterMeta(c.templateId)?.role || "";
+    return role === roleFilter;
+  });
+  list.sort((a, b) => String(b.catId).localeCompare(String(a.catId)));
+  return list;
+}
+
 function mfImgHtml(src, { lazy = true, high = false, cls = "", style = "" } = {}) {
   if (!src) return "";
   const bits = [`alt=""`, `src="${src}"`, `decoding="async"`];
@@ -11722,6 +11793,7 @@ function emptyEquipSlots() {
 }
 
 function catSheetName(cat) {
+  if (cat?.name && (cat.mythicSpecies || cat.isBred)) return cat.name;
   const tid = cat?.templateId;
   if (state.locale === "en" && tid && CAT_SHEET_NAMES_EN[tid]) return CAT_SHEET_NAMES_EN[tid];
   if (tid && CAT_SHEET_NAMES[tid]) return CAT_SHEET_NAMES[tid];
@@ -14081,6 +14153,7 @@ function syncMythfelTeamShell() {
   const shell = ensureMythfelTeamShell();
   if (!shell) return;
   ensureMythfelElvenRosterOwned();
+  ensureBreedTestRanks();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -14114,7 +14187,7 @@ function syncMythfelTeamShell() {
         }
         const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
         // Slot strip: list thumbs (full battle art only on live board / home hero).
-        const art = catHeroListArt(tid) || catHeroListArt(cat.templateId);
+        const art = catDisplayArt(cat) || catHeroListArt(tid) || catHeroListArt(cat.templateId);
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
         const role = catRoleLabel(cat.role || m.role);
@@ -14141,9 +14214,10 @@ function syncMythfelTeamShell() {
       slots.filter(Boolean).map((id) => collectionCatShopTid(id)).filter(Boolean),
     );
     // Starters are combat twins of shop_* — index both so elven-18 grid unlocks owned cats.
+    // Bred mythics stay out of this map so they don't replace the domestic thumb.
     const byTpl = new Map();
     for (const c of cats) {
-      if (!c?.templateId) continue;
+      if (!c?.templateId || isBredCat(c)) continue;
       byTpl.set(c.templateId, c);
       const shopTid = typeof deckShopTemplate === "function" ? deckShopTemplate(c.templateId) : c.templateId;
       if (shopTid) byTpl.set(shopTid, c);
@@ -14154,6 +14228,7 @@ function syncMythfelTeamShell() {
     if (ownedOnly) {
       const seen = new Set();
       for (const c of cats) {
+        if (isBredCat(c)) continue;
         const tid = deckShopTemplate(c.templateId) || c.templateId;
         if (!tid || seen.has(tid)) continue;
         seen.add(tid);
@@ -14166,9 +14241,23 @@ function syncMythfelTeamShell() {
       const role = c?.role || starterMeta(tid)?.role || "";
       return role === roleFilter;
     });
+    const bred = bredCatsNewestFirst(cats, roleFilter);
     const countEl = $("mfOxTeamRosterCount");
-    if (countEl) countEl.textContent = String(pool.length);
-    roster.innerHTML = pool.map((tid) => {
+    if (countEl) countEl.textContent = String(pool.length + bred.length);
+    const bredHtml = bred
+      .map((c) => {
+        const art = catDisplayArt(c);
+        const name = catSheetName(c);
+        const role = catRoleLabel(c.role || starterMeta(c.templateId)?.role);
+        const seated = activeIds.has(c.catId);
+        const badge = c.mythicMix ? loc("макс", "apex") : loc("миф", "myth");
+        return `<button type="button" class="mf-ox-thumb is-bred${seated ? " is-on is-busy" : ""}" data-ox-cat="${c.catId}" ${seated ? "disabled aria-disabled=\"true\"" : ""} title="${seated ? loc("Уже в составе · убери слот слева", "In lineup · clear slot on the left") : loc("Добавить в состав", "Add to lineup")}">
+          ${art ? mfImgHtml(art, { lazy: false }) : `<span>🐾</span>`}
+          <em>${escapeCardHtml(name)}</em><small>${role} · ${badge}</small>
+        </button>`;
+      })
+      .join("");
+    const poolHtml = pool.map((tid) => {
       const c = byTpl.get(tid);
       const art = catHeroListArt(tid);
       const name = (c && catSheetName(c)) || catNameByTid(tid);
@@ -14189,6 +14278,12 @@ function syncMythfelTeamShell() {
         <em>${name}</em><small>${role}</small>
       </button>`;
     }).join("");
+    roster.innerHTML = bredHtml + poolHtml;
+    const newestBred = bred[0]?.catId || "";
+    if (roster.dataset.newestBred !== newestBred) {
+      roster.dataset.newestBred = newestBred;
+      roster.scrollTop = 0;
+    }
   }
   // Cel10 elven-18 authored face-right — no applySpriteFacing wrap (collapses slot thumbs).
   syncMythfelDockActive();
@@ -14501,44 +14596,112 @@ const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=b
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch QA: roster + tokens. Rank stays as progressed; demo no longer forces rank 9. */
+/** Soft-launch QA: roster + tokens. Breeding test then lifts ordinary cats to rank 8 and mythics to 9. */
 function breedEnsureSlDemoRanks() {
   ensureMythfelElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
   ensureCatsRankOne();
+  ensureBreedTestRanks();
+}
+
+/**
+ * D-153 pair → wild cat. Same element is the rank-8 mythic.
+ * Cross element is the rank-9 mythic (needs both parents at 9).
+ */
+const BREED_MYTHIC_BY_PAIR = {
+  "fire|fire": { species: "puma", element: "fire", ru: "Пума", en: "Puma" },
+  "wind|wind": { species: "smoky-leopard", element: "wind", ru: "Дымчатый леопард", en: "Smoky leopard" },
+  "water|water": { species: "snow-leopard", element: "water", ru: "Снежный барс", en: "Snow leopard" },
+  "fire|wind": { species: "tiger", element: "fire", ru: "Тигр", en: "Tiger" },
+  "water|wind": { species: "panther", element: "water", ru: "Чёрная пантера", en: "Black panther" },
+  "fire|water": { species: "lion", element: "water", ru: "Белый лев", en: "White lion" },
+};
+
+function breedMythicSpec(father, mother) {
+  const key = [catElementOf(father), catElementOf(mother)].filter(Boolean).sort().join("|");
+  return BREED_MYTHIC_BY_PAIR[key] || null;
+}
+
+function breedParentsAreMythic(father, mother) {
+  const mythic = (cat) => {
+    const prog = getCatProg(cat);
+    return Boolean(prog.mythic || cat?.mythic || prog.mythicMix || cat?.mythicMix);
+  };
+  return mythic(father) && mythic(mother);
 }
 
 function oxBreedCatRole(cat) {
   return cat?.role || starterMeta(cat?.templateId)?.role || "fighter";
 }
 
-/** Local demo child kit from wiki §7 / BREEDING-GENETICS (not Phase 6 SoT). */
+/** Local demo child kit. Species is the pair (D-153), role is the dominant parent. */
 function oxBreedResolveChild(father, mother) {
   const fRole = oxBreedCatRole(father);
   const mRole = oxBreedCatRole(mother);
-  const fEl = catElementOf(father);
-  const mEl = catElementOf(mother);
   let role = fRole;
   if (fRole !== mRole) {
     const fi = BREED_ROLE_DOM.indexOf(fRole);
     const mi = BREED_ROLE_DOM.indexOf(mRole);
     role = fi >= 0 && (mi < 0 || fi < mi) ? fRole : mRole;
   }
-  // Same element → inherit; cross (9+) → 50/50 parent element (wiki §7 / BREEDING-GENETICS).
-  const element = fEl && mEl && fEl === mEl ? fEl : Math.random() < 0.5 ? fEl : mEl;
+  const spec = breedMythicSpec(father, mother);
+  const element = spec?.element || catElementOf(father) || catElementOf(mother) || "fire";
   const want = `shop_${role}_${element}`;
-  const templateId = HERO_CHEST_POOL.includes(want)
-    ? want
-    : Math.random() < 0.5
-      ? father.templateId
-      : mother.templateId;
-  return { role, element, templateId };
+  const templateId = HERO_CHEST_POOL.includes(want) ? want : father.templateId || mother.templateId;
+  return { role, element, templateId, spec };
 }
 
 function oxBreedKitName(element, { mythic = false } = {}) {
   const el = catElementLabel(element);
-  // Player-facing kit name (D-091 demo): mythical kitten + resolved element.
-  return `${loc("Мифический котёнок", "Mythic kitten")} · ${el}`;
+  return `${loc(mythic ? "Мифический котёнок" : "Котёнок", mythic ? "Mythic kitten" : "Kitten")} · ${el}`;
+}
+
+function breedOffspringName(spec, role, { mythic = false, mythicMix = false } = {}) {
+  if (!spec) return oxBreedKitName("", { mythic });
+  const species = loc(spec.ru, spec.en);
+  const roleLbl = catRoleLabel(role);
+  if (mythicMix) return loc(`Максимальный мифик · ${species} · ${roleLbl}`, `Apex mythic · ${species} · ${roleLbl}`);
+  if (mythic) return `${species} · ${roleLbl}`;
+  return oxBreedKitName(spec.element, { mythic: false });
+}
+
+function commitBredOffspring(father, mother, { mythic = false } = {}) {
+  const child = oxBreedResolveChild(father, mother);
+  const fProg = getCatProg(father);
+  const mProg = getCatProg(mother);
+  const mythicMix = breedParentsAreMythic(father, mother);
+  const isMythic = Boolean(mythic || mythicMix);
+  const spec = isMythic ? child.spec : null;
+  const rank = mythicMix ? 10 : isMythic ? 9 : 1;
+  const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
+  const name = breedOffspringName(spec, child.role, { mythic: isMythic, mythicMix });
+  const newCat = {
+    catId,
+    templateId: child.templateId,
+    name,
+    role: child.role,
+    element: child.element,
+    level: 1,
+    rank,
+    generation: Math.max(fProg.generation || 1, mProg.generation || 1) + 1,
+    mythic: isMythic,
+    mythicMix,
+    mythicSpecies: spec?.species || "",
+    isBred: true,
+    origin: "nursery",
+    rarity: isMythic ? "mythic" : "common",
+  };
+  if (state.profile && Array.isArray(state.profile.cats)) state.profile.cats.push(newCat);
+  state.catProgression[catId] = {
+    rank,
+    unspentPoints: 0,
+    allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
+    generation: newCat.generation,
+    mythic: isMythic,
+    mythicMix,
+  };
+  persistCatProgression();
+  return newCat;
 }
 
 function oxBreedStripHtml() {
@@ -14546,50 +14709,40 @@ function oxBreedStripHtml() {
   const cats = homeRosterCats();
   const ownedByTpl = new Map();
   for (const c of cats) {
+    if (isBredCat(c)) continue;
     const tid = deckShopTemplate(c.templateId) || c.templateId;
     if (!ownedByTpl.has(tid)) ownedByTpl.set(tid, c);
   }
   const picked = new Set([state.breedFatherId, state.breedMotherId].filter(Boolean));
-  // Like Коты: one thumb per shop template. Extra owned cats (breeds) append after, so strip can scroll.
-  const pool = [...HERO_CHEST_POOL].sort(compareHeroTemplateOrder);
-  const seen = new Set();
   const thumbs = [];
   let i = 0;
+  const pushCat = (owned, tid, { bred = false } = {}) => {
+    const art = catDisplayArt(owned) || catHeroListArt(tid);
+    const name = catSheetName(owned) || catNameByTid(tid);
+    const on = picked.has(owned.catId);
+    thumbs.push(`<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}${bred ? " is-bred" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${escapeCardHtml(name)}">
+        ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
+      </button>`);
+    i += 1;
+  };
+  // Offspring sit on the left. The original 18 follow, and the row scrolls.
+  for (const owned of bredCatsNewestFirst(cats)) {
+    const tid = deckShopTemplate(owned.templateId) || owned.templateId;
+    pushCat(owned, tid, { bred: true });
+  }
+  const pool = [...HERO_CHEST_POOL].sort(compareHeroTemplateOrder);
   for (const tid of pool) {
     const owned = ownedByTpl.get(tid);
     const art = catHeroListArt(tid);
     const name = (owned && catSheetName(owned)) || catNameByTid(tid);
     if (!owned) {
-      thumbs.push(`<button type="button" class="mf-shell-thumb is-locked" data-ox-breed-locked="${tid}" title="${name}" disabled>
+      thumbs.push(`<button type="button" class="mf-shell-thumb is-locked" data-ox-breed-locked="${tid}" title="${escapeCardHtml(name)}" disabled>
           ${art ? mfImgHtml(art, { lazy: i > 2 }) : `<span>🐾</span>`}
         </button>`);
       i += 1;
       continue;
     }
-    seen.add(owned.catId);
-    const on = picked.has(owned.catId);
-    thumbs.push(`<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
-        ${art ? mfImgHtml(art, { lazy: i > 2, high: on }) : `<span>🐾</span>`}
-      </button>`);
-    i += 1;
-  }
-  // Offspring / duplicates beyond the primary 18 — keep pickable, scroll when they wrap.
-  const extras = cats
-    .filter((c) => !seen.has(c.catId))
-    .sort((a, b) => {
-      const ta = deckShopTemplate(a.templateId) || a.templateId;
-      const tb = deckShopTemplate(b.templateId) || b.templateId;
-      const o = compareHeroTemplateOrder(ta, tb);
-      return o || String(a.catId).localeCompare(String(b.catId));
-    });
-  for (const owned of extras) {
-    const tid = deckShopTemplate(owned.templateId) || owned.templateId;
-    const art = catHeroListArt(tid);
-    const name = catSheetName(owned) || catNameByTid(tid);
-    const on = picked.has(owned.catId);
-    thumbs.push(`<button type="button" class="mf-shell-thumb${on ? " is-on" : ""}" data-ox-breed-cat="${owned.catId}" data-ox-breed-tid="${tid}" title="${name}">
-        ${art ? mfImgHtml(art, { lazy: true, high: on }) : `<span>🐾</span>`}
-      </button>`);
+    pushCat(owned, tid);
   }
   return thumbs.join("");
 }
@@ -14761,7 +14914,7 @@ function oxBreedRunRitual() {
   for (const id of slotted) barnMatSpend(id, 1);
   state.breedRuneSlots = [null, null];
   // Local presentation roll (D-091 / D-117) — not Phase 6 server SoT.
-  const success = Math.random() * 100 < chance;
+  const success = BREED_TEST_ALWAYS_SUCCESS || Math.random() * 100 < chance;
   if (!success) {
     state.breedResult = { ok: false, successChance: chance, mythicChance: ev.mythicChance };
     syncMythfelTopbar();
@@ -14769,47 +14922,19 @@ function oxBreedRunRitual() {
     toast(loc("Скрещивание не удалось", "Breeding failed"));
     return;
   }
-  const mythic = Math.random() * 100 < ev.mythicChance;
-  const child = oxBreedResolveChild(father, mother);
-  const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
-  const kitName = oxBreedKitName(child.element, { mythic });
-  const newCat = {
-    catId,
-    templateId: child.templateId,
-    name: kitName,
-    role: child.role,
-    element: child.element,
-    level: 1,
-    rank: 1,
-    generation: Math.max(getCatProg(father).generation || 1, getCatProg(mother).generation || 1) + 1,
-    mythic,
-    isBred: true,
-    origin: "nursery",
-    rarity: mythic ? "mythic" : "common",
-    mythicMix: Boolean((getCatProg(father).mythic || father.mythic) && (getCatProg(mother).mythic || mother.mythic)),
-  };
-  if (newCat.mythicMix) {
-    newCat.mythic = true;
-    newCat.rarity = "mythic";
-  }
-  if (state.profile && Array.isArray(state.profile.cats)) state.profile.cats.push(newCat);
-  state.catProgression[catId] = {
-    rank: 1,
-    unspentPoints: 0,
-    allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
-    generation: newCat.generation,
-    mythic: Boolean(newCat.mythic),
-    mythicMix: Boolean(newCat.mythicMix),
-  };
-  persistCatProgression();
+  const mythicMix = breedParentsAreMythic(father, mother);
+  const mythic = BREED_TEST_ALWAYS_SUCCESS || mythicMix || Math.random() * 100 < ev.mythicChance;
+  const newCat = commitBredOffspring(father, mother, { mythic });
   state.breedResult = {
     ok: true,
     mythic: Boolean(newCat.mythic),
-    catId,
-    templateId: child.templateId,
-    name: kitName,
-    role: child.role,
-    element: child.element,
+    mythicMix: Boolean(newCat.mythicMix),
+    mythicSpecies: newCat.mythicSpecies || "",
+    catId: newCat.catId,
+    templateId: newCat.templateId,
+    name: newCat.name,
+    role: newCat.role,
+    element: newCat.element,
     fatherId: father.catId,
     motherId: mother.catId,
     successChance: chance,
@@ -14818,7 +14943,11 @@ function oxBreedRunRitual() {
   };
   syncMythfelTopbar();
   syncMythfelBreedingShell();
-  toast(loc("Успех · мифический котёнок в клубке", "Success · mythic kitten in the yarn"));
+  toast(
+    newCat.mythicMix
+      ? loc("Успех · максимальный мифик в клубке", "Success · apex mythic in the yarn")
+      : loc("Успех · мифик в клубке", "Success · mythic in the yarn"),
+  );
 }
 
 function oxBreedOpenYarn() {
@@ -14833,7 +14962,11 @@ function oxBreedOpenYarn() {
   const el = res.element || child?.element;
   const role = res.role || child?.role;
   const title = res.name || oxBreedKitName(el, { mythic: !!res.mythic });
-  const art = catHeroListArt(res.templateId) || catHeroArt(res.templateId);
+  const art =
+    catDisplayArt(child) ||
+    (res.mythicSpecies && role ? `/stitch-assets/cat-heroes/mythic/${res.mythicSpecies}-${role}.jpg?v=myth1` : "") ||
+    catHeroListArt(res.templateId) ||
+    catHeroArt(res.templateId);
   const overlay = document.createElement("div");
   overlay.id = "mfOxBreedReveal";
   overlay.className = "mf-ox-breed-reveal";
@@ -14845,7 +14978,7 @@ function oxBreedOpenYarn() {
         ${art ? `<img alt="" src="${art}"/>` : ""}
         <div>
           <strong>${title}</strong>
-          <em>${loc("Мифический котёнок", "Mythic kitten")} · ${catRoleLabel(role)} · ${catElementLabel(el)} · ${loc("демо Phase 6", "Phase 6 demo")}</em>
+          <em>${res.mythicMix ? loc("Максимальный мифик", "Apex mythic") : loc("Мифик", "Mythic")} · ${catRoleLabel(role)} · ${catElementLabel(el)}</em>
         </div>
       </div>
       <p class="mf-ox-breed-reveal__deck-label">${loc("N=6 сильнейшие карты родителей", "N=6 strongest parent cards")}</p>
@@ -15013,7 +15146,14 @@ function syncMythfelBreedingShell() {
   bindNursery();
   breedEnsureSlDemoRanks();
   const strip = $("mfOxBreedStrip");
-  if (strip) strip.innerHTML = oxBreedStripHtml();
+  if (strip) {
+    strip.innerHTML = oxBreedStripHtml();
+    const newest = bredCatsNewestFirst(homeRosterCats())[0]?.catId || "";
+    if (strip.dataset.newestBred !== newest) {
+      strip.dataset.newestBred = newest;
+      strip.scrollLeft = 0;
+    }
+  }
 
   const fillSide = (side, catId) => {
     const cat = breedCatById(catId);
@@ -15023,7 +15163,7 @@ function syncMythfelBreedingShell() {
     const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
     const parentBtn = shell.querySelector(`[data-ox-breed-pick="${side}"]`);
     if (cat) {
-      const src = catHeroListArt(cat.templateId) || catHeroArt(cat.templateId);
+      const src = catDisplayArt(cat) || catHeroListArt(cat.templateId) || catHeroArt(cat.templateId);
       if (art) {
         art.hidden = false;
         if (src) art.src = src;
@@ -15070,7 +15210,7 @@ function syncMythfelBreedingShell() {
       // Yarn sits in the token slot; Start stays disabled until opened (D-091).
       midSlot.innerHTML = `<button type="button" class="mf-ox-breed__yarn" data-ox-breed-yarn="1" aria-label="${loc("Открыть клубок", "Open yarn")}">
         <img alt="" src="${BREED_YARN_KIT_URL}" decoding="async"/>
-        <strong>${loc("Мифический котёнок", "Mythic kitten")}${res.element ? ` · ${catElementLabel(res.element)}` : ""}</strong>
+        <strong>${escapeCardHtml(res.name || loc("Мифический котёнок", "Mythic kitten"))}</strong>
         <em>${loc("нажмите, чтобы открыть", "tap to open")}</em>
       </button>`;
     } else {
@@ -15084,8 +15224,11 @@ function syncMythfelBreedingShell() {
   if (rules && !yarnPending) {
     const shown = father && mother ? breedSuccessChance(ev) : 0;
     const bonus = breedRuneBonus();
+    const mythicNote = BREED_TEST_ALWAYS_SUCCESS && father && mother && ev.canBreed
+      ? loc(breedParentsAreMythic(father, mother) ? " · максимальный мифик" : " · мифик", breedParentsAreMythic(father, mother) ? " · apex mythic" : " · mythic")
+      : "";
     rules.textContent = shown
-      ? loc(`Шанс ${shown}%${bonus ? ` · руны +${bonus}` : ""}`, `Chance ${shown}%${bonus ? ` · runes +${bonus}` : ""}`)
+      ? loc(`Шанс ${shown}%${mythicNote}${bonus ? ` · руны +${bonus}` : ""}`, `Chance ${shown}%${mythicNote}${bonus ? ` · runes +${bonus}` : ""}`)
       : loc("2 родителя · 8+ одна стихия · 9+ кросс · 1 жетон", "2 parents · 8+ same · 9+ cross · 1 token");
   }
 
@@ -15109,7 +15252,7 @@ function syncMythfelBreedingShell() {
         <button type="button" class="mf-ox-breed__result-fail-close" data-ox-breed-dismiss="1" aria-label="${loc("Закрыть", "Close")}">×</button>
       </div>${startHtml}`;
     } else if (res?.opened) {
-      action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${loc("новый котик в ростере Коты", "new cat is on the Cats roster")}</em>
+      action.innerHTML = `<div class="mf-ox-breed__result-fail"><strong>${res.mythicMix ? loc("Максимальный мифик открыт", "Apex mythic opened") : res.mythic ? loc("Мифик открыт", "Mythic opened") : loc("Котёнок открыт", "Kit opened")}</strong><em>${escapeCardHtml(res.name || "")} · ${loc("слева в ряду и в Отряде", "on the left in the row and in Squad")}</em>
         <button type="button" class="mf-ox-breed__result-fail-close" data-ox-breed-dismiss="1" aria-label="${loc("Закрыть", "Close")}">×</button>
       </div>${startHtml}`;
     } else {
@@ -20466,52 +20609,32 @@ function breedClaimSlot(slotId) {
   slot.status = "empty";
   slot.egg = null;
 
+  const father = breedCatById(egg.fatherId);
+  const mother = breedCatById(egg.motherId);
+  const chance = BREED_TEST_ALWAYS_SUCCESS ? 100 : egg.successChance;
   const roll = Math.random() * 100;
-  if (roll > egg.successChance) {
+  if (!BREED_TEST_ALWAYS_SUCCESS && roll > chance) {
     persistCatProgression();
     toast(
-      `Скрещивание не удалось (шанс был ${egg.successChance}%, гены ${egg.avgGene}%). Выравнивайте статы родителей!`,
+      `Скрещивание не удалось (шанс был ${chance}%, гены ${egg.avgGene}%). Выравнивайте статы родителей!`,
     );
     renderBreeding();
     return;
   }
-
-  const isMythic = Math.random() * 100 < egg.mythicChance;
-  const pickFather = Math.random() < 0.5;
-  const childEl = pickFather ? egg.fatherEl : egg.motherEl;
-  const childRole = pickFather ? egg.fatherRole : egg.motherRole;
-  const childTemplate = pickFather ? egg.fatherTemplate : egg.motherTemplate;
-  const elLabel = CAT_ELEMENT_RU[childEl] || childEl || "Стихия";
-  const catId = `bred_${Date.now().toString(36)}_${Math.floor(Math.random() * 999)}`;
-  const inheritBonus = Math.max(2, Math.round(egg.avgGene / 15));
-  const newCat = {
-    catId,
-    templateId: childTemplate || "starter_fighter_fire",
-    name: `${isMythic ? "Мифик " : ""}Котёнок Gen ${egg.gen} (${elLabel})`,
-    role: childRole,
-    element: childEl,
-    level: 1,
-    rank: 1,
-    generation: egg.gen,
-    mythic: isMythic,
-    inheritBonus,
-    isBred: true,
-  };
-  if (state.profile && Array.isArray(state.profile.cats)) {
-    state.profile.cats.push(newCat);
+  if (!father || !mother) {
+    persistCatProgression();
+    toast("Родители не найдены");
+    renderBreeding();
+    return;
   }
-  state.catProgression[catId] = {
-    rank: 1,
-    unspentPoints: 0,
-    allocated: { atk: 0, hp: 0, def: 0, spd: 0 },
-    generation: egg.gen,
-    mythic: isMythic,
-  };
-  persistCatProgression();
+  const mythic = BREED_TEST_ALWAYS_SUCCESS || breedParentsAreMythic(father, mother) || Math.random() * 100 < egg.mythicChance;
+  const newCat = commitBredOffspring(father, mother, { mythic });
   toast(
-    isMythic
-      ? `МИФИК! Родился ${newCat.name} (+${inheritBonus} к статам, ×1.15 мифик)!`
-      : `Успех! Родился ${newCat.name} (+${inheritBonus} к базовым статам)!`,
+    newCat.mythicMix
+      ? `Максимальный мифик! ${newCat.name}`
+      : newCat.mythic
+        ? `Мифик! ${newCat.name}`
+        : `Успех! ${newCat.name}`,
   );
   renderHome();
   renderBreeding();
@@ -27108,6 +27231,8 @@ function collectionCatById(catId) {
 function collectionCatShopTid(catOrId) {
   const cat = typeof catOrId === "string" ? collectionCatById(catOrId) : catOrId;
   if (!cat?.templateId) return "";
+  // Each bred mythic is its own cat. A shop twin must not block the squad seat.
+  if (isBredCat(cat)) return `bred:${cat.catId}`;
   return (typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : null) || cat.templateId;
 }
 
