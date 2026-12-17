@@ -14165,17 +14165,16 @@ html.mf-shell-mobile #viewRatingGuilds.mf-has-shell > main {
   overflow: hidden;
   min-height: 0 !important;
 }
-/* Same 18-col shrink grid as .mf-shell-home__thumbs; wrap + scroll when roster grows. */
-/* One row · 18 thumbs fit the viewport; extras scroll right. */
+/* One row. 18 thumbs fit the viewport; bred cats sit on the left and the row scrolls. */
 .mf-ox-breed__strip {
   flex: 0 0 auto;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  grid-template-rows: 1fr;
-  grid-auto-columns: calc((100% - (17 * 0.22rem)) / 18);
-  align-content: stretch;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
   gap: 0.22rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.3rem 0.35rem;
   border: 3px solid var(--mf-shell-border);
   border-radius: 0.85rem;
@@ -14189,13 +14188,15 @@ html.mf-shell-mobile #viewRatingGuilds.mf-has-shell > main {
   overscroll-behavior-x: contain;
 }
 .mf-ox-breed__strip .mf-shell-thumb {
-  width: 100%;
-  min-width: 0;
+  flex: 0 0 calc((100% - (17 * 0.22rem)) / 18);
+  width: calc((100% - (17 * 0.22rem)) / 18);
+  min-width: calc((100% - (17 * 0.22rem)) / 18);
   height: auto;
   aspect-ratio: 1;
 }
-.mf-ox-breed__strip .mf-shell-thumb.is-on {
-  min-width: 0;
+.mf-ox-breed__strip .mf-shell-thumb.is-bred {
+  border-color: #c9842a;
+  box-shadow: inset 0 0 0 2px rgba(232, 168, 60, 0.85);
 }
 .mf-ox-breed__token {
   flex: 0 0 auto;
@@ -18619,9 +18620,15 @@ html.mf-shell-mobile #mfShellTeam #mfOxTeamSlots .mf-ox-slot.is-empty em {
 html.mf-shell-mobile #mfShellTeam .mf-ox-team-right .mf-ox-roster {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   align-content: start;
+}
+html.mf-shell-mobile #mfShellTeam .mf-ox-thumb.is-bred {
+  border-color: #c9842a;
+  box-shadow: inset 0 0 0 2px rgba(232, 168, 60, 0.85);
 }
 
 /* Pass: horizontal dual free/elite columns + claim CTA bottom */
@@ -23583,9 +23590,25 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   color: var(--mf-shell-muted, #8a6a62);
 }
 .mf-ox-gvg-guild.is-place {
+  position: relative;
   flex: 0 0 auto;
+  gap: 0;
   min-height: 0;
+  padding: 0;
   overflow: hidden;
+  background: #7ec85a url("/stitch-assets/mode-banners/gvg-formation-grass.png?v=gvg2") center 58% / cover no-repeat;
+}
+.mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__head {
+  position: absolute;
+  z-index: 3;
+  top: 0.35rem;
+  left: 0.35rem;
+}
+.mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__head > div {
+  padding: 0.14rem 0.62rem 0.18rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid rgba(201, 149, 74, 0.8);
+  background: rgba(255, 248, 240, 0.95);
 }
 .mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__list {
   position: relative;
@@ -23612,15 +23635,14 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 .mf-ox-gvg-place {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 6.4rem);
   grid-template-rows: repeat(3, 1.32rem);
+  justify-content: center;
   justify-items: center;
-  gap: 0.22rem 0.5rem;
+  gap: 0.28rem 3.2rem;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 0.4rem 0.55rem 2.25rem;
-  border-radius: 0.65rem;
-  background: #7ec85a url("/stitch-assets/mode-banners/gvg-formation-grass.png?v=gvg2") center 70% / cover no-repeat;
+  padding: 2.7rem 0.4rem 2.25rem;
 }
 .mf-ox-gvg-place__cell {
   display: flex;
