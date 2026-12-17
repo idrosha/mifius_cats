@@ -15924,19 +15924,19 @@ function originGvgModeCards() {
       n: 3,
       title: "3×3",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-3.png?v=gvg1",
+      art: "/stitch-assets/mode-banners/gvg-mode-3.png?v=gvg2",
     },
     {
       n: 6,
       title: "6×6",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg1",
+      art: "/stitch-assets/mode-banners/gvg-mode-6.png?v=gvg2",
     },
     {
       n: 9,
       title: "9×9",
       body: loc("Лобби боя", "Battle lobby"),
-      art: "/stitch-assets/mode-banners/gvg-mode-9.png?v=gvg1",
+      art: "/stitch-assets/mode-banners/gvg-mode-9.png?v=gvg2",
     },
   ];
 }
