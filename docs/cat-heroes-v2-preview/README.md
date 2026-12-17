@@ -25,6 +25,7 @@ Idle ×18 влиты в `client/web-hud/public/stitch-assets/cat-heroes/`.
 | 8 ранг · дымчатые леопарды (ветер+ветер) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/smoky-leopard-{role}.jpg` | зафиксировано 2026-12-16 |
 | 8 ранг · снежные барсы (вода+вода) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/snow-leopard-{role}.jpg` | зафиксировано 2026-12-16 |
 | 9 ранг · тигры (огонь+ветер, лава) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/tiger-{role}.jpg` | зафиксировано 2026-12-17 |
+| 9 ранг · чёрные пантеры (вода+ветер, шторм) | `client/web-hud/public/stitch-assets/cat-heroes/mythic/panther-{role}.jpg` | зафиксировано 2026-12-17 |
 
 Галерея: [`idle-gallery.html`](idle-gallery.html) — вкладки **Обычные / Мифические**.
 
