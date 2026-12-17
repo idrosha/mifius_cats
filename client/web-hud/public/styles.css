@@ -23706,11 +23706,13 @@ html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-slots--gvg .mf-ox-slot {
 }
 .mf-ox-gvg-pick {
   position: absolute;
-  left: 0.4rem;
-  right: 0.4rem;
+  left: 50%;
   bottom: 0.22rem;
   z-index: 2;
   display: flex;
+  width: max-content;
+  max-width: calc(100% - 0.8rem);
+  transform: translateX(-50%);
   gap: 0.25rem;
   overflow-x: auto;
   min-height: 0;
