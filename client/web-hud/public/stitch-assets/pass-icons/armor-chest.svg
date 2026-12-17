@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4843a"/>
+      <stop offset="1" stop-color="#6a3b16"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0a85a"/>
+      <stop offset="1" stop-color="#8a4e1c"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d48a"/>
+      <stop offset="0.5" stop-color="#b8862d"/>
+      <stop offset="1" stop-color="#6d4a16"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8eef4"/>
+      <stop offset="0.45" stop-color="#9aa7b5"/>
+      <stop offset="1" stop-color="#4d5966"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="222" rx="78" ry="12" fill="#000" opacity="0.28"/>
+  <path d="M42 78c8-28 38-46 86-46s78 18 86 46v18H42V78z" fill="url(#lid)"/>
+  <path d="M42 96h172v18H42z" fill="url(#iron)"/>
+  <circle cx="128" cy="105" r="8" fill="#5a3a12"/>
+  <path d="M54 70c10-4 22-6 36-6" stroke="#f3d7a0" stroke-width="3" opacity="0.45" fill="none"/>
+  <g>
+    <path d="M78 58c0-18 14-30 32-30h36c18 0 32 12 32 30v18H78V58z" fill="url(#steel)"/>
+    <path d="M96 40h64v10H96z" fill="#c9a15a"/>
+    <path d="M110 28h36v12h-36z" fill="#dfe6ee"/>
+    <rect x="118" y="50" width="20" height="8" rx="2" fill="#2c333c"/>
+  </g>
+  <path d="M48 118h160c8 0 14 8 14 16v62c0 12-10 22-22 22H56c-12 0-22-10-22-22v-62c0-8 6-16 14-16z" fill="url(#wood)"/>
+  <path d="M48 148h160v14H48z" fill="url(#iron)"/>
+  <path d="M118 118h20v100h-20z" fill="url(#iron)" opacity="0.9"/>
+  <circle cx="128" cy="168" r="10" fill="#3d2810"/>
+  <circle cx="128" cy="168" r="5" fill="#e8c56a"/>
+  <g>
+    <path d="M70 176c8-16 22-22 36-18 8 12 8 28 0 40-16 4-30-4-36-22z" fill="url(#steel)"/>
+    <path d="M150 178c10-14 26-16 36-6 2 14-4 28-16 34-14-2-22-14-20-28z" fill="#8d6a3a"/>
+    <path d="M156 206c8 2 18 2 26-2v10c-8 4-18 4-26 2z" fill="#6a4a24"/>
+  </g>
+  <path d="M64 128h18" stroke="#f0d19a" stroke-width="3" opacity="0.35"/>
+</svg>

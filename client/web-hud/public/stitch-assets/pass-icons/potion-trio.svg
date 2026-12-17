@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="g" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#b8ffd4"/>
+      <stop offset="0.45" stop-color="#2fdb6a"/>
+      <stop offset="1" stop-color="#0b7a32"/>
+    </radialGradient>
+    <radialGradient id="y" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="0.45" stop-color="#f0b429"/>
+      <stop offset="1" stop-color="#a15b08"/>
+    </radialGradient>
+    <radialGradient id="b" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#d7f4ff"/>
+      <stop offset="0.45" stop-color="#3db7ef"/>
+      <stop offset="1" stop-color="#125a96"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#9ec8e8" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="cork" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2b36a"/>
+      <stop offset="1" stop-color="#8a5a28"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <ellipse cx="70" cy="214" rx="34" ry="8" fill="#000" opacity="0.28"/>
+    <ellipse cx="128" cy="222" rx="38" ry="9" fill="#000" opacity="0.3"/>
+    <ellipse cx="186" cy="214" rx="34" ry="8" fill="#000" opacity="0.28"/>
+  </g>
+  <g transform="translate(28 46)">
+    <rect x="28" y="18" width="28" height="22" rx="4" fill="url(#cork)"/>
+    <rect x="32" y="36" width="20" height="10" rx="2" fill="#c9a15a"/>
+    <path d="M18 52h48c2 18 18 28 18 62 0 28-16 46-42 46S0 142 0 114c0-34 16-44 18-62z" fill="url(#g)"/>
+    <path d="M18 52h48c2 18 18 28 18 62 0 28-16 46-42 46S0 142 0 114c0-34 16-44 18-62z" fill="url(#glass)"/>
+    <path d="M22 78c8 10 4 22-2 28" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="28" cy="118" r="4" fill="#eafff2" opacity="0.7"/>
+    <circle cx="46" cy="136" r="3" fill="#eafff2" opacity="0.55"/>
+  </g>
+  <g transform="translate(86 28)">
+    <rect x="28" y="16" width="30" height="24" rx="4" fill="url(#cork)"/>
+    <rect x="32" y="36" width="22" height="11" rx="2" fill="#d8b56a"/>
+    <path d="M16 54h52c3 20 20 30 20 68 0 30-18 50-46 50S-4 152-4 122c0-38 17-48 20-68z" fill="url(#y)"/>
+    <path d="M16 54h52c3 20 20 30 20 68 0 30-18 50-46 50S-4 152-4 122c0-38 17-48 20-68z" fill="url(#glass)"/>
+    <path d="M24 84c10 12 4 26-4 32" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.72"/>
+    <circle cx="30" cy="128" r="4.5" fill="#fff6c8" opacity="0.75"/>
+    <circle cx="50" cy="148" r="3.2" fill="#fff6c8" opacity="0.55"/>
+  </g>
+  <g transform="translate(146 46)">
+    <rect x="28" y="18" width="28" height="22" rx="4" fill="url(#cork)"/>
+    <rect x="32" y="36" width="20" height="10" rx="2" fill="#b7c6d4"/>
+    <path d="M18 52h48c2 18 18 28 18 62 0 28-16 46-42 46S0 142 0 114c0-34 16-44 18-62z" fill="url(#b)"/>
+    <path d="M18 52h48c2 18 18 28 18 62 0 28-16 46-42 46S0 142 0 114c0-34 16-44 18-62z" fill="url(#glass)"/>
+    <path d="M22 78c8 10 4 22-2 28" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="28" cy="118" r="4" fill="#eef9ff" opacity="0.7"/>
+    <circle cx="46" cy="136" r="3" fill="#eef9ff" opacity="0.55"/>
+  </g>
+</svg>
