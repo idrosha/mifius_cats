@@ -16141,7 +16141,7 @@ function originGvgFightLobbyHtml() {
     : `<div id="mfOxGvgSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog"></div>`;
   const top = size === 3
     ? `<div class="mf-ox-pvp-hero">
-      <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/gvg-lobby-3.png?v=gvg1" decoding="async" fetchpriority="high"/>
+      <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/gvg-lobby-3.png?v=gvg2" decoding="async" fetchpriority="high"/>
       <div class="mf-ox-pvp-hero__shade"></div>
       <button type="button" class="mf-shell-guilds__back mf-ox-pvp-hero__back" data-gvg-lobby-back="1" aria-label="${loc("К форматам", "Back to formats")}">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
