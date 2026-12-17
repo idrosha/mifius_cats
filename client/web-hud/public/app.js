@@ -1284,6 +1284,7 @@ const state = {
   oxGvgSheetOpen: false,
   oxGvgPlace: [],
   oxGvgPickCell: null,
+  oxGvgLoad: false,
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -2962,6 +2963,7 @@ function navigate(tab, { soon = null, clearBattle = true, primary = null, fromGa
   if (clearBattle && !state.battle) {
     if (tab === "practice") state.battleMode = "practice";
     else if (tab === "pve" || tab === "yard") state.battleMode = "pve";
+    else if (tab === "pvp_load" && state.oxGvgLoad) state.battleMode = "guild_demo";
     else if (tab === "pvp" || tab === "pvp_load") state.battleMode = "pvp";
     else if (tab === "battle_hub") state.battleMode = null;
   }
@@ -5782,7 +5784,7 @@ function resolveBattlePlan(mode = state.battleMode) {
     return {
       mode: m,
       stageId: PRACTICE_STAGE,
-      team: combatSquadIds(),
+      team: m === "guild_demo" && state.oxGvgLobby ? originGvgFightTeam() : combatSquadIds(),
       carryAlive: null,
     };
   }
@@ -16187,6 +16189,21 @@ function originGvgOwnTids() {
   return tids.slice(0, size);
 }
 
+/** Fight board keeps lobby cells. Empty cells stay empty (6/9 placement is 9 cells). */
+function originGvgBoardTids() {
+  if (originGvgSize() === 3) return originGvgOwnTids();
+  return ensureOriginGvgPlace().map((key) => originGvgTidFromKey(key));
+}
+
+function originGvgFightTeam() {
+  const sources = originGvgSquadSources();
+  const added = ensureOriginGvgSquads();
+  const member = sources.find((m) => String(m.id) === String(added[0]));
+  const team = originGvgMemberTeam(member).filter(Boolean);
+  if (team.length === 3) return team;
+  return originGvgOwnTids().filter(Boolean).slice(0, 3);
+}
+
 function originGvgModesHtml() {
   return `<div class="mf-shell-gvg-hub mf-ox-world mf-ox-battles mf-ox-guilds">
     <button type="button" class="mf-ox-battles-arrow mf-ox-battles-arrow--prev" data-gvg-lobby-back="1" aria-label="${loc("К боям", "Back to battles")}">
@@ -18785,6 +18802,7 @@ function ensureOriginGvgFightSlots(size) {
     while (root.querySelectorAll("[data-slot]").length < n) {
       const clone = proto.cloneNode(true);
       clone.setAttribute("data-gvg-extra", "1");
+      clone.classList.remove("is-empty-lane");
       root.appendChild(clone);
     }
   });
@@ -18810,14 +18828,48 @@ function paintOriginGvgBoardUnit(card, unit, face) {
   decorateBattleUnitIdle(card, unit, unit.lane ?? 0);
 }
 
+function markOriginGvgEmptySlot(card) {
+  card.hidden = false;
+  card.classList.remove("hidden");
+  card.classList.add("is-empty-lane");
+}
+
+function paintOriginGvgBoardHand() {
+  const hand = document.querySelector("#viewPracticeFight #pfHand");
+  if (!hand) return;
+  if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
+  const tids = originGvgBoardTids().filter(Boolean);
+  const diff = {
+    active: -1,
+    result: null,
+    units: tids.map((tid) => ({ id: tid, alive: true, statuses: [] })),
+    hand: [],
+  };
+  hand.classList.add("mf-attack-hand");
+  hand.innerHTML = "";
+  let n = 0;
+  tids.forEach((tid) => {
+      heroDeckCards(tid).forEach((card) => {
+        hand.appendChild(
+          makeAttackHandButton({ ...card, unitId: tid, handIndex: n, playable: false }, diff),
+        );
+        n += 1;
+      });
+    });
+  if (!n) {
+    hand.innerHTML = `<button type="button" class="mf-atk-card mf-atk-card--text pf-card" disabled>${fightHandPlaceholderInner("deck")}</button>`;
+  }
+}
+
 function openOriginGvgBoard() {
   const size = originGvgSize();
-  const tids = originGvgOwnTids().filter(Boolean);
+  const cells = originGvgBoardTids();
   state.battle = null;
   state.lastResult = null;
   state.battleMode = "guild_demo";
   state.oxGvgLobby = true;
-  ensureOriginGvgFightSlots(size);
+  state.oxGvgLoad = false;
+  ensureOriginGvgFightSlots(size === 3 ? 3 : 9);
   originGvgBoardClass(size);
   applyPracticeFightBackdrop();
   showView("viewPracticeFight");
@@ -18831,7 +18883,12 @@ function openOriginGvgBoard() {
   ];
   const dummyRole = ["tank", "fighter", "support"];
   allies.forEach((card, i) => {
-    const tid = tids[i] || "";
+    const tid = cells[i] || "";
+    if (!tid) {
+      markOriginGvgEmptySlot(card);
+      return;
+    }
+    card.classList.remove("is-empty-lane");
     const meta = starterMeta(tid) || {};
     paintOriginGvgBoardUnit(
       card,
@@ -18841,14 +18898,19 @@ function openOriginGvgBoard() {
         role: meta.role && meta.role !== "?" ? meta.role : "fighter",
         element: meta.element && meta.element !== "?" ? meta.element : "",
         lane: i % 3,
-        alive: !!tid,
-        name: tid ? catNameByTid(tid) : "",
-        art: tid ? catHeroBattleArt(tid) : "",
+        alive: true,
+        name: catNameByTid(tid),
+        art: catHeroBattleArt(tid),
       },
       "right",
     );
   });
   enemies.forEach((card, i) => {
+    if (!cells[i]) {
+      markOriginGvgEmptySlot(card);
+      return;
+    }
+    card.classList.remove("is-empty-lane");
     paintOriginGvgBoardUnit(
       card,
       {
@@ -18870,16 +18932,37 @@ function openOriginGvgBoard() {
   if ($("pfEnergy")) {
     $("pfEnergy").textContent = t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях");
   }
-  const hand = document.querySelector("#viewPracticeFight #pfHand");
-  if (hand) {
-    hand.classList.add("mf-attack-hand");
-    hand.innerHTML = `<button type="button" class="mf-atk-card mf-atk-card--text pf-card" disabled>${fightHandPlaceholderInner("deck")}</button>`;
-  }
+  paintOriginGvgBoardHand();
   const end = $("pfEndTurn");
   if (end) end.disabled = true;
   const autoBtn = $("pfAutoBattle");
   if (autoBtn) autoBtn.disabled = true;
   showGateTip(t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях"));
+}
+
+function enterOriginGvgFight() {
+  state.oxGvgLoad = false;
+  const n = originGvgSize();
+  if (n !== 3) {
+    openOriginGvgBoard();
+    return;
+  }
+  ensureOriginGvgFightSlots(3);
+  originGvgBoardClass(3);
+  state.battleMode = "guild_demo";
+  state.selectedStageId = PRACTICE_STAGE;
+  toast(t("guild.battle.demo", "Война гильдий · 3v3 · матчмейкинг кланов ещё demo"));
+  startYard(false);
+}
+
+function openOriginGvgLoad() {
+  state.oxGvgLoad = true;
+  state.battleMode = "guild_demo";
+  state.pvpStarting = false;
+  state.pvpLoadPct = 0;
+  clearInterval(state.pvpLoadTimer);
+  state.pvpLoadTimer = null;
+  navigate("pvp_load", { primary: "combat" });
 }
 
 function startGuildBattle() {
@@ -18890,33 +18973,15 @@ function startGuildBattle() {
       toast(loc(`Расставьте котиков: ${filled}/${n}`, `Place cats: ${filled}/${n}`));
       return;
     }
-    openOriginGvgBoard();
+    openOriginGvgLoad();
     return;
   }
-  ensureOriginGvgFightSlots(3);
-  originGvgBoardClass(3);
-  // Reuse 3v3 battle core as GvG size-3 demo (FULL-SPEC §4.5 / D-116). Not Mythmir.
-  state.battleMode = "guild_demo";
-  state.selectedStageId = PRACTICE_STAGE;
-  let team = combatSquadIds();
-  if (state.oxGvgFightLobby) {
-    const sources = originGvgSquadSources();
-    const added = ensureOriginGvgSquads();
-    const mine = sources.find((m) => m.mine);
-    if (mine && added.includes(String(mine.id))) {
-      const combat = collectionPresetTemplateIds(pvpArenaPresetIndex());
-      if (combat && combat.length === 3) team = combat;
-    } else {
-      const own = originGvgOwnTids().filter(Boolean);
-      if (own.length === 3) team = own.slice(0, 3);
-    }
-  }
-  if (!Array.isArray(team) || team.length !== 3) {
+  const team = originGvgFightTeam();
+  if (team.length !== 3) {
     toast(loc("Соберите отряд из 3 котиков", "Pick a 3-cat squad"));
     return;
   }
-  toast(t("guild.battle.demo", "Война гильдий · 3v3 · матчмейкинг кланов ещё demo"));
-  startYard(false);
+  openOriginGvgLoad();
 }
 
 function renderAutofarmToggles(hostListId, { compact = false } = {}) {
@@ -26652,6 +26717,7 @@ function pvpActiveSquadName() {
 
 /** Open ranked duel load sheet after MM stub finds a foe. */
 function openPvpLoad() {
+  state.oxGvgLoad = false;
   if (!pvpUnlocked()) {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
@@ -26734,10 +26800,43 @@ ${face}
 </article>`;
 }
 
+function originGvgDummyLoadEntry(i) {
+  const arts = [
+    "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
+    "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
+    "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
+  ];
+  const roles = ["tank", "fighter", "support"];
+  const role = roles[i % 3];
+  return {
+    templateId: "dummy",
+    name: loc("Манекен", "Dummy"),
+    fullName: loc("Манекен", "Dummy"),
+    roleKey: role,
+    lvl: 1,
+    hp: 100,
+    art: arts[i % 3],
+  };
+}
+
+function originGvgLoadRosters() {
+  const size = originGvgSize();
+  const allyIds = size === 3 ? originGvgFightTeam() : originGvgBoardTids().filter(Boolean);
+  return {
+    ally: allyIds.map(pvpRosterEntry),
+    foe: Array.from({ length: size }, (_, i) => originGvgDummyLoadEntry(i)),
+  };
+}
+
 function renderPvpLoad() {
   const root = $("viewPvpLoad");
-  if (root) root.classList.add("mf-ox-pvp-load");
-  const { ally, foe } = pvpLoadRosters();
+  if (root) {
+    root.classList.add("mf-ox-pvp-load");
+    root.classList.toggle("mf-gvg-load", !!state.oxGvgLoad);
+  }
+  const guild = !!state.oxGvgLoad;
+  const size = guild ? originGvgSize() : 3;
+  const { ally, foe } = guild ? originGvgLoadRosters() : pvpLoadRosters();
   const allyList = $("pvpLoadAllyList");
   const foeList = $("pvpLoadEnemyList");
   if (allyList) {
@@ -26746,6 +26845,8 @@ function renderPvpLoad() {
   if (foeList) {
     foeList.innerHTML = foe.map((c) => pvpLoadCardHtml(c, "left")).join("");
   }
+  const midSize = root?.querySelector(".pvp-load-mid small");
+  if (midSize) midSize.textContent = guild ? `${size}×${size}` : "3×3";
   const setText = (id, text) => {
     const el = $(id);
     if (el) el.textContent = text;
@@ -26754,10 +26855,16 @@ function renderPvpLoad() {
   setText("pvpLoadEnemyBuild", loc("Сборка врага", "Enemy build"));
   setText("pvpLoadAllySyn", loc("Плазма & Пар (+25% урона)", "Plasma & Steam (+25% dmg)"));
   setText("pvpLoadEnemySyn", loc("Кровавый Шторм (+15% крита)", "Blood Storm (+15% crit)"));
-  setText("pvpLoadKicker", loc("РЕЙТИНГОВАЯ ДУЭЛЬ 3v3", "RANKED DUEL 3v3"));
-  setText("pvpLoadTitle", loc("ЗАГРУЗКА PVP БОЯ", "PVP BATTLE LOADING"));
-  setText("pvpLoadArenaName", loc("АРЕНА ТЕНЕЙ", "SHADOW ARENA"));
-  setText("pvpLoadRound", loc("РАУНД 1 · ДУЭЛЬ 3v3", "ROUND 1 · DUEL 3v3"));
+  setText(
+    "pvpLoadKicker",
+    guild ? loc(`ВОЙНА ГИЛЬДИЙ · ${size}×${size}`, `GUILD WAR · ${size}x${size}`) : loc("РЕЙТИНГОВАЯ ДУЭЛЬ 3v3", "RANKED DUEL 3v3"),
+  );
+  setText("pvpLoadTitle", guild ? loc("ЗАГРУЗКА БОЯ ГИЛЬДИЙ", "GUILD BATTLE LOADING") : loc("ЗАГРУЗКА PVP БОЯ", "PVP BATTLE LOADING"));
+  setText("pvpLoadArenaName", guild ? loc("ЗАЛ ГИЛЬДИИ", "GUILD HALL") : loc("АРЕНА ТЕНЕЙ", "SHADOW ARENA"));
+  setText(
+    "pvpLoadRound",
+    guild ? loc(`РАУНД 1 · ${size}×${size}`, `ROUND 1 · ${size}x${size}`) : loc("РАУНД 1 · ДУЭЛЬ 3v3", "ROUND 1 · DUEL 3v3"),
+  );
   setText("pvpLoadVsTip", loc("БОЙ СКОРО НАЧНЁТСЯ", "BATTLE STARTING SOON"));
   setText("pvpLoadMidArena", loc("АРЕНА", "ARENA"));
   const stake = $("pvpLoadStake");
@@ -26774,9 +26881,9 @@ function renderPvpLoad() {
 function startPvpLoadSync() {
   clearInterval(state.pvpLoadTimer);
   setPvpLoadProgress(0);
-  state.battleMode = "pvp";
+  state.battleMode = state.oxGvgLoad ? "guild_demo" : "pvp";
   preloadScreenBgs("pvpLoad", "arenaInterior");
-  prefetchSquadCardArt(combatSquadForPrefetch());
+  prefetchSquadCardArt(state.oxGvgLoad ? originGvgLoadRosters().ally.map((c) => c.templateId) : combatSquadForPrefetch());
   let pct = 0;
   state.pvpLoadTimer = setInterval(() => {
     if (state.tab !== "pvp_load") {
@@ -26790,7 +26897,8 @@ function startPvpLoadSync() {
       clearInterval(state.pvpLoadTimer);
       state.pvpLoadTimer = null;
       toast(loc("Арена готова · вход в бой", "Arena ready · entering fight"));
-      pvpStart();
+      if (state.oxGvgLoad) enterOriginGvgFight();
+      else pvpStart();
     }
   }, 120);
 }
@@ -26799,6 +26907,11 @@ function leavePvpLoad() {
   clearInterval(state.pvpLoadTimer);
   state.pvpLoadTimer = null;
   state.pvpStarting = false;
+  if (state.oxGvgLoad) {
+    state.oxGvgLoad = false;
+    returnToOriginGvgFightLobby();
+    return;
+  }
   state.pvpOpponentTeam = null;
   navigate("pvp", { primary: "combat" });
 }
@@ -26813,7 +26926,8 @@ function bindPvpLoad() {
     if (ev.target.closest("input, textarea")) return;
     if (ev.code === "Space") {
       ev.preventDefault();
-      pvpStart();
+      if (state.oxGvgLoad) enterOriginGvgFight();
+      else pvpStart();
     } else if (ev.code === "Escape") {
       ev.preventDefault();
       leavePvpLoad();

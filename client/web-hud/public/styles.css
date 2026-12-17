@@ -5372,6 +5372,13 @@ body:has(#viewPvpLoad:not(.hidden)) #app {
   min-height: 0;
   align-items: stretch;
 }
+#viewPvpLoad.mf-gvg-load .pvp-load-cards {
+  overflow: auto;
+  align-content: start;
+}
+#viewPvpLoad.mf-gvg-load .pvp-load-card figure {
+  max-height: 4.6rem;
+}
 #viewPvpLoad .pvp-load-card {
   min-width: 0;
   min-height: 0;
@@ -23995,10 +24002,29 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-hand-slot {
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfAllies,
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfEnemies {
   display: grid !important;
-  grid-template-columns: repeat(3, max-content);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
+  align-content: end;
   gap: 0.08rem 0.16rem !important;
+  overflow: hidden;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot].is-empty-lane {
+  height: 3.6rem !important;
+  min-height: 3.6rem !important;
+  max-height: 3.6rem !important;
+  overflow: hidden !important;
+}
+html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight [data-slot].is-empty-lane {
+  height: 3.15rem !important;
+  min-height: 3.15rem !important;
+  max-height: 3.15rem !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.16rem !important;
 }
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] em,
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .w-full.h-2\.5,
@@ -24014,15 +24040,15 @@ html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies > *,
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight [data-slot].mf-battle-unit--cutout,
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .pf-dummy-card.mf-battle-unit--cutout,
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
-  width: calc(3.45rem * var(--mf-role-w, 1)) !important;
-  max-width: calc(3.45rem * var(--mf-role-w, 1)) !important;
+  width: calc(3.05rem * var(--mf-role-w, 1)) !important;
+  max-width: calc(3.05rem * var(--mf-role-w, 1)) !important;
   flex: 0 0 auto !important;
 }
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .mf-battle-unit--cutout .relative.w-full,
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .mf-battle-unit--cutout .mf-unit-frame,
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full {
-  height: calc(4.05rem * var(--mf-role-h, 1)) !important;
-  max-height: calc(4.05rem * var(--mf-role-h, 1)) !important;
+  height: calc(3.35rem * var(--mf-role-h, 1)) !important;
+  max-height: calc(3.35rem * var(--mf-role-h, 1)) !important;
 }
 html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfAllies > *,
 html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfEnemies > *,
@@ -24042,4 +24068,28 @@ html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight #pfEnemies .mf-battle-un
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .font-headline-md {
   font-size: 0.52rem !important;
   max-width: 100%;
+}
+/* Short guild tray: name and effect stay inside the card, art stays visible. */
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live {
+  top: auto !important;
+  bottom: 0 !important;
+  height: 58% !important;
+  max-height: 58% !important;
+  min-height: 0 !important;
+  padding: 0.42rem 0.16rem 0.16rem !important;
+  gap: 0.02rem !important;
+  overflow: hidden !important;
+  justify-content: flex-end !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live-title {
+  font-size: 8px !important;
+  line-height: 1.05 !important;
+  max-height: 2.15em !important;
+  overflow: hidden !important;
+}
+html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live-effect {
+  font-size: 7px !important;
+  line-height: 1.1 !important;
+  max-height: 2.3em !important;
+  overflow: hidden !important;
 }
