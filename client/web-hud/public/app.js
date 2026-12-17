@@ -16208,54 +16208,26 @@ function originGvgModesHtml() {
   </div>`;
 }
 
-function originGvgJoinTitle(seats) {
-  const on = seats.filter((s) => s.member).map((s) => s.i + 1);
-  const team = (n) => loc(`команда ${n}`, `team ${n}`);
-  if (!on.length) return loc("Ждём команды гильдии", "Waiting for guild teams");
-  if (on.length === 1) return loc(`Команда ${on[0]} подключилась`, `Team ${on[0]} joined`);
-  const rest = on.slice(0, -1).map(team).join(", ");
-  const head = rest.charAt(0).toUpperCase() + rest.slice(1);
-  return loc(`${head} и ${team(on[on.length - 1])} подключились`, `${head} and ${team(on[on.length - 1])} joined`);
-}
-
 function originGvgFightLobbyHtml() {
   const size = originGvgSize();
   const need = size / 3;
   const sources = originGvgSquadSources();
   const added = ensureOriginGvgSquads();
   const own = originGvgOwnTids();
-  const filled = own.filter(Boolean).length;
   const place = size === 3 ? [] : ensureOriginGvgPlace();
   const roster = size === 3 ? [] : originGvgRosterCats();
-  const gvgSeats = Array.from({ length: need }, (_, i) => {
-    const id = added[i];
-    const member = sources.find((m) => String(m.id) === String(id)) || null;
-    return { i, member, tids: member ? originGvgMemberTeam(member) : ["", "", ""] };
-  });
-  const teamTabs = gvgSeats
-    .map((s) => {
-      const on = !!s.member;
-      const title = on ? s.member.name : loc(`Команда ${s.i + 1}`, `Team ${s.i + 1}`);
-      const sub = on ? loc("подключилась", "joined") : loc("ожидание", "waiting");
-      return `<div class="mf-ox-gvg-team-tab${on ? " is-on" : ""}"><strong>${escapeHtml(title)}</strong><em>${escapeHtml(sub)}</em></div>`;
-    })
-    .join("");
-  const teamBody = gvgSeats
-    .map((s) => {
-      const on = !!s.member;
-      const cats = on
-        ? s.tids
-            .map((tid) => {
-              if (!tid) return `<i>${loc("пусто", "empty")}</i>`;
-              const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
-              const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
-              return `<i>${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}${escapeHtml(catRoleLabel(role))}</i>`;
-            })
-            .join("")
-        : "";
-      return `<div class="mf-ox-gvg-team${on ? " is-on" : ""}"><b>${escapeHtml(loc(`Команда ${s.i + 1}`, `Team ${s.i + 1}`))}${on ? ` · ${escapeHtml(s.member.name)}` : ""}</b><em>${on ? loc("подключилась", "joined") : loc("ожидание", "waiting")}</em>${cats ? `<span>${cats}</span>` : ""}</div>`;
-    })
-    .join("");
+  const lineTids = size === 3
+    ? own
+    : added
+        .flatMap((id) => {
+          const member = sources.find((m) => String(m.id) === String(id));
+          return member ? originGvgMemberTeam(member) : ["", "", ""];
+        })
+        .concat(Array(size).fill(""))
+        .slice(0, size);
+  const lineNames = added
+    .map((id) => sources.find((m) => String(m.id) === String(id))?.name)
+    .filter(Boolean);
   const placed = new Set(place.filter(Boolean));
   const lanes = [loc("Тыл", "Rear"), loc("Центр", "Mid"), loc("Авангард", "Front")];
   const guildCards = size === 3
@@ -16297,7 +16269,7 @@ function originGvgFightLobbyHtml() {
               return `<button type="button" data-ox-gvg-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(c.name)}</span></button>`;
             })
             .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`}`;
-  const slots = own
+  const slots = (size === 3 ? own : lineTids)
     .map((tid) => {
       if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
       if (size === 3) return originPvpFilledSlotHtml(tid);
@@ -16336,7 +16308,10 @@ function originGvgFightLobbyHtml() {
         <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К форматам", "Back to formats")}">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         </button>
-        ${teamTabs}
+        <div>
+          <strong>${loc("Отряды гильдии", "Guild squads")}</strong>
+          <em>${loc(`Расстановка ${place.filter(Boolean).length} / ${size}`, `Formation ${place.filter(Boolean).length} / ${size}`)}</em>
+        </div>
       </div>
       <div class="mf-ox-gvg-guild__list">${guildCards || `<p>${loc("Выберите отряд", "Choose a squad")}</p>`}</div>
     </section>`;
@@ -16344,12 +16319,9 @@ function originGvgFightLobbyHtml() {
     ${top}
     <section class="mf-ox-panel mf-ox-panel--pvp-squad">
       <div class="mf-ox-pvp-split">
-        <div class="mf-ox-pvp-split__team${size === 3 ? "" : " mf-ox-gvg-join"}">
-          ${size === 3
-            ? `<div class="mf-ox-panel__head"><span>${loc("Наш строй", "Our line")}</span><span>${filled} / ${size}</span></div>
-          <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${slots}</div>`
-            : `<div class="mf-ox-panel__head"><span>${escapeHtml(originGvgJoinTitle(gvgSeats))}</span><span>${added.length} / ${need}</span></div>
-          <div class="mf-ox-gvg-teams">${teamBody}</div>`}
+        <div class="mf-ox-pvp-split__team">
+          <div class="mf-ox-panel__head"><span>${size === 3 || !lineNames.length ? loc("Наш строй", "Our line") : escapeHtml(lineNames.join(" · "))}</span><span>${(size === 3 ? own : lineTids).filter(Boolean).length} / ${size}</span></div>
+          <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" data-size="${size}">${slots}</div>
         </div>
         <div class="mf-ox-pvp-split__search">
           <div class="mf-ox-panel__head"><span>${loc("Поиск команды", "Matchmaking")}</span><span>${state.oxGvgSearching ? loc("поиск", "search") : loc("ожидание", "waiting")}</span></div>
