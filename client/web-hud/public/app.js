@@ -16201,7 +16201,7 @@ function originGvgFightLobbyHtml() {
       </div>
     </section>
     <div class="mf-ox-cta-row mf-ox-cta-row--pvp">
-      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-gvg-sheet="1">${loc("Добавить отряд", "Add squad")}</button>
+      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-gvg-sheet="1">${loc("Выбрать отряд", "Choose squad")}</button>
       <button type="button" class="mf-ox-btn" data-gvg-start="1">${state.oxGvgSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match")}</button>
     </div>
     ${sheet}

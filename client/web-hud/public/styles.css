@@ -23517,7 +23517,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   grid-template-rows: auto auto minmax(0, 1fr) auto !important;
 }
 .mf-ox-world--gvg.mf-ox-world--pvp:has(.mf-ox-pvp-hero) {
-  grid-template-rows: minmax(6.2rem, 0.9fr) minmax(0, 1.45fr) auto !important;
+  grid-template-rows: minmax(8.6rem, 1.15fr) minmax(0, 1.2fr) auto !important;
 }
 .mf-ox-pvp-hero__back {
   position: absolute;
@@ -23731,7 +23731,10 @@ html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pvp-hero {
   border-radius: 0;
   border-left: 0;
   border-right: 0;
-  min-height: clamp(6.4rem, 28vh, 9rem);
+  min-height: clamp(8.6rem, 34vh, 12rem);
+}
+html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-pvp-hero__bg {
+  object-position: center top;
 }
 html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-arena-modes--full,
 html.mf-shell-mobile #mfShellGuild_guild_battle .mf-ox-panel--pvp-squad,
