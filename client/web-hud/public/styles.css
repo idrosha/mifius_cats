@@ -23643,13 +23643,13 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   display: grid;
   width: 100%;
   grid-template-columns: repeat(3, minmax(4.4rem, 5.4rem));
-  grid-template-rows: repeat(3, 3.15rem);
+  grid-template-rows: repeat(3, 2.95rem);
   justify-content: center;
   justify-items: stretch;
   gap: 0.18rem 1.5rem;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 1.55rem 0.4rem 0.22rem;
+  padding: 1.42rem 0.4rem 0.4rem;
 }
 .mf-ox-gvg-place__cell {
   display: flex;
@@ -23659,9 +23659,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   gap: 0;
   width: 100%;
   max-width: 100%;
-  min-height: 3.15rem;
-  min-block-size: 3.15rem;
-  height: 3.15rem;
+  min-height: 2.95rem;
+  min-block-size: 2.95rem;
+  height: 2.95rem;
   align-self: stretch;
   box-sizing: border-box;
   padding: 0.06rem 0.12rem 0.04rem;
@@ -23701,9 +23701,9 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
 }
 /* Beat the coarse-pointer 36px button floor; cells stay tall enough for full-body cutouts. */
 html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
-  min-height: 3.15rem !important;
-  min-block-size: 3.15rem !important;
-  height: 3.15rem;
+  min-height: 2.95rem !important;
+  min-block-size: 2.95rem !important;
+  height: 2.95rem;
 }
 .mf-ox-gvg-place__cell .mf-ox-gvg-guild__thumb {
   flex: 1 1 auto;
