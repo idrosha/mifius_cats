@@ -16165,21 +16165,29 @@ function originGvgFightLobbyHtml() {
         </div>
       </div>`
     : `<div id="mfOxGvgSquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog"></div>`;
-  return `<div class="mf-ox-world mf-ox-world--pvp mf-ox-world--gvg">
-    <section class="mf-ox-gvg-guild${size === 3 ? "" : " is-place"}" aria-label="${loc("Отряды гильдии", "Guild squads")}">
+  const top = size === 3
+    ? `<div class="mf-ox-pvp-hero">
+      <img class="mf-ox-pvp-hero__bg" alt="" src="/stitch-assets/mode-banners/gvg-lobby-3.png?v=gvg1" decoding="async" fetchpriority="high"/>
+      <div class="mf-ox-pvp-hero__shade"></div>
+      <button type="button" class="mf-shell-guilds__back mf-ox-pvp-hero__back" data-gvg-lobby-back="1" aria-label="${loc("К форматам", "Back to formats")}">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+      <div class="mf-ox-pvp-hero__copy"><strong>${loc("Война гильдий", "Guild war")}</strong><em>3×3</em></div>
+    </div>`
+    : `<section class="mf-ox-gvg-guild is-place" aria-label="${loc("Отряды гильдии", "Guild squads")}">
       <div class="mf-ox-gvg-guild__head">
         <button type="button" class="mf-shell-guilds__back" data-gvg-lobby-back="1" aria-label="${loc("К форматам", "Back to formats")}">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         </button>
         <div>
           <strong>${loc("Отряды гильдии", "Guild squads")}</strong>
-          <em>${size === 3
-            ? loc(`Добавлено ${added.length} / ${need}`, `Added ${added.length} / ${need}`)
-            : loc(`Расстановка ${place.filter(Boolean).length} / ${size}`, `Formation ${place.filter(Boolean).length} / ${size}`)}</em>
+          <em>${loc(`Расстановка ${place.filter(Boolean).length} / ${size}`, `Formation ${place.filter(Boolean).length} / ${size}`)}</em>
         </div>
       </div>
       <div class="mf-ox-gvg-guild__list">${guildCards || `<p>${loc("Добавьте отряд из состава гильдии", "Add a squad from the guild roster")}</p>`}</div>
-    </section>
+    </section>`;
+  return `<div class="mf-ox-world mf-ox-world--pvp mf-ox-world--gvg">
+    ${top}
     <section class="mf-ox-panel mf-ox-panel--pvp-squad">
       <div class="mf-ox-pvp-split">
         <div class="mf-ox-pvp-split__team">
