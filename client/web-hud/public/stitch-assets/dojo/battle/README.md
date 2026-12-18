@@ -11,3 +11,13 @@ Transparent full-body mannequins for **live practice fight only**.
 HUD primary path is **PNG** (`?v=dummyfix1`); WebP is an onerror fallback. Masters in `_src/`.
 Lobby / practice-load keep studio JPGs under `../dummy-*.jpg`.
 Wired via `CAT_HERO_BATTLE_ART` → `bot_practice_*` in `app.js`.
+
+## Cat dummies (current, ?v=cat1)
+
+Burlap / iron / stone cat mannequins authored facing **LEFT** (listed in DUMMY_NATIVE_FACE_LEFT). PNG only (no WebP encoder was available); old oak/straw/stone WebP stay as onerror fallbacks.
+
+| File | Role | Material |
+|---|---|---|
+| `dummy-cat-tank.png` | tank | burlap + oak plates, shield, mallet |
+| `dummy-cat-fighter.png` | fighter | riveted iron knight, training sword |
+| `dummy-cat-support.png` | support | carved stone, crystal staff |
