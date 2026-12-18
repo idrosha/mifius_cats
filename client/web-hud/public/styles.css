@@ -23224,28 +23224,81 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
   flex-direction: column;
   gap: 0.3rem;
   min-height: 0;
-}
-.mf-ox-pohody__filters {
-  position: absolute;
-  top: 0.3rem;
-  right: 0.35rem;
-  z-index: 2;
-  display: flex;
-  gap: 0.25rem;
-}
-.mf-ox-pohody__filters button {
-  border: 2px solid var(--mf-shell-border);
+  padding: 0.35rem;
+  border: 3px solid var(--mf-shell-border);
+  border-radius: 0.95rem;
   background: var(--mf-shell-panel);
-  color: var(--mf-shell-ink, #2c1c22);
-  border-radius: 0.7rem;
-  padding: 0.18rem 0.45rem;
-  font-weight: 800;
-  font-size: 0.75rem;
+  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.12);
 }
-.mf-ox-pohody__filters button.is-on {
+#mfShellPohody .mf-ox-pohody__side .mf-ox-pohody__pick {
+  border-width: 2px;
+  box-shadow: none;
+  background: var(--mf-shell-surface, #f4e6d6);
+}
+#mfShellPohody .mf-ox-pohody__side .mf-ox-pohody__pick.is-on {
   background: linear-gradient(180deg, var(--mf-shell-cta-hi, #8a5a42), var(--mf-shell-cta, #5c3b2e));
   color: #fff6f0;
-  border-color: var(--mf-shell-cta, #5c3b2e);
+}
+#mfShellPohody .mf-ox-pohody__side .mf-ox-pohody__pick.is-on em {
+  color: #fff6f0;
+  background: rgba(255, 246, 240, 0.18);
+}
+#mfShellPohody .mf-ox-pohody__side .mf-ox-pohody__pick.is-on em .material-symbols-outlined {
+  color: #ffd27a;
+}
+/* Boss stands past the vanguard lane, facing the party (D-047: right side faces left). */
+.mf-ox-pohody__boss {
+  position: absolute;
+  z-index: 1;
+  right: 0.4rem;
+  bottom: 0.2rem;
+  top: 0.4rem;
+  width: 26%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.mf-ox-pohody__boss[hidden] {
+  display: none;
+}
+.mf-ox-pohody__boss img {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  background: transparent !important; /* beat .stitch-view img dark gradient */
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+}
+.mf-ox-pohody__boss figcaption {
+  margin-top: -0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(44, 28, 34, 0.82);
+  color: #ffe7c2;
+  font-size: 0.68rem;
+  font-weight: 900;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Lobby 9 (D-166): each lane's 3 cats side by side, so the board fits above the hand. */
+#viewRaidBattle .raid-legion-board.is-lanes-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#viewRaidBattle .raid-legion-board.is-lanes-3 .raid-hero-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-content: end;
+}
+#viewRaidBattle .raid-legion-board.is-lanes-3 .raid-hero-col-head {
+  grid-column: 1 / -1;
+}html.mf-in-live-fight #viewRaidBattle #rbHand {
+  --mf-hand-h: clamp(4.6rem, 28vh, 7.25rem) !important;
 }
 .mf-ox-pohody__grid {
   display: grid;
@@ -23345,14 +23398,14 @@ html.mf-shell-mobile #mfShellPohody .mf-ox-pohody {
   overflow: hidden;
 }
 #mfShellPohody .mf-ox-pohody__list {
-  max-height: calc(5 * 1.75rem + 4 * 0.2rem);
+  max-height: calc(5 * 1.6rem + 4 * 0.2rem);
   gap: 0.2rem;
 }
 /* 5 rows fit beside the 9-cell field; beats the global 36px stitch button floor. */
 #mfShellPohody .mf-ox-pohody__pick {
-  flex: 0 0 1.75rem;
-  min-height: 1.75rem !important;
-  height: 1.75rem;
+  flex: 0 0 1.6rem;
+  min-height: 1.6rem !important;
+  height: 1.6rem;
 }
 .mf-ox-pohody__list {
   display: flex;
@@ -23453,7 +23506,7 @@ html.mf-shell-mobile #mfShellPohody .mf-ox-pohody {
 }
 .mf-ox-pohody__foot {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 0.4rem;
   flex: 0 0 auto;
