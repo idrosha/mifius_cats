@@ -23213,17 +23213,32 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
   font-weight: 700;
   color: var(--mf-shell-muted, #8a6a62);
 }
-.mf-ox-pohody__filters {
-  margin-left: auto;
+.mf-ox-pohody__head .mf-shell-guilds__back {
+  flex: 0 0 auto;
+}
+.mf-ox-pohody__head > div {
+  min-width: 0;
+}
+.mf-ox-pohody__side {
   display: flex;
+  flex-direction: column;
   gap: 0.3rem;
+  min-height: 0;
+}
+.mf-ox-pohody__filters {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.35rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
 }
 .mf-ox-pohody__filters button {
   border: 2px solid var(--mf-shell-border);
   background: var(--mf-shell-panel);
   color: var(--mf-shell-ink, #2c1c22);
   border-radius: 0.7rem;
-  padding: 0.28rem 0.55rem;
+  padding: 0.18rem 0.45rem;
   font-weight: 800;
   font-size: 0.75rem;
 }
@@ -23237,20 +23252,22 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
   grid-template-columns: minmax(9.5rem, 13.5rem) minmax(0, 1fr);
   gap: 0.5rem;
   min-height: 0;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   align-items: stretch;
 }
 .mf-ox-pohody__place {
   min-height: 0;
   height: 100%;
+  position: relative;
 }
 #mfShellPohody .mf-ox-gvg-guild.is-place {
   height: 100%;
 }
 #mfShellPohody .mf-ox-panel--pvp-squad {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
+  margin: 0;
 }
 #mfShellPohody .mf-ox-gvg-lane__cells {
   grid-template-rows: repeat(3, 2.15rem);
@@ -23265,20 +23282,77 @@ html.mf-shell-mobile #mfShellPohody .mf-ox-gvg-place__cell {
 #mfShellPohody .mf-ox-slots--gvg[data-size="9"] {
   grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
   grid-template-rows: minmax(0, 1fr);
-  height: 4rem;
+  gap: 0.3rem;
+  height: 3.6rem;
+  flex: 0 0 auto;
   min-height: 0;
 }
 #mfShellPohody .mf-ox-slots--gvg .mf-ox-slot {
-  min-height: 0;
-  height: 100%;
+  position: relative;
+  min-height: 0 !important;
+  height: 100% !important;
+  padding: 0.05rem 0.05rem 0.7rem !important;
+  justify-content: flex-end;
   overflow: hidden;
+}
+#mfShellPohody .mf-ox-slots--gvg .mf-ox-slot img {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}
+#mfShellPohody .mf-ox-slots--gvg .mf-ox-slot em {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1rem;
+  font-size: 0.55rem;
+}
+#mfShellPohody .mf-ox-slots--gvg .mf-ox-slot.is-empty {
+  justify-content: center;
+}
+/* Seat tabs line up over their 3-slot groups; count sits on the frame edge. */
+#mfShellPohody .mf-ox-pohody__squad-panel > .mf-ox-panel__head {
+  display: block;
+}
+#mfOxPohodyTabs .mf-ox-gvg-players {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+#mfOxPohodyTabs .mf-ox-gvg-seat {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+#mfOxPohodyTabs .mf-ox-gvg-player {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+#mfOxPohodyCount {
+  position: absolute;
+  top: -0.6rem;
+  right: 0.8rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--mf-shell-panel);
+  font-size: 0.72rem;
+  font-weight: 900;
 }
 html.mf-shell-mobile #mfShellPohody .mf-ox-pohody {
   height: 100%;
   overflow: hidden;
 }
-html.mf-shell-mobile #mfShellPohody .mf-ox-pohody__list {
-  max-height: 11.2rem;
+#mfShellPohody .mf-ox-pohody__list {
+  max-height: calc(5 * 1.75rem + 4 * 0.2rem);
+  gap: 0.2rem;
+}
+/* 5 rows fit beside the 9-cell field; beats the global 36px stitch button floor. */
+#mfShellPohody .mf-ox-pohody__pick {
+  flex: 0 0 1.75rem;
+  min-height: 1.75rem !important;
+  height: 1.75rem;
 }
 .mf-ox-pohody__list {
   display: flex;
@@ -23291,22 +23365,39 @@ html.mf-shell-mobile #mfShellPohody .mf-ox-pohody__list {
   text-align: left;
   border: 3px solid var(--mf-shell-border);
   background: var(--mf-shell-panel);
-  border-radius: 0.85rem;
-  padding: 0.45rem 0.55rem;
+  border-radius: 0.7rem;
+  padding: 0 0.45rem;
   color: var(--mf-shell-ink, #2c1c22);
-  box-shadow: 0 3px 0 rgba(80, 48, 16, 0.12);
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 .mf-ox-pohody__pick b {
-  display: block;
-  font-size: 0.82rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.72rem;
   font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mf-ox-pohody__pick em {
-  display: block;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.08rem;
   font-style: normal;
   font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--mf-shell-muted, #8a6a62);
+  font-weight: 900;
+  color: var(--mf-shell-cta, #5c3b2e);
+  background: rgba(215, 163, 90, 0.25);
+  border-radius: 999px;
+  padding: 0 0.3rem 0 0.15rem;
+}
+.mf-ox-pohody__pick em .material-symbols-outlined {
+  font-size: 0.85rem;
+  color: #b07a2a;
 }
 .mf-ox-pohody__pick.is-on {
   border-color: var(--mf-shell-cta, #5c3b2e);
@@ -23362,7 +23453,7 @@ html.mf-shell-mobile #mfShellPohody .mf-ox-pohody__list {
 }
 .mf-ox-pohody__foot {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.4rem;
   flex: 0 0 auto;

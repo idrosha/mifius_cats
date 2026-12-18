@@ -15535,7 +15535,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin Походы lobby (D-116 / D-166): dungeon + raid, 9-cat placement. */
-const ORIGIN_POHODY_V = "5";
+const ORIGIN_POHODY_V = "6";
 const POHODY_PARTY = () => loc("3 по 9 котов", "3 by 9 cats");
 
 function pohodyStageArt() {
@@ -15775,23 +15775,25 @@ function ensureMythfelPohodyShell() {
     "mfShellPohody",
     `
     <div class="mf-ox-world mf-ox-pohody">
-      <header class="mf-ox-pohody__head">
-        <button type="button" class="mf-shell-guilds__back" data-ox-pohody="hub" aria-label="${loc("К боям", "Back to battles")}">
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-        </button>
-        <div>
-          <strong id="mfOxPohodyTitle">${loc("Походы", "Expeditions")}</strong>
-          <em id="mfOxPohodyLead"></em>
-        </div>
-        <div class="mf-ox-pohody__filters" role="tablist">
-          <button type="button" data-ox-pohody-filter="all">${loc("Все", "All")}</button>
-          <button type="button" data-ox-pohody-filter="dungeon">${loc("Данж", "Dungeon")}</button>
-          <button type="button" data-ox-pohody-filter="raid">${loc("Рейд", "Raid")}</button>
-        </div>
-      </header>
       <div class="mf-ox-pohody__grid">
-        <div class="mf-ox-pohody__list" id="mfOxPohodyList"></div>
+        <aside class="mf-ox-pohody__side">
+          <header class="mf-ox-pohody__head">
+            <button type="button" class="mf-shell-guilds__back" data-ox-pohody="hub" aria-label="${loc("К боям", "Back to battles")}">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </button>
+            <div>
+              <strong id="mfOxPohodyTitle">${loc("Походы", "Expeditions")}</strong>
+              <em id="mfOxPohodyLead"></em>
+            </div>
+          </header>
+          <div class="mf-ox-pohody__list" id="mfOxPohodyList"></div>
+        </aside>
         <section class="mf-ox-gvg-guild is-place mf-ox-pohody__place" aria-label="${loc("Расстановка бойцов", "Fighter placement")}">
+          <div class="mf-ox-pohody__filters" role="tablist">
+            <button type="button" data-ox-pohody-filter="all">${loc("Все", "All")}</button>
+            <button type="button" data-ox-pohody-filter="dungeon">${loc("Данж", "Dungeon")}</button>
+            <button type="button" data-ox-pohody-filter="raid">${loc("Рейд", "Raid")}</button>
+          </div>
           <div class="mf-ox-gvg-guild__head">
             <div>
               <strong id="mfOxPohodyName"></strong>
@@ -15997,7 +15999,7 @@ function syncMythfelPohodyShell() {
         const keys = dungeonKeyCount(d.id);
         return `<button type="button" class="mf-ox-pohody__pick${on ? " is-on" : ""}" data-ox-dungeon="${d.id}">
           <b>${d.title_ru || d.id}</b>
-          <em>${loc("Ключи", "Keys")}: ${keys}</em>
+          <em title="${loc("Ключи", "Keys")}"><span class="material-symbols-outlined" aria-hidden="true">key</span>${keys}</em>
         </button>`;
       })
       .join("");
@@ -16007,7 +16009,6 @@ function syncMythfelPohodyShell() {
         const on = raid && r.raidId === state.raidId;
         return `<button type="button" class="mf-ox-pohody__pick${on ? " is-on" : ""}" data-ox-raid="${r.raidId}">
           <b>${r.title_ru || r.raidId}</b>
-          <em>${POHODY_PARTY()}</em>
         </button>`;
       })
       .join("");
