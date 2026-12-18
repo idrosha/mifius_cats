@@ -19563,7 +19563,9 @@ function openOriginGvgBoard() {
     );
   });
   enemies.forEach((card, i) => {
-    const tid = foes[i] || "";
+    // Foe cells use lobby lanes (col 2 = vanguard); the right side mirrors so its vanguard faces VS.
+    const cell = i - (i % 3) + (2 - (i % 3));
+    const tid = foes[cell] || "";
     if (!tid) {
       markOriginGvgEmptySlot(card);
       return;
