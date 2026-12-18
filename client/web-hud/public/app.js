@@ -11017,25 +11017,25 @@ const CAT_HERO_BATTLE_ART = {
   starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
   starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.png?v=cel18k",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
-  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat1",
-  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat1",
-  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat1",
+  bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat2",
+  bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat2",
+  bot_practice_support_a: "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat2",
 };
 
 /** Lobby JPG + battle WebP fallbacks when primary cutout 404s. */
 const PRACTICE_DUMMY_ART_FALLBACKS = {
   bot_practice_tank_a: [
-    "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat1",
+    "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat2",
     "/stitch-assets/dojo/battle/dummy-oak-knight.webp?v=cut2",
     "/stitch-assets/dojo/dummy-oak-knight.webp",
   ],
   bot_practice_fighter_a: [
-    "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat1",
+    "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat2",
     "/stitch-assets/dojo/battle/dummy-straw-berserk.webp?v=cut2",
     "/stitch-assets/dojo/dummy-straw-berserk.webp",
   ],
   bot_practice_support_a: [
-    "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat1",
+    "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat2",
     "/stitch-assets/dojo/battle/dummy-stone-totem.webp?v=cut2",
     "/stitch-assets/dojo/dummy-stone-totem.webp",
   ],
@@ -15489,7 +15489,7 @@ function originBattlesPages() {
         id: "practice",
         title: loc("Практика", "Practice"),
         body: loc("3 манекена · без энергии", "3 dummies · no energy"),
-        art: "/stitch-assets/mode-banners/practice.webp?v=opt1",
+        art: "/stitch-assets/mode-banners/practice-cats.jpg?v=cats2",
       },
       {
         id: "pve",
@@ -22320,7 +22320,7 @@ const VICTORY_DUMMIES = [
     roleIcon: "shield",
     accent: "primary",
     lvl: 1,
-    art: "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat1",
+    art: "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat2",
     archetype: "Тяжёлый автоматон",
     stats: [
       { label: "Щит", value: "18", tone: "outline" },
@@ -22336,7 +22336,7 @@ const VICTORY_DUMMIES = [
     roleIcon: "swords",
     accent: "primary",
     lvl: 1,
-    art: "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat1",
+    art: "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat2",
     archetype: "Спарринг-чучело · Ярость",
     stats: [
       { label: "Урон", value: "32", tone: "primary" },
@@ -22353,7 +22353,7 @@ const VICTORY_DUMMIES = [
     roleIcon: "water_drop",
     accent: "secondary",
     lvl: 1,
-    art: "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat1",
+    art: "/stitch-assets/dojo/battle/dummy-cat-support.png?v=cat2",
     archetype: "Магический оберег",
     stats: [
       { label: "Урон", value: "4", tone: "outline" },
