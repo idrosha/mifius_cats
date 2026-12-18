@@ -4466,8 +4466,8 @@ function pvpSquadIds() {
   return ["shop_tank_fire", "shop_fighter_fire", "shop_support_water"];
 }
 
-/** Live Mythmir chapters (D-118). Lobby pages also show soon chapters 11–15. */
-const PVE_LIVE_CHAPTERS = 10;
+/** Campaign 1–10 (D-118). Page 3 is the New Year event, chapters 11–15 (D-167). */
+const PVE_LIVE_CHAPTERS = 15;
 const PVE_PAGE_CHAPTERS = 15;
 
 function pveLiveChapter(chapter) {
@@ -4476,7 +4476,7 @@ function pveLiveChapter(chapter) {
 
 /** mythmir_{ch}_f{1|2|3} → { chapter, stage: entrance|tunnel|boss } or null. */
 function parseMythmirStageId(stageId) {
-  const m = String(stageId || "").match(/^mythmir_([1-9]|10)_f([123])$/);
+  const m = String(stageId || "").match(/^mythmir_(1[0-5]|[1-9])_f([123])$/);
   if (!m) return null;
   const fight = Number(m[2]);
   return {
@@ -6103,7 +6103,8 @@ function campaignNode(chapter) {
 }
 
 function isChapterUnlocked(chapter) {
-  const ch = pveLiveChapter(chapter);
+  const ch = Math.max(1, Math.min(PVE_PAGE_CHAPTERS, Number(chapter) || 1));
+  if (ch >= 11) return true;
   if (ch <= 1) return true;
   return isChapterCleared(ch - 1);
 }
@@ -11283,6 +11284,37 @@ const MONSTER_BATTLE_BY_FACTION = {
     support: ["/stitch-assets/monsters/battle/thornwolf-support-cutout-faceleft.webp?v=art710"],
     pitboss: ["/stitch-assets/monsters/battle/thornwolf-pitboss-cutout-faceleft.webp?v=art710"],
   },
+  // D-167 New Year event. Authored face LEFT. Chess copies chapters 1–5, no new passives.
+  ny_snow: {
+    tank: ["/stitch-assets/monsters/battle/ny-snow-tank-cutout-faceleft.webp?v=ny1"],
+    fighter: ["/stitch-assets/monsters/battle/ny-snow-fighter-cutout-faceleft.webp?v=ny1"],
+    ranger: ["/stitch-assets/monsters/battle/ny-snow-ranger-cutout-faceleft.webp?v=ny1"],
+    pitboss: ["/stitch-assets/monsters/battle/ny-snow-pitboss-cutout-faceleft.webp?v=ny1"],
+  },
+  ny_deer: {
+    fighter: ["/stitch-assets/monsters/battle/ny-deer-fighter-cutout-faceleft.webp?v=ny1"],
+    ranger: ["/stitch-assets/monsters/battle/ny-deer-ranger-cutout-faceleft.webp?v=ny1"],
+    support: ["/stitch-assets/monsters/battle/ny-deer-support-cutout-faceleft.webp?v=ny1"],
+    pitboss: ["/stitch-assets/monsters/battle/ny-deer-pitboss-cutout-faceleft.webp?v=ny1"],
+  },
+  ny_cookie: {
+    tank: ["/stitch-assets/monsters/battle/ny-cookie-tank-cutout-faceleft.webp?v=ny1"],
+    fighter: ["/stitch-assets/monsters/battle/ny-cookie-fighter-cutout-faceleft.webp?v=ny1"],
+    assassin: ["/stitch-assets/monsters/battle/ny-cookie-assassin-cutout-faceleft.webp?v=ny1"],
+    pitboss: ["/stitch-assets/monsters/battle/ny-cookie-pitboss-cutout-faceleft.webp?v=ny1"],
+  },
+  ny_giant: {
+    fighter: ["/stitch-assets/monsters/battle/ny-giant-fighter-cutout-faceleft.webp?v=ny1"],
+    assassin: ["/stitch-assets/monsters/battle/ny-giant-assassin-cutout-faceleft.webp?v=ny1"],
+    support: ["/stitch-assets/monsters/battle/ny-giant-support-cutout-faceleft.webp?v=ny1"],
+    pitboss: ["/stitch-assets/monsters/battle/ny-giant-pitboss-cutout-faceleft.webp?v=ny1"],
+  },
+  ny_toy: {
+    tank: ["/stitch-assets/monsters/battle/ny-toy-tank-cutout-faceleft.webp?v=ny1"],
+    fighter: ["/stitch-assets/monsters/battle/ny-toy-fighter-cutout-faceleft.webp?v=ny1"],
+    support: ["/stitch-assets/monsters/battle/ny-toy-support-cutout-faceleft.webp?v=ny1"],
+    pitboss: ["/stitch-assets/monsters/battle/ny-toy-pitboss-cutout-faceleft.webp?v=ny1"],
+  },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
     tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
@@ -11315,10 +11347,20 @@ const MONSTER_FACTION_BY_CHAPTER = [
   "stone_dogs",
   "tide_dogs",
   "thorn_wolves",
+  "ny_snow",
+  "ny_deer",
+  "ny_cookie",
+  "ny_giant",
+  "ny_toy",
 ];
 
 function monsterFactionFromTid(tid) {
   const s = String(tid || "");
+  if (s.includes("snowman")) return "ny_snow";
+  if (s.includes("reindeer")) return "ny_deer";
+  if (s.includes("ginger")) return "ny_cookie";
+  if (s.includes("frostgiant")) return "ny_giant";
+  if (s.includes("nutcracker")) return "ny_toy";
   if (s.includes("stormwolf")) return "storm_wolves";
   if (s.includes("emberwolf")) return "ember_wolves";
   if (s.includes("stonedog")) return "stone_dogs";
@@ -11369,6 +11411,11 @@ const MONSTER_SPECIES_RU = {
   stone_dogs: "пёс",
   tide_dogs: "пёс",
   thorn_wolves: "волк",
+  ny_snow: "снеговик",
+  ny_deer: "олень",
+  ny_cookie: "пряник",
+  ny_giant: "великан",
+  ny_toy: "щелкунчик",
   solar_lions: "лев",
   deep_lynxes: "рысь",
   kitsune_ash: "кицунэ",
@@ -11544,6 +11591,26 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "thornwolf-support-cutout-faceleft",
   "thornwolf-assassin-cutout-faceleft",
   "thornwolf-pitboss-cutout-faceleft",
+  "ny-snow-tank-cutout-faceleft",
+  "ny-snow-fighter-cutout-faceleft",
+  "ny-snow-ranger-cutout-faceleft",
+  "ny-snow-pitboss-cutout-faceleft",
+  "ny-deer-fighter-cutout-faceleft",
+  "ny-deer-ranger-cutout-faceleft",
+  "ny-deer-support-cutout-faceleft",
+  "ny-deer-pitboss-cutout-faceleft",
+  "ny-cookie-tank-cutout-faceleft",
+  "ny-cookie-fighter-cutout-faceleft",
+  "ny-cookie-assassin-cutout-faceleft",
+  "ny-cookie-pitboss-cutout-faceleft",
+  "ny-giant-fighter-cutout-faceleft",
+  "ny-giant-assassin-cutout-faceleft",
+  "ny-giant-support-cutout-faceleft",
+  "ny-giant-pitboss-cutout-faceleft",
+  "ny-toy-tank-cutout-faceleft",
+  "ny-toy-fighter-cutout-faceleft",
+  "ny-toy-support-cutout-faceleft",
+  "ny-toy-pitboss-cutout-faceleft",
   // Cel remakes ch1/3/4/5 — authored facing LEFT toward cats (D-047)
   "tank-b",
   "tank-b-faceleft",
@@ -18365,13 +18432,14 @@ function syncMythfelPveShell() {
   }
   if (next) {
     next.hidden = pageNow === 2;
-    next.setAttribute("aria-label", pageNow === 0 ? loc("Главы 6–10", "Chapters 6–10") : loc("Главы 11–15", "Chapters 11–15"));
+    next.setAttribute("aria-label", pageNow === 0 ? loc("Главы 6–10", "Chapters 6–10") : loc("Новый год", "New Year"));
   }
   const chapters = $("mfOxPveChapters");
   if (chapters) {
     chapters.innerHTML = chapterNums
       .map((n) => {
         const soon = n > PVE_LIVE_CHAPTERS;
+        const ev = n >= 11 && n <= 15;
         const full = soon ? loc("Скоро", "Soon") : pveChapterTitle(n);
         const parts = String(full).trim().split(/\s+/).filter(Boolean);
         const line1 = (parts.length <= 1 ? full : parts.slice(0, -1).join(" ")).toUpperCase();
@@ -18379,8 +18447,9 @@ function syncMythfelPveShell() {
         const titleHtml = line2
           ? `<em>${line1}</em><em>${line2}</em>`
           : `<em>${line1}</em>`;
+        const num = ev ? n - 10 : n;
         return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
-          <span class="mf-ox-chapter__num"><strong>${n}</strong><small>${loc("глава", "ch.")}</small></span>
+          <span class="mf-ox-chapter__num"><strong>${num}</strong><small>${ev ? loc("эвент", "event") : loc("глава", "ch.")}</small></span>
           <span class="mf-ox-chapter__title">${titleHtml}</span>
         </button>`;
       })
@@ -26840,6 +26909,191 @@ const PVE_LOAD_CHAPTERS = {
       },
     },
   },
+  11: {
+    title: "Снежный Двор",
+    titleEn: "Snow Court",
+    shortTitle: "Двор",
+    bossName: "Король Снегов",
+    bossNameEn: "Snow King",
+    bossRole: "Питбосс Снежного Двора",
+    faction: "Снеговики",
+    factionEn: "Snowmen",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~60% · ключ банки ~15%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~60% · jar key ~15%",
+    levelPill: "Новогодний эвент: 1",
+    threatStars: "★★★☆☆",
+    description: "Король Снегов один на фронте. Шахматы как у главы 1, без новых пассивок.",
+    tip: "Держите танк и хил (D-167).",
+    affixes: [{ icon: "❄", title: "Подарок", desc: "Соло-босс, пробитие как у гл.1" }],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ny1-entrance.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Снеговик-боец", "Снеговик-боец", "Снеговик-боец"],
+        tip: "Этап 1/3 · Три бойца",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ny1-tunnel.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Снеговик-щит", "Снеговик-лучник", "Снеговик-лучник"],
+        tip: "Этап 2/3 · Щит и два лучника",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ny1-boss.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 3/3 (ПИТБОСС СОЛО)",
+        enemies: ["Король Снегов"],
+        tip: "Этап 3/3 · Соло Король Снегов",
+      },
+    },
+  },
+  12: {
+    title: "Оленья Тропа",
+    titleEn: "Reindeer Trail",
+    shortTitle: "Тропа",
+    bossName: "Рогатый Альфа",
+    bossNameEn: "Antler Alpha",
+    bossRole: "Питбосс Оленьей Тропы",
+    faction: "Олени",
+    factionEn: "Reindeer",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~62% · ключ банки ~18%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~62% · jar key ~18%",
+    levelPill: "Новогодний эвент: 2",
+    threatStars: "★★★★☆",
+    description: "Рогатый Альфа прыгает в тыл. Сначала шаманы. Шахматы как у главы 2.",
+    tip: "Taunt держит босса (D-167).",
+    affixes: [{ icon: "🔔", title: "Бубенцы", desc: "Хилы по краям, как гл.2" }],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ny2-entrance.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Олень-боец", "Олень-шаман", "Олень-лучник"],
+        tip: "Этап 1/3 · Боец · шаман · лучник",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ny2-tunnel.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Олень-лучник", "Олень-лучник", "Олень-лучник"],
+        tip: "Этап 2/3 · Три лучника",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ny2-boss.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 3/3 (ХИЛ · БОСС · ХИЛ)",
+        enemies: ["Олень-шаман", "Рогатый Альфа", "Олень-шаман"],
+        tip: "Этап 3/3 · Шаманы и альфа",
+      },
+    },
+  },
+  13: {
+    title: "Пряничная Пекарня",
+    titleEn: "Gingerbread Bakery",
+    shortTitle: "Пекарня",
+    bossName: "Имбирный Король",
+    bossNameEn: "Ginger King",
+    bossRole: "Питбосс Пекарни",
+    faction: "Пряники",
+    factionEn: "Gingerbread",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~65% · ключ банки ~20%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~65% · jar key ~20%",
+    levelPill: "Новогодний эвент: 3",
+    threatStars: "★★★★☆",
+    description: "Имбирный Король стоит между двумя щитами. Шахматы как у главы 3.",
+    tip: "Снимите щит (D-167).",
+    affixes: [{ icon: "🍪", title: "Глазурь", desc: "Танк · босс · танк, как гл.3" }],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ny3-entrance.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Пряник-боец", "Пряник-щит", "Пряник-боец"],
+        tip: "Этап 1/3 · Боец · щит · боец",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ny3-tunnel.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Пряник-лазутчик", "Пряник-щит", "Пряник-лазутчик"],
+        tip: "Этап 2/3 · Лазутчик · щит · лазутчик",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ny3-boss.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 3/3 (ТАНК · БОСС · ТАНК)",
+        enemies: ["Пряник-щит", "Имбирный Король", "Пряник-щит"],
+        tip: "Этап 3/3 · Снять щит, затем короля",
+      },
+    },
+  },
+  14: {
+    title: "Ледяная Башня",
+    titleEn: "Ice Tower",
+    shortTitle: "Башня",
+    bossName: "Иней-Великан",
+    bossNameEn: "Rime Giant",
+    bossRole: "Питбосс Ледяной Башни",
+    faction: "Ледяные великаны",
+    factionEn: "Ice giants",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~68% · ключ банки ~22%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~68% · jar key ~22%",
+    levelPill: "Новогодний эвент: 4",
+    threatStars: "★★★★★",
+    description: "Клинки травят. Иней хилит, пока они живы. Яд как у главы 4, без шипов зомби.",
+    tip: "Чистите яд (D-167).",
+    affixes: [{ icon: "🧊", title: "Иней", desc: "Яд как у гл.4, без thorns" }],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ny4-entrance.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Ледяной боец", "Ледяной клинок", "Ледяной боец"],
+        tip: "Этап 1/3 · Боец · клинок · боец",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ny4-tunnel.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Ледяной крушитель", "Ледяной клинок", "Ледяной крушитель"],
+        tip: "Этап 2/3 · Крушитель · клинок · крушитель",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ny4-boss.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 3/3 (КЛИНОК · БОСС · КЛИНОК)",
+        enemies: ["Ледяной клинок", "Иней-Великан", "Ледяной клинок"],
+        tip: "Этап 3/3 · Клинки и великан",
+      },
+    },
+  },
+  15: {
+    title: "Чертог Щелкунчика",
+    titleEn: "Nutcracker Hall",
+    shortTitle: "Чертог",
+    bossName: "Маршал Щелкун",
+    bossNameEn: "Marshal Nutcracker",
+    bossRole: "Питбосс Чертога",
+    faction: "Щелкунчики",
+    factionEn: "Nutcrackers",
+    lobbyPrize: "золото 100% · опыт 100% · лом ~70% · ключ банки ~25%",
+    lobbyPrizeEn: "gold 100% · XP 100% · scrap ~70% · jar key ~25%",
+    levelPill: "Новогодний эвент: 5",
+    threatStars: "★★★★★",
+    description: "Маршал рубит в тыл. Снимите звонаря. Шахматы как у главы 5, без уворота призраков.",
+    tip: "Taunt держит маршала (D-167).",
+    affixes: [{ icon: "🥁", title: "Марш", desc: "Танк · босс · хил, как гл.5" }],
+    stages: {
+      entrance: {
+        art: "/stitch-assets/pve-fight/ny5-entrance.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 1/3 (СОЛДАТЫ)",
+        enemies: ["Щелкунчик-страж", "Щелкунчик-клинок", "Щелкунчик-звонарь"],
+        tip: "Этап 1/3 · Страж · клинок · звонарь",
+      },
+      tunnel: {
+        art: "/stitch-assets/pve-fight/ny5-tunnel.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 2/3 (СОЛДАТЫ)",
+        enemies: ["Щелкунчик-клинок", "Щелкунчик-звонарь", "Щелкунчик-клинок"],
+        tip: "Этап 2/3 · Клинок · звонарь · клинок",
+      },
+      boss: {
+        art: "/stitch-assets/pve-fight/ny5-boss.webp?v=ny1",
+        enemyTitle: "ЭВЕНТ · ВОЛНА 3/3 (СТРАЖ · БОСС · ЗВОНАРЬ)",
+        enemies: ["Щелкунчик-страж", "Маршал Щелкун", "Щелкунчик-звонарь"],
+        tip: "Этап 3/3 · Страж, маршал, звонарь",
+      },
+    },
+  },
 };
 
 function pveChapterData(chapter = state.pveChapter) {
@@ -27195,7 +27449,10 @@ function applyPveFightStage(stage) {
     const el = $(id);
     if (el) el.textContent = value;
   };
-  setText("pveFightCampaignTitle", `Уровень ${chapter} · ${data.title}`);
+  setText(
+    "pveFightCampaignTitle",
+    chapter >= 11 ? `Эвент ${chapter - 10} · ${data.title}` : `Уровень ${chapter} · ${data.title}`,
+  );
   setText("pveFightBossBadge", st === "boss" ? `ВОЛНА 3 · ${data.bossName}` : `ВОЛНА ${PVE_STAGE_META[st].short}`);
   setText("pveFightEnemyTitle", stageData.enemyTitle || `СТАЯ · ВОЛНА`);
   setText("pveFightEnemy1", stageData.enemies?.[0] || "Враг");

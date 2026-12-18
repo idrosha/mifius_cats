@@ -92,6 +92,7 @@ cardId pattern: `card_shop_{role}_{el}_{part}`.
 | 4 zombies | cel2 `zombie-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 5 ghosts | cel2 `ghost-*-cutout-faceleft.webp` (`?v=cel2`) |
 | 6–10 | `stormwolf` (`?v=art6`) · `emberwolf` / `stonedog` / `tidedog` / `thornwolf` (`?v=art710`, `D-118`) |
+| NY | `ny-snow` / `ny-deer` / `ny-cookie` / `ny-giant` / `ny-toy` (`?v=ny1`, `D-167`, face LEFT) |
 
 **Cel etalon:** bright `cat-heroes/battle/*?v=cel29` + ch1–5 monster cel2 remakes. Live silhouette: shared `data-role` wells (D-048 / D-085).
 

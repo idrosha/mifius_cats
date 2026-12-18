@@ -1,0 +1,260 @@
+{
+  "bowlCost": 1,
+  "chapter": 13,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 81,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_a_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_a_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_ginger_fighter_m3f1_a_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_a_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "fire",
+      "level": 3,
+      "meta": {
+        "display_ru": "Пряник-боец",
+        "faction": "ny_cookie",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_ginger_fighter_m3f1_a"
+    },
+    {
+      "baseStats": {
+        "atk": 5,
+        "charm": 1,
+        "hp": 96,
+        "skill": 1,
+        "spd": 2
+      },
+      "deck": [
+        {
+          "atk": 0,
+          "cardId": "card_redd_taunt_m3f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 2,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "taunt"
+            }
+          ],
+          "element": "fire",
+          "hits": 0,
+          "name_key": "card.bot_redd_roar",
+          "shield": 9,
+          "tags": [
+            "shield"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 0,
+          "cardId": "card_redd_taunt2_m3f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 2,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "taunt"
+            }
+          ],
+          "element": "fire",
+          "hits": 0,
+          "name_key": "card.bot_redd_roar",
+          "shield": 8,
+          "tags": [
+            "shield"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 4,
+          "cardId": "card_redd_bash_m3f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_bite",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 4,
+          "cardId": "card_redd_bash2_m3f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_bite",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "fire",
+      "level": 3,
+      "meta": {
+        "display_ru": "Пряник-щит",
+        "faction": "ny_cookie",
+        "isPitboss": false
+      },
+      "role": "tank",
+      "templateId": "bot_ginger_tank_m3f1"
+    },
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 81,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_b_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_b_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_ginger_fighter_m3f1_b_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_ginger_fighter_m3f1_b_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "fire",
+          "hits": 1,
+          "name_key": "card.bot_redd_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "fire",
+      "level": 3,
+      "meta": {
+        "display_ru": "Пряник-боец",
+        "faction": "ny_cookie",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_ginger_fighter_m3f1_b"
+    }
+  ],
+  "meta": {
+    "faction": "ny_cookie",
+    "fightIndex": 1,
+    "fight_ru": "Боец · танк · боец",
+    "location_ru": "Пряничная Пекарня",
+    "stageIndex": 13,
+    "tactic_ru": "Боец·танк·боец.",
+    "title_ru": "Пряничная Пекарня",
+    "waveTheme": "fighter_tank_fighter"
+  },
+  "name_key": "stage.mythmir_13_f1",
+  "stageId": "mythmir_13_f1"
+}

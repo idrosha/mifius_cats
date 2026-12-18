@@ -1,0 +1,280 @@
+{
+  "bowlCost": 1,
+  "chapter": 14,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 8,
+        "charm": 1,
+        "hp": 58,
+        "skill": 1,
+        "spd": 3
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_a_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_a_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "bot_frostgiant_fighter_m4f2_a_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_a_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "grass",
+      "level": 4,
+      "meta": {
+        "display_ru": "Ледяной крушитель",
+        "faction": "ny_giant",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_frostgiant_fighter_m4f2_a"
+    },
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 54,
+        "skill": 2,
+        "spd": 6
+      },
+      "deck": [
+        {
+          "atk": 6,
+          "cardId": "bot_frostgiant_assassin_m4f2_1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 0,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "poison"
+            }
+          ],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_stab",
+          "shield": 0,
+          "tags": [
+            "attack",
+            "backline",
+            "poison"
+          ],
+          "targetRule": "backline"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_frostgiant_assassin_m4f2_2",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 0,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "poison"
+            }
+          ],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_stab",
+          "shield": 0,
+          "tags": [
+            "attack",
+            "poison"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_assassin_m4f2_3",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 0,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "poison"
+            }
+          ],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_stab",
+          "shield": 0,
+          "tags": [
+            "attack",
+            "backline",
+            "poison"
+          ],
+          "targetRule": "backline"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_frostgiant_assassin_m4f2_4",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 0,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "poison"
+            }
+          ],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_stab",
+          "shield": 0,
+          "tags": [
+            "attack",
+            "poison"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "grass",
+      "level": 4,
+      "meta": {
+        "display_ru": "Ледяной клинок",
+        "faction": "ny_giant",
+        "isPitboss": false
+      },
+      "role": "assassin",
+      "templateId": "bot_frostgiant_assassin_m4f2"
+    },
+    {
+      "baseStats": {
+        "atk": 8,
+        "charm": 1,
+        "hp": 58,
+        "skill": 1,
+        "spd": 3
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_b_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_b_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "bot_frostgiant_fighter_m4f2_b_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_frostgiant_fighter_m4f2_b_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "grass",
+          "hits": 1,
+          "name_key": "card.bot_zomb_cleave",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "grass",
+      "level": 4,
+      "meta": {
+        "display_ru": "Ледяной крушитель",
+        "faction": "ny_giant",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_frostgiant_fighter_m4f2_b"
+    }
+  ],
+  "meta": {
+    "faction": "ny_giant",
+    "fightIndex": 2,
+    "fight_ru": "Палач · убийца · палач",
+    "location_ru": "Ледяная Башня",
+    "stageIndex": 14,
+    "tactic_ru": "Другой вид бойца; убийца center/тыл.",
+    "title_ru": "Ледяная Башня",
+    "waveTheme": "butcher_assassin_butcher"
+  },
+  "name_key": "stage.mythmir_14_f2",
+  "stageId": "mythmir_14_f2"
+}

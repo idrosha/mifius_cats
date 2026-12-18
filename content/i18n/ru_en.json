@@ -1931,6 +1931,21 @@
     "ru": "Терновый Бор · Волна 3/3",
     "en": "Thornwood · Wave 3/3"
   },
+  "stage.mythmir_11_f1": { "ru": "Снежный Двор · Волна 1/3", "en": "Snow Court · Wave 1/3" },
+  "stage.mythmir_11_f2": { "ru": "Снежный Двор · Волна 2/3", "en": "Snow Court · Wave 2/3" },
+  "stage.mythmir_11_f3": { "ru": "Снежный Двор · Волна 3/3", "en": "Snow Court · Wave 3/3" },
+  "stage.mythmir_12_f1": { "ru": "Оленья Тропа · Волна 1/3", "en": "Reindeer Trail · Wave 1/3" },
+  "stage.mythmir_12_f2": { "ru": "Оленья Тропа · Волна 2/3", "en": "Reindeer Trail · Wave 2/3" },
+  "stage.mythmir_12_f3": { "ru": "Оленья Тропа · Волна 3/3", "en": "Reindeer Trail · Wave 3/3" },
+  "stage.mythmir_13_f1": { "ru": "Пряничная Пекарня · Волна 1/3", "en": "Gingerbread Bakery · Wave 1/3" },
+  "stage.mythmir_13_f2": { "ru": "Пряничная Пекарня · Волна 2/3", "en": "Gingerbread Bakery · Wave 2/3" },
+  "stage.mythmir_13_f3": { "ru": "Пряничная Пекарня · Волна 3/3", "en": "Gingerbread Bakery · Wave 3/3" },
+  "stage.mythmir_14_f1": { "ru": "Ледяная Башня · Волна 1/3", "en": "Ice Tower · Wave 1/3" },
+  "stage.mythmir_14_f2": { "ru": "Ледяная Башня · Волна 2/3", "en": "Ice Tower · Wave 2/3" },
+  "stage.mythmir_14_f3": { "ru": "Ледяная Башня · Волна 3/3", "en": "Ice Tower · Wave 3/3" },
+  "stage.mythmir_15_f1": { "ru": "Чертог Щелкунчика · Волна 1/3", "en": "Nutcracker Hall · Wave 1/3" },
+  "stage.mythmir_15_f2": { "ru": "Чертог Щелкунчика · Волна 2/3", "en": "Nutcracker Hall · Wave 2/3" },
+  "stage.mythmir_15_f3": { "ru": "Чертог Щелкунчика · Волна 3/3", "en": "Nutcracker Hall · Wave 3/3" },
   "card.raid_solar_pierce": {
     "ru": "Пробитие светом",
     "en": "Radiant Pierce"

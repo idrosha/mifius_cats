@@ -1,0 +1,266 @@
+{
+  "bowlCost": 1,
+  "chapter": 12,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 8,
+        "charm": 1,
+        "hp": 84,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw2_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 9,
+          "cardId": "card_wolf_claw3_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw4_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-боец",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_reindeer_fighter_m2f1"
+    },
+    {
+      "baseStats": {
+        "atk": 5,
+        "charm": 1,
+        "hp": 71,
+        "skill": 2,
+        "spd": 3
+      },
+      "deck": [
+        {
+          "atk": 0,
+          "cardId": "card_wolf_sip_m2f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 8,
+              "op": "heal"
+            }
+          ],
+          "element": "ice",
+          "hits": 0,
+          "name_key": "card.bot_wolf_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "card_wolf_sip2_m2f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 8,
+              "op": "heal"
+            }
+          ],
+          "element": "ice",
+          "hits": 0,
+          "name_key": "card.bot_wolf_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "card_wolf_sip3_m2f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 9,
+              "op": "heal"
+            }
+          ],
+          "element": "ice",
+          "hits": 0,
+          "name_key": "card.bot_wolf_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "card_wolf_sip4_m2f1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 8,
+              "op": "heal"
+            }
+          ],
+          "element": "ice",
+          "hits": 0,
+          "name_key": "card.bot_wolf_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-шаман",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "support",
+      "templateId": "bot_reindeer_support_m2f1"
+    },
+    {
+      "baseStats": {
+        "atk": 8,
+        "charm": 1,
+        "hp": 75,
+        "skill": 2,
+        "spd": 5
+      },
+      "deck": [
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw2_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 9,
+          "cardId": "card_wolf_claw3_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 8,
+          "cardId": "card_wolf_claw4_m2f1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-лучник",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "ranger",
+      "templateId": "bot_reindeer_fighter_m2f1"
+    }
+  ],
+  "meta": {
+    "faction": "ny_deer",
+    "fightIndex": 1,
+    "fight_ru": "Лучник · хил · лучник",
+    "location_ru": "Оленья Тропа",
+    "stageIndex": 12,
+    "tactic_ru": "Хил всегда 1E на heal; лучник center+taunt.",
+    "title_ru": "Оленья Тропа",
+    "waveTheme": "ranger_heal_ranger"
+  },
+  "name_key": "stage.mythmir_12_f1",
+  "stageId": "mythmir_12_f1"
+}

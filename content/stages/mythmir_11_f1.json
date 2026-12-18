@@ -1,0 +1,246 @@
+{
+  "bowlCost": 1,
+  "chapter": 11,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 5,
+        "charm": 1,
+        "hp": 44,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_a_a1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_a_a2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_snowman_fighter_m1f1_a_a3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_a_a4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "stone",
+      "level": 1,
+      "meta": {
+        "display_ru": "Снеговик-боец",
+        "faction": "ny_snow",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_snowman_fighter_m1f1_a"
+    },
+    {
+      "baseStats": {
+        "atk": 5,
+        "charm": 1,
+        "hp": 44,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_b_a1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_b_a2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_snowman_fighter_m1f1_b_a3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_b_a4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "stone",
+      "level": 1,
+      "meta": {
+        "display_ru": "Снеговик-боец",
+        "faction": "ny_snow",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_snowman_fighter_m1f1_b"
+    },
+    {
+      "baseStats": {
+        "atk": 5,
+        "charm": 1,
+        "hp": 44,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_c_a1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_c_a2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_snowman_fighter_m1f1_c_a3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 5,
+          "cardId": "bot_snowman_fighter_m1f1_c_a4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "stone",
+          "hits": 1,
+          "name_key": "card.bot_dog_claw",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "stone",
+      "level": 1,
+      "meta": {
+        "display_ru": "Снеговик-боец",
+        "faction": "ny_snow",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_snowman_fighter_m1f1_c"
+    }
+  ],
+  "meta": {
+    "faction": "ny_snow",
+    "fightIndex": 1,
+    "fight_ru": "Три бойца",
+    "location_ru": "Снежный Двор",
+    "stageIndex": 11,
+    "tactic_ru": "Три бойца во фронте·центре·тылу; nearest.",
+    "title_ru": "Снежный Двор",
+    "waveTheme": "three_fighters"
+  },
+  "name_key": "stage.mythmir_11_f1",
+  "stageId": "mythmir_11_f1"
+}

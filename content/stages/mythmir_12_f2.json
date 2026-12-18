@@ -1,0 +1,246 @@
+{
+  "bowlCost": 1,
+  "chapter": 12,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 64,
+        "skill": 2,
+        "spd": 5
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_a_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_a_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 8,
+          "cardId": "bot_reindeer_ranger_m2f2_a_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_a_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-лучник",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "ranger",
+      "templateId": "bot_reindeer_ranger_m2f2_a"
+    },
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 64,
+        "skill": 2,
+        "spd": 5
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_b_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_b_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 8,
+          "cardId": "bot_reindeer_ranger_m2f2_b_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_b_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-лучник",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "ranger",
+      "templateId": "bot_reindeer_ranger_m2f2_b"
+    },
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 64,
+        "skill": 2,
+        "spd": 5
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_c_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_c_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 8,
+          "cardId": "bot_reindeer_ranger_m2f2_c_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_reindeer_ranger_m2f2_c_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "ice",
+          "hits": 1,
+          "name_key": "card.bot_wolf_shot",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "center"
+        }
+      ],
+      "element": "ice",
+      "level": 2,
+      "meta": {
+        "display_ru": "Олень-лучник",
+        "faction": "ny_deer",
+        "isPitboss": false
+      },
+      "role": "ranger",
+      "templateId": "bot_reindeer_ranger_m2f2_c"
+    }
+  ],
+  "meta": {
+    "faction": "ny_deer",
+    "fightIndex": 2,
+    "fight_ru": "Три лучника",
+    "location_ru": "Оленья Тропа",
+    "stageIndex": 12,
+    "tactic_ru": "Три лучника center; mono без танка валятся, REF таунт держит.",
+    "title_ru": "Оленья Тропа",
+    "waveTheme": "three_rangers"
+  },
+  "name_key": "stage.mythmir_12_f2",
+  "stageId": "mythmir_12_f2"
+}

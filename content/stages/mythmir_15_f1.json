@@ -1,0 +1,280 @@
+{
+  "bowlCost": 1,
+  "chapter": 15,
+  "enemyTeam": [
+    {
+      "baseStats": {
+        "atk": 6,
+        "charm": 1,
+        "hp": 107,
+        "skill": 1,
+        "spd": 2
+      },
+      "deck": [
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_tank_m5f1_t1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 2,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "taunt"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_ward",
+          "shield": 7,
+          "tags": [
+            "shield"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_tank_m5f1_t2",
+          "cost": 1,
+          "effectOps": [
+            {
+              "duration": 2,
+              "op": "apply_status",
+              "stacks": 1,
+              "status": "taunt"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_ward",
+          "shield": 5,
+          "tags": [
+            "shield"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_nutcracker_tank_m5f1_b1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_bash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 6,
+          "cardId": "bot_nutcracker_tank_m5f1_b2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_bash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "bolt",
+      "level": 5,
+      "meta": {
+        "display_ru": "Щелкунчик-страж",
+        "faction": "ny_toy",
+        "isPitboss": false
+      },
+      "role": "tank",
+      "templateId": "bot_nutcracker_tank_m5f1"
+    },
+    {
+      "baseStats": {
+        "atk": 7,
+        "charm": 1,
+        "hp": 89,
+        "skill": 2,
+        "spd": 4
+      },
+      "deck": [
+        {
+          "atk": 7,
+          "cardId": "bot_nutcracker_fighter_m5f1_1",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_slash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_nutcracker_fighter_m5f1_2",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_slash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_nutcracker_fighter_m5f1_3",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_slash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        },
+        {
+          "atk": 7,
+          "cardId": "bot_nutcracker_fighter_m5f1_4",
+          "cost": 1,
+          "effectOps": [],
+          "element": "bolt",
+          "hits": 1,
+          "name_key": "card.bot_ghost_slash",
+          "shield": 0,
+          "tags": [
+            "attack"
+          ],
+          "targetRule": "nearest"
+        }
+      ],
+      "element": "bolt",
+      "level": 5,
+      "meta": {
+        "display_ru": "Щелкунчик-клинок",
+        "faction": "ny_toy",
+        "isPitboss": false
+      },
+      "role": "fighter",
+      "templateId": "bot_nutcracker_fighter_m5f1"
+    },
+    {
+      "baseStats": {
+        "atk": 6,
+        "charm": 1,
+        "hp": 69,
+        "skill": 2,
+        "spd": 3
+      },
+      "deck": [
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_support_m5f1_h1",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 3,
+              "op": "heal"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_support_m5f1_h2",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 3,
+              "op": "heal"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_support_m5f1_h3",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 6,
+              "op": "heal"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        },
+        {
+          "atk": 0,
+          "cardId": "bot_nutcracker_support_m5f1_h4",
+          "cost": 1,
+          "effectOps": [
+            {
+              "amount": 3,
+              "op": "heal"
+            }
+          ],
+          "element": "bolt",
+          "hits": 0,
+          "name_key": "card.bot_ghost_sip",
+          "shield": 0,
+          "tags": [
+            "heal"
+          ],
+          "targetRule": "ally_lowest_hp"
+        }
+      ],
+      "element": "bolt",
+      "level": 5,
+      "meta": {
+        "display_ru": "Щелкунчик-звонарь",
+        "faction": "ny_toy",
+        "isPitboss": false
+      },
+      "role": "support",
+      "templateId": "bot_nutcracker_support_m5f1"
+    }
+  ],
+  "meta": {
+    "faction": "ny_toy",
+    "fightIndex": 1,
+    "fight_ru": "Танк · боец · хил",
+    "location_ru": "Чертог Щелкунчика",
+    "stageIndex": 15,
+    "tactic_ru": "1/4 у призраков.",
+    "title_ru": "Чертог Щелкунчика",
+    "waveTheme": "tank_fighter_heal"
+  },
+  "name_key": "stage.mythmir_15_f1",
+  "stageId": "mythmir_15_f1"
+}
