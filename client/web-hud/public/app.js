@@ -30,7 +30,7 @@ window.MythfelBattleFx = {
   findBattleUnitEl,
 };
 /** Side-effect: fills window.CODEX_TOPICS / CODEX_FILTERS (survives stitch HTML rebakes). */
-import "./codex-topics.js?v=chrome213";
+import "./codex-topics.js?v=chrome276";
 import {
   GEAR_STUB_VERSION,
   GEAR_HERO_STOCK,
@@ -1288,11 +1288,20 @@ const state = {
   oxGvgFoePlace: [],
   oxGvgFoeTeam: [],
   oxGvgReady: false,
+  oxGvgAllyBots: [false, false],
   oxGvgFoeJoined: 0,
   oxGvgFoeReady: false,
   oxGvgCount: 0,
   oxGvgReadyTimer: null,
   oxGvgCountTimer: null,
+  oxPohodyPlace: [],
+  oxPohodyPickCell: null,
+  oxPohodyAllyBots: [false, false],
+  oxPohodySheetOpen: false,
+  oxPohodyReady: false,
+  oxPohodyCount: 0,
+  oxPohodyReadyTimer: null,
+  oxPohodyCountTimer: null,
   passActiveStub: false,
   /** True after purchasing season battle pass (grants guaranteed gear set). */
   passOwned: false,
@@ -4926,7 +4935,7 @@ async function fillDungeonPartyBots() {
     { slot: 3, name: "Бот·Хил", ready: true, bot: true },
   ];
   renderDungeonLobby();
-  toast("Пати 4/4 готовы · расстановка 4×3 в центре");
+  toast("Пати 3 по 9 котов · расстановка готова");
   maybeOpenLobbyDeployAfterReady();
 }
 
@@ -5128,8 +5137,8 @@ function enableDungeonSoloTestStub() {
   renderDungeonLobby();
   toast(
     isRaidLobby()
-      ? "Соло-тест рейда: пати 4/4 · расставьте легион 4×3 · затем «В путь»"
-      : "Соло-тест: пати 4/4 · расставьте 4×3 · затем «В путь»",
+      ? "Соло-тест рейда: 3 по 9 котов · расставьте бойцов · затем «Готов»"
+      : "Соло-тест: 3 по 9 котов · расставьте бойцов · затем «Готов»",
   );
   maybeOpenLobbyDeployAfterReady();
 }
@@ -5250,9 +5259,9 @@ function ensureRaidCatalogPicks(root) {
   }
   const raids = state.raidsCatalog?.raids || [];
   const blurb = {
-    myaurra: "Солнечные львы · Мяурра · пати 4×3",
-    talass: "Глубинные рыси · Таласс · пати 4×3",
-    vulcan: "Пепельные кицунэ · Вулкан · пати 4×3",
+    myaurra: "Солнечные львы · Мяурра · 3 по 9 котов",
+    talass: "Глубинные рыси · Таласс · 3 по 9 котов",
+    vulcan: "Пепельные кицунэ · Вулкан · 3 по 9 котов",
   };
   host.innerHTML = raids
     .map((r) => {
@@ -5264,9 +5273,9 @@ function ensureRaidCatalogPicks(root) {
           <span class="text-[11px] font-bold ${on ? "text-primary" : "text-on-surface"} truncate">${r.title_ru}</span>
           <span class="text-[9px] px-1.5 py-0.5 rounded bg-tertiary/15 text-tertiary border border-tertiary/35 font-bold">эпос</span>
         </header>
-        <p class="text-[10px] text-on-surface-variant leading-snug">${blurb[r.raidId] || "Рейд · легион 12 котов"}</p>
+        <p class="text-[10px] text-on-surface-variant leading-snug">${blurb[r.raidId] || "Рейд · 3 по 9 котов"}</p>
         <div class="flex items-center justify-between mt-1.5 text-[9px]">
-          <span class="text-outline">Кооп 4×3</span>
+          <span class="text-outline">3 по 9 котов</span>
           <span class="${on ? "text-primary" : "text-on-surface-variant"} font-bold">короткий / длинный</span>
         </div>
       </article>`;
@@ -5291,7 +5300,7 @@ function syncDungeonCenterPanels() {
   root.querySelector("[data-dungeon-form-panel]")?.classList.add("hidden");
   root.querySelector("[data-dungeon-rewards-row]")?.classList.toggle("hidden", deploy);
   const title = root.querySelector("[data-dungeon-deploy-panel] .font-headline-md");
-  if (title) title.textContent = isRaidLobby() ? "Состав легиона" : "Расстановка пати 4×3";
+  if (title) title.textContent = isRaidLobby() ? "Состав легиона" : "Расстановка 3 по 9 котов";
   if (deploy) renderRaidLegionBoard();
 }
 
@@ -5351,8 +5360,8 @@ function renderDungeonLobby() {
   const modeLine = root.querySelector(".dojo-mode");
   if (modeLine) {
     modeLine.textContent = raid
-      ? "Рейд легиона 12 · пати 4×3 · путь short/long голосованием после 1-го отряда"
-      : "Данжи 3v3 и рейды 12 · фильтр Все / Данж / Рейд · ключи склепа";
+      ? "Рейд · 3 по 9 котов · путь short/long голосованием после 1-го отряда"
+      : "Данжи и рейды · 3 по 9 котов · фильтр Все / Данж / Рейд · ключи склепа";
   }
   if (raid) {
     state.dungeonDeployOpen = false;
@@ -5369,12 +5378,12 @@ function renderDungeonLobby() {
     const title = root.querySelector("[data-dungeon-active-title]");
     if (title) title.textContent = rdef?.title_ru || state.raidId;
     const sub = root.querySelector("[data-dungeon-active-sub]");
-    if (sub) sub.textContent = `${ui.place_ru} · пати 4×3 · легион 12 · путь голосованием`;
+    if (sub) sub.textContent = `${ui.place_ru} · 3 по 9 котов · путь голосованием`;
     const pathHint = root.querySelector("[data-dungeon-path-hint]");
     if (pathHint) {
       pathHint.textContent = state.raidDeployOpen
-        ? "Расставьте легион 4×3 из команды справа · «Готово» запускает бой · путь short/long — голосование в бою."
-        : "Пока пати не «Готов» 4/4 — здесь сцена рейда. После «Готов» всех центр сменится на расстановку.";
+        ? "Расставьте 3 по 9 котов · «Готово» запускает бой · путь short/long — голосование в бою."
+        : "Пока пати 3 по 9 котов не готова — здесь сцена рейда.";
     }
     const timeEl = root.querySelector("[data-dungeon-time]");
     if (timeEl) {
@@ -5387,7 +5396,7 @@ function renderDungeonLobby() {
     const loot = root.querySelector("[data-dungeon-loot-chip]");
     if (loot) loot.textContent = "PvE-сеты";
     const mode = root.querySelector("[data-dungeon-mode-chip]");
-    if (mode) mode.textContent = "легион 12";
+    if (mode) mode.textContent = "3 по 9 котов";
     const cost = root.querySelector("[data-dungeon-entry-cost]");
     if (cost) cost.textContent = "1 попытка / вход";
     const fcEl = root.querySelector("[data-dungeon-first-clear]");
@@ -5440,12 +5449,12 @@ function renderDungeonLobby() {
     if (pathHint) {
       if (state.dungeonDeployOpen) {
         pathHint.textContent =
-          "Расставьте пати 4×3 из команды справа · каждый — своих 3 · «Готово» запускает бой · путь short/long — голосование в бою.";
+          "Расставьте 3 по 9 котов · «Готово» запускает бой · путь short/long — голосование в бою.";
       } else if (state.dungeonPathLocked) {
         pathHint.textContent = `Путь зафиксирован: ${state.dungeonPath === "long" ? "длинный" : "короткий"}`;
       } else {
         pathHint.textContent =
-          "Пока пати не «Готов» 4/4 — здесь сцена склепа. После «Готов» всех центр сменится на расстановку 4×3.";
+          "Пока пати 3 по 9 котов не готова — здесь сцена склепа.";
       }
     }
     const label = root.querySelector("[data-dungeon-active-label]");
@@ -5535,17 +5544,11 @@ function renderDungeonLobby() {
   const partyHint = root.querySelector("[data-dungeon-party-hint]");
   if (partyHint) {
     if (state.dungeonSoloStub) {
-      partyHint.textContent = "Соло-тест · пати 4/4 · после «Готов» — расстановка 4×3";
+      partyHint.textContent = "Соло-тест · 3 по 9 котов";
     } else if (readyN < 4) {
-      partyHint.textContent = `Пати ${readyN}/${Math.max(4, sizeN)} готов · или «Соло-тест»`;
-    } else if (raid && !state.raidDeployConfirmed) {
-      partyHint.textContent = "Пати 4/4 готовы · расставьте легион 4×3 в центре";
-    } else if (raid) {
-      partyHint.textContent = "Пати 4/4 · строй принят · можно в путь";
-    } else if (!state.dungeonDeployConfirmed) {
-      partyHint.textContent = "Пати 4/4 готовы · расставьте пати 4×3 в центре";
+      partyHint.textContent = `3 по 9 котов · ${readyN}/${Math.max(3, sizeN)} · или «Соло-тест»`;
     } else {
-      partyHint.textContent = "Пати 4/4 · строй принят · можно в путь";
+      partyHint.textContent = "3 по 9 котов · можно в путь";
     }
   }
   const soloChip = root.querySelector("[data-dungeon-solo-chip]");
@@ -5556,7 +5559,7 @@ function renderDungeonLobby() {
     const label = startBtn.querySelector("span:not(.material-symbols-outlined):not(.px-2)");
     const chip = startBtn.querySelector(".px-2");
     if (raid) {
-      if (label) label.textContent = "В путь · легион 12";
+      if (label) label.textContent = "В путь · 3 по 9 котов";
       if (chip) chip.textContent = "1 попытка";
       const icon = startBtn.querySelector(".material-symbols-outlined");
       if (icon) icon.textContent = "skull";
@@ -7034,7 +7037,7 @@ function paintRaidLobbyBoss() {
   const title = root.querySelector("[data-raid-boss-title]");
   if (title) title.textContent = raid?.title_ru || "Рейд";
   const place = root.querySelector("[data-raid-boss-place]");
-  if (place) place.textContent = `${ui.place_ru} · легион ${RAID_PARTY_SIZE}`;
+  if (place) place.textContent = `${ui.place_ru} · 3 по 9 котов`;
   const img = root.querySelector("[data-raid-boss-art]");
   if (img && ui.art) {
     img.src = ui.art;
@@ -7421,7 +7424,7 @@ function showRaidDeployCenter({ autoFill = false } = {}) {
   state.raidDeployConfirmed = false;
   state.dungeonDeployOpen = false;
   renderDungeonLobby();
-  toast("Все готовы · центр: пустая расстановка 4×3");
+  toast("Все готовы · расстановка 3 по 9 котов");
   return true;
 }
 
@@ -7458,7 +7461,7 @@ function showDungeonDeployCenter({ autoFill = false } = {}) {
   if (isRaidLobby()) return false;
   if (!dungeonPartyReadyForStart()) {
     state.dungeonDeployOpen = false;
-    toast("Сначала «Готов» всех 4 игроков — тогда центр сменится на расстановку 4×3");
+    toast("Сначала «Готов» пати 3 по 9 котов");
     return false;
   }
   closeDungeonTeamPicker();
@@ -7474,7 +7477,7 @@ function showDungeonDeployCenter({ autoFill = false } = {}) {
   state.dungeonDeployConfirmed = false;
   state.raidDeployOpen = false;
   renderDungeonLobby();
-  toast("Все готовы · центр: пустая расстановка 4×3");
+  toast("Все готовы · расстановка 3 по 9 котов");
   return true;
 }
 
@@ -7754,7 +7757,7 @@ async function advanceRaidNodeAfterWin() {
   state.formationMode = "raid";
   navigate("raid_battle", { primary: "combat" });
   renderRaidBattleStub();
-  toast(`Узел ${state.raidPathNodeIndex + 1}/${nodes.length} · строй 12 · ${state.selectedStageId}`);
+  toast(`Узел ${state.raidPathNodeIndex + 1}/${nodes.length} · 3 по 9 котов · ${state.selectedStageId}`);
   return true;
 }
 
@@ -7764,13 +7767,13 @@ function raidFightGatesOk() {
   if (!dungeonPartyReadyForStart()) {
     const readyN = (state.dungeonParty || []).filter((p) => p.ready).length;
     showGateTip(
-      t("raid.gate.party", `Рейд: пати Ready ${readyN}/4. «Соло-тест» или «Боты».`),
+      t("raid.gate.party", "Рейд: 3 по 9 котов. Включите ботов игрока 2 и игрока 3."),
     );
     return false;
   }
   if (!state.raidDeployConfirmed) {
     showRaidDeployCenter({ autoFill: false });
-    showGateTip(t("raid.gate.deploy", "Сначала расставьте легион 4×3 в центре и нажмите «Готово»."));
+    showGateTip(t("raid.gate.deploy", "Сначала расставьте 3 по 9 котов и нажмите «Готово»."));
     return false;
   }
   if ((state.raidLegionCount | 0) < minRaidPlayers) {
@@ -7862,7 +7865,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
     set("raidLoadTitle", title);
     if (matchup) matchup.innerHTML = `Отряд Хранителя против <em id="raidLoadBoss">${boss}</em>`;
     else set("raidLoadBoss", boss);
-    set("raidLoadPlace", "Подземелье · Кооп 4×3");
+    set("raidLoadPlace", "Подземелье · 3 по 9 котов");
     set("raidLoadMech", "Ключ ×1");
     set("raidLoadPhase", "· 3v3");
     set("raidLoadRule", "Отряд 3v3 · короткий/длинный путь выбирается после 1-го отряда");
@@ -7890,7 +7893,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
   set("raidLoadPlace", `${ui.place_ru} · Эпос`);
   set("raidLoadMech", ui.mech_ru || "—");
   set("raidLoadPhase", ui.phase_ru ? `· фаза «${ui.phase_ru}»` : "");
-  set("raidLoadRule", "Строй 12: 3T · 3S · 6DPS · путь short/long после 1-го отряда");
+  set("raidLoadRule", "3 по 9 котов · путь short/long после 1-го отряда");
   if (tip) {
     tip.innerHTML = `<strong>Совет легиона:</strong> «Держите 2 хила и танков на фронте — ярость «${
       ui.phase_ru || "босса"
@@ -7993,7 +7996,7 @@ function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
   state._raidAutoPlay = !!autoPlay;
   navigate("raid_battle", { primary: "combat" });
   renderRaidBattleStub();
-  toast(`Строй 12 · входной отряд · путь выберете после победы`);
+  toast(`3 по 9 котов · входной отряд · путь выберете после победы`);
   return true;
 }
 
@@ -8139,7 +8142,7 @@ function renderRaidBattleStub() {
   setTxt("[data-raid-battle-boss-name]", raid?.title_ru || "Босс рейда");
   setTxt("[data-raid-battle-boss-sub]", `${ui.place_ru} · ${ui.mech_ru}`);
   setTxt("[data-raid-battle-boss-hp]", "— / —");
-  setTxt("[data-raid-battle-rage]", `Фаза «${ui.phase_ru}» · строй 4×3`);
+  setTxt("[data-raid-battle-rage]", `Фаза «${ui.phase_ru}» · 3 по 9 котов`);
   setTxt(
     "[data-raid-battle-meta]",
     `${stageId} · ход ${formatBattleTimer(snap.turnSec)}`,
@@ -8174,7 +8177,7 @@ function renderRaidBattleStub() {
     note.textContent = state.raidPathVoteOpen
       ? "Голосование пути на форме боя · большинство пати · затем следующий узел"
       : state.raidPathLocked
-        ? `Путь зафиксирован: ${state.raidPath === "long" ? "длинный" : "короткий"} · строй 4×3`
+        ? `Путь зафиксирован: ${state.raidPath === "long" ? "длинный" : "короткий"} · 3 по 9 котов`
         : "Сначала входной отряд · короткий/длинный путь — голосованием после победы";
   }
   paintBattleTurnTimer(snap.turnSec);
@@ -8465,7 +8468,7 @@ function paintRaidFightTray(snap) {
       else if (live) sub.textContent = mine ? handSelectionCommitLabel() : loc("бот…", "bot…");
       else if (state.raidPathLocked) {
         const nodeN = ((snap?.nodeIndex | 0) + 1) || 1;
-        sub.textContent = `Строй 12 · узел ${nodeN}`;
+        sub.textContent = `3 по 9 котов · узел ${nodeN}`;
       } else sub.textContent = "Входной отряд · путь после победы";
     }
     endBtn.disabled =
@@ -8528,8 +8531,8 @@ function renderBossFirst() {
 
 function renderRaidFormationEditor() {
   ensureRaidLegion();
-  $("formEyebrow").textContent = t("raid.form.eyebrow", "Рейд · легион 12");
-  $("formTitle").textContent = t("raid.form.title", "Строй легиона 4×3");
+  $("formEyebrow").textContent = t("raid.form.eyebrow", "Рейд · 3 по 9 котов");
+  $("formTitle").textContent = t("raid.form.title", "Расстановка 3 по 9 котов");
   $("formLead").textContent = t(
     "raid.form.lead",
     "Тыл саппорты → даль (маги/лучники) → мили (убийцы/воины) → фронт танки (2 агр + 1 пробитие).",
@@ -15391,7 +15394,7 @@ function originPassCellHtml(track, day, reward, { current, locked, claimed, canC
 }
 
 /** Origin «Бои» hub — live modes + Походы/война (D-070 / D-116). */
-const ORIGIN_BATTLES_V = "14";
+const ORIGIN_BATTLES_V = "15";
 function originBattlesPages() {
   return [
     [
@@ -15418,13 +15421,13 @@ function originBattlesPages() {
       {
         id: "dungeon",
         title: loc("Данжи", "Dungeons"),
-        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        body: loc("3 по 9 котов · этажи и боссы", "3 by 9 cats · floors & bosses"),
         art: "/stitch-assets/mode-banners/dungeon.webp?v=opt1",
       },
       {
         id: "raid",
         title: loc("Рейды", "Raids"),
-        body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+        body: loc("3 по 9 котов · этажи и боссы", "3 by 9 cats · floors & bosses"),
         art: "/stitch-assets/mode-banners/raid.webp?v=opt1",
       },
       {
@@ -15484,8 +15487,12 @@ function ensureMythfelBattlesShell() {
       if (mode === "practice") navigate("practice", { primary: "combat" });
       else if (mode === "pve") navigate("pve", { primary: "combat" });
       else if (mode === "pvp") navigate("pvp", { primary: "combat" });
-      else if (mode === "dungeon") navigate("boss_dungeon", { primary: "combat" });
-      else if (mode === "raid") navigate("boss_raid", { primary: "combat" });
+      else if (mode === "dungeon") {
+        navigate("boss_dungeon", { primary: "combat" });
+        state.dungeonCatalogFilter = "dungeon";
+        state.dungeonLobbyKind = "dungeon";
+        if (typeof syncMythfelPohodyShell === "function") syncMythfelPohodyShell();
+      } else if (mode === "raid") navigate("boss_raid", { primary: "combat" });
       else if (mode === "guild") {
         openOriginGvgModes();
       }
@@ -15527,8 +15534,9 @@ function syncMythfelBattlesShell() {
   syncMythfelTopbar();
 }
 
-/** Origin Походы lobby (D-116): dungeon + raid on viewBossDungeon. */
-const ORIGIN_POHODY_V = "4"; // bottom squad pick like PvE
+/** Origin Походы lobby (D-116 / D-166): dungeon + raid, 9-cat placement. */
+const ORIGIN_POHODY_V = "5";
+const POHODY_PARTY = () => loc("3 по 9 котов", "3 by 9 cats");
 
 function pohodyStageArt() {
   if (isRaidLobby()) {
@@ -15537,6 +15545,221 @@ function pohodyStageArt() {
   }
   const id = state.selectedDungeonId || "scarlet";
   return `/stitch-assets/modes/dungeon-${id}-bg.webp`;
+}
+
+function clearOriginPohodyReady() {
+  clearTimeout(state.oxPohodyReadyTimer);
+  clearInterval(state.oxPohodyCountTimer);
+  state.oxPohodyReadyTimer = null;
+  state.oxPohodyCountTimer = null;
+  state.oxPohodyReady = false;
+  state.oxPohodyCount = 0;
+}
+
+function originPohodyLocalTids() {
+  return typeof originGvgPresetTids === "function" ? originGvgPresetTids(dungeonPresetIndex()) : ["", "", ""];
+}
+
+function originPohodyAllyBots() {
+  const bots = Array.isArray(state.oxPohodyAllyBots) ? state.oxPohodyAllyBots : [];
+  state.oxPohodyAllyBots = [!!bots[0], !!bots[1]];
+  return state.oxPohodyAllyBots;
+}
+
+function originPohodySeatOn(i) {
+  if (i === 0) return originPohodyLocalTids().filter(Boolean).length === 3;
+  return !!originPohodyAllyBots()[i - 1];
+}
+
+function originPohodySeated() {
+  return originPohodySeatOn(0) && originPohodySeatOn(1) && originPohodySeatOn(2);
+}
+
+function originPohodyBotTeams() {
+  const human = originPohodyLocalTids();
+  const usedIds = new Set([`preset:${dungeonPresetIndex()}`]);
+  const usedTids = new Set(human.filter(Boolean));
+  const sources = typeof originGvgSquadSources === "function" ? originGvgSquadSources() : [];
+  const teams = [];
+  for (let seat = 1; seat < 3; seat++) {
+    if (!originPohodyAllyBots()[seat - 1]) continue;
+    const preset = sources.find((m) => m.count === 3 && !usedIds.has(String(m.id)));
+    let tids;
+    if (preset) {
+      usedIds.add(String(preset.id));
+      tids = originGvgMemberTeam(preset);
+      tids.forEach((tid) => tid && usedTids.add(tid));
+    } else {
+      tids = [0, 1, 2].map((slot) => originGvgPickHero(() => true, usedTids, seat * 41 + slot, slot + 3));
+    }
+    teams.push({ id: `bot:${seat}`, name: loc(`Бот ${seat + 1}`, `Bot ${seat + 1}`), tids });
+  }
+  return teams;
+}
+
+function originPohodyRoster() {
+  const cats = [];
+  originPohodyLocalTids().forEach((tid, slot) => {
+    if (!tid) return;
+    const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+    cats.push({ key: `mine:${slot}`, tid, role, bot: false });
+  });
+  originPohodyBotTeams().forEach((team) => {
+    team.tids.forEach((tid, slot) => {
+      if (!tid) return;
+      const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+      cats.push({ key: `${team.id}:${slot}`, tid, role, bot: true });
+    });
+  });
+  return cats;
+}
+
+function ensureOriginPohodyPlace() {
+  const roster = originPohodyRoster();
+  const known = new Set(roster.map((c) => c.key));
+  const seen = new Set();
+  const place = Array.isArray(state.oxPohodyPlace) ? state.oxPohodyPlace.slice(0, 9) : [];
+  while (place.length < 9) place.push("");
+  state.oxPohodyPlace = place.map((key) => {
+    const k = String(key || "");
+    if (!k || !known.has(k) || seen.has(k)) return "";
+    seen.add(k);
+    return k;
+  });
+  if (state.oxPohodyPickCell != null && (state.oxPohodyPickCell < 0 || state.oxPohodyPickCell > 8)) {
+    state.oxPohodyPickCell = null;
+  }
+  const have = new Set(state.oxPohodyPlace.filter(Boolean));
+  roster.filter((c) => c.bot && !have.has(c.key)).forEach((cat) => {
+    const empty = state.oxPohodyPlace.map((key, i) => (key ? -1 : i)).filter((i) => i >= 0);
+    const cell = empty.find((i) => originGvgLanePred(i)({ role: cat.role }));
+    const at = cell ?? empty[0];
+    if (at == null) return;
+    state.oxPohodyPlace[at] = cat.key;
+    have.add(cat.key);
+  });
+  return state.oxPohodyPlace;
+}
+
+function originPohodyPlaceHtml() {
+  const place = ensureOriginPohodyPlace();
+  const roster = originPohodyRoster();
+  const lanes = [loc("Тыл", "Rear"), loc("Центр", "Mid"), loc("Авангард", "Front")];
+  return `<div class="mf-ox-gvg-place" role="grid" aria-label="${loc("Расстановка", "Formation")}">${lanes
+    .map((label, col) => {
+      const cells = [0, 1, 2]
+        .map((row) => {
+          const i = col + row * 3;
+          const cat = roster.find((c) => c.key === place[i]);
+          const art = cat && typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "";
+          return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxPohodyPickCell === i ? " is-pick" : ""}" data-ox-pohody-cell="${i}">
+            ${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : `<span>+</span>`}
+            ${cat ? `<em>${escapeHtml(catRoleLabel(cat.role))}</em>` : ""}
+          </button>`;
+        })
+        .join("");
+      return `<div class="mf-ox-gvg-lane" role="group" aria-label="${label}"><b>${label}</b><div class="mf-ox-gvg-lane__cells">${cells}</div></div>`;
+    })
+    .join("")}</div>`;
+}
+
+function originPohodyPickHtml() {
+  if (state.oxPohodyPickCell == null) return "";
+  const place = ensureOriginPohodyPlace();
+  const placed = new Set(place.filter(Boolean));
+  const roster = originPohodyRoster().filter((c) => !c.bot && !placed.has(c.key));
+  return `<div class="mf-ox-gvg-pick" role="listbox" aria-label="${loc("Кого поставить", "Who to place")}">${roster
+    .map((c) => {
+      const art = typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "";
+      return `<button type="button" data-ox-pohody-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(catRoleLabel(c.role))}</span></button>`;
+    })
+    .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`;
+}
+
+function originPohodyTabsHtml() {
+  const ready = !!state.oxPohodyReady;
+  return `<div class="mf-ox-gvg-players">${[0, 1, 2]
+    .map((i) => {
+      const on = originPohodySeatOn(i);
+      const bot = i > 0 && originPohodyAllyBots()[i - 1];
+      const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${bot ? loc("бот", "bot") : loc("подключился", "connected")}` : ""}</span>`;
+      if (i === 0) return tab;
+      return `<span class="mf-ox-gvg-seat">${tab}<button type="button" class="mf-ox-gvg-bot${bot ? " is-on" : ""}" data-ox-pohody-bot="${i}" role="switch" aria-checked="${bot ? "true" : "false"}" aria-label="${loc(`Бот игрока ${i + 1}`, `Bot for player ${i + 1}`)}"><span>${loc("Бот", "Bot")}</span><i></i></button></span>`;
+    })
+    .join("")}</div>`;
+}
+
+function originPohodyLineTids() {
+  const tids = originPohodyLocalTids().concat(originPohodyBotTeams().flatMap((team) => team.tids));
+  while (tids.length < 9) tids.push("");
+  return tids.slice(0, 9);
+}
+
+function startOriginPohodyRun() {
+  if (!originPohodySeated()) {
+    toast(loc("Нужны игрок 2 и игрок 3 или боты", "Need player 2 and player 3, or bots"));
+    return;
+  }
+  const filled = ensureOriginPohodyPlace().filter(Boolean).length;
+  if (filled < 9) {
+    toast(loc(`Расставьте котиков: ${filled}/9`, `Place cats: ${filled}/9`));
+    return;
+  }
+  if (!gateSquadNeedsThree(dungeonPresetIndex())) {
+    state.oxPohodySheetOpen = true;
+    syncMythfelPohodyShell();
+    return;
+  }
+  state.dungeonDeployPoolIds = [];
+  ensureDungeonTestSquad();
+  state.dungeonDeployConfirmed = true;
+  state.raidDeployConfirmed = true;
+  if (isRaidLobby()) viewRaidFight({ autoPlay: false });
+  else startDungeonRun();
+}
+
+function armOriginPohodyCountdown() {
+  if (!state.oxPohodyReady || state.oxPohodyCountTimer) return;
+  state.oxPohodyCount = 10;
+  state.oxPohodyCountTimer = setInterval(() => {
+    if (state.tab !== "boss_dungeon") {
+      clearOriginPohodyReady();
+      return;
+    }
+    state.oxPohodyCount -= 1;
+    if (state.oxPohodyCount > 0) {
+      syncMythfelPohodyShell();
+      return;
+    }
+    clearInterval(state.oxPohodyCountTimer);
+    state.oxPohodyCountTimer = null;
+    state.oxPohodyCount = 0;
+    startOriginPohodyRun();
+  }, 1000);
+  syncMythfelPohodyShell();
+}
+
+function toggleOriginPohodyReady() {
+  if (state.oxPohodyReady || state.oxPohodyCount > 0) {
+    clearOriginPohodyReady();
+    syncMythfelPohodyShell();
+    return;
+  }
+  if (!originPohodySeated()) {
+    toast(loc("Нужны игрок 2 и игрок 3 или боты", "Need player 2 and player 3, or bots"));
+    return;
+  }
+  const filled = ensureOriginPohodyPlace().filter(Boolean).length;
+  if (filled < 9) {
+    toast(loc(`Расставьте котиков: ${filled}/9`, `Place cats: ${filled}/9`));
+    return;
+  }
+  if (!isRaidLobby() && dungeonKeyCount() <= 0) {
+    toast(loc("Нет ключа — «Соло-тест»", "No key — Solo test"));
+    return;
+  }
+  state.oxPohodyReady = true;
+  armOriginPohodyCountdown();
 }
 
 function ensureMythfelPohodyShell() {
@@ -15568,22 +15791,29 @@ function ensureMythfelPohodyShell() {
       </header>
       <div class="mf-ox-pohody__grid">
         <div class="mf-ox-pohody__list" id="mfOxPohodyList"></div>
-        <section class="mf-ox-panel mf-ox-pohody__stage">
-          <div class="mf-ox-pohody__art-wrap">
-            <img id="mfOxPohodyArt" class="mf-ox-pohody__art" alt="" decoding="async"/>
+        <section class="mf-ox-gvg-guild is-place mf-ox-pohody__place" aria-label="${loc("Расстановка бойцов", "Fighter placement")}">
+          <div class="mf-ox-gvg-guild__head">
+            <div>
+              <strong id="mfOxPohodyName"></strong>
+              <em id="mfOxPohodySub"></em>
+            </div>
           </div>
-          <strong id="mfOxPohodyName"></strong>
-          <em id="mfOxPohodySub"></em>
-          <p id="mfOxPohodyMeta"></p>
-          <div id="mfOxPohodySquad" class="mf-ox-pohody__squad"></div>
+          <div class="mf-ox-gvg-guild__list" id="mfOxPohodyPlace"></div>
         </section>
       </div>
+      <section class="mf-ox-panel mf-ox-panel--pvp-squad mf-ox-pohody__squad-panel">
+        <div id="mfOxPohodyPick"></div>
+        <div class="mf-ox-panel__head">
+          <div id="mfOxPohodyTabs"></div>
+          <span id="mfOxPohodyCount"></span>
+        </div>
+        <div class="mf-ox-slots mf-ox-slots--pvp mf-ox-slots--gvg" id="mfOxPohodyLine" data-size="9"></div>
+      </section>
       <div class="mf-ox-pohody__foot">
         <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="solo">${loc("Соло-тест", "Solo test")}</button>
-        <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="bots">${loc("Боты 4/4", "Bots 4/4")}</button>
         <div class="mf-ox-cta-row mf-ox-cta-row--pohody">
           <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-ox-pohody="squad">${loc("Выбор отряда", "Pick squad")}</button>
-          <button type="button" class="mf-ox-btn" data-ox-pohody="start">${loc("В путь", "Depart")}</button>
+          <button type="button" class="mf-ox-btn" data-ox-pohody="start">${loc("Готов", "Ready")}</button>
         </div>
       </div>
       <div id="mfOxPohodySquadSheet" class="mf-ox-pve-squad-sheet hidden" role="dialog" aria-label="${loc("Выбор отряда", "Pick squad")}"></div>
@@ -15598,6 +15828,7 @@ function ensureMythfelPohodyShell() {
     shell.addEventListener("click", (ev) => {
       const back = ev.target.closest("[data-ox-pohody='hub']");
       if (back) {
+        clearOriginPohodyReady();
         navigate("battle_hub", { primary: "combat" });
         return;
       }
@@ -15612,6 +15843,7 @@ function ensureMythfelPohodyShell() {
           state.dungeonLobbyKind = "dungeon";
           state.raidDeployOpen = false;
         }
+        clearOriginPohodyReady();
         renderDungeonLobby();
         return;
       }
@@ -15619,7 +15851,7 @@ function ensureMythfelPohodyShell() {
       if (dung && !dung.classList.contains("is-locked")) {
         state.dungeonLobbyKind = "dungeon";
         state.raidDeployOpen = false;
-        if (state.dungeonCatalogFilter === "raid") state.dungeonCatalogFilter = "all";
+        if (state.dungeonCatalogFilter === "raid") state.dungeonCatalogFilter = "dungeon";
         selectDungeon(dung.getAttribute("data-ox-dungeon"), state.dungeonPath);
         return;
       }
@@ -15627,11 +15859,61 @@ function ensureMythfelPohodyShell() {
       if (raid) {
         state.raidId = raid.getAttribute("data-ox-raid") || state.raidId;
         state.dungeonLobbyKind = "raid";
-        if (state.dungeonCatalogFilter === "dungeon") state.dungeonCatalogFilter = "all";
+        if (state.dungeonCatalogFilter === "dungeon") state.dungeonCatalogFilter = "raid";
         state.raidDeployConfirmed = false;
         state.dungeonDeployOpen = false;
         resetRaidPathVote();
         renderDungeonLobby();
+        return;
+      }
+      const botBtn = ev.target.closest("[data-ox-pohody-bot]");
+      if (botBtn) {
+        const seat = Number(botBtn.getAttribute("data-ox-pohody-bot"));
+        if (seat === 1 || seat === 2) {
+          const bots = originPohodyAllyBots();
+          bots[seat - 1] = !bots[seat - 1];
+          state.oxPohodyAllyBots = bots;
+          state.oxPohodyPickCell = null;
+          ensureOriginPohodyPlace();
+          clearOriginPohodyReady();
+          syncMythfelPohodyShell();
+        }
+        return;
+      }
+      const cellBtn = ev.target.closest("[data-ox-pohody-cell]");
+      if (cellBtn) {
+        const cell = Number(cellBtn.getAttribute("data-ox-pohody-cell"));
+        const place = ensureOriginPohodyPlace();
+        const occupant = originPohodyRoster().find((c) => c.key === place[cell]);
+        if (occupant?.bot) {
+          toast(loc("Бот ставит своих котиков", "The bot places its own cats"));
+          syncMythfelPohodyShell();
+          return;
+        }
+        if (place[cell]) {
+          state.oxPohodyPlace = place.map((key, i) => (i === cell ? "" : key));
+          state.oxPohodyPickCell = null;
+        } else if (originPohodyRoster().some((c) => !c.bot && !place.includes(c.key))) {
+          state.oxPohodyPickCell = cell;
+        } else {
+          toast(loc("Сначала выберите отряд", "Choose a squad first"));
+          state.oxPohodySheetOpen = true;
+        }
+        clearOriginPohodyReady();
+        syncMythfelPohodyShell();
+        return;
+      }
+      const placeBtn = ev.target.closest("[data-ox-pohody-place]");
+      if (placeBtn) {
+        const key = String(placeBtn.getAttribute("data-ox-pohody-place") || "");
+        const cell = state.oxPohodyPickCell;
+        const place = ensureOriginPohodyPlace();
+        if (cell != null && key && !place.includes(key) && !place[cell]) {
+          state.oxPohodyPlace = place.map((cur, i) => (i === cell ? key : cur));
+        }
+        state.oxPohodyPickCell = null;
+        clearOriginPohodyReady();
+        syncMythfelPohodyShell();
         return;
       }
       const act = ev.target.closest("[data-ox-pohody]")?.getAttribute("data-ox-pohody");
@@ -15640,16 +15922,9 @@ function ensureMythfelPohodyShell() {
         else enableDungeonSoloTestStub();
         return;
       }
-      if (act === "bots") {
-        fillDungeonPartyBots();
-        return;
-      }
       if (act === "squad") {
-        const sheet = $("mfOxPohodySquadSheet");
-        if (sheet) {
-          const open = sheet.classList.toggle("hidden") === false;
-          if (open) fillOriginPohodySquadSheet();
-        }
+        state.oxPohodySheetOpen = !state.oxPohodySheetOpen;
+        syncMythfelPohodyShell();
         return;
       }
       const pick = ev.target.closest("[data-ox-pohody-squad]");
@@ -15659,26 +15934,16 @@ function ensureMythfelPohodyShell() {
           setLobbySquadId(pi);
           state.dungeonDeployPoolIds = [];
           ensureDungeonTestSquad();
+          state.oxPohodyPlace = [];
+          state.oxPohodyPickCell = null;
+          clearOriginPohodyReady();
           toast(`${state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || loc("Отряд", "Squad")} выбран`);
         }
-        $("mfOxPohodySquadSheet")?.classList.add("hidden");
+        state.oxPohodySheetOpen = false;
         syncMythfelPohodyShell();
         return;
       }
-      if (act === "start") {
-        if (!gateSquadNeedsThree(dungeonPresetIndex())) {
-          const sheet = $("mfOxPohodySquadSheet");
-          if (sheet) {
-            sheet.classList.remove("hidden");
-            fillOriginPohodySquadSheet();
-          }
-          return;
-        }
-        state.dungeonDeployPoolIds = [];
-        ensureDungeonTestSquad();
-        if (isRaidLobby()) viewRaidFight({ autoPlay: false });
-        else startDungeonRun();
-      }
+      if (act === "start") toggleOriginPohodyReady();
     });
   }
   return shell;
@@ -15689,6 +15954,7 @@ function fillOriginPohodySquadSheet() {
   if (!sheet) return;
   collectionEnsurePresets();
   const active = dungeonPresetIndex();
+  sheet.classList.toggle("hidden", !state.oxPohodySheetOpen);
   sheet.innerHTML = `<div class="mf-ox-pve-squad-sheet__card">
     <div class="mf-ox-pve-squad-sheet__list">${Array.from({ length: COL_SQUADS }, (_, pi) => {
       const p = state.profile?.presets?.[pi] || { name: COL_SQUAD_NAMES[pi], catIds: [] };
@@ -15712,11 +15978,15 @@ function syncMythfelPohodyShell() {
     btn.classList.toggle("is-on", btn.getAttribute("data-ox-pohody-filter") === filter);
   });
   const raid = isRaidLobby();
+  const title = shell.querySelector("#mfOxPohodyTitle");
+  if (title) {
+    title.textContent = filter === "raid" ? loc("Рейды", "Raids") : filter === "dungeon" ? loc("Данжи", "Dungeons") : loc("Походы", "Expeditions");
+  }
   const lead = shell.querySelector("#mfOxPohodyLead");
   if (lead) {
     lead.textContent = raid
-      ? loc("Рейд · легион 12 · крыло 3v3", "Raid · legion 12 · 3v3 wing")
-      : loc("Данж · пати 4×3 · крыло 3v3", "Dungeon · party 4×3 · 3v3 wing");
+      ? loc(`${POHODY_PARTY()} · крыло 3v3`, `${POHODY_PARTY()} · 3v3 wing`)
+      : loc(`${POHODY_PARTY()} · крыло 3v3`, `${POHODY_PARTY()} · 3v3 wing`);
   }
   const list = shell.querySelector("#mfOxPohodyList");
   if (list) {
@@ -15737,37 +16007,41 @@ function syncMythfelPohodyShell() {
         const on = raid && r.raidId === state.raidId;
         return `<button type="button" class="mf-ox-pohody__pick${on ? " is-on" : ""}" data-ox-raid="${r.raidId}">
           <b>${r.title_ru || r.raidId}</b>
-          <em>${loc("Легион 12", "Legion 12")}</em>
+          <em>${POHODY_PARTY()}</em>
         </button>`;
       })
       .join("");
     list.innerHTML = dungRows + raidRows || `<p class="mf-ox-pohody__empty">${loc("Каталог грузится…", "Loading catalog…")}</p>`;
   }
-  const art = shell.querySelector("#mfOxPohodyArt");
-  if (art) art.src = pohodyStageArt();
+  const placeHost = shell.querySelector("#mfOxPohodyPlace");
+  if (placeHost) placeHost.innerHTML = originPohodyPlaceHtml();
   const name = shell.querySelector("#mfOxPohodyName");
   const sub = shell.querySelector("#mfOxPohodySub");
-  const meta = shell.querySelector("#mfOxPohodyMeta");
+  const placed = ensureOriginPohodyPlace().filter(Boolean).length;
   if (raid) {
     const rdef = raidDef();
     if (name) name.textContent = rdef?.title_ru || state.raidId || loc("Рейд", "Raid");
-    if (sub) sub.textContent = loc("Пати 4×3 · путь после первого отряда", "Party 4×3 · path after first squad");
-    if (meta) meta.textContent = `${loc("Попытки", "Attempts")}: ${state.raidAttemptsLeft ?? "—"}`;
+    if (sub) sub.textContent = loc(`Расстановка ${placed} / 9 · ${POHODY_PARTY()}`, `Formation ${placed} / 9 · ${POHODY_PARTY()}`);
   } else {
     const d = dungeonById();
     if (name) name.textContent = d?.title_ru || state.selectedDungeonId || loc("Данж", "Dungeon");
-    if (sub) sub.textContent = loc("Короткий / длинный путь в бою", "Short / long path in battle");
-    if (meta) meta.textContent = `${loc("Ключи", "Keys")}: ${dungeonKeyCount()}`;
+    if (sub) sub.textContent = loc(`Расстановка ${placed} / 9 · ${POHODY_PARTY()}`, `Formation ${placed} / 9 · ${POHODY_PARTY()}`);
   }
-  const squad = shell.querySelector("#mfOxPohodySquad");
-  if (squad) {
-    const ids = ensureDungeonTestSquad();
-    squad.innerHTML = (ids.length ? ids : ["", "", ""])
+  const pickHost = shell.querySelector("#mfOxPohodyPick");
+  if (pickHost) pickHost.innerHTML = originPohodyPickHtml();
+  const tabs = shell.querySelector("#mfOxPohodyTabs");
+  if (tabs) tabs.innerHTML = originPohodyTabsHtml();
+  const count = shell.querySelector("#mfOxPohodyCount");
+  const line = originPohodyLineTids();
+  if (count) count.textContent = `${line.filter(Boolean).length} / 9`;
+  const lineHost = shell.querySelector("#mfOxPohodyLine");
+  if (lineHost) {
+    lineHost.innerHTML = line
       .map((tid) => {
-        const src = tid && typeof catHeroArt === "function" ? catHeroArt(tid) : "";
-        return src
-          ? `<img alt="" src="${src}"/>`
-          : `<span class="mf-ox-pohody__slot"></span>`;
+        if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
+        const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
+        const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+        return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${escapeHtml(catRoleLabel(role))}</em></div>`;
       })
       .join("");
   }
@@ -15779,9 +16053,15 @@ function syncMythfelPohodyShell() {
     const n = (p?.catIds || []).filter(Boolean).length;
     squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж")} (${n}/3)`;
   }
+  const startBtn = shell.querySelector("[data-ox-pohody='start']");
+  if (startBtn) {
+    startBtn.textContent = state.oxPohodyCount > 0 ? String(state.oxPohodyCount) : state.oxPohodyReady ? loc("Отмена", "Cancel") : loc("Готов", "Ready");
+  }
+  fillOriginPohodySquadSheet();
   syncMythfelDockActive();
   syncMythfelTopbar();
 }
+
 
 /** Origin «Гильдии» — 3 mode cards like Бои (D-108): browse · my guild · war. */
 const ORIGIN_GUILDS_V = "36";
@@ -16073,13 +16353,43 @@ function clearOriginGvgReady() {
   state.oxGvgCount = 0;
 }
 
+function originGvgAllyBots() {
+  const bots = Array.isArray(state.oxGvgAllyBots) ? state.oxGvgAllyBots : [];
+  state.oxGvgAllyBots = [!!bots[0], !!bots[1]];
+  return state.oxGvgAllyBots;
+}
+
+function originGvgAllySeatOn(i) {
+  if (i === 0) {
+    const id = ensureOriginGvgSquads()[0];
+    const member = originGvgSquadSources().find((m) => String(m.id) === String(id));
+    return originGvgMemberTeam(member).filter(Boolean).length === 3;
+  }
+  return !!originGvgAllyBots()[i - 1];
+}
+
+function originGvgTeamSeated() {
+  const n = Math.max(1, originGvgSize() / 3);
+  for (let i = 0; i < n; i++) if (!originGvgAllySeatOn(i)) return false;
+  return true;
+}
+
+function originGvgSeatTip() {
+  return originGvgSize() === 9
+    ? loc("Нужны игрок 2 и игрок 3 или боты", "Need player 2 and player 3, or bots")
+    : loc("Нужен игрок 2 или бот", "Need player 2 or a bot");
+}
+
 function originGvgPlayerTabsHtml(side) {
   const n = Math.max(1, originGvgSize() / 3);
-  const joined = side === "foe" ? state.oxGvgFoeJoined || 0 : ensureOriginGvgSquads().length;
+  const foeJoined = state.oxGvgFoeJoined || 0;
   const ready = side === "foe" ? !!state.oxGvgFoeReady : !!state.oxGvgReady;
   return `<div class="mf-ox-gvg-players">${Array.from({ length: n }, (_, i) => {
-    const on = i < joined;
-    return `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${loc("подключился", "connected")}` : ""}</span>`;
+    const on = side === "foe" ? i < foeJoined : originGvgAllySeatOn(i);
+    const bot = side === "own" && i > 0 && originGvgAllySeatOn(i);
+    const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${bot ? loc("бот", "bot") : loc("подключился", "connected")}` : ""}</span>`;
+    if (side !== "own" || i === 0 || originGvgSize() === 3) return tab;
+    return `<span class="mf-ox-gvg-seat">${tab}<button type="button" class="mf-ox-gvg-bot${bot ? " is-on" : ""}" data-ox-gvg-bot="${i}" role="switch" aria-checked="${bot ? "true" : "false"}" aria-label="${loc(`Бот игрока ${i + 1}`, `Bot for player ${i + 1}`)}"><span>${loc("Бот", "Bot")}</span><i></i></button></span>`;
   }).join("")}</div>`;
 }
 
@@ -16103,6 +16413,11 @@ function armOriginGvgCountdown() {
 function toggleOriginGvgReady() {
   if (state.oxGvgReady || state.oxGvgCount > 0) {
     clearOriginGvgReady();
+    syncMythfelGuildsShell();
+    return;
+  }
+  if (!originGvgTeamSeated()) {
+    toast(originGvgSeatTip());
     syncMythfelGuildsShell();
     return;
   }
@@ -16190,7 +16505,7 @@ function originGvgMemberTeam(member) {
 }
 
 function ensureOriginGvgSquads() {
-  const need = originGvgSize() / 3;
+  const need = originGvgSize() === 3 ? 1 : 1;
   const sources = originGvgSquadSources();
   const known = new Set(sources.map((m) => String(m.id)));
   let added = Array.isArray(state.oxGvgAdded) ? state.oxGvgAdded.map(String).filter((id) => known.has(id)) : [];
@@ -16200,6 +16515,31 @@ function ensureOriginGvgSquads() {
   }
   state.oxGvgAdded = added.slice(0, need);
   return state.oxGvgAdded;
+}
+
+function originGvgBotTeams() {
+  const size = originGvgSize();
+  if (size === 3) return [];
+  const seats = size / 3;
+  const humanId = String(ensureOriginGvgSquads()[0] || "");
+  const sources = originGvgSquadSources();
+  const usedIds = new Set([humanId]);
+  const usedTids = new Set(originGvgMemberTeam(sources.find((m) => String(m.id) === humanId)).filter(Boolean));
+  const teams = [];
+  for (let seat = 1; seat < seats; seat++) {
+    if (!originGvgAllyBots()[seat - 1]) continue;
+    const preset = sources.find((m) => m.count === 3 && !usedIds.has(String(m.id)));
+    let tids;
+    if (preset) {
+      usedIds.add(String(preset.id));
+      tids = originGvgMemberTeam(preset);
+      tids.forEach((tid) => tid && usedTids.add(tid));
+    } else {
+      tids = [0, 1, 2].map((slot) => originGvgPickHero(() => true, usedTids, seat * 41 + slot, slot + 3));
+    }
+    teams.push({ id: `bot:${seat}`, name: loc(`Бот ${seat + 1}`, `Bot ${seat + 1}`), tids });
+  }
+  return teams;
 }
 
 function originGvgRosterCats() {
@@ -16214,8 +16554,16 @@ function originGvgRosterCats() {
         const who = member?.name || "";
         const cat = typeof catNameByTid === "function" ? catNameByTid(tid) : tid;
         const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
-        cats.push({ key: `${id}:${slot}`, tid, role, name: who ? `${cat} · ${who}` : cat });
+        cats.push({ key: `${id}:${slot}`, tid, role, name: who ? `${cat} · ${who}` : cat, bot: false });
       }
+    });
+  });
+  originGvgBotTeams().forEach((team) => {
+    team.tids.forEach((tid, slot) => {
+      if (!tid) return;
+      const cat = typeof catNameByTid === "function" ? catNameByTid(tid) : tid;
+      const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
+      cats.push({ key: `${team.id}:${slot}`, tid, role, name: `${cat} · ${team.name}`, bot: true });
     });
   });
   return cats;
@@ -16245,6 +16593,17 @@ function ensureOriginGvgPlace() {
   if (state.oxGvgPickCell != null && (state.oxGvgPickCell < 0 || state.oxGvgPickCell > 8)) {
     state.oxGvgPickCell = null;
   }
+  const botKeys = new Set(originGvgRosterCats().filter((c) => c.bot).map((c) => c.key));
+  const have = new Set(state.oxGvgPlace.filter(Boolean));
+  originGvgRosterCats().filter((c) => c.bot && !have.has(c.key)).forEach((cat) => {
+    const empty = state.oxGvgPlace.map((key, i) => (key ? -1 : i)).filter((i) => i >= 0);
+    const cell = empty.find((i) => originGvgLanePred(i)({ role: cat.role }));
+    const at = cell ?? empty[0];
+    if (at == null) return;
+    state.oxGvgPlace[at] = cat.key;
+    have.add(cat.key);
+  });
+  state.oxGvgPlace = state.oxGvgPlace.map((key) => (!key || botKeys.has(key) || originGvgRosterCats().some((c) => c.key === key) ? key : ""));
   return state.oxGvgPlace;
 }
 
@@ -16390,6 +16749,7 @@ function originGvgFightLobbyHtml() {
           const member = sources.find((m) => String(m.id) === String(id));
           return member ? originGvgMemberTeam(member) : ["", "", ""];
         })
+        .concat(originGvgBotTeams().flatMap((team) => team.tids))
         .concat(Array(size).fill(""))
         .slice(0, size);
   const placed = new Set(place.filter(Boolean));
@@ -16432,7 +16792,7 @@ function originGvgFightLobbyHtml() {
   const pickBar = size === 3 || state.oxGvgPickCell == null
     ? ""
     : `<div class="mf-ox-gvg-pick" role="listbox" aria-label="${loc("Кого поставить", "Who to place")}">${roster
-        .filter((c) => !placed.has(c.key))
+            .filter((c) => !c.bot && !placed.has(c.key))
         .map((c) => {
           const art = typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "";
           return `<button type="button" data-ox-gvg-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(c.name)}</span></button>`;
@@ -17026,6 +17386,7 @@ function ensureMythfelGuildsShell() {
         state.oxGvgSearching = false;
         state.oxGvgPlace = [];
         state.oxGvgPickCell = null;
+        state.oxGvgAllyBots = [false, false];
         clearOriginGvgReady();
         ensureOriginGvgSquads();
         syncMythfelGuildsShell();
@@ -17051,10 +17412,24 @@ function ensureMythfelGuildsShell() {
         syncMythfelGuildsShell();
         return;
       }
+      const gvgBot = ev.target.closest("[data-ox-gvg-bot]");
+      if (gvgBot) {
+        const seat = Number(gvgBot.getAttribute("data-ox-gvg-bot"));
+        if (seat === 1 || seat === 2) {
+          const bots = originGvgAllyBots();
+          bots[seat - 1] = !bots[seat - 1];
+          state.oxGvgAllyBots = bots;
+          state.oxGvgPickCell = null;
+          ensureOriginGvgPlace();
+          clearOriginGvgReady();
+          syncMythfelGuildsShell();
+        }
+        return;
+      }
       const gvgAdd = ev.target.closest("[data-ox-gvg-add]");
       if (gvgAdd) {
         const id = String(gvgAdd.getAttribute("data-ox-gvg-add") || "");
-        const need = originGvgSize() / 3;
+        const need = 1;
         const added = ensureOriginGvgSquads();
         if (added.includes(id)) {
           state.oxGvgAdded = added.filter((x) => x !== id);
@@ -17084,6 +17459,12 @@ function ensureMythfelGuildsShell() {
       if (gvgCell) {
         const cell = Number(gvgCell.getAttribute("data-ox-gvg-cell"));
         const place = ensureOriginGvgPlace();
+        const occupant = originGvgRosterCats().find((c) => c.key === place[cell]);
+        if (occupant?.bot) {
+          toast(loc("Бот ставит своих котиков", "The bot places its own cats"));
+          syncMythfelGuildsShell();
+          return;
+        }
         if (place[cell]) {
           state.oxGvgPlace = place.map((key, i) => (i === cell ? "" : key));
           state.oxGvgPickCell = null;
@@ -17680,13 +18061,13 @@ function syncMythfelRatingsShell() {
 }
 
 /** Main hub via «Хранитель» — news row + portal row (D-073). */
-const ORIGIN_HUB_V = "15";
+const ORIGIN_HUB_V = "16";
 function originHubTiles() {
   return [
     {
       id: "news_dungeons",
       title: loc("Данжи и Рейды", "Dungeons & Raids"),
-      body: loc("Пати 4×12 · этажи и боссы", "Party 4×12 · floors & bosses"),
+      body: loc("3 по 9 котов · этажи и боссы", "3 by 9 cats · floors & bosses"),
       art: "/stitch-assets/mode-banners/hub-update.webp?v=opt1",
       news: true,
     },
@@ -19173,6 +19554,10 @@ function openOriginGvgLoad() {
 function startGuildBattle() {
   const n = originGvgSize();
   if (n !== 3) {
+    if (!originGvgTeamSeated()) {
+      toast(originGvgSeatTip());
+      return;
+    }
     const filled = originGvgOwnTids().filter(Boolean).length;
     if (filled < n) {
       toast(loc(`Расставьте котиков: ${filled}/${n}`, `Place cats: ${filled}/${n}`));
@@ -22604,7 +22989,7 @@ function renderResult() {
         state.battleMode === "dungeon"
           ? `Данж · ${dung?.title_ru || "Подземелье"} · поражение`
           : state.battleMode === "boss"
-            ? `Рейд · ${raid?.title_ru || "Легион 12"} · поражение`
+            ? `Рейд · ${raid?.title_ru || "3 по 9 котов"} · поражение`
             : "Итог боя · поражение";
     }
     if (loseTitle) {

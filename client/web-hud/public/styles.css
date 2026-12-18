@@ -16240,6 +16240,15 @@ html.mf-shell-mobile #mfShellTeam .mf-ox-team-left .mf-ox-row--team-actions {
   min-height: 0 !important;
   box-shadow: none;
 }
+.mf-ox-slot img[src*="/mythic/"],
+.mf-ox-thumb img[src*="/mythic/"],
+.mf-shell-thumb img[src*="/mythic/"],
+.mf-ox-pohody__squad img[src*="/mythic/"],
+img.mf-battle-cutout[src*="/mythic/"] {
+  background: transparent !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
 .mf-ox-thumb.is-on img,
 .mf-ox-slot:not(.is-empty) img {
   border-color: var(--mf-shell-cta, #5c3b2e);
@@ -23225,10 +23234,51 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
 }
 .mf-ox-pohody__grid {
   display: grid;
-  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  grid-template-columns: minmax(9.5rem, 13.5rem) minmax(0, 1fr);
   gap: 0.5rem;
   min-height: 0;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+.mf-ox-pohody__place {
+  min-height: 0;
+  height: 100%;
+}
+#mfShellPohody .mf-ox-gvg-guild.is-place {
+  height: 100%;
+}
+#mfShellPohody .mf-ox-panel--pvp-squad {
+  position: relative;
   flex: 1 1 auto;
+  min-height: 0;
+}
+#mfShellPohody .mf-ox-gvg-lane__cells {
+  grid-template-rows: repeat(3, 2.15rem);
+}
+#mfShellPohody .mf-ox-gvg-place__cell,
+html.mf-shell-mobile #mfShellPohody .mf-ox-gvg-place__cell {
+  min-height: 2.15rem !important;
+  min-block-size: 2.15rem !important;
+  height: 2.15rem;
+}
+/* One row of 9 keeps the lineup inside the panel above the footer. */
+#mfShellPohody .mf-ox-slots--gvg[data-size="9"] {
+  grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  grid-template-rows: minmax(0, 1fr);
+  height: 4rem;
+  min-height: 0;
+}
+#mfShellPohody .mf-ox-slots--gvg .mf-ox-slot {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+html.mf-shell-mobile #mfShellPohody .mf-ox-pohody {
+  height: 100%;
+  overflow: hidden;
+}
+html.mf-shell-mobile #mfShellPohody .mf-ox-pohody__list {
+  max-height: 11.2rem;
 }
 .mf-ox-pohody__list {
   display: flex;
@@ -23745,20 +23795,80 @@ html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
 }
 .mf-ox-gvg-players {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.16rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.22rem;
   min-width: 0;
   flex: 1 1 auto;
 }
+.mf-ox-gvg-seat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14rem;
+  min-width: 0;
+}
 .mf-ox-gvg-player {
+  min-width: 6.4rem;
   border: 1px solid rgba(201, 149, 74, 0.55);
   border-radius: 999px;
-  padding: 0.02rem 0.28rem;
-  font-size: 0.5rem;
+  padding: 0.06rem 0.48rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
+  text-align: center;
   background: rgba(255, 248, 240, 0.82);
   white-space: nowrap;
+  box-sizing: border-box;
+}
+.mf-ox-gvg-bot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  height: 1.05rem;
+  padding: 0 0.16rem 0 0.22rem;
+  border: 1px solid rgba(201, 149, 74, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.9);
+  color: #5c3b2e;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.mf-ox-gvg-bot i {
+  display: block;
+  width: 1.15rem;
+  height: 0.62rem;
+  border-radius: 999px;
+  background: #cbb9a6;
+  position: relative;
+}
+.mf-ox-gvg-bot i::after {
+  content: "";
+  position: absolute;
+  top: 0.06rem;
+  left: 0.06rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #fff8f0;
+}
+.mf-ox-gvg-bot.is-on {
+  border-color: #5c3b2e;
+  background: #5c3b2e;
+  color: #fff8f0;
+}
+.mf-ox-gvg-bot.is-on i {
+  background: #89d98c;
+}
+.mf-ox-gvg-bot.is-on i::after {
+  left: auto;
+  right: 0.06rem;
+}
+html.mf-shell-mobile .stitch-view .mf-ox-gvg-bot {
+  min-height: 1.05rem !important;
+  min-block-size: 1.05rem !important;
+  height: 1.05rem;
 }
 .mf-ox-gvg-player.is-on {
   border-color: #8a5a42;
