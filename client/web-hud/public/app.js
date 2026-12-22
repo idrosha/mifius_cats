@@ -19650,6 +19650,7 @@ async function startOriginGvgPvpStub() {
     });
     state.pvpAutoBattle = false;
     resetPvpFightPots();
+    resetRunTally();
     await applyDiff(data, "CreatePvP guild_demo");
   } catch (err) {
     log(`Guild demo fail: ${err.message}`, "pvp");
@@ -22452,8 +22453,78 @@ function victoryFoeTemplateIds(fallbackIds) {
   return null;
 }
 
+function unitTally(u) {
+  const t = u?.tally || {};
+  return {
+    dealt: Number(t.dealt) || 0,
+    taken: Number(t.taken) || 0,
+    healed: Number(t.healed) || 0,
+    shield: Number(t.shield) || 0,
+  };
+}
+
+/** New run (chapter / dungeon / raid / practice / PvP match): forget previous battle totals. */
+function resetRunTally() {
+  state.runTally = { mode: state.battleMode || "", battles: {} };
+}
+
+/** Snapshot server tallies of a finished battle; waves of one run are summed on result forms. */
+function recordRunTally(diff) {
+  if (!diff?.battleId || !Array.isArray(diff.units)) return;
+  if (!state.runTally || state.runTally.mode !== (state.battleMode || "")) resetRunTally();
+  state.runTally.battles[diff.battleId] = diff.units.map((u) => ({
+    side: u.side,
+    lane: u.lane,
+    tally: unitTally(u),
+  }));
+}
+
+/** Per-lane totals for a side. sumRun adds every recorded battle of the run (ally waves carry over). */
+function sideLaneTallies(side, { sumRun = false } = {}) {
+  const out = [0, 1, 2].map(() => ({ dealt: 0, taken: 0, healed: 0, shield: 0 }));
+  const add = (rows) => {
+    for (const r of rows || []) {
+      if (r.side !== side || !out[r.lane]) continue;
+      const t = r.tally || unitTally(r);
+      for (const k of Object.keys(out[r.lane])) out[r.lane][k] += t[k] || 0;
+    }
+  };
+  const cur = state.battle;
+  const battles = sumRun && state.runTally ? { ...state.runTally.battles } : {};
+  if (cur?.battleId && Array.isArray(cur.units)) {
+    battles[cur.battleId] = cur.units.map((u) => ({ side: u.side, lane: u.lane, tally: unitTally(u) }));
+  }
+  for (const rows of Object.values(battles)) add(rows);
+  return out;
+}
+
+/** Lane with the biggest contribution (damage + heal + shield); -1 when nobody did anything. */
+function tallyMvpLane(tallies) {
+  let best = -1;
+  let bestScore = 0;
+  tallies.forEach((t, lane) => {
+    const score = t.dealt + t.healed + t.shield;
+    if (score > bestScore) {
+      bestScore = score;
+      best = lane;
+    }
+  });
+  return best;
+}
+
+function tallyStats(t) {
+  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
+  return [
+    { label: "Урон", value: fmt(t.dealt), tone: "primary" },
+    { label: "Щит", value: fmt(t.shield), tone: "outline" },
+    { label: "Хил", value: fmt(t.healed), tone: "secondary" },
+  ];
+}
+
 function victoryCatCards() {
   const ids = victoryAllyTemplateIds();
+  const tallies = sideLaneTallies(0, { sumRun: true });
+  const mvpLane = tallyMvpLane(tallies);
   return PRACTICE_VISUAL_LANES.map((laneIdx, visualPos) => {
     const templateId = ids[laneIdx] || STARTERS[laneIdx] || STARTERS[0];
     const hero =
@@ -22470,32 +22541,12 @@ function victoryCatCards() {
         role: "fighter",
       };
     const meta = VICTORY_SLOT_META[visualPos];
-    const isMvp = !!meta?.mvp;
+    const isMvp = laneIdx === mvpLane;
     const art =
       catHeroBattleArt(hero.templateId) ||
       catHeroArt(hero.templateId) ||
       "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
-    const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
-    const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
-    const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
-    const stats =
-      visualPos === 0
-        ? [
-            { label: "Урон", value: String(dmg), tone: "outline" },
-            { label: "Лечение", value: heal.toLocaleString("ru-RU"), tone: "secondary" },
-            { label: "Получено", value: taken.toLocaleString("ru-RU"), tone: "tertiary" },
-          ]
-        : visualPos === 1
-          ? [
-              { label: "Урон", value: dmg.toLocaleString("ru-RU"), tone: "primary" },
-              { label: "Крит", value: `${12 + (hero.dmg || 4)}%`, tone: "tertiary" },
-              { label: "Опыт", value: "+150", tone: "outline" },
-            ]
-          : [
-              { label: "Блок", value: String(Math.round((hero.shield || 4) * 260)), tone: "outline" },
-              { label: "Урон", value: String(Math.round((hero.dmg || 4) * 180)), tone: "outline" },
-              { label: "Принято", value: taken.toLocaleString("ru-RU"), tone: "tertiary" },
-            ];
+    const stats = tallyStats(tallies[laneIdx]);
     return {
       id: hero.templateId,
       name: hero.name,
@@ -22521,7 +22572,7 @@ function victoryToneClass(tone) {
 }
 
 function victoryHeroCardHtml(card, meta) {
-  const mvp = !!(card.mvp || meta.mvp);
+  const mvp = !!card.mvp;
   const stats = (card.stats || [])
     .map(
       (s) =>
@@ -22550,12 +22601,14 @@ function victoryEnemyShowcaseCards() {
     .filter((u) => u.side === 1 && !String(unitTemplateId(u) || "").includes("empty_lane"))
     .slice()
     .sort((a, b) => (a.lane ?? 0) - (b.lane ?? 0));
+  const tallies = sideLaneTallies(1);
+  const mvpLane = tallyMvpLane(tallies);
   return PRACTICE_VISUAL_LANES.map((laneIdx, visualPos) => {
     const u = enemies.find((e) => e.lane === laneIdx) || null;
     if (!u) return null;
     const tid = unitTemplateId(u);
     const meta = VICTORY_SLOT_META[visualPos];
-    const isMvp = !!meta?.mvp;
+    const isMvp = laneIdx === mvpLane;
     const hero = practiceHeroByTemplate(tid);
     const name =
       hero?.name ||
@@ -22578,11 +22631,7 @@ function victoryEnemyShowcaseCards() {
       accent: hero?.accent || meta?.accent || "primary",
       lvl: hero?.lvl || 1,
       archetype: CAT_HERO_BLURB[tid]?.split("·")[0]?.trim() || roleRu,
-      stats: [
-        { label: "Урон", value: "—", tone: "outline" },
-        { label: "Щит", value: "—", tone: "outline" },
-        { label: "Итог", value: "Победа", tone: "primary" },
-      ],
+      stats: tallyStats(tallies[laneIdx]),
       foot: isMvp ? "MVP боя" : "Победитель",
       mvp: isMvp,
     };
@@ -22625,6 +22674,13 @@ function renderPveVictory() {
     if (el) el.textContent = value;
   };
   const waveN = pveFightNum(state.selectedStageId);
+  const vicCards = win ? victoryCatCards() : victoryEnemyShowcaseCards();
+  const lanePaint = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
+  const mvpPos = vicCards.findIndex((c) => c?.mvp);
+  const mvpLabel = mvpPos >= 0 ? `MVP: ${vicCards[mvpPos].name || lanePaint[mvpPos]}` : "MVP: —";
+  const fallen = (state.battle?.units || []).filter(
+    (u) => u.side === 0 && !u.alive && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  ).length;
   if (win) {
     setText("pveVicBadge", `ЭКСПЕДИЦИЯ ЗАВЕРШЕНА · 3/3 ВОЛНЫ ЗАЧИЩЕНО`);
     setText("pveVicTitle", "СЛАВНАЯ ПОБЕДА!");
@@ -22632,8 +22688,8 @@ function renderPveVictory() {
       "pveVicLead",
       `Пит-Босс «${data.bossName}» повержен! Ваши герои стяжали славу и сокровища Очага.`,
     );
-    setText("pveVicLosses", "0 Потерь");
-    setText("pveVicMvp", "MVP: Центр");
+    setText("pveVicLosses", `${fallen} Потерь`);
+    setText("pveVicMvp", mvpLabel);
     setText("pveVicGold", "+2,400");
     setText("pveVicGems", "+480");
     setText("pveVicDust", "+1,200");
@@ -22645,7 +22701,7 @@ function renderPveVictory() {
       `Стая «${data.faction || "врагов"}» удержала Очаг. На экране — команда победителя.`,
     );
     setText("pveVicLosses", "Отряд пал");
-    setText("pveVicMvp", "MVP: враг");
+    setText("pveVicMvp", mvpLabel);
     setText("pveVicGold", "0");
     setText("pveVicGems", "0");
     setText("pveVicDust", "0");
@@ -22653,9 +22709,7 @@ function renderPveVictory() {
   setText("pveVicTime", `${mm}:${ss}`);
   setText("pveVicRounds", `${turn || 5} Раундов`);
   const vicSlots = document.querySelectorAll("#pveVicSlots article");
-  const vicCards = win ? victoryCatCards() : victoryEnemyShowcaseCards();
   // Visual L→R = тыл · центр · авангард (D-034); slot chrome stays positional.
-  const lanePaint = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
   const roleEm = {
     tank: { label: "Таунт", cls: "is-tank" },
     fighter: { label: "Крит DPS", cls: "is-dps" },
@@ -22710,7 +22764,7 @@ function renderPveVictory() {
     }
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
-    article.classList.toggle("is-mvp", i === 1 && win);
+    article.classList.toggle("is-mvp", !!card.mvp);
   });
   const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
   if (bg) {
@@ -22909,13 +22963,16 @@ function renderPvpVictory() {
   }
   const list = root?.querySelector(".col-cats, #colVicSlots, .mf-vic__squad");
   if (list) {
-    const squad = win
-      ? victorySideTemplateIds(0) || pvpSquadIds()
-      : victoryFoeTemplateIds(state.pvpOpponentTeam) || [];
-    const visual = PRACTICE_VISUAL_LANES.map((i) => squad[i]).filter(Boolean);
+    const res = (state.lastResult || state.battle)?.result;
+    const winSide = res === "p2_win" ? 1 : res === "p1_win" ? 0 : win ? pvpMySeat() : 1 - pvpMySeat();
+    const squad =
+      victorySideTemplateIds(winSide) || (win ? pvpSquadIds() : state.pvpOpponentTeam || []);
+    const tallies = sideLaneTallies(winSide);
+    const mvpLane = tallyMvpLane(tallies);
     const lanes = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
-    list.innerHTML = visual
-      .map((tid, idx) => {
+    list.innerHTML = PRACTICE_VISUAL_LANES.map((lane) => ({ lane, tid: squad[lane] }))
+      .filter((x) => x.tid)
+      .map(({ lane, tid }, idx) => {
         const hero = practiceHeroByTemplate(tid);
         const role = hero?.role || starterMeta(tid).role;
         const name = hero?.name || catSheetName({ templateId: tid });
@@ -22923,18 +22980,17 @@ function renderPvpVictory() {
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
           "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
-        const mvp = idx === 1;
+        const mvp = lane === mvpLane;
         const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
+        const stats = tallyStats(tallies[lane])
+          .map((s) => `<div><span>${s.label.toUpperCase()}</span><b>${s.value}</b></div>`)
+          .join("");
         return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
 ${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
 <div class="mf-vic-card__thumb"><img alt="" src="${art}" class="mf-battle-cutout"/><b>${name}</b></div>
 <div class="mf-vic-card__body">
 <div class="mf-vic-card__top"><strong>${lanes[idx] || "СЛОТ"}</strong><em>${roleRu}</em></div>
-<div class="mf-vic-card__stats">
-<div><span>РОЛЬ</span><b>${roleRu}</b></div>
-<div><span>ИТОГ</span><b>${win ? "Победа" : "Победа врага"}</b></div>
-<div><span>ХОДЫ</span><b>${turn || "—"}</b></div>
-</div>
+<div class="mf-vic-card__stats">${stats}</div>
 </div>
 </li>`;
       })
@@ -26179,6 +26235,7 @@ async function applyDiff(diff, note = "") {
     state.battleMode === "boss" &&
     !raidPathIsBossNode(state.selectedStageId);
   if (diff.result) {
+    recordRunTally(diff);
     if (state.battleMode === "pvp") stopPvpLivePoll();
     // Mid-chapter / mid-dungeon / mid-raid wins skip victory view until final boss node.
     if (!midChapterPveWin && !midDungeonWin && !midRaidWin) {
@@ -26433,6 +26490,7 @@ async function startYard(autoPlay = false) {
     }
     // Fresh tray before CreatePvE so the server loadout matches it (waves reuse what is left).
     resetPvpFightPots();
+    resetRunTally();
     const diff = await createPvE({
       autoPlay,
       seed: autoPlay ? 20261104 : 0,
@@ -28041,6 +28099,7 @@ async function pvpStart() {
     if ((data.active | 0) === seat) verifyPvpHandCards(data);
     state.pvpAutoBattle = false;
     resetPvpFightPots();
+    resetRunTally();
     await applyDiff(data, live ? "CreatePvP live" : "CreatePvP");
     if (live) ensurePvpLivePoll();
   } catch (err) {

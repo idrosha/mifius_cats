@@ -201,6 +201,33 @@ func TestPotion_EnergyAndCleanse(t *testing.T) {
 	}
 }
 
+// Result forms read units[].tally: a won fight must account for every foe's HP.
+func TestTally_WonFightCoversFoeHP(t *testing.T) {
+	cat := mythmirCatalog(t)
+	team := shopSquads(cat)[0]
+	b, err := mode.CreatePvE(cat, "tally", "mythmir_6_f1", 777, team, fightPotionTray, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.AutoPlay(300); err != nil {
+		t.Fatal(err)
+	}
+	if b.Result != sim.ResultP1Win {
+		t.Fatalf("result %s", b.Result)
+	}
+	dealt, taken := 0, 0
+	for _, u := range b.Units {
+		dealt += u.Tally.Dealt
+		taken += u.Tally.Taken
+		if u.Side == sim.SideP2 && u.Tally.Taken < u.MaxHP {
+			t.Fatalf("%s died with taken=%d < maxHp=%d", u.ID, u.Tally.Taken, u.MaxHP)
+		}
+	}
+	if dealt == 0 || dealt > taken {
+		t.Fatalf("dealt=%d taken=%d", dealt, taken)
+	}
+}
+
 func TestPotion_NotInLoadoutRejected(t *testing.T) {
 	b := potionBattle(t, nil)
 	if err := b.SubmitAction(sim.Action{Kind: sim.ActionPotion, PotionID: sim.PotionEnergy}); err == nil {

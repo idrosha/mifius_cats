@@ -51,6 +51,16 @@ type Unit struct {
 	Alive        bool              `json:"alive"`
 	AtkBuff      int               `json:"atkBuff"`
 	AtkBuffDur   int               `json:"atkBuffDur"`
+	Tally        Tally             `json:"tally"`
+}
+
+// Tally — per-unit battle totals for result screens, summed from emitted CombatEvents.
+// Damage counts HP lost + shield absorbed; potions have no source and count for nobody.
+type Tally struct {
+	Dealt  int `json:"dealt"`
+	Taken  int `json:"taken"`
+	Healed int `json:"healed"`
+	Shield int `json:"shield"`
 }
 
 type PlayerState struct {
@@ -151,6 +161,25 @@ func (b *Battle) emit(ev CombatEvent) {
 		return
 	}
 	b.Events = append(b.Events, ev)
+	b.tally(ev)
+}
+
+func (b *Battle) tally(ev CombatEvent) {
+	src := b.unitByID(ev.SourceID)
+	switch {
+	case ev.Kind == "hit":
+		n := ev.Amount + ev.ShieldAbsorb
+		if src != nil {
+			src.Tally.Dealt += n
+		}
+		if t := b.unitByID(ev.TargetID); t != nil {
+			t.Tally.Taken += n
+		}
+	case ev.Kind == "heal" && src != nil:
+		src.Tally.Healed += ev.Amount
+	case ev.Kind == "status" && ev.StatusOp == "shield" && src != nil:
+		src.Tally.Shield += ev.Amount
+	}
 }
 
 func (b *Battle) player(side Side) *PlayerState {
