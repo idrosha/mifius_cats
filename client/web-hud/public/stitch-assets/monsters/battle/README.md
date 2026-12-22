@@ -33,10 +33,10 @@ Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet
 ## cel3 redraw (dungeon bosses + raid factions)
 
 Painterly dungeon/raid art redrawn in the chapter cel2 look (bright cel shading, thick dark outline, cartoon face), same characters, authored facing **LEFT**.
-Same slugs as before, but **PNG** (`?v=cel3`), so `MONSTER_NATIVE_FACE_LEFT` entries still apply. White-studio masters live in `_src/cel3/*.jpg` (gitignored, local only);
-cutouts are baked with `scripts/cutout-white-png.ps1 -MaxHeight 720` (no Node/WebP encoder needed).
+Files are overwritten in place (same slugs, `?v=cel3`), so `MONSTER_NATIVE_FACE_LEFT` entries still apply. White-studio masters live in `_src/cel3/*.jpg` (gitignored, local only).
+Bake: `scripts/cutout-white-png.ps1` (edge flood-fill → RGBA PNG, 900px tall) then `node scripts/png-to-webp.mjs in.png out.webp`.
 
 | Done | File |
 |---|---|
-| ✅ | `dungeon-scarlet-boss-cutout-faceleft.png` (Алый Вожак) |
+| ✅ | `dungeon-scarlet-boss-cutout-faceleft.webp` (Алый Вожак) |
 
