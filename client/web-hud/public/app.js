@@ -11537,10 +11537,7 @@ function hashPickArt(key, pool) {
 const DUNGEON_BOSS_BATTLE_ART = {
   dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
   dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=cel3"],
-  dungeon_whisper: [
-    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=cel3",
-    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=cel3",
-  ],
+  dungeon_whisper: ["/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=cel3"],
 };
 
 function dungeonBossArtPool(tid) {
