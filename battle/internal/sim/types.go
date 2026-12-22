@@ -26,6 +26,7 @@ type Unit struct {
 	ID           string            `json:"id"`
 	Side         Side              `json:"side"`
 	Lane         int               `json:"lane"` // 0..2
+	Trio         int               `json:"trio"` // squad seat 0..2 in 6v6/9v9; always 0 in 3v3
 	Role         string            `json:"role"`
 	Element      string            `json:"element"`
 	MaxHP        int               `json:"maxHp"`
@@ -60,6 +61,9 @@ type PlayerState struct {
 	BonusE     int `json:"bonusE"` // permanent from Milk Burst
 	BonusDraw  int `json:"bonusDraw"`
 	KeepCost   int `json:"keepCost"`
+	// Reserve — 6v6/9v9 team pool: energy a trio left unspent, carried to the next trio of the
+	// same side. Already included in Energy; Reserve ≤ Energy (own energy is spent first).
+	Reserve int `json:"reserve"`
 }
 
 type ActionKind string
@@ -140,6 +144,74 @@ type Battle struct {
 	TurnTimerSec int
 	// TurnDeadlineUnix — unix seconds when active side's turn expires; 0 = none.
 	TurnDeadlineUnix int64
+	// Trios — squads per side: 1 = 3v3, 2 = 6v6, 3 = 9v9. In 6v6/9v9 trios alternate
+	// (P1 trio 0 → P2 trio 0 → P1 trio 1 → …) and unspent energy pools per side.
+	Trios      int
+	ActiveTrio int
+	// HumanTriosP1/P2 — trios [0, n) of that side are driven by players; the rest are bots.
+	HumanTriosP1 int
+	HumanTriosP2 int
+}
+
+// Squad reports a 6v6/9v9 battle (trio turns + team energy reserve).
+func (b *Battle) Squad() bool {
+	return b != nil && b.Trios > 1
+}
+
+// livingTrio — living units of one trio on a side.
+func (b *Battle) livingTrio(side Side, trio int) []*Unit {
+	var out []*Unit
+	for _, u := range b.Units {
+		if u.Side == side && u.Trio == trio && u.Alive {
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
+// turnUnits — living units allowed to act right now (the active trio in 6v6/9v9).
+func (b *Battle) turnUnits(side Side) []*Unit {
+	if !b.Squad() {
+		return b.living(side)
+	}
+	return b.livingTrio(side, b.ActiveTrio)
+}
+
+// CanAct — unit belongs to the side and trio whose turn it is.
+func (b *Battle) CanAct(u *Unit) bool {
+	if u == nil || !u.Alive || u.Side != b.Active {
+		return false
+	}
+	return !b.Squad() || u.Trio == b.ActiveTrio
+}
+
+// HumanSlot — the (side, trio) seat is played by a human, so bots must stop there.
+func (b *Battle) HumanSlot(side Side, trio int) bool {
+	if side == SideP1 {
+		n := b.HumanTriosP1
+		if n <= 0 {
+			n = 1
+		}
+		return trio < n
+	}
+	if b.Mode != ModePvP || !b.P2Human {
+		return false
+	}
+	n := b.HumanTriosP2
+	if n <= 0 {
+		n = 1
+	}
+	return trio < n
+}
+
+func (ps *PlayerState) spend(n int) {
+	ps.Energy -= n
+	if ps.Reserve > ps.Energy {
+		ps.Reserve = ps.Energy
+	}
+	if ps.Reserve < 0 {
+		ps.Reserve = 0
+	}
 }
 
 func (b *Battle) clearEvents() {

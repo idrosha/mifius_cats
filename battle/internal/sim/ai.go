@@ -11,6 +11,8 @@ import (
 
 var errRunaway = errors.New("battle runaway")
 
+const squadBotTurnCap = 120
+
 func isHealCard(card content.CardDef) bool {
 	if hasTag(card.Tags, "heal") {
 		return true
@@ -117,7 +119,7 @@ func isPitbossUnit(u *Unit) bool {
 
 // pitbossCanAffordAttack — living pitboss has a playable attack at ≤ energy.
 func pitbossCanAffordAttack(b *Battle, side Side, energy int, skip map[string]bool) bool {
-	for _, u := range b.living(side) {
+	for _, u := range b.turnUnits(side) {
 		if !isPitbossUnit(u) || u.hasStatus("stun") || u.hasStatus("sleep") {
 			continue
 		}
@@ -170,7 +172,7 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 		priority int // higher first
 	}
 	var cs []cand
-	for _, u := range b.living(side) {
+	for _, u := range b.turnUnits(side) {
 		if u.hasStatus("stun") || u.hasStatus("sleep") {
 			continue
 		}
@@ -326,6 +328,26 @@ func (b *Battle) AutoPlay(maxTurns int) error {
 // Soft-launch bot-MM: ModePvP advances scripted P2 (HUD labels AI smoke). Live human MM sets P2Human — skip (D-061).
 func (b *Battle) AdvancePvEBots() error {
 	if b.Mode != ModePvE && b.Mode != ModePvP {
+		return nil
+	}
+	if b.Squad() {
+		// 6v6/9v9: bot trios of either side play until a human trio holds the turn.
+		// A wiped human trio leaves bots to finish the fight; squadBotTurnCap bounds that run.
+		guards := 0
+		for !b.Finished() && !b.HumanSlot(b.Active, b.ActiveTrio) {
+			if b.Turn > squadBotTurnCap {
+				b.Result = ResultTimeout
+				b.record("timeout", nil)
+				return nil
+			}
+			if err := b.submitAIAction(); err != nil {
+				return err
+			}
+			guards++
+			if guards > 20000 {
+				return errRunaway
+			}
+		}
 		return nil
 	}
 	if b.Mode == ModePvP && b.P2Human {

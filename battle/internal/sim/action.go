@@ -36,7 +36,7 @@ func (b *Battle) applyAction(a Action) error {
 
 func (b *Battle) playCard(a Action) error {
 	u := b.unitByID(a.UnitID)
-	if u == nil || !u.Alive || u.Side != b.Active {
+	if !b.CanAct(u) {
 		return fmt.Errorf("illegal unit %s", a.UnitID)
 	}
 	if u.hasStatus("stun") || u.hasStatus("sleep") {
@@ -61,7 +61,7 @@ func (b *Battle) playCard(a Action) error {
 		return fmt.Errorf("no valid target")
 	}
 
-	ps.Energy -= card.Cost
+	ps.spend(card.Cost)
 	u.Hand = append(u.Hand[:a.HandIndex], u.Hand[a.HandIndex+1:]...)
 	if a.HandIndex < len(u.KeepMask) {
 		u.KeepMask = append(u.KeepMask[:a.HandIndex], u.KeepMask[a.HandIndex+1:]...)
@@ -100,7 +100,7 @@ func ClawBlocksRuffle(u *Unit, tags []string) bool {
 func (b *Battle) keepCard(a Action) error {
 	// Keep §3.4: hold card into next own turn + milk; cost escalates same turn.
 	u := b.unitByID(a.UnitID)
-	if u == nil || !u.Alive || u.Side != b.Active {
+	if !b.CanAct(u) {
 		return fmt.Errorf("illegal unit")
 	}
 	if a.HandIndex < 0 || a.HandIndex >= len(u.Hand) {
@@ -116,7 +116,7 @@ func (b *Battle) keepCard(a Action) error {
 	if ps.KeepCost > ps.Energy {
 		return fmt.Errorf("not enough energy for keep")
 	}
-	ps.Energy -= ps.KeepCost
+	ps.spend(ps.KeepCost)
 	ps.KeepCost++
 	ps.MilkDrops++
 	u.KeepMask[a.HandIndex] = true
@@ -140,8 +140,12 @@ func (b *Battle) tryMilkBurst(ps *PlayerState) {
 
 func (b *Battle) endTurn(a *Action) error {
 	ps := b.player(b.Active)
-	// §3.3 / D-058: unused energy does not carry over and does not grant MilkDrops on endTurn.
+	// §3.3 / D-058: in 3v3 unused energy does not carry over and does not grant MilkDrops on endTurn.
 	// Even +1 drop per empty endTurn still triggered Milk Burst by turn 6–8 (5/5 AP, 9 cards in hand).
+	// 6v6/9v9: unused energy (skip included) becomes the side's Reserve for its next trio.
+	if b.Squad() {
+		ps.Reserve = ps.Energy
+	}
 	ps.Energy = 0
 
 	// §3.3: leftover attack cards → discard immediately at end of turn (Keep stays).
@@ -149,6 +153,10 @@ func (b *Battle) endTurn(a *Action) error {
 	b.tickStatuses(b.Active)
 	b.record("endTurn", a)
 
+	if b.Squad() {
+		b.advanceTrioTurn()
+		return nil
+	}
 	if b.Active == b.First {
 		b.beginSideTurn(opposite(b.First), false)
 		return nil
@@ -166,8 +174,46 @@ func (b *Battle) endTurn(a *Action) error {
 	return nil
 }
 
+// advanceTrioTurn — 6v6/9v9 order per round: P1 trio 0 → P2 trio 0 → P1 trio 1 → P2 trio 1 → …
+// Wiped trios are skipped; the round ends after the last trio of the second side.
+func (b *Battle) advanceTrioTurn() {
+	if b.Finished() {
+		return
+	}
+	slots := 2 * b.Trios
+	cur := 2 * b.ActiveTrio
+	if b.Active != b.First {
+		cur++
+	}
+	wrapped := false
+	for step := 1; step <= slots; step++ {
+		k := cur + step
+		if k >= slots {
+			k -= slots
+			if !wrapped {
+				wrapped = true
+				b.roundEnd()
+				b.Turn++
+				if b.Turn >= 10 {
+					b.applyMouseHour()
+				}
+			}
+		}
+		side := b.First
+		if k%2 == 1 {
+			side = opposite(b.First)
+		}
+		trio := k / 2
+		if len(b.livingTrio(side, trio)) == 0 {
+			continue
+		}
+		b.beginTrioTurn(side, trio)
+		return
+	}
+}
+
 func (b *Battle) tickStatuses(side Side) {
-	for _, u := range b.living(side) {
+	for _, u := range b.turnUnits(side) {
 		if u.AtkBuffDur > 0 {
 			u.AtkBuffDur--
 			if u.AtkBuffDur == 0 {
