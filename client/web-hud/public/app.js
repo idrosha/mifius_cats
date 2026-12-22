@@ -111,7 +111,7 @@ const RAID_BOSS_UI = {
   },
   talass: {
     boss_ru: "Таласс",
-    art: "/stitch-assets/monsters/battle/talass-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-lynx-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Бездна Усов",
     mech_ru: "Шёпот глубин",
     phase_ru: "Прилив",
@@ -11354,10 +11354,13 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c"],
   },
   deep_lynxes: {
-    tank: ["/stitch-assets/monsters/battle/deep-lynx-tank-cutout.webp?v=raid1"],
-    fighter: ["/stitch-assets/monsters/battle/deep-lynx-fighter-cutout.webp?v=raid2"],
-    support: ["/stitch-assets/monsters/battle/deep-lynx-support-cutout.webp?v=raid1"],
-    pitboss: ["/stitch-assets/monsters/battle/talass-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-lynx-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-lynx-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-lynx-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-lynx-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-lynx-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-lynx-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-lynx-boss-cutout-faceleft.webp?v=cel3"],
   },
   kitsune_ash: {
     tank: ["/stitch-assets/monsters/battle/kitsune-tank-cutout.webp?v=raid2"],
@@ -11445,6 +11448,7 @@ const COOP_BOSS_NAME_RU = {
   dungeon_howl: "Мать Стаи Снежногрив",
   dungeon_whisper: "Некроарх Мор-Эхо",
   pitboss_myaurra: "Мяурра Триумфальная",
+  pitboss_talass: "Левиафан-рысь Таласс",
 };
 
 /** Per-class display names for factions whose templateIds don't encode the faction. */
@@ -11480,6 +11484,14 @@ const MONSTER_ROLE_NAME_RU = {
     ranger: "Лучник Солнца",
     mage: "Писарь Вердиктов",
     support: "Жрица Солнца",
+  },
+  deep_lynxes: {
+    tank: "Якорный страж",
+    fighter: "Трезубец глубин",
+    assassin: "Ныряльщица бездны",
+    ranger: "Гарпунёр",
+    mage: "Жемчужная волшебница",
+    support: "Жрица прилива",
   },
 };
 
@@ -11662,6 +11674,13 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "raid-solar-mage-cutout-faceleft",
   "raid-solar-support-cutout-faceleft",
   "raid-solar-boss-cutout-faceleft",
+  "raid-lynx-tank-cutout-faceleft",
+  "raid-lynx-fighter-cutout-faceleft",
+  "raid-lynx-assassin-cutout-faceleft",
+  "raid-lynx-ranger-cutout-faceleft",
+  "raid-lynx-mage-cutout-faceleft",
+  "raid-lynx-support-cutout-faceleft",
+  "raid-lynx-boss-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
