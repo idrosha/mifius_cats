@@ -4511,6 +4511,44 @@ function dungeonById(id = state.selectedDungeonId) {
   return list.find((d) => d.id === id) || list[0] || null;
 }
 
+const EXPEDITION_BG_V = "loc2";
+
+/** Dungeon/raid location plates: lobby · fight · victory. */
+function expeditionBgUrl(kind, id, screen = "lobby") {
+  const raid = kind === "raid";
+  if (!id) {
+    return raid
+      ? "/stitch-assets/modes/raid-lair-bg.webp"
+      : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+  }
+  const prefix = raid ? "raid" : "dungeon";
+  const file =
+    screen === "fight"
+      ? `${prefix}-${id}-fight.webp`
+      : screen === "victory"
+        ? `${prefix}-${id}-victory.webp`
+        : `${prefix}-${id}-bg.webp`;
+  return `/stitch-assets/modes/${file}?v=${EXPEDITION_BG_V}`;
+}
+
+function paintCssBg(el, url) {
+  if (!el || !url) return;
+  el.style.backgroundImage = `url("${url}")`;
+  el.style.backgroundSize = "cover";
+  el.style.backgroundPosition = "center";
+  el.removeAttribute("data-mf-bg");
+}
+
+function paintExpeditionResultBackdrop() {
+  const mode = state.battleMode;
+  if (mode !== "dungeon" && mode !== "boss") return;
+  const kind = mode === "boss" ? "raid" : "dungeon";
+  const id = kind === "raid" ? raidDef()?.raidId : dungeonById()?.id;
+  const url = expeditionBgUrl(kind, id, "victory");
+  paintCssBg(document.querySelector("#viewResultWin .bg-cover"), url);
+  paintCssBg(document.querySelector("#viewResultLose .bg-cover"), url);
+}
+
 function dungeonPathNodes(dungeonId = state.selectedDungeonId, path = state.dungeonPath, fork = state.dungeonFork) {
   const d = dungeonById(dungeonId);
   const route = d?.paths?.[path];
@@ -5423,7 +5461,7 @@ function renderDungeonLobby() {
     const bg = root.querySelector("[data-dungeon-stage-bg]");
     if (bg) {
       const rid = rdef?.raidId || state.raidId;
-      bg.src = rid ? `/stitch-assets/modes/raid-${rid}-bg.webp?v=loc1` : "/stitch-assets/modes/raid-lair-bg.webp";
+      bg.src = expeditionBgUrl("raid", rid, "lobby");
     }
     // Keep stage bg only — no pitboss cutout over the lair (lobby reads as place, not portrait).
     root.querySelector("[data-dungeon-boss-art]")?.classList.add("hidden");
@@ -5524,7 +5562,7 @@ function renderDungeonLobby() {
     if (rewardsLabel) rewardsLabel.textContent = "Награды склепа";
     const bg = root.querySelector("[data-dungeon-stage-bg]");
     if (bg) {
-      bg.src = d?.id ? `/stitch-assets/modes/dungeon-${d.id}-bg.webp?v=loc1` : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+      bg.src = expeditionBgUrl("dungeon", d?.id, "lobby");
     }
     root.querySelector("[data-dungeon-boss-art]")?.classList.add("hidden");
     state.raidDeployOpen = false;
@@ -7921,9 +7959,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
     const title = dung?.title_ru || "Подземелье";
     const boss = dung?.boss_ru || title;
     if (art) {
-      const src = dung?.id
-        ? `/stitch-assets/modes/dungeon-${dung.id}-bg.webp?v=loc1`
-        : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+      const src = expeditionBgUrl("dungeon", dung?.id, "lobby");
       art.src = src;
       art.setAttribute("data-mf-src", src);
     }
@@ -7946,9 +7982,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
   const ui = RAID_BOSS_UI[raid?.raidId] || RAID_BOSS_UI.myaurra;
   const title = raid?.title_ru || "Рейд легиона";
   if (art) {
-    const src = raid?.raidId
-      ? `/stitch-assets/modes/raid-${raid.raidId}-bg.webp?v=loc1`
-      : "/stitch-assets/modes/raid-lair-bg.webp";
+    const src = expeditionBgUrl("raid", raid?.raidId, "lobby");
     art.src = src;
     art.setAttribute("data-mf-src", src);
   }
@@ -15920,11 +15954,9 @@ const POHODY_PARTY = () => loc("3 по 9 котов", "3 by 9 cats");
 
 function pohodyStageArt() {
   if (isRaidLobby()) {
-    const id = state.raidId || "myaurra";
-    return `/stitch-assets/modes/raid-${id}-bg.webp`;
+    return expeditionBgUrl("raid", state.raidId || "myaurra", "lobby");
   }
-  const id = state.selectedDungeonId || "scarlet";
-  return `/stitch-assets/modes/dungeon-${id}-bg.webp`;
+  return expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "lobby");
 }
 
 function pohodyBossUi() {
@@ -19850,8 +19882,8 @@ function syncSquadBoardSlots(on) {
 }
 
 function squadBoardStageArt() {
-  if (state.battleMode === "boss") return `/stitch-assets/modes/raid-${state.raidId || "myaurra"}-bg.webp`;
-  return `/stitch-assets/modes/dungeon-${state.selectedDungeonId || "scarlet"}-bg.webp`;
+  if (state.battleMode === "boss") return expeditionBgUrl("raid", state.raidId || "myaurra", "fight");
+  return expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "fight");
 }
 
 /**
@@ -23833,6 +23865,7 @@ function renderResult() {
   }
   if (win) paintResultWinForm();
   else paintResultLoseSquad();
+  paintExpeditionResultBackdrop();
   // Wire painted win / lose CTAs once (scoped — avoid double-binding whole document).
   const roots = [$("viewResultWin"), $("viewResultLose")].filter(Boolean);
   for (const root of roots) {
