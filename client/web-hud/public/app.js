@@ -104,7 +104,7 @@ function compareHeroTemplateOrder(tidA, tidB) {
 const RAID_BOSS_UI = {
   myaurra: {
     boss_ru: "Мяурра",
-    art: "/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3b",
+    art: "/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c",
     place_ru: "Небесный Двор",
     mech_ru: "Удар стаи",
     phase_ru: "Пса-Бури",
@@ -11351,7 +11351,7 @@ const MONSTER_BATTLE_BY_FACTION = {
     ranger: ["/stitch-assets/monsters/battle/raid-solar-ranger-cutout-faceleft.webp?v=cel3"],
     mage: ["/stitch-assets/monsters/battle/raid-solar-mage-cutout-faceleft.webp?v=cel3"],
     support: ["/stitch-assets/monsters/battle/raid-solar-support-cutout-faceleft.webp?v=cel3"],
-    pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3b"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c"],
   },
   deep_lynxes: {
     tank: ["/stitch-assets/monsters/battle/deep-lynx-tank-cutout.webp?v=raid1"],
