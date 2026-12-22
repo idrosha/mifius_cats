@@ -31,8 +31,8 @@ func CreatePvE(cat *content.Catalog, battleID, stageID string, seed int64, teamT
 	return CreatePvESquad(cat, battleID, stageID, seed, teamTemplateIDs, potions, carryAlive, teamGear, SquadOpts{})
 }
 
-// CreatePvESquad — CreatePvE for 3, 6 or 9 heroes. With 6/9 the stage's 3 enemies repeat per trio
-// (6v6 / 9v9); the stage pitboss stays a single unit with HP × trios.
+// CreatePvESquad — CreatePvE for 3, 6 or 9 heroes. The monster count comes from the stage
+// (enemyTeam of 3, 6 or 9), so sides may differ (e.g. 9 heroes vs 3 monsters).
 func CreatePvESquad(cat *content.Catalog, battleID, stageID string, seed int64, teamTemplateIDs []string, potions []string, carryAlive []bool, teamGear []sim.GearBonus, opts SquadOpts) (*sim.Battle, error) {
 	stage, ok := cat.Stages[stageID]
 	if !ok {
@@ -64,7 +64,7 @@ func CreatePvESquad(cat *content.Catalog, battleID, stageID string, seed int64, 
 	if aliveN == 0 {
 		return nil, fmt.Errorf("CreatePvE: no living heroes for chapter wave (D-039)")
 	}
-	p2, err := spawnStageEnemies(stage, n/3)
+	p2, err := spawnStageEnemies(stage)
 	if err != nil {
 		return nil, err
 	}
@@ -180,41 +180,29 @@ func spawnStarters(cat *content.Catalog, ids []string, prefix string, carryAlive
 	return out, nil
 }
 
-// spawnStageEnemies — stage enemyTeam once per trio. Extra trios repeat the soldiers; the pitboss
-// lane there is a dead empty_lane spacer, and the one pitboss gets HP × trios.
-func spawnStageEnemies(stage content.StageDef, trios int) ([]sim.SpawnUnit, error) {
-	if len(stage.EnemyTeam) != 3 {
-		return nil, fmt.Errorf("stage %s enemyTeam must be 3", stage.StageID)
+// spawnStageEnemies — the stage's enemyTeam as authored: 3, 6 or 9 monsters (trio = index/3),
+// independent of how many heroes the player brings.
+func spawnStageEnemies(stage content.StageDef) ([]sim.SpawnUnit, error) {
+	if !validTeamSize(len(stage.EnemyTeam)) {
+		return nil, fmt.Errorf("stage %s enemyTeam must be 3, 6 or 9", stage.StageID)
 	}
-	if trios < 1 {
-		trios = 1
-	}
-	out := make([]sim.SpawnUnit, 0, 3*trios)
-	for trio := 0; trio < trios; trio++ {
-		for lane, t := range stage.EnemyTeam {
-			if n := len(t.Deck); n < 4 || n > 6 {
-				return nil, fmt.Errorf("enemy %s deck must be 4–6, got %d", t.TemplateID, n)
-			}
-			pitboss := strings.Contains(t.TemplateID, "pitboss")
-			if pitboss && trio == 0 && trios > 1 {
-				t.BaseStats.HP *= trios
-			}
-			if pitboss && trio > 0 {
-				t.TemplateID = fmt.Sprintf("bot_empty_lane_squad_%d_%d", trio, lane)
-			}
-			su := sim.SpawnUnit{
-				ID:       fmt.Sprintf("bot_%d_%s", trio*3+lane, t.TemplateID),
-				Template: t,
-				Deck:     t.Deck,
-				Parts:    nil,
-			}
-			// D-042/D-051: empty_lane placeholders keep 3v3 slots but spawn dead (solo boss front).
-			if strings.Contains(t.TemplateID, "empty_lane") {
-				dead := false
-				su.CarryAlive = &dead
-			}
-			out = append(out, su)
+	out := make([]sim.SpawnUnit, 0, len(stage.EnemyTeam))
+	for i, t := range stage.EnemyTeam {
+		if n := len(t.Deck); n < 4 || n > 6 {
+			return nil, fmt.Errorf("enemy %s deck must be 4–6, got %d", t.TemplateID, n)
 		}
+		su := sim.SpawnUnit{
+			ID:       fmt.Sprintf("bot_%d_%s", i, t.TemplateID),
+			Template: t,
+			Deck:     t.Deck,
+			Parts:    nil,
+		}
+		// D-042/D-051: empty_lane placeholders keep 3v3 slots but spawn dead (solo boss front).
+		if strings.Contains(t.TemplateID, "empty_lane") {
+			dead := false
+			su.CarryAlive = &dead
+		}
+		out = append(out, su)
 	}
 	return out, nil
 }

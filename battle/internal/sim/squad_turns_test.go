@@ -158,25 +158,186 @@ func TestSquad_OnlyActiveTrioActs(t *testing.T) {
 	}
 }
 
-func TestSquad9v9_PvEBotsReturnTurnToPlayerTrio(t *testing.T) {
+// squadStage — a copy of a catalog stage whose enemyTeam is repeated to `trios` trios.
+func squadStage(t *testing.T, cat *content.Catalog, base string, trios int) string {
+	t.Helper()
+	st, ok := cat.Stages[base]
+	if !ok {
+		t.Fatalf("missing stage %s", base)
+	}
+	var team []content.CatTemplate
+	for i := 0; i < trios; i++ {
+		team = append(team, st.EnemyTeam...)
+	}
+	st.EnemyTeam = team
+	st.StageID = base + "_squad_test"
+	cat.Stages[st.StageID] = st
+	return st.StageID
+}
+
+func foeCount(b *sim.Battle) int {
+	n := 0
+	for _, u := range b.Units {
+		if u.Side == sim.SideP2 {
+			n++
+		}
+	}
+	return n
+}
+
+func TestSquadPvE_MonsterCountFromStage(t *testing.T) {
 	cat := squadCatalog(t)
-	b, err := mode.CreatePvE(cat, "sq9pve", "dungeon_scarlet_boss", 11, squadTeam(3), nil, nil, nil)
+	nine := squadStage(t, cat, "dungeon_scarlet_short_1", 3)
+	for _, c := range []struct {
+		stage        string
+		heroes, foes int
+	}{
+		{"dungeon_scarlet_short_1", 9, 3},
+		{"dungeon_scarlet_short_1", 6, 3},
+		{nine, 3, 9},
+		{nine, 9, 9},
+	} {
+		b, err := mode.CreatePvE(cat, "sqpve", c.stage, 11, squadTeam(c.heroes/3), nil, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := foeCount(b); got != c.foes {
+			t.Fatalf("%s with %d heroes: want %d monsters, got %d", c.stage, c.heroes, c.foes, got)
+		}
+		if !b.Squad() {
+			t.Fatalf("%dv%d must use trio turns", c.heroes, c.foes)
+		}
+	}
+}
+
+// 9 heroes vs 3 monsters: the single monster trio answers every hero trio.
+func TestSquadPvE_FewerMonsterTriosCycle(t *testing.T) {
+	cat := squadCatalog(t)
+	b, err := mode.CreatePvE(cat, "sq93", "dungeon_scarlet_short_1", 7, squadTeam(3), nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	foes := 0
-	boss := 0
-	for _, u := range b.Units {
-		if u.Side != sim.SideP2 {
-			continue
+	type slot struct {
+		side sim.Side
+		trio int
+		turn int
+	}
+	want := []slot{
+		{sim.SideP2, 0, 1},
+		{sim.SideP1, 1, 1},
+		{sim.SideP2, 0, 1},
+		{sim.SideP1, 2, 1},
+		{sim.SideP2, 0, 1},
+		{sim.SideP1, 0, 2},
+	}
+	for i, w := range want {
+		endTurn(t, b)
+		if b.Finished() {
+			t.Fatalf("step %d: battle ended early", i)
 		}
-		foes++
-		if u.Alive && strings.Contains(u.ID, "pitboss") {
-			boss++
+		if b.Active != w.side || b.ActiveTrio != w.trio || b.Turn != w.turn {
+			t.Fatalf("step %d want %v/%d turn %d, got %v/%d turn %d", i, w.side, w.trio, w.turn, b.Active, b.ActiveTrio, b.Turn)
 		}
 	}
-	if foes != 9 || boss != 1 {
-		t.Fatalf("9v9 PvE want 9 foe slots and one live pitboss, got %d / %d", foes, boss)
+}
+
+// 3 heroes vs 9 monsters: monster trios rotate, the hero trio answers each of them.
+func TestSquadPvE_MoreMonsterTriosRotate(t *testing.T) {
+	cat := squadCatalog(t)
+	stage := squadStage(t, cat, "dungeon_scarlet_short_1", 3)
+	b, err := mode.CreatePvE(cat, "sq39", stage, 7, squadTrio, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type slot struct {
+		side sim.Side
+		trio int
+		turn int
+	}
+	want := []slot{
+		{sim.SideP2, 0, 1},
+		{sim.SideP1, 0, 1},
+		{sim.SideP2, 1, 1},
+		{sim.SideP1, 0, 1},
+		{sim.SideP2, 2, 1},
+		{sim.SideP1, 0, 2},
+		{sim.SideP2, 0, 2},
+	}
+	for i, w := range want {
+		endTurn(t, b)
+		if b.Finished() {
+			t.Fatalf("step %d: battle ended early", i)
+		}
+		if b.Active != w.side || b.ActiveTrio != w.trio || b.Turn != w.turn {
+			t.Fatalf("step %d want %v/%d turn %d, got %v/%d turn %d", i, w.side, w.trio, w.turn, b.Active, b.ActiveTrio, b.Turn)
+		}
+	}
+}
+
+// Monster bots spend their whole budget (fresh + team reserve) before ending a trio turn.
+func TestSquadPvE_BotsSpendAllEnergy(t *testing.T) {
+	cat := squadCatalog(t)
+	nine := squadStage(t, cat, "dungeon_scarlet_boss", 3)
+	six := squadStage(t, cat, "raid_vulcan_boss", 2)
+	for _, c := range []struct {
+		stage  string
+		heroes int
+	}{
+		{"dungeon_scarlet_boss", 9},
+		{six, 3},
+		{six, 9},
+		{nine, 6},
+		{nine, 9},
+	} {
+		for seed := int64(1); seed <= 5; seed++ {
+			b, err := mode.CreatePvE(cat, "sqe", c.stage, seed, squadTeam(c.heroes/3), nil, nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for g := 0; !b.Finished() && g < 20000 && b.Turn <= 120; g++ {
+				a := b.ChooseAction()
+				if a.Kind == sim.ActionEndTurn && b.Active == sim.SideP2 && b.P2.Energy > 0 && monstersCanAct(b) {
+					t.Fatalf("%s %d heroes seed %d: monster trio %d ended turn %d with %d energy left",
+						c.stage, c.heroes, seed, b.ActiveTrio, b.Turn, b.P2.Energy)
+				}
+				if err := b.SubmitAction(a); err != nil {
+					_ = b.SubmitAction(sim.Action{Kind: sim.ActionEndTurn})
+				}
+			}
+			if !b.Finished() {
+				t.Fatalf("%s %d heroes seed %d: did not finish", c.stage, c.heroes, seed)
+			}
+		}
+	}
+}
+
+// monstersCanAct — the active monster trio has a living unit that is not stunned/asleep.
+func monstersCanAct(b *sim.Battle) bool {
+	disabled := func(u *sim.Unit) bool {
+		for _, s := range u.Statuses {
+			if (s.ID == "stun" || s.ID == "sleep") && (s.Stacks > 0 || s.Duration > 0) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, u := range b.Units {
+		if u.Side == sim.SideP2 && u.Alive && u.Trio == b.ActiveTrio && !disabled(u) {
+			return true
+		}
+	}
+	return false
+}
+
+func TestSquad9v9_PvEBotsReturnTurnToPlayerTrio(t *testing.T) {
+	cat := squadCatalog(t)
+	stage := squadStage(t, cat, "dungeon_scarlet_boss", 3)
+	b, err := mode.CreatePvE(cat, "sq9pve", stage, 11, squadTeam(3), nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if foeCount(b) != 9 {
+		t.Fatalf("9v9 PvE want 9 monsters, got %d", foeCount(b))
 	}
 	endTurn(t, b)
 	if err := b.AdvancePvEBots(); err != nil {

@@ -27,11 +27,11 @@ type CreateParams struct {
 // GearBonus — flat loadout stats from armor/weapons (HUD sheet). Applied at spawn only.
 // Enemy stages never receive gear; their HP stays the content baseline (unified PvE HP).
 type GearBonus struct {
-	HP   int `json:"hp"`
-	Atk  int `json:"atk"`
-	Def  int `json:"def"`
-	Spd  int `json:"spd"`
-	Crit int `json:"crit,omitempty"` // 1 point = 1% chance to crit a non-crit card
+	HP     int  `json:"hp"`
+	Atk    int  `json:"atk"`
+	Def    int  `json:"def"`
+	Spd    int  `json:"spd"`
+	Crit   int  `json:"crit,omitempty"`   // 1 point = 1% chance to crit a non-crit card
 	Rank   int  `json:"rank,omitempty"`   // cat rank for passive chance (D-136)
 	Mythic bool `json:"mythic,omitempty"` // mythic layers only (D-150)
 }
@@ -53,11 +53,12 @@ type SpawnUnit struct {
 }
 
 // NewBattle builds the shared core used by CreatePvE and CreatePvP.
-// Teams are 3v3, 6v6 or 9v9; unit i belongs to trio i/3.
+// Each side fields 3, 6 or 9 units (sizes may differ in PvE); unit i belongs to trio i/3.
 func NewBattle(p CreateParams) (*Battle, error) {
-	n := len(p.P1Team)
-	if n != len(p.P2Team) || (n != 3 && n != 6 && n != 9) {
-		return nil, fmt.Errorf("team must be 3v3, 6v6 or 9v9, got %d vs %d", len(p.P1Team), len(p.P2Team))
+	n1, n2 := len(p.P1Team), len(p.P2Team)
+	validSize := func(n int) bool { return n == 3 || n == 6 || n == 9 }
+	if !validSize(n1) || !validSize(n2) {
+		return nil, fmt.Errorf("each team must be 3, 6 or 9, got %d vs %d", n1, n2)
 	}
 	b := &Battle{
 		ID:                p.BattleID,
@@ -75,7 +76,8 @@ func NewBattle(p CreateParams) (*Battle, error) {
 		cardsPlayedByUnit: map[string]int{},
 		P2Human:           p.P2Human,
 		TurnTimerSec:      p.TurnTimerSec,
-		Trios:             n / 3,
+		Trios:             max(n1, n2) / 3,
+		SideTrios:         [2]int{n1 / 3, n2 / 3},
 		HumanTriosP1:      p.HumanTriosP1,
 		HumanTriosP2:      p.HumanTriosP2,
 	}
@@ -93,7 +95,16 @@ func NewBattle(p CreateParams) (*Battle, error) {
 			b.Units = append(b.Units, u)
 		}
 	}
-	b.beginSideTurn(SideP1, true)
+	if b.Squad() {
+		b.startSquadRound()
+		if t := b.nextLivingTrio(SideP1, 0); t >= 0 {
+			b.beginTrioTurn(SideP1, t)
+		} else {
+			b.beginSideTurn(SideP1, true)
+		}
+	} else {
+		b.beginSideTurn(SideP1, true)
+	}
 	b.record("battle_start", nil)
 	return b, nil
 }
@@ -218,6 +229,9 @@ func (b *Battle) beginSideTurn(side Side, isRoundStart bool) {
 func (b *Battle) beginTrioTurn(side Side, trio int) {
 	b.Active = side
 	b.ActiveTrio = trio
+	if n := b.SideTrios[side]; n > 0 {
+		b.NextTrio[side] = (trio + 1) % n
+	}
 	b.cardsPlayedByUnit = map[string]int{}
 	firstActor := side == b.First
 	e, _ := energyDrawFor(b.Turn, firstActor)

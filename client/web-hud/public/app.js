@@ -1726,7 +1726,8 @@ function practiceFightRoundText(diff) {
   const turn = diff.turn || 1;
   if ((diff.trios | 0) > 1 && !diff.result) {
     const trio = (diff.activeTrio | 0) + 1;
-    return loc(`РАУНД ${turn} • ${mid} • ТРОЙКА ${trio}/${diff.trios}`, `ROUND ${turn} • ${mid} • TRIO ${trio}/${diff.trios}`);
+    const of = squadSideTrios(diff, diff.active);
+    return loc(`РАУНД ${turn} • ${mid} • ТРОЙКА ${trio}/${of}`, `ROUND ${turn} • ${mid} • TRIO ${trio}/${of}`);
   }
   return loc(`РАУНД ${turn} • ${mid}`, `ROUND ${turn} • ${mid}`);
 }
@@ -25776,6 +25777,12 @@ function resetPvpFightPots() {
   };
 }
 
+/** Trios on one side; PvE stages may field 3/6/9 monsters regardless of the hero count. */
+function squadSideTrios(diff, side) {
+  const per = Array.isArray(diff?.sideTrios) ? Number(diff.sideTrios[side | 0]) : 0;
+  return Math.max(1, per || Number(diff?.trios) || 1);
+}
+
 /** Team energy handed down by earlier trios; own fresh energy is spent before the reserve. */
 function squadTeamReserveLeft(diff, shownEnergy, mine) {
   if (!squadBattle(diff)) return 0;
@@ -25811,7 +25818,7 @@ function paintSquadTeamReserve(diff, reserve) {
   if (!plate) return;
   plate.hidden = false;
   plate.style.display = "";
-  const trios = Math.max(1, Number(diff.trios) || 1);
+  const trios = squadSideTrios(diff, diff.active);
   const trio = Math.min(trios, (Number(diff.activeTrio) || 0) + 1);
   const side = diff.active === 0 ? loc("наша", "ours") : loc("враг", "foe");
   plate.title = loc(

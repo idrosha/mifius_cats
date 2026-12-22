@@ -27,9 +27,10 @@ type Diff struct {
 	P2Human          bool              `json:"p2Human,omitempty"`
 	ViewerSeat       *int              `json:"viewerSeat,omitempty"`
 	// 6v6/9v9 only (omitted in 3v3): trios per side and whose trio holds the turn.
-	Trios      int  `json:"trios,omitempty"`
-	ActiveTrio int  `json:"activeTrio,omitempty"`
-	HumanTurn  bool `json:"humanTurn,omitempty"`
+	Trios      int   `json:"trios,omitempty"`
+	SideTrios  []int `json:"sideTrios,omitempty"` // [p1, p2]; PvE stages may differ from the player
+	ActiveTrio int   `json:"activeTrio,omitempty"`
+	HumanTurn  bool  `json:"humanTurn,omitempty"`
 }
 
 type Player struct {
@@ -134,6 +135,7 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 	}
 	if b.Squad() {
 		d.Trios = b.Trios
+		d.SideTrios = []int{b.SideTrios[0], b.SideTrios[1]}
 		d.ActiveTrio = b.ActiveTrio
 		d.HumanTurn = !finished && b.HumanSlot(b.Active, b.ActiveTrio)
 	}

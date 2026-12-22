@@ -144,10 +144,16 @@ type Battle struct {
 	TurnTimerSec int
 	// TurnDeadlineUnix — unix seconds when active side's turn expires; 0 = none.
 	TurnDeadlineUnix int64
-	// Trios — squads per side: 1 = 3v3, 2 = 6v6, 3 = 9v9. In 6v6/9v9 trios alternate
-	// (P1 trio 0 → P2 trio 0 → P1 trio 1 → …) and unspent energy pools per side.
+	// Trios — max squads on a side (1 = 3v3). SideTrios — per side (3/6/9 units → 1/2/3); PvE stages
+	// may field a different count than the player. Sides alternate one trio per step; each side
+	// cycles its living trios (NextTrio), so the side with fewer trios answers every enemy trio.
+	// A round is RoundPairs steps of both sides (max living trios at round start).
 	Trios      int
+	SideTrios  [2]int
 	ActiveTrio int
+	NextTrio   [2]int
+	RoundPair  int
+	RoundPairs int
 	// HumanTriosP1/P2 — trios [0, n) of that side are driven by players; the rest are bots.
 	HumanTriosP1 int
 	HumanTriosP2 int
@@ -167,6 +173,29 @@ func (b *Battle) livingTrio(side Side, trio int) []*Unit {
 		}
 	}
 	return out
+}
+
+// livingTrioCount — trios of a side with at least one living unit.
+func (b *Battle) livingTrioCount(side Side) int {
+	n := 0
+	for t := 0; t < b.SideTrios[side]; t++ {
+		if len(b.livingTrio(side, t)) > 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// nextLivingTrio — first living trio of a side at or after `from` (cyclic); -1 if wiped.
+func (b *Battle) nextLivingTrio(side Side, from int) int {
+	n := b.SideTrios[side]
+	for i := 0; i < n; i++ {
+		t := (from + i) % n
+		if len(b.livingTrio(side, t)) > 0 {
+			return t
+		}
+	}
+	return -1
 }
 
 // turnUnits — living units allowed to act right now (the active trio in 6v6/9v9).

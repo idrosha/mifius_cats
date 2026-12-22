@@ -174,42 +174,40 @@ func (b *Battle) endTurn(a *Action) error {
 	return nil
 }
 
-// advanceTrioTurn — 6v6/9v9 order per round: P1 trio 0 → P2 trio 0 → P1 trio 1 → P2 trio 1 → …
-// Wiped trios are skipped; the round ends after the last trio of the second side.
+// advanceTrioTurn — 6v6/9v9: sides alternate one trio per step (P1 trio 0 → P2 trio 0 → P1 trio 1 → …).
+// Each side cycles its living trios, so with 9 heroes vs 3 monsters the monster trio answers every
+// hero trio. Wiped trios are skipped; the round ends after RoundPairs steps of both sides.
 func (b *Battle) advanceTrioTurn() {
 	if b.Finished() {
 		return
 	}
-	slots := 2 * b.Trios
-	cur := 2 * b.ActiveTrio
+	next := opposite(b.Active)
 	if b.Active != b.First {
-		cur++
-	}
-	wrapped := false
-	for step := 1; step <= slots; step++ {
-		k := cur + step
-		if k >= slots {
-			k -= slots
-			if !wrapped {
-				wrapped = true
-				b.roundEnd()
-				b.Turn++
-				if b.Turn >= 10 {
-					b.applyMouseHour()
-				}
+		b.RoundPair++
+		if b.RoundPair >= b.RoundPairs {
+			b.roundEnd()
+			if b.Finished() {
+				return
 			}
+			b.Turn++
+			if b.Turn >= 10 {
+				b.applyMouseHour()
+			}
+			b.startSquadRound()
 		}
-		side := b.First
-		if k%2 == 1 {
-			side = opposite(b.First)
-		}
-		trio := k / 2
-		if len(b.livingTrio(side, trio)) == 0 {
-			continue
-		}
-		b.beginTrioTurn(side, trio)
+		next = b.First
+	}
+	t := b.nextLivingTrio(next, b.NextTrio[next])
+	if t < 0 {
 		return
 	}
+	b.beginTrioTurn(next, t)
+}
+
+// startSquadRound — a round lasts as many steps as the side with more living trios needs.
+func (b *Battle) startSquadRound() {
+	b.RoundPair = 0
+	b.RoundPairs = max(1, b.livingTrioCount(SideP1), b.livingTrioCount(SideP2))
 }
 
 func (b *Battle) tickStatuses(side Side) {
