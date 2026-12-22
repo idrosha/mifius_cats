@@ -4,9 +4,9 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 9,
+        "atk": 5,
         "charm": 1,
-        "hp": 82,
+        "hp": 31,
         "skill": 1,
         "spd": 2
       },
@@ -26,7 +26,7 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 18,
+          "shield": 7,
           "tags": [
             "shield"
           ],
@@ -47,14 +47,14 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 15,
+          "shield": 6,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 9,
+          "atk": 5,
           "cardId": "card_dog_bite_m1f2",
           "cost": 1,
           "effectOps": [],
@@ -68,7 +68,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 9,
+          "atk": 5,
           "cardId": "card_dog_bite2_m1f2",
           "cost": 1,
           "effectOps": [],
@@ -94,15 +94,15 @@
     },
     {
       "baseStats": {
-        "atk": 9,
+        "atk": 5,
         "charm": 1,
-        "hp": 60,
+        "hp": 23,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 9,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_a_s1",
           "cost": 1,
           "effectOps": [],
@@ -116,7 +116,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 9,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_a_s2",
           "cost": 1,
           "effectOps": [],
@@ -130,7 +130,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 11,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_a_s3",
           "cost": 1,
           "effectOps": [],
@@ -144,7 +144,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 9,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_a_s4",
           "cost": 1,
           "effectOps": [],
@@ -170,15 +170,15 @@
     },
     {
       "baseStats": {
-        "atk": 12,
+        "atk": 5,
         "charm": 1,
-        "hp": 82,
+        "hp": 23,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_b_s1",
           "cost": 1,
           "effectOps": [],
@@ -192,7 +192,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_b_s2",
           "cost": 1,
           "effectOps": [],
@@ -206,7 +206,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 15,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_b_s3",
           "cost": 1,
           "effectOps": [],
@@ -220,7 +220,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_stormwolf_ranger_m1f2_b_s4",
           "cost": 1,
           "effectOps": [],

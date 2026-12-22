@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 45,
+        "hp": 31,
         "skill": 1,
         "spd": 2
       },
@@ -26,7 +26,7 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 10,
+          "shield": 7,
           "tags": [
             "shield"
           ],
@@ -47,7 +47,7 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_dog_bark",
-          "shield": 8,
+          "shield": 6,
           "tags": [
             "shield"
           ],
@@ -96,7 +96,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 33,
+        "hp": 23,
         "skill": 2,
         "spd": 5
       },
@@ -130,7 +130,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_snowman_ranger_m1f2_a_s3",
           "cost": 1,
           "effectOps": [],
@@ -172,7 +172,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 33,
+        "hp": 23,
         "skill": 2,
         "spd": 5
       },
@@ -206,7 +206,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_snowman_ranger_m1f2_b_s3",
           "cost": 1,
           "effectOps": [],

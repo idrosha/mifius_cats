@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 4,
         "charm": 1,
-        "hp": 64,
+        "hp": 32,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_a_1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_a_2",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 8,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_a_3",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_a_4",
           "cost": 1,
           "effectOps": [],
@@ -80,15 +80,15 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 4,
         "charm": 1,
-        "hp": 64,
+        "hp": 32,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_b_1",
           "cost": 1,
           "effectOps": [],
@@ -102,7 +102,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_b_2",
           "cost": 1,
           "effectOps": [],
@@ -116,7 +116,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 8,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_b_3",
           "cost": 1,
           "effectOps": [],
@@ -130,7 +130,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_b_4",
           "cost": 1,
           "effectOps": [],
@@ -156,15 +156,15 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 4,
         "charm": 1,
-        "hp": 64,
+        "hp": 32,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_c_1",
           "cost": 1,
           "effectOps": [],
@@ -178,7 +178,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_c_2",
           "cost": 1,
           "effectOps": [],
@@ -192,7 +192,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 8,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_c_3",
           "cost": 1,
           "effectOps": [],
@@ -206,7 +206,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 7,
+          "atk": 4,
           "cardId": "bot_reindeer_ranger_m2f2_c_4",
           "cost": 1,
           "effectOps": [],

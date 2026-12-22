@@ -10,8 +10,8 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 47,
-        "atk": 6,
+        "hp": 21,
+        "atk": 4,
         "spd": 6,
         "skill": 2,
         "charm": 1
@@ -22,7 +22,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -45,7 +45,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -67,7 +67,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 6,
+          "atk": 4,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -90,7 +90,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "random_enemy",
@@ -120,8 +120,8 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 100,
-        "atk": 5,
+        "hp": 45,
+        "atk": 3,
         "spd": 3,
         "skill": 3,
         "charm": 1
@@ -132,7 +132,7 @@
           "name_key": "card.bot_zomb_miasma",
           "element": "grass",
           "cost": 2,
-          "atk": 4,
+          "atk": 2,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -155,7 +155,7 @@
           "name_key": "card.bot_zomb_miasma",
           "element": "grass",
           "cost": 2,
-          "atk": 4,
+          "atk": 2,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -178,7 +178,7 @@
           "name_key": "card.bot_zomb_bolt",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -202,7 +202,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         }
@@ -219,8 +219,8 @@
       "element": "grass",
       "level": 4,
       "baseStats": {
-        "hp": 47,
-        "atk": 6,
+        "hp": 21,
+        "atk": 4,
         "spd": 6,
         "skill": 2,
         "charm": 1
@@ -231,7 +231,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -254,7 +254,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -276,7 +276,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 6,
+          "atk": 4,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -299,7 +299,7 @@
           "name_key": "card.bot_zomb_stab",
           "element": "grass",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "random_enemy",

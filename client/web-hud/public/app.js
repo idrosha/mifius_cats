@@ -25453,6 +25453,18 @@ function resetPvpFightPots() {
   };
 }
 
+/** Unused tray potions → CreatePvE loadout; the sim applies and consumes them (D-168). */
+function fightPotionLoadoutIds() {
+  if (!state.pvpFightPots) resetPvpFightPots();
+  return Object.entries(PVP_FIGHT_POT_META)
+    .filter(([key]) => (Number(state.pvpFightPots[key]) || 0) > 0)
+    .map(([, meta]) => meta.potionId);
+}
+
+function serverPotionAvailable(potionId, diff = state.battle) {
+  return (diff?.potionTray || []).some((p) => p.potionId === potionId && p.available);
+}
+
 function syncPvpAutoBattleUi() {
   const on = !!state.pvpAutoBattle;
   for (const [btnId, statusId] of [
@@ -25848,6 +25860,11 @@ async function usePvpFightPotion(slotKey) {
     toast(state.locale === "ru" ? "Баночка пуста" : "Potion empty");
     return;
   }
+  if (serverPotionAvailable(meta.potionId)) {
+    await useServerFightPotion(slotKey, meta, qty);
+    return;
+  }
+  // Fallback for fights created without a server loadout (PvP): HUD-only effect.
   const applied = applyFightPotionEffect(slotKey);
   if (!applied.ok) {
     toast(applied.msg || "Нельзя");
@@ -25873,6 +25890,54 @@ async function usePvpFightPotion(slotKey) {
     state.lastBattleFxKey = fxKey;
     playCombatEvents(diff);
   }
+}
+
+/** Blocks a potion the sim would reject (stays in tray), same rules as sim usePotion. */
+function fightPotionPrecheck(slotKey) {
+  const allies = fightPotionAliveAllies(state.battle);
+  if (!allies.length) return "Нет живых котиков";
+  if (slotKey === "heal" && allies.every((u) => (u.hp | 0) >= (u.maxHp | 0))) {
+    return "Все котики уже полные HP";
+  }
+  if (slotKey === "cleanse" && !allies.some((u) => unitDebuffEntries(u).length > 0)) {
+    return "Нет дебаффов на отряде";
+  }
+  return "";
+}
+
+function fightPotionResultMsg(slotKey, diff = state.battle) {
+  const unitName = (id) => {
+    const u = (diff?.units || []).find((x) => x.id === id);
+    return (u && catSheetName({ templateId: unitTemplateId(u), catId: u.id })) || u?.name || "Котик";
+  };
+  const events = diff?.events || [];
+  if (slotKey === "heal") {
+    const ev = events.find((e) => e.kind === "heal");
+    return ev ? `${unitName(ev.targetId)} +${ev.amount} HP` : "HP восстановлено";
+  }
+  if (slotKey === "cleanse") {
+    const ev = events.find((e) => e.kind === "status" && e.statusOp === "clear");
+    return ev ? `${unitName(ev.targetId)}: −${statusMetaFor(ev.status).label || ev.status}` : "Дебафф снят";
+  }
+  return "+1 энергия · можно доп. удар";
+}
+
+/** D-168 · server-owned potion: HP/energy/status come back in the stateDiff, never mutated locally. */
+async function useServerFightPotion(slotKey, meta, qty) {
+  const blocked = fightPotionPrecheck(slotKey);
+  if (blocked) {
+    toast(blocked);
+    return;
+  }
+  const ok = await submitAction({ kind: "potion", potionId: meta.potionId });
+  if (!ok) return;
+  if (meta.matId) barnMatSpend(meta.matId, 1);
+  state.pvpFightPots[slotKey] = qty - 1;
+  renderPvpFightPots(true);
+  syncMythfelTopbar();
+  const msg = fightPotionResultMsg(slotKey);
+  toast(`${meta.name}: ${msg}`);
+  log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${msg}`, "pvp");
 }
 
 function leavePvpFight() {
@@ -26228,7 +26293,7 @@ async function createPvE({ autoPlay = false, seed = 0, stageId = null, team = nu
   const body = {
     stageId: sid,
     team: squad,
-    potions: [],
+    potions: fightPotionLoadoutIds(),
     seed,
     autoPlay,
     teamGear: teamGearForTemplates(squad, "pve"),
@@ -26241,9 +26306,10 @@ async function createPvE({ autoPlay = false, seed = 0, stageId = null, team = nu
   return data;
 }
 
+/** @returns {Promise<boolean>} true when the server accepted the action. */
 async function submitAction(action) {
-  if (!state.battle?.battleId) return;
-  if (state.oppThrowPlaying || state.actionBusy) return;
+  if (!state.battle?.battleId) return false;
+  if (state.oppThrowPlaying || state.actionBusy) return false;
   // Outside commit loop, end/surrender/keep drop any leftover picks.
   if (
     !state.turnCommitPlaying &&
@@ -26276,7 +26342,7 @@ async function submitAction(action) {
       state._abandonedBattleId &&
       (data?.battleId === state._abandonedBattleId || body.battleId === state._abandonedBattleId)
     ) {
-      return;
+      return false;
     }
     // After own endTurn: PvE/bot-smoke resolve AI on server; live human waits for poll.
     // Paint stateDiff FIRST (HP/floats), then face-down throw overlay for AI only.
@@ -26302,6 +26368,7 @@ async function submitAction(action) {
     } else if (state.pvpLiveHuman) {
       ensurePvpLivePoll();
     }
+    return true;
   } catch (err) {
     state.oppThrowPlaying = false;
     hideOppThrow();
@@ -26330,6 +26397,7 @@ async function submitAction(action) {
         /* ignore */
       }
     }
+    return false;
   } finally {
     state.actionBusy = false;
     if (state.battle) {
@@ -26363,6 +26431,8 @@ async function startYard(autoPlay = false) {
       toast("Выберите 3 котиков в боевой отряд");
       return;
     }
+    // Fresh tray before CreatePvE so the server loadout matches it (waves reuse what is left).
+    resetPvpFightPots();
     const diff = await createPvE({
       autoPlay,
       seed: autoPlay ? 20261104 : 0,
@@ -26372,7 +26442,6 @@ async function startYard(autoPlay = false) {
     });
     state.pvpAutoBattle = false;
     syncPvpAutoBattleUi();
-    resetPvpFightPots();
     await applyDiff(diff, autoPlay ? "CreatePvE autoPlay" : `CreatePvE ${plan.stageId}`);
   } catch (err) {
     log(`CreatePvE fail: ${err.message}`);

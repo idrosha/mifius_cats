@@ -10,8 +10,8 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 52,
-        "atk": 4,
+        "hp": 26,
+        "atk": 2,
         "spd": 3,
         "skill": 2,
         "charm": 1
@@ -32,7 +32,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         },
@@ -51,7 +51,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         },
@@ -70,7 +70,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 8
+              "amount": 4
             }
           ]
         },
@@ -89,7 +89,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         }
@@ -106,8 +106,8 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 91,
-        "atk": 7,
+        "hp": 46,
+        "atk": 4,
         "spd": 5,
         "skill": 3,
         "charm": 1
@@ -118,7 +118,7 @@
           "name_key": "card.bot_wolf_leap",
           "element": "ice",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -133,7 +133,7 @@
           "name_key": "card.bot_wolf_leap",
           "element": "ice",
           "cost": 1,
-          "atk": 5,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -148,7 +148,7 @@
           "name_key": "card.bot_wolf_pounce",
           "element": "ice",
           "cost": 1,
-          "atk": 6,
+          "atk": 3,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -164,7 +164,7 @@
           "name_key": "card.bot_wolf_rend",
           "element": "ice",
           "cost": 1,
-          "atk": 4,
+          "atk": 2,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -193,8 +193,8 @@
       "element": "ice",
       "level": 2,
       "baseStats": {
-        "hp": 52,
-        "atk": 4,
+        "hp": 26,
+        "atk": 2,
         "spd": 3,
         "skill": 2,
         "charm": 1
@@ -215,7 +215,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         },
@@ -234,7 +234,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         },
@@ -253,7 +253,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 8
+              "amount": 4
             }
           ]
         },
@@ -272,7 +272,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 3
             }
           ]
         }

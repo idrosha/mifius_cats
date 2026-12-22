@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 18,
+        "atk": 5,
         "charm": 1,
-        "hp": 146,
+        "hp": 24,
         "skill": 1,
         "spd": 3
       },
       "deck": [
         {
-          "atk": 18,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_a_1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 18,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_a_2",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 24,
+          "atk": 6,
           "cardId": "bot_tidedog_fighter_m4f1_a_3",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 18,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_a_4",
           "cost": 1,
           "effectOps": [],
@@ -80,15 +80,15 @@
     },
     {
       "baseStats": {
-        "atk": 17,
+        "atk": 5,
         "charm": 1,
-        "hp": 121,
+        "hp": 22,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 17,
+          "atk": 5,
           "cardId": "bot_tidedog_assassin_m4f1_1",
           "cost": 1,
           "effectOps": [
@@ -111,7 +111,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 17,
+          "atk": 5,
           "cardId": "bot_tidedog_assassin_m4f1_2",
           "cost": 1,
           "effectOps": [
@@ -133,7 +133,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 22,
+          "atk": 6,
           "cardId": "bot_tidedog_assassin_m4f1_3",
           "cost": 1,
           "effectOps": [
@@ -156,7 +156,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 17,
+          "atk": 5,
           "cardId": "bot_tidedog_assassin_m4f1_4",
           "cost": 1,
           "effectOps": [
@@ -190,15 +190,15 @@
     },
     {
       "baseStats": {
-        "atk": 12,
+        "atk": 5,
         "charm": 1,
-        "hp": 94,
+        "hp": 24,
         "skill": 1,
         "spd": 3
       },
       "deck": [
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_b_1",
           "cost": 1,
           "effectOps": [],
@@ -212,7 +212,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_b_2",
           "cost": 1,
           "effectOps": [],
@@ -226,7 +226,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 16,
+          "atk": 6,
           "cardId": "bot_tidedog_fighter_m4f1_b_3",
           "cost": 1,
           "effectOps": [],
@@ -240,7 +240,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 12,
+          "atk": 5,
           "cardId": "bot_tidedog_fighter_m4f1_b_4",
           "cost": 1,
           "effectOps": [],

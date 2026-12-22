@@ -10,8 +10,8 @@
       "element": "grass",
       "level": 10,
       "baseStats": {
-        "hp": 107,
-        "atk": 6,
+        "hp": 44,
+        "atk": 3,
         "spd": 2,
         "skill": 1,
         "charm": 1
@@ -23,7 +23,7 @@
           "element": "grass",
           "cost": 1,
           "atk": 0,
-          "shield": 10,
+          "shield": 4,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -44,7 +44,7 @@
           "element": "grass",
           "cost": 1,
           "atk": 0,
-          "shield": 9,
+          "shield": 4,
           "hits": 0,
           "targetRule": "nearest",
           "tags": [
@@ -64,7 +64,7 @@
           "name_key": "card.bot_ghost_bash",
           "element": "grass",
           "cost": 1,
-          "atk": 7,
+          "atk": 4,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -78,7 +78,7 @@
           "name_key": "card.bot_ghost_bash",
           "element": "grass",
           "cost": 1,
-          "atk": 7,
+          "atk": 4,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -100,8 +100,8 @@
       "element": "grass",
       "level": 10,
       "baseStats": {
-        "hp": 128,
-        "atk": 10,
+        "hp": 52,
+        "atk": 6,
         "spd": 4,
         "skill": 3,
         "charm": 1
@@ -112,7 +112,7 @@
           "name_key": "card.bot_ghost_slash",
           "element": "grass",
           "cost": 1,
-          "atk": 10,
+          "atk": 6,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -127,7 +127,7 @@
           "name_key": "card.bot_ghost_slash",
           "element": "grass",
           "cost": 1,
-          "atk": 10,
+          "atk": 6,
           "shield": 0,
           "hits": 1,
           "targetRule": "backline",
@@ -142,7 +142,7 @@
           "name_key": "card.bot_ghost_cleave",
           "element": "grass",
           "cost": 2,
-          "atk": 10,
+          "atk": 6,
           "shield": 0,
           "hits": 1,
           "targetRule": "all_enemies",
@@ -157,7 +157,7 @@
           "name_key": "card.bot_ghost_slash",
           "element": "grass",
           "cost": 1,
-          "atk": 10,
+          "atk": 6,
           "shield": 0,
           "hits": 1,
           "targetRule": "nearest",
@@ -179,8 +179,8 @@
       "element": "grass",
       "level": 10,
       "baseStats": {
-        "hp": 66,
-        "atk": 6,
+        "hp": 27,
+        "atk": 3,
         "spd": 3,
         "skill": 2,
         "charm": 1
@@ -201,7 +201,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 3
             }
           ]
         },
@@ -220,7 +220,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 3
             }
           ]
         },
@@ -239,7 +239,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 6
+              "amount": 4
             }
           ]
         },
@@ -258,7 +258,7 @@
           "effectOps": [
             {
               "op": "heal",
-              "amount": 5
+              "amount": 3
             }
           ]
         }
