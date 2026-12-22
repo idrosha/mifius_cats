@@ -30,3 +30,13 @@ See `manifest.json` for source UUID → file map (Mythmir pool); raid PNGs wired
 
 Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*` (+ whisper-echo). Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
 
+## cel3 redraw (dungeon bosses + raid factions)
+
+Painterly dungeon/raid art redrawn in the chapter cel2 look (bright cel shading, thick dark outline, cartoon face), same characters, authored facing **LEFT**.
+Same slugs as before, but **PNG** (`?v=cel3`), so `MONSTER_NATIVE_FACE_LEFT` entries still apply. White-studio masters live in `_src/cel3/*.jpg` (gitignored, local only);
+cutouts are baked with `scripts/cutout-white-png.ps1 -MaxHeight 720` (no Node/WebP encoder needed).
+
+| Done | File |
+|---|---|
+| ✅ | `dungeon-scarlet-boss-cutout-faceleft.png` (Алый Вожак) |
+

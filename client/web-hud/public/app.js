@@ -11449,7 +11449,7 @@ function hashPickArt(key, pool) {
 
 /** Coop-dungeon boss cutout aliases (unique stage ids → named files). */
 const DUNGEON_BOSS_BATTLE_ART = {
-  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=df1"],
+  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.png?v=cel3"],
   dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=df1"],
   dungeon_whisper: [
     "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=df1",
