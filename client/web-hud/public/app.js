@@ -2539,13 +2539,12 @@ function showPassGateTip() {
 function logicalViewId() {
   if (state.battle && !state.battle.result) {
     // PvE live fight reuses practice HUD (cutouts + hand + FX). Painted #viewPveFight is stub chrome only.
-    if (state.battleMode === "boss") {
-      return "viewRaidBattle";
-    }
+    // Dungeon + raid share the 9-cell squad board (GvG 9×9 layout) on the same HUD.
     if (
       state.battleMode === "practice" ||
       state.battleMode === "pve" ||
       state.battleMode === "dungeon" ||
+      state.battleMode === "boss" ||
       state.battleMode === "guild_demo"
     ) {
       return "viewPracticeFight";
@@ -2561,6 +2560,9 @@ function logicalViewId() {
         (state.battle?.result === "p1_win" && !state.lastResult))) ||
     (state.battleMode === "dungeon" &&
       (state.dungeonAdvancing ||
+        (state.battle?.result === "p1_win" && !state.lastResult))) ||
+    (state.battleMode === "boss" &&
+      (state.raidAdvancing ||
         (state.battle?.result === "p1_win" && !state.lastResult)))
   ) {
     return "viewPracticeFight";
@@ -6809,24 +6811,54 @@ function resolveRaidPathVote() {
 
 function openRaidPathVote() {
   state.raidPathVoteOpen = true;
-  state.raidBattlePreview = true;
+  state.raidBattlePreview = false;
+  state.raidAdvancing = false;
   state.battle = null;
   state.lastResult = null;
   state.raidPathVotes = { short: 0, long: 0, myVote: null, botsDone: false };
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  navigate("boss_raid", { primary: "combat" });
+  renderRaidPathVotePanel();
   toast("Отряд сражён · голосуйте за короткий или длинный путь");
+}
+
+/** Body-hosted vote panel (squad board flow): lock → next raid node fight. */
+function bindFloatingRaidPathVote(panel) {
+  if (panel.dataset.floatBound === "1") return;
+  panel.dataset.floatBound = "1";
+  panel.addEventListener("click", (ev) => {
+    if (panel.parentElement !== document.body) return;
+    const voteBtn = ev.target.closest("[data-raid-vote]");
+    if (voteBtn) {
+      ev.stopPropagation();
+      castRaidPathVote(voteBtn.getAttribute("data-raid-vote"));
+      return;
+    }
+    const act = ev.target.closest("[data-hud-action]")?.getAttribute("data-hud-action");
+    if (act === "raid-path-bots") {
+      ev.stopPropagation();
+      fillRaidPathBotVotes();
+      return;
+    }
+    if (act === "raid-path-lock") {
+      ev.stopPropagation();
+      if (resolveRaidPathVote()) {
+        renderRaidPathVotePanel();
+        void startRaidNodeFight({ autoPlay: false });
+      }
+    }
+  });
 }
 
 function renderRaidPathVotePanel() {
   const root = $("viewRaidBattle");
-  if (!root) return;
-  const host =
-    root.querySelector("[data-raid-battle-root]") ||
-    root.querySelector("main.raid-battle-12-stage") ||
-    root.querySelector("main") ||
-    root;
-  let panel = root.querySelector("[data-raid-path-vote]");
+  const onBoard = !!root && logicalViewId() === "viewRaidBattle";
+  const host = onBoard
+    ? root.querySelector("[data-raid-battle-root]") ||
+      root.querySelector("main.raid-battle-12-stage") ||
+      root.querySelector("main") ||
+      root
+    : document.body;
+  let panel = document.querySelector("[data-raid-path-vote]");
   if (!state.raidPathVoteOpen) {
     if (panel) panel.classList.add("hidden");
     return;
@@ -6839,6 +6871,7 @@ function renderRaidPathVotePanel() {
   } else if (panel.parentElement !== host) {
     host.appendChild(panel);
   }
+  bindFloatingRaidPathVote(panel);
   panel.classList.remove("hidden");
   const labels = raidPathVoteLabels();
   const v = state.raidPathVotes;
@@ -7760,11 +7793,15 @@ async function advanceRaidNodeAfterWin() {
   state.selectedStageId = nodes[state.raidPathNodeIndex];
   state.battle = null;
   state.lastResult = null;
-  state.raidBattlePreview = true;
+  state.raidBattlePreview = false;
   state.formationMode = "raid";
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  state.raidAdvancing = true;
   toast(`Узел ${state.raidPathNodeIndex + 1}/${nodes.length} · 3 по 9 котов · ${state.selectedStageId}`);
+  try {
+    await startRaidNodeFight({ autoPlay: false });
+  } finally {
+    state.raidAdvancing = false;
+  }
   return true;
 }
 
@@ -7991,20 +8028,24 @@ async function enterDungeonBattleFromLoad({ autoPlay = false } = {}) {
   return true;
 }
 
-/** Finish load overlay → raid_battle formation (gates already passed). */
-function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
-  showRaidLoad(false);
+/** Finish load overlay → raid entry fight on the 9-cell squad board (gates already passed). */
+async function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
+  clearRaidLoadTimer();
   resetRaidPathVote();
   const stageId = raidEntryStageId();
   state.battleMode = "boss";
   state.selectedStageId = stageId;
   state.raidPathNodeIndex = 0;
   state.formationMode = "raid";
-  state.raidBattlePreview = true;
-  state._raidAutoPlay = !!autoPlay;
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  state.raidBattlePreview = false;
+  state.battle = null;
+  state.lastResult = null;
   toast(`3 по 9 котов · входной отряд · путь выберете после победы`);
+  try {
+    await startRaidNodeFight({ autoPlay });
+  } finally {
+    showRaidLoad(false);
+  }
   return true;
 }
 
@@ -19595,11 +19636,139 @@ function markOriginGvgEmptySlot(card) {
   card.classList.add("is-empty-lane");
 }
 
+/** Dungeon + raid live fights paint the GvG 9×9 board (3 rows × тыл · центр · авангард per side). */
+function squadBoardActive() {
+  return state.battleMode === "dungeon" || state.battleMode === "boss";
+}
+
+function syncSquadBoardSlots(on) {
+  const root = document.documentElement;
+  const want = on ? 9 : 3;
+  const have = document.querySelectorAll("#viewPracticeFight #pfAllies [data-slot]").length;
+  if (have !== want) ensureOriginGvgFightSlots(want);
+  if (on) originGvgBoardClass(9);
+  else if (root.classList.contains("mf-gvg-board")) originGvgBoardClass(3);
+  root.classList.toggle("mf-squad-board", !!on);
+}
+
+function squadBoardStageArt() {
+  if (state.battleMode === "boss") return `/stitch-assets/modes/raid-${state.raidId || "myaurra"}-bg.webp`;
+  return `/stitch-assets/modes/dungeon-${state.selectedDungeonId || "scarlet"}-bg.webp`;
+}
+
+/**
+ * Stub board unit (bot cat / extra foe). Sim is 3v3, so stubs never act; ids keep the
+ * `p1_N_tid` / `bot_N_tid` shape (N ≥ 10) so template + art lookups work without hitting live units.
+ */
+function squadBoardStub(side, n, tid, { role, element, lane, maxHp }) {
+  const hp = Math.max(1, Number(maxHp) || 100);
+  return {
+    id: `${side === 0 ? "p1" : "bot"}_${10 + n}_${tid}`,
+    side,
+    role: role || "fighter",
+    element: element || "",
+    lane,
+    alive: true,
+    hp,
+    maxHp: hp,
+    shield: 0,
+    statuses: [],
+  };
+}
+
+/** Lobby cell (col 2 = авангард) → sim lane (0 = front). */
+function squadBoardCellLane(cell) {
+  return 2 - (cell % 3);
+}
+
+/** 9 ally cells in lobby order: own 3 cats bound to live sim units, bot cats as stubs. */
+function squadBoardAllies(live) {
+  const cells = Array(9).fill(null);
+  const used = new Set();
+  const take = (tid, lane) => {
+    const hit =
+      live.find((u) => !used.has(u.id) && unitTemplateId(u) === tid) ||
+      live.find((u) => !used.has(u.id) && u.lane === lane);
+    if (hit) used.add(hit.id);
+    return hit || null;
+  };
+  if (state.oxPohodyLaunched) {
+    const roster = originPohodyRoster();
+    ensureOriginPohodyPlace().forEach((key, cell) => {
+      const cat = key ? roster.find((c) => c.key === key) : null;
+      if (!cat) return;
+      const lane = squadBoardCellLane(cell);
+      if (!cat.bot) {
+        cells[cell] = take(cat.tid, lane);
+        return;
+      }
+      const meta = starterMeta(cat.tid) || {};
+      const peer = live.find((u) => u.lane === lane) || live[0];
+      cells[cell] = squadBoardStub(0, cell, cat.tid, {
+        role: cat.role || meta.role,
+        element: meta.element && meta.element !== "?" ? meta.element : "",
+        lane,
+        maxHp: peer?.maxHp,
+      });
+    });
+  }
+  // Wing cats without a lobby cell (direct launch) → middle row by sim lane, then any free cell.
+  live
+    .filter((u) => !used.has(u.id))
+    .forEach((u) => {
+      const col = 2 - Math.max(0, Math.min(2, u.lane | 0));
+      const cell = [3 + col, col, 6 + col, ...cells.keys()].find((i) => !cells[i]);
+      if (cell == null) return;
+      cells[cell] = u;
+      used.add(u.id);
+    });
+  return cells;
+}
+
+const SQUAD_BOARD_ALT_ROLE = {
+  tank: "fighter",
+  fighter: "tank",
+  assassin: "ranger",
+  ranger: "assassin",
+  mage: "support",
+  support: "mage",
+};
+
+/**
+ * 9 foe cells in display order: live 3 hold the middle row; rows above/below are stubs of the
+ * same lane (solo boss / empty lanes stay alone). Mirrored like the GvG board — foe vanguard faces VS.
+ */
+function squadBoardEnemies(live) {
+  const cells = Array(9).fill(null);
+  [0, 1, 2].forEach((lane) => {
+    const u = live.find((x) => (x.lane | 0) === lane);
+    if (!u) return;
+    const col = 2 - lane;
+    cells[3 + col] = u;
+    const tid = String(unitTemplateId(u) || "");
+    const role = String(u.role || "fighter").toLowerCase();
+    if (tid.includes("empty_lane") || /boss/i.test(tid) || role === "pitboss") return;
+    [0, 2].forEach((row) => {
+      cells[row * 3 + col] = squadBoardStub(1, row * 3 + lane, tid, {
+        role: row === 2 ? SQUAD_BOARD_ALT_ROLE[role] || role : role,
+        element: u.element,
+        lane,
+        maxHp: u.maxHp,
+      });
+    });
+  });
+  return cells.map((_, i) => cells[i - (i % 3) + (2 - (i % 3))]);
+}
+
 function paintOriginGvgBoardHand() {
   const hand = document.querySelector("#viewPracticeFight #pfHand");
   if (!hand) return;
   if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
-  const tids = originGvgBoardTids().filter(Boolean);
+  // Only the player's own cats — bot seats play their own cards.
+  const tids = originGvgRosterCats()
+    .filter((c) => !c.bot)
+    .map((c) => c.tid)
+    .filter(Boolean);
   const diff = {
     active: -1,
     result: null,
@@ -19632,6 +19801,7 @@ function openOriginGvgBoard() {
   state.oxGvgLoad = false;
   ensureOriginGvgFightSlots(size === 3 ? 3 : 9);
   originGvgBoardClass(size);
+  document.documentElement.classList.remove("mf-squad-board");
   applyPracticeFightBackdrop();
   showView("viewPracticeFight");
   bindPracticeFight();
@@ -25027,7 +25197,9 @@ function applyPracticeFightBackdrop() {
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
-      : gvgSize === 6
+      : squadBoardActive()
+        ? squadBoardStageArt()
+        : gvgSize === 6
         ? "/stitch-assets/fight-arenas/pvp.webp?v=ox3"
         : gvgSize === 9
           ? "/stitch-assets/pve-fight/ch1-entrance.webp?v=d118"
@@ -25063,12 +25235,16 @@ function renderPracticeFight() {
   // Enemies face left: L→R = авангард · центр · тыл (tank left, nearest VS) — do NOT reuse PRACTICE_VISUAL_LANES.
   // Keep a fixed 3-slot array (incl. empty_lane / missing) so solo boss stays front of a 3v3 grid (D-105).
   const listBySide = (side) => (diff.units || []).filter((u) => u.side === side);
-  const allies = PRACTICE_VISUAL_LANES.map(
-    (lane) => listBySide(0).find((u) => u.lane === lane) || null,
-  );
-  const enemies = [0, 1, 2].map((lane) => listBySide(1).find((u) => u.lane === lane) || null);
-  const drawCount = allies.reduce((n, u) => n + (u?.drawCount || 0), 0);
-  const discardCount = allies.reduce((n, u) => n + (u?.discardCount || 0), 0);
+  const squadBoard = squadBoardActive();
+  syncSquadBoardSlots(squadBoard);
+  const allies = squadBoard
+    ? squadBoardAllies(listBySide(0))
+    : PRACTICE_VISUAL_LANES.map((lane) => listBySide(0).find((u) => u.lane === lane) || null);
+  const enemies = squadBoard
+    ? squadBoardEnemies(listBySide(1))
+    : [0, 1, 2].map((lane) => listBySide(1).find((u) => u.lane === lane) || null);
+  const drawCount = listBySide(0).reduce((n, u) => n + (u?.drawCount || 0), 0);
+  const discardCount = listBySide(0).reduce((n, u) => n + (u?.discardCount || 0), 0);
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
   if ($("pfRound")) {
     $("pfRound").textContent = practiceFightRoundText(diff);
@@ -25131,6 +25307,15 @@ function renderPracticeFight() {
       const data = pveChapterData(state.pveChapter);
       headTier.textContent = (data.faction || "ВРАГИ").toUpperCase();
       if (headSub) headSub.textContent = `${data.bossName || "Питбосс"} · ${data.threatStars || ""}`;
+    } else if (state.battleMode === "dungeon") {
+      const d = dungeonById();
+      headTier.textContent = (d?.title_ru || loc("Данж", "Dungeon")).toUpperCase();
+      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${POHODY_PARTY()}`;
+    } else if (state.battleMode === "boss") {
+      const r = raidDef();
+      const ui = RAID_BOSS_UI[r?.raidId || state.raidId] || RAID_BOSS_UI.myaurra;
+      headTier.textContent = (r?.title_ru || loc("Рейд", "Raid")).toUpperCase();
+      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${POHODY_PARTY()}`;
     } else {
       headTier.textContent = "КОМАНДА МАНЕКЕНОВ";
       if (headSub) headSub.textContent = "Угроза: Уровень 44 • Тренировочные идолы";
@@ -25388,6 +25573,17 @@ function leaveLiveFightHud() {
     ensureOriginGvgFightSlots(3);
     originGvgBoardClass(3);
     returnToOriginGvgFightLobby();
+    return;
+  }
+  if (mode === "dungeon" || mode === "boss") {
+    state.dungeonAdvancing = false;
+    state.raidAdvancing = false;
+    state.raidBattlePreview = false;
+    state.raidPathVoteOpen = false;
+    state.dungeonPathVoteOpen = false;
+    renderRaidPathVotePanel();
+    renderDungeonPathVotePanel();
+    navigate(mode === "boss" ? "boss_raid" : "boss_dungeon", { primary: "combat" });
     return;
   }
   if (mode === "pve") navigate("yard", { primary: "combat" });
