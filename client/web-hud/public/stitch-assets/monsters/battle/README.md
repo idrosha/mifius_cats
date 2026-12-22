@@ -28,7 +28,7 @@ Template hints: `pitboss_myaurra` / `bot_solar_*`, `pitboss_talass` / `bot_lynx_
 Load/fight backdrops: `pve-load/chapter-2-frost.webp` + `pve-fight/ch2-{entrance,tunnel,boss}.webp` (order locked).
 See `manifest.json` for source UUID → file map (Mythmir pool); raid PNGs wired in `MONSTER_BATTLE_BY_FACTION`.
 
-Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*` (+ whisper-echo). Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
+Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*`. Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
 
 ## cel3 — own factions for coop dungeons and raids
 
@@ -45,7 +45,7 @@ boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/pr
 |---|---|---|---|
 | `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `howl_glacier` | dungeon howl | `dungeon-howl-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
-| `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss,echo-boss}-cutout-faceleft.webp` | ✅ |
+| `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `solar_lions` | raid myaurra | — | todo (redraw + assassin/ranger/mage) |
 | `deep_lynxes` | raid talass | — | todo (redraw + assassin/ranger/mage) |
 | `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |

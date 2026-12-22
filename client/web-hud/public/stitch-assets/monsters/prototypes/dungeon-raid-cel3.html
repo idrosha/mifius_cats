@@ -52,9 +52,7 @@ const FACTIONS = [
   },
   {
     title: "Данж «Склеп Шепчущих» — whisper_crypt",
-    file: (r) => r === "echo"
-      ? `${B}dungeon-whisper-echo-boss-cutout-faceleft.webp?v=cel3`
-      : `${B}dungeon-whisper-${r}-cutout-faceleft.webp?v=cel3`,
+    file: (r) => `${B}dungeon-whisper-${r}-cutout-faceleft.webp?v=cel3`,
     units: [
       ["tank", "Танк", "Страж склепа"],
       ["fighter", "Боец", "Могильный гуль"],
@@ -62,9 +60,7 @@ const FACTIONS = [
       ["ranger", "Стрелок", "Костяной лучник"],
       ["mage", "Маг", "Ворон-проклятник"],
       ["support", "Саппорт", "Банши-лиса"],
-      ["boss", "Босс", "Некроарх Мор-Эхо"],
-      ["echo", "Босс · эхо", "Эхо Мор-Эха"],
-    ],
+      ["boss", "Босс", "Некроарх Мор-Эхо"],    ],
   },
 ];
 // 9-cell foe board, each row left → right = front → middle → rear (front faces the cats on the left).
