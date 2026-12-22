@@ -23,7 +23,7 @@ Ch5 ghosts → RGBA `ghost-*-cutout.webp` (flail-shield tank / scimitar fighter 
 Raid factions (`docs/raids`, 2026-11-22) → PNG cutouts + JPG masters:
 - `solar_lions` — cel3 `raid-solar-*` (see table below); old `solar-lion-*` / `myaurra-pitboss-cutout` kept only for legacy stitch placeholders
 - `deep_lynxes` — cel3 `raid-deep-*` (see table below); old `deep-lynx-*` / `talass-pitboss-cutout` no longer wired
-- `kitsune_ash` — `kitsune-{fighter,support}-cutout` · pitboss `vulcan-pitboss-cutout` (Вулкан)
+- `kitsune_ash` — cel3 `raid-ash-*` (see table below); old `kitsune-*` / `vulcan-pitboss-cutout` no longer wired
 Template hints: `pitboss_myaurra` / `bot_solar_*`, `pitboss_talass` / `bot_lynx_*`, `pitboss_vulcan` / `bot_kitsune_*`.
 Load/fight backdrops: `pve-load/chapter-2-frost.webp` + `pve-fight/ch2-{entrance,tunnel,boss}.webp` (order locked).
 See `manifest.json` for source UUID → file map (Mythmir pool); raid PNGs wired in `MONSTER_BATTLE_BY_FACTION`.
@@ -48,5 +48,5 @@ boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/pr
 | `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `solar_lions` | raid myaurra | `raid-solar-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `deep_lynxes` | raid talass | `raid-deep-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
-| `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |
+| `kitsune_ash` | raid vulcan | `raid-ash-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 

@@ -118,7 +118,7 @@ const RAID_BOSS_UI = {
   },
   vulcan: {
     boss_ru: "Вулкан",
-    art: "/stitch-assets/monsters/battle/vulcan-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-ash-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Пепельный Трон",
     mech_ru: "Девять хвостов",
     phase_ru: "Пепел",
@@ -11363,10 +11363,13 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/raid-deep-boss-cutout-faceleft.webp?v=cel3"],
   },
   kitsune_ash: {
-    tank: ["/stitch-assets/monsters/battle/kitsune-tank-cutout.webp?v=raid2"],
-    fighter: ["/stitch-assets/monsters/battle/kitsune-fighter-cutout.webp?v=raid1"],
-    support: ["/stitch-assets/monsters/battle/kitsune-support-cutout.webp?v=raid1"],
-    pitboss: ["/stitch-assets/monsters/battle/vulcan-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-ash-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-ash-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-ash-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-ash-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-ash-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-ash-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-ash-boss-cutout-faceleft.webp?v=cel3"],
   },
 };
 
@@ -11449,6 +11452,7 @@ const COOP_BOSS_NAME_RU = {
   dungeon_whisper: "Некроарх Мор-Эхо",
   pitboss_myaurra: "Мяурра Триумфальная",
   pitboss_talass: "Левиафан Таласс",
+  pitboss_vulcan: "Кицунэ-Император Вулкан",
 };
 
 /** Per-class display names for factions whose templateIds don't encode the faction. */
@@ -11492,6 +11496,14 @@ const MONSTER_ROLE_NAME_RU = {
     ranger: "Гарпунёр",
     mage: "Удильщица бездны",
     support: "Аксолотль-жрица",
+  },
+  kitsune_ash: {
+    tank: "Обсидиановый страж",
+    fighter: "Ронин с нагинатой",
+    assassin: "Дымный ниндзя",
+    ranger: "Лучник лисьего огня",
+    mage: "Пепельный оммёдзи",
+    support: "Мико святилища",
   },
 };
 
@@ -11681,6 +11693,13 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "raid-deep-mage-cutout-faceleft",
   "raid-deep-support-cutout-faceleft",
   "raid-deep-boss-cutout-faceleft",
+  "raid-ash-tank-cutout-faceleft",
+  "raid-ash-fighter-cutout-faceleft",
+  "raid-ash-assassin-cutout-faceleft",
+  "raid-ash-ranger-cutout-faceleft",
+  "raid-ash-mage-cutout-faceleft",
+  "raid-ash-support-cutout-faceleft",
+  "raid-ash-boss-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
