@@ -20207,11 +20207,8 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   gap: 0.4rem 0.5rem;
   min-width: 0;
 }
-.mf-ox-pve-lore__k--end {
-  margin-left: auto;
-}
 .mf-ox-pve-lore__k {
-  flex: 0 0 3.4rem;
+  flex: 0 0 auto;
   margin: 0;
   font-size: 0.58rem;
   font-weight: 900;
@@ -20219,6 +20216,9 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   text-transform: uppercase;
   color: #8a5a28;
   line-height: 1.1;
+}
+.mf-ox-pve-lore__k--end {
+  margin-left: auto;
 }
 .mf-ox-pve-lore__verb {
   flex: 0 0 auto;

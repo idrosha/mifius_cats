@@ -27764,12 +27764,12 @@ function pveChapterLobbyLoreHtml(chapter) {
   const boss = loc(data.bossName || "", data.bossNameEn || data.bossName || "");
   const item = pveChapterChestItemName(chapter);
   return `<div class="mf-ox-pve-lore__row">
-      <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
+      <span class="mf-ox-pve-lore__k">${loc("Задача:", "Task:")}</span>
       <em class="mf-ox-pve-lore__verb">${loc("Убить босса", "Kill the boss")}</em>
       <ul class="mf-ox-pve-lore__chips">
         <li class="mf-ox-pve-lore__chip is-boss">${escapeCardHtml(boss)}<i>${loc("босс", "boss")}</i></li>
       </ul>
-      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы", "Prizes")}</span>
+      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы:", "Prizes:")}</span>
       <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("золото", "gold")}</b></li>
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("сундук", "chest")}</b><em>${escapeCardHtml(item)}</em></li>
