@@ -19932,23 +19932,154 @@ function squadBoardAllies(live) {
   return cells;
 }
 
-const SQUAD_BOARD_ALT_ROLE = {
-  tank: "fighter",
-  fighter: "tank",
-  assassin: "ranger",
-  ranger: "assassin",
-  mage: "support",
-  support: "mage",
+/**
+ * Foe formations for the 9×9 board. The live 3v3 wave always holds the middle row (boss in the
+ * centre cell); `top` / `bottom` are the rows above and below, each [авангард, центр, тыл],
+ * `null` = empty cell. Size 3 / 6 / 9 = how many foes stand on the board.
+ */
+const SQUAD_FORMATIONS = {
+  // 3 — only the live wave.
+  scout: {
+    ru: "Разведка",
+    top: [null, null, null],
+    bottom: [null, null, null],
+  },
+  // 6 — live wave + 3: each one leans on a different column.
+  ram: {
+    ru: "Таран",
+    top: ["tank", "fighter", null],
+    bottom: ["assassin", null, null],
+  },
+  flank: {
+    ru: "Удар с тыла",
+    top: [null, null, "ranger"],
+    bottom: [null, "assassin", "mage"],
+  },
+  line: {
+    ru: "Двойная линия",
+    top: ["tank", "assassin", "ranger"],
+    bottom: [null, null, null],
+  },
+  escort: {
+    ru: "Малая свита",
+    top: [null, "tank", null],
+    bottom: [null, "support", "mage"],
+  },
+  // 9 — full board.
+  wedge: {
+    ru: "Клин",
+    top: ["fighter", "assassin", "ranger"],
+    bottom: ["fighter", "assassin", "support"],
+  },
+  wall: {
+    ru: "Стена щитов",
+    top: ["tank", "fighter", "ranger"],
+    bottom: ["tank", "fighter", "mage"],
+  },
+  ambush: {
+    ru: "Засада",
+    top: ["assassin", "ranger", "mage"],
+    bottom: ["assassin", "mage", "ranger"],
+  },
+  volley: {
+    ru: "Залп",
+    top: ["tank", "ranger", "ranger"],
+    bottom: ["tank", "mage", "support"],
+  },
+  hunt: {
+    ru: "Охота стаи",
+    top: ["assassin", "fighter", "ranger"],
+    bottom: ["assassin", "fighter", "ranger"],
+  },
+  rite: {
+    ru: "Ритуал",
+    top: ["tank", "mage", "support"],
+    bottom: ["tank", "mage", "support"],
+  },
+  retinue: {
+    ru: "Свита босса",
+    top: ["tank", "assassin", "mage"],
+    bottom: ["fighter", "support", "ranger"],
+  },
 };
 
 /**
- * 9 foe cells in display order: live 3 hold the middle row; rows above/below are stubs of the
- * same lane (solo boss / empty lanes stay alone). Mirrored like the GvG board — foe vanguard faces VS.
+ * Stage node → formation, per dungeon / raid (stage ids `dungeon_<id>_<node>` / `raid_<id>_<node>`).
+ * Short path = fewer foes (3 → 6 → boss + 5), long path = more (6 → 9 → 9 → boss + 8).
+ * Raid entry `a` runs before the path vote; the raid boss stage is shared, so it picks by path.
+ */
+const SQUAD_FORMATION_BY_STAGE = {
+  scarlet: {
+    short_1: "scout",
+    short_2: "ram",
+    boss: "escort",
+    long_1: "line",
+    long_2: "wedge",
+    long_3a: "wall",
+    long_3b: "volley",
+    boss_long: "retinue",
+  },
+  howl: {
+    short_1: "scout",
+    short_2: "flank",
+    boss: "escort",
+    long_1: "ram",
+    long_2: "hunt",
+    long_3a: "ambush",
+    long_3b: "hunt",
+    long_4: "volley",
+    boss_long: "retinue",
+  },
+  whisper: {
+    short_1: "scout",
+    short_2: "flank",
+    boss: "escort",
+    long_1: "line",
+    long_2: "ambush",
+    long_3a: "rite",
+    long_3b: "wall",
+    boss_long: "retinue",
+  },
+  myaurra: { a: "line", b: "ram", c: "wall", boss: { short: "escort", long: "retinue" } },
+  talass: { a: "flank", b: "line", c: "ambush", boss: { short: "escort", long: "retinue" } },
+  vulcan: { a: "ram", b: "flank", c: "wedge", boss: { short: "escort", long: "retinue" } },
+};
+
+function squadBoardFormation(stageId = state.selectedStageId) {
+  const m = /^(?:dungeon|raid)_([a-z]+)_(.+)$/.exec(String(stageId || ""));
+  let key = m ? SQUAD_FORMATION_BY_STAGE[m[1]]?.[m[2]] : null;
+  if (key && typeof key === "object") {
+    const path = String(stageId).startsWith("raid_") ? state.raidPath : state.dungeonPath;
+    key = key[path === "long" ? "long" : "short"];
+  }
+  const fallback = /boss/.test(String(stageId || "")) ? "escort" : "line";
+  return SQUAD_FORMATIONS[key] || SQUAD_FORMATIONS[fallback];
+}
+
+function squadBoardFormationSize(f = squadBoardFormation()) {
+  return 3 + [...f.top, ...f.bottom].filter(Boolean).length;
+}
+
+function squadBoardFormationLabel() {
+  const f = squadBoardFormation();
+  const n = squadBoardFormationSize(f);
+  return `${f.ru} · ${n} ${n === 3 ? loc("врага", "foes") : loc("врагов", "foes")}`;
+}
+
+function squadBoardIsBoss(u) {
+  const tid = String(unitTemplateId(u) || "");
+  return /boss/i.test(tid) || String(u?.role || "").toLowerCase() === "pitboss";
+}
+
+/**
+ * 9 foe cells in display order (авангард nearest VS): live 3 hold the middle row, the stage
+ * formation fills the rows above/below with stubs of the same faction. Stub tids reuse a live
+ * guard's `bot_<faction>_` prefix (never the boss tid, or every stub would draw the boss art).
  */
 function squadBoardEnemies(live) {
   const cells = Array(9).fill(null);
-  const mirror = (list) => list.map((_, i) => list[i - (i % 3) + (2 - (i % 3))]);
   if (squadBattle()) {
+    const mirror = (list) => list.map((_, i) => list[i - (i % 3) + (2 - (i % 3))]);
     // 6v6/9v9: all foes are live. Guild war keeps the rolled foe cells; PvE trio 0 holds the
     // middle row, trios 1/2 the rows above/below, column from the sim lane.
     const map = squadBoardCellsFor();
@@ -19963,24 +20094,34 @@ function squadBoardEnemies(live) {
     });
     return mirror(cells);
   }
-  [0, 1, 2].forEach((lane) => {
-    const u = live.find((x) => (x.lane | 0) === lane);
-    if (!u) return;
-    const col = 2 - lane;
-    cells[3 + col] = u;
-    const tid = String(unitTemplateId(u) || "");
-    const role = String(u.role || "fighter").toLowerCase();
-    if (tid.includes("empty_lane") || /boss/i.test(tid) || role === "pitboss") return;
-    [0, 2].forEach((row) => {
-      cells[row * 3 + col] = squadBoardStub(1, row * 3 + lane, tid, {
-        role: row === 2 ? SQUAD_BOARD_ALT_ROLE[role] || role : role,
-        element: u.element,
-        lane,
-        maxHp: u.maxHp,
+  live.forEach((u) => {
+    const lane = Math.max(0, Math.min(2, u.lane | 0));
+    if (!cells[3 + lane]) cells[3 + lane] = u;
+  });
+  const guards = live.filter(
+    (u) => !squadBoardIsBoss(u) && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  );
+  const base = guards[0];
+  const prefix = /^(bot_[a-z]+_)/.exec(String(unitTemplateId(base) || ""))?.[1];
+  if (!prefix) return cells;
+  const formation = squadBoardFormation();
+  [
+    [0, formation.top],
+    [2, formation.bottom],
+  ].forEach(([row, roles]) => {
+    roles.forEach((role, col) => {
+      if (!role) return;
+      const cell = row * 3 + col;
+      const peer = guards.find((u) => (u.lane | 0) === col) || base;
+      cells[cell] = squadBoardStub(1, cell, `${prefix}${role}_sq${cell}`, {
+        role,
+        element: peer.element,
+        lane: col,
+        maxHp: peer.maxHp,
       });
     });
   });
-  return mirror(cells);
+  return cells;
 }
 
 /**
@@ -25525,6 +25666,11 @@ function renderPracticeFight() {
   const listBySide = (side) => (diff.units || []).filter((u) => u.side === side);
   const squadBoard = squadBoardActive();
   syncSquadBoardSlots(squadBoard);
+  const squadToastKey = state.battle?.battleId || state.battle?.id || state.selectedStageId;
+  if (squadBoard && state.battle && state._squadFormationToastFor !== squadToastKey) {
+    state._squadFormationToastFor = squadToastKey;
+    toast(`${loc("Расстановка врага", "Enemy formation")}: ${squadBoardFormationLabel()}`);
+  }
   const allies = squadBoard
     ? squadBoardAllies(listBySide(0))
     : PRACTICE_VISUAL_LANES.map((lane) => listBySide(0).find((u) => u.lane === lane) || null);
@@ -25598,12 +25744,12 @@ function renderPracticeFight() {
     } else if (state.battleMode === "dungeon") {
       const d = dungeonById();
       headTier.textContent = (d?.title_ru || loc("Данж", "Dungeon")).toUpperCase();
-      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${POHODY_PARTY()}`;
+      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${squadBoardFormationLabel()} · ${POHODY_PARTY()}`;
     } else if (state.battleMode === "boss") {
       const r = raidDef();
       const ui = RAID_BOSS_UI[r?.raidId || state.raidId] || RAID_BOSS_UI.myaurra;
       headTier.textContent = (r?.title_ru || loc("Рейд", "Raid")).toUpperCase();
-      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${POHODY_PARTY()}`;
+      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${squadBoardFormationLabel()} · ${POHODY_PARTY()}`;
     } else {
       headTier.textContent = "КОМАНДА МАНЕКЕНОВ";
       if (headSub) headSub.textContent = "Угроза: Уровень 44 • Тренировочные идолы";
@@ -27851,12 +27997,12 @@ function pveChapterLobbyLoreHtml(chapter) {
   const boss = loc(data.bossName || "", data.bossNameEn || data.bossName || "");
   const item = pveChapterChestItemName(chapter);
   return `<div class="mf-ox-pve-lore__row">
-      <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
+      <span class="mf-ox-pve-lore__k">${loc("Задача:", "Task:")}</span>
       <em class="mf-ox-pve-lore__verb">${loc("Убить босса", "Kill the boss")}</em>
       <ul class="mf-ox-pve-lore__chips">
         <li class="mf-ox-pve-lore__chip is-boss">${escapeCardHtml(boss)}<i>${loc("босс", "boss")}</i></li>
       </ul>
-      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы", "Prizes")}</span>
+      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы:", "Prizes:")}</span>
       <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("золото", "gold")}</b></li>
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("сундук", "chest")}</b><em>${escapeCardHtml(item)}</em></li>
