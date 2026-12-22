@@ -16741,6 +16741,20 @@ function originGvgBoardTids() {
   return ensureOriginGvgPlace().map((key) => originGvgTidFromKey(key));
 }
 
+/** Team fights: only the local player's cats show cards and take turns (allies — humans or bots — act on their own). */
+function originGvgIsMineKey(key) {
+  const mine = String(ensureOriginGvgSquads()[0] || "");
+  return !!mine && String(key || "").startsWith(`${mine}:`);
+}
+
+function originGvgMyBoardTids() {
+  if (originGvgSize() === 3) return originGvgOwnTids().filter(Boolean);
+  return ensureOriginGvgPlace()
+    .filter((key) => originGvgIsMineKey(key))
+    .map((key) => originGvgTidFromKey(key))
+    .filter(Boolean);
+}
+
 function originGvgFightTeam() {
   const sources = originGvgSquadSources();
   const added = ensureOriginGvgSquads();
@@ -19488,7 +19502,7 @@ function paintOriginGvgBoardHand() {
   const hand = document.querySelector("#viewPracticeFight #pfHand");
   if (!hand) return;
   if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
-  const tids = originGvgBoardTids().filter(Boolean);
+  const tids = originGvgMyBoardTids();
   const diff = {
     active: -1,
     result: null,
@@ -24029,6 +24043,7 @@ function toggleHandCardSelection(c, diff) {
   if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying) return;
   if (state.pvpAutoBattle) return;
   if (!c?.playable || unitCrowdControlled(diff, c.unitId)) return;
+  if (state.battleMode === "guild_demo" && originGvgSize() !== 3 && !originGvgMyBoardTids().includes(c.unitId)) return;
   if (!Array.isArray(state.handSelection)) state.handSelection = [];
   const key = handSelKey(c);
   const idx = state.handSelection.findIndex((s) => handSelKey(s) === key);
