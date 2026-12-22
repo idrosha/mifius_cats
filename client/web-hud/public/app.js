@@ -15489,7 +15489,7 @@ function originBattlesPages() {
         id: "practice",
         title: loc("Практика", "Practice"),
         body: loc("3 манекена · без энергии", "3 dummies · no energy"),
-        art: "/stitch-assets/mode-banners/practice-cats.jpg?v=cats2",
+        art: "/stitch-assets/mode-banners/practice-cats.jpg?v=cats3",
       },
       {
         id: "pve",
