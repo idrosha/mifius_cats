@@ -104,7 +104,7 @@ function compareHeroTemplateOrder(tidA, tidB) {
 const RAID_BOSS_UI = {
   myaurra: {
     boss_ru: "Мяурра",
-    art: "/stitch-assets/monsters/battle/myaurra-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Небесный Двор",
     mech_ru: "Удар стаи",
     phase_ru: "Пса-Бури",
@@ -11345,10 +11345,13 @@ const MONSTER_BATTLE_BY_FACTION = {
   },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
-    tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
-    fighter: ["/stitch-assets/monsters/battle/solar-lion-fighter-cutout.webp?v=raid1"],
-    support: ["/stitch-assets/monsters/battle/solar-lion-support-cutout.webp?v=raid2"],
-    pitboss: ["/stitch-assets/monsters/battle/myaurra-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-solar-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-solar-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-solar-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-solar-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-solar-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-solar-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3"],
   },
   deep_lynxes: {
     tank: ["/stitch-assets/monsters/battle/deep-lynx-tank-cutout.webp?v=raid1"],
@@ -11437,10 +11440,11 @@ const DUNGEON_MONSTER_FACTION = {
   whisper: "whisper_crypt",
 };
 
-/** Dungeon boss names (catalog boss_ru), ahead of the Mythmir pitboss names the cloned tids imply. */
-const DUNGEON_BOSS_NAME_RU = {
+/** Dungeon/raid boss names (catalog boss_ru), ahead of the Mythmir pitboss names the cloned tids imply. */
+const COOP_BOSS_NAME_RU = {
   dungeon_howl: "Мать Стаи Снежногрив",
   dungeon_whisper: "Некроарх Мор-Эхо",
+  pitboss_myaurra: "Мяурра Триумфальная",
 };
 
 /** Per-class display names for factions whose templateIds don't encode the faction. */
@@ -11468,6 +11472,14 @@ const MONSTER_ROLE_NAME_RU = {
     ranger: "Костяной лучник",
     mage: "Ворон-проклятник",
     support: "Банши-лиса",
+  },
+  solar_lions: {
+    tank: "Страж Двора",
+    fighter: "Тронный гвардеец",
+    assassin: "Львица-клинок",
+    ranger: "Лучник Солнца",
+    mage: "Писарь Вердиктов",
+    support: "Жрица Солнца",
   },
 };
 
@@ -11643,6 +11655,13 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-whisper-ranger-cutout-faceleft",
   "dungeon-whisper-mage-cutout-faceleft",
   "dungeon-whisper-support-cutout-faceleft",
+  "raid-solar-tank-cutout-faceleft",
+  "raid-solar-fighter-cutout-faceleft",
+  "raid-solar-assassin-cutout-faceleft",
+  "raid-solar-ranger-cutout-faceleft",
+  "raid-solar-mage-cutout-faceleft",
+  "raid-solar-support-cutout-faceleft",
+  "raid-solar-boss-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -24728,12 +24747,12 @@ function pveBotDisplayName(templateId, role) {
   const tid = String(templateId || "");
   const roleRu = CAT_ROLE_RU[role] || role || "";
   if (tid.includes("empty_lane")) return "";
-  const dungeonFaction = dungeonMonsterFaction();
-  if (dungeonFaction && !tid.includes("pitboss")) {
-    const name = MONSTER_ROLE_NAME_RU[dungeonFaction]?.[String(role || "").toLowerCase()];
+  const roleNames = MONSTER_ROLE_NAME_RU[unitMonsterFaction(tid)];
+  if (roleNames && !tid.includes("pitboss")) {
+    const name = roleNames[String(role || "").toLowerCase()];
     if (name) return name;
   }
-  for (const [key, name] of Object.entries(DUNGEON_BOSS_NAME_RU)) {
+  for (const [key, name] of Object.entries(COOP_BOSS_NAME_RU)) {
     if (tid.includes(key)) return name;
   }
   if (tid.includes("pitboss_dog") || tid.includes("baron")) return "Барон Гав";

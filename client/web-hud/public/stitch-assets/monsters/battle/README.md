@@ -21,7 +21,7 @@ Ch3 red dogs → RGBA `redd-*-cutout.webp` (shield tank / dual-axe fighter / fla
 Ch4 zombies → RGBA `zombie-*-cutout.webp` (axe tank / cleaver fighter / dagger support / scythe pitboss).
 Ch5 ghosts → RGBA `ghost-*-cutout.webp` (flail-shield tank / scimitar fighter / shaman support / banner-sword pitboss).
 Raid factions (`docs/raids`, 2026-11-22) → PNG cutouts + JPG masters:
-- `solar_lions` — `solar-lion-{tank,fighter}-cutout` · pitboss `myaurra-pitboss-cutout` (Мяурра)
+- `solar_lions` — cel3 `raid-solar-*` (see table below); old `solar-lion-*` / `myaurra-pitboss-cutout` kept only for legacy stitch placeholders
 - `deep_lynxes` — `deep-lynx-{tank,support}-cutout` · pitboss `talass-pitboss-cutout` (Таласс)
 - `kitsune_ash` — `kitsune-{fighter,support}-cutout` · pitboss `vulcan-pitboss-cutout` (Вулкан)
 Template hints: `pitboss_myaurra` / `bot_solar_*`, `pitboss_talass` / `bot_lynx_*`, `pitboss_vulcan` / `bot_kitsune_*`.
@@ -46,7 +46,7 @@ boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/pr
 | `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `howl_glacier` | dungeon howl | `dungeon-howl-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
-| `solar_lions` | raid myaurra | — | todo (redraw + assassin/ranger/mage) |
+| `solar_lions` | raid myaurra | `raid-solar-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `deep_lynxes` | raid talass | — | todo (redraw + assassin/ranger/mage) |
 | `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |
 
