@@ -17897,7 +17897,6 @@ function syncMythfelGuildsShell() {
                 ${warStatsHtml}
               </div>
             </div>
-            <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6×6 и 9×9 — поднимите ранг.", "3v3 fights now. 6×6 and 9×9 need a higher rank.")}</p>
             <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
