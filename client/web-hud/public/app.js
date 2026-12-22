@@ -17877,7 +17877,7 @@ function syncMythfelGuildsShell() {
           const sizeBtns = [3, 6, 9]
             .map(
               (n) =>
-                `<button type="button" class="mf-ox-gvg-size${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${n}v${n}</button>`,
+                `<button type="button" class="mf-ox-gvg-size${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${n} vs ${n}</button>`,
             )
             .join("");
           body.innerHTML = `<div class="mf-shell-guild-war">
@@ -17892,13 +17892,10 @@ function syncMythfelGuildsShell() {
                   <em>${lead}</em>
                 </div>
               </div>
+              <div class="mf-ox-gvg-sizes mf-shell-guild-war__sizes" role="group" aria-label="${loc("Формат", "Format")}">${sizeBtns}</div>
               <div class="mf-shell-guild-war__meta">
                 ${warStatsHtml}
               </div>
-            </div>
-            <div class="mf-ox-gvg-bar">
-              <div class="mf-ox-gvg-sizes" role="group" aria-label="${loc("Формат", "Format")}">${sizeBtns}</div>
-              <button type="button" class="mf-ox-btn" data-gvg-start="1">${loc("В бой", "Fight")}</button>
             </div>
             <p class="mf-ox-gvg-note">${loc("3v3 — бой сейчас. 6×6 и 9×9 — поднимите ранг.", "3v3 fights now. 6×6 and 9×9 need a higher rank.")}</p>
             <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
