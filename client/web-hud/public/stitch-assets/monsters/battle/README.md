@@ -30,13 +30,22 @@ See `manifest.json` for source UUID → file map (Mythmir pool); raid PNGs wired
 
 Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*` (+ whisper-echo). Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
 
-## cel3 redraw (dungeon bosses + raid factions)
+## cel3 — own factions for coop dungeons and raids
 
-Painterly dungeon/raid art redrawn in the chapter cel2 look (bright cel shading, thick dark outline, cartoon face), same characters, authored facing **LEFT**.
-Files are overwritten in place (same slugs, `?v=cel3`), so `MONSTER_NATIVE_FACE_LEFT` entries still apply. White-studio masters live in `_src/cel3/*.jpg` (gitignored, local only).
+Each dungeon/raid gets its own faction (not PvE monsters) with all six classes + boss, in the chapter cel2 look
+(bright cel shading, thick dark outline, cartoon face), authored facing **LEFT** (listed in `MONSTER_NATIVE_FACE_LEFT`).
+Masters: `_src/cel3/*.jpg` (gitignored, local only).
 Bake: `scripts/cutout-white-png.ps1` (edge flood-fill → RGBA PNG, 900px tall) then `node scripts/png-to-webp.mjs in.png out.webp`.
 
-| Done | File |
-|---|---|
-| ✅ | `dungeon-scarlet-boss-cutout-faceleft.webp` (Алый Вожак) |
+Dungeon stages are cloned from Mythmir and keep PvE templateIds, so `DUNGEON_MONSTER_FACTION` re-skins the live dungeon
+fight by unit role (`dungeonMonsterFaction` / `unitMonsterFaction` in `app.js`); class names live in `MONSTER_ROLE_NAME_RU`.
+
+| Faction | Where | Files | Status |
+|---|---|---|---|
+| `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| — | dungeon howl | — | todo |
+| — | dungeon whisper | — | todo |
+| `solar_lions` | raid myaurra | — | todo (redraw + assassin/ranger/mage) |
+| `deep_lynxes` | raid talass | — | todo (redraw + assassin/ranger/mage) |
+| `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |
 

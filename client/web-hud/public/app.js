@@ -11315,6 +11315,16 @@ const MONSTER_BATTLE_BY_FACTION = {
     support: ["/stitch-assets/monsters/battle/ny-toy-support-cutout-faceleft.webp?v=ny1"],
     pitboss: ["/stitch-assets/monsters/battle/ny-toy-pitboss-cutout-faceleft.webp?v=ny1"],
   },
+  // Coop dungeon factions (cel3) — own roster, all six classes + boss.
+  scarlet_ring: {
+    tank: ["/stitch-assets/monsters/battle/dungeon-scarlet-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/dungeon-scarlet-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/dungeon-scarlet-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/dungeon-scarlet-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/dungeon-scarlet-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/dungeon-scarlet-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
+  },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
     tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
@@ -11399,6 +11409,37 @@ function monsterFactionFromTid(tid) {
   return MONSTER_FACTION_BY_CHAPTER[ch - 1] || "dogs";
 }
 
+/**
+ * Coop dungeons field their own faction. Stage files are cloned from Mythmir and still carry
+ * PvE templateIds (bot_redd_* …), so the live dungeon fight re-skins by role instead.
+ */
+const DUNGEON_MONSTER_FACTION = {
+  scarlet: "scarlet_ring",
+};
+
+/** Per-class display names for factions whose templateIds don't encode the faction. */
+const MONSTER_ROLE_NAME_RU = {
+  scarlet_ring: {
+    tank: "Щитоносец Кольца",
+    fighter: "Цепной громила",
+    assassin: "Алый головорез",
+    ranger: "Арбалетчик арены",
+    mage: "Огнезов арены",
+    support: "Глашатай арены",
+  },
+};
+
+/** Dungeon faction for the live dungeon fight, or null when art for it is not shipped yet. */
+function dungeonMonsterFaction() {
+  if (state.battleMode !== "dungeon") return null;
+  const faction = DUNGEON_MONSTER_FACTION[String(state.selectedDungeonId || "")];
+  return faction && MONSTER_BATTLE_BY_FACTION[faction] ? faction : null;
+}
+
+function unitMonsterFaction(tid) {
+  return dungeonMonsterFaction() || monsterFactionFromTid(tid);
+}
+
 /** Species noun for death overlay (CSS uppercases). Dummies / PvE·dungeon·raid bots. */
 const MONSTER_SPECIES_RU = {
   dogs: "пёс",
@@ -11416,6 +11457,7 @@ const MONSTER_SPECIES_RU = {
   ny_cookie: "пряник",
   ny_giant: "великан",
   ny_toy: "щелкунчик",
+  scarlet_ring: "пёс",
   solar_lions: "лев",
   deep_lynxes: "рысь",
   kitsune_ash: "кицунэ",
@@ -11429,7 +11471,7 @@ function unitFatalityLabel(u) {
     return "манекен отдыхает";
   }
   if (tid.startsWith("bot_") || id.startsWith("bot_") || tid.includes("pitboss")) {
-    const species = MONSTER_SPECIES_RU[monsterFactionFromTid(tid)] || "монстр";
+    const species = MONSTER_SPECIES_RU[unitMonsterFaction(tid)] || "монстр";
     return `${species} отдыхает`;
   }
   return "котик отдыхает";
@@ -11470,7 +11512,7 @@ function monsterBattleArt(unit) {
   const tid = unitTemplateId(unit);
   const dungeonPool = dungeonBossArtPool(tid);
   if (dungeonPool?.length) return hashPickArt(tid || unit?.id || role, dungeonPool);
-  const faction = monsterFactionFromTid(tid);
+  const faction = unitMonsterFaction(tid);
   const byFaction = MONSTER_BATTLE_BY_FACTION[faction];
   const isPitboss = String(tid || "").includes("pitboss");
   const pool =
@@ -11544,6 +11586,12 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-whisper-boss-cutout",
   "dungeon-whisper-boss-cutout-faceleft",
   "dungeon-whisper-echo-boss-cutout-faceleft",
+  "dungeon-scarlet-tank-cutout-faceleft",
+  "dungeon-scarlet-fighter-cutout-faceleft",
+  "dungeon-scarlet-assassin-cutout-faceleft",
+  "dungeon-scarlet-ranger-cutout-faceleft",
+  "dungeon-scarlet-mage-cutout-faceleft",
+  "dungeon-scarlet-support-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -24629,6 +24677,11 @@ function pveBotDisplayName(templateId, role) {
   const tid = String(templateId || "");
   const roleRu = CAT_ROLE_RU[role] || role || "";
   if (tid.includes("empty_lane")) return "";
+  const dungeonFaction = dungeonMonsterFaction();
+  if (dungeonFaction && !tid.includes("pitboss")) {
+    const name = MONSTER_ROLE_NAME_RU[dungeonFaction]?.[String(role || "").toLowerCase()];
+    if (name) return name;
+  }
   if (tid.includes("pitboss_dog") || tid.includes("baron")) return "Барон Гав";
   if (tid.includes("pitboss_wolf") || tid.includes("alpha_m2")) return "Лютый Клык";
   if (tid.includes("pitboss_redd") || tid.includes("alpha_m3")) return "Алый Вожак";
