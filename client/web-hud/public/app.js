@@ -1724,6 +1724,11 @@ function practiceFightRoundText(diff) {
       ? loc("ИТОГ", "RESULT")
       : loc("ХОД БОТА", "BOT TURN");
   const turn = diff.turn || 1;
+  if ((diff.trios | 0) > 1 && !diff.result) {
+    const trio = (diff.activeTrio | 0) + 1;
+    const of = squadSideTrios(diff, diff.active);
+    return loc(`РАУНД ${turn} • ${mid} • ТРОЙКА ${trio}/${of}`, `ROUND ${turn} • ${mid} • TRIO ${trio}/${of}`);
+  }
   return loc(`РАУНД ${turn} • ${mid}`, `ROUND ${turn} • ${mid}`);
 }
 
@@ -4184,8 +4189,10 @@ function teamGearForTemplates(templateIds, lane = "pve") {
       mythic: cat ? Boolean(getCatProg(cat).mythic || cat.mythic || getCatProg(cat).mythicMix || cat.mythicMix) : false,
     });
   }
-  while (out.length < 3) out.push({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0, rank: 1 });
-  return out.slice(0, 3);
+  // 3v3 always 3; 6v6/9v9 squads send one bonus per cat.
+  const n = Math.max(3, (templateIds || []).length);
+  while (out.length < n) out.push({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0, rank: 1 });
+  return out.slice(0, n);
 }
 
 function statsForCat(cat) {
@@ -5854,10 +5861,13 @@ function resolveBattlePlan(mode = state.battleMode) {
         String(state.selectedStageId || "").startsWith("raid_") ||
         String(raidStage || "").startsWith("raid_"));
     if (usingRaid) {
+      const squad = originPohodySquadPlan();
       return {
         mode: "boss",
         stageId: raidStage || state.selectedStageId,
-        team: raidCombatWingIds(),
+        team: squad?.tids || raidCombatWingIds(),
+        lanes: squad?.lanes || null,
+        squadCells: squad?.cells || null,
         carryAlive: null,
       };
     }
@@ -5873,7 +5883,15 @@ function resolveBattlePlan(mode = state.battleMode) {
       !state.dungeonPathLocked && idx === 0
         ? dungeonEntryStageId() || nodes[0] || state.selectedStageId
         : nodes[idx] || state.selectedStageId;
-    return { mode: "dungeon", stageId, team: originPohodyWingTids() || ensureDungeonTestSquad(), carryAlive: null };
+    const squad = originPohodySquadPlan();
+    return {
+      mode: "dungeon",
+      stageId,
+      team: squad?.tids || originPohodyWingTids() || ensureDungeonTestSquad(),
+      lanes: squad?.lanes || null,
+      squadCells: squad?.cells || null,
+      carryAlive: null,
+    };
   }
   if (m === "pvp") {
     return { mode: "pvp", stageId: null, team: pvpSquadIds(), carryAlive: null };
@@ -19793,35 +19811,64 @@ function ensureOriginGvgFightSlots(size) {
   });
 }
 
-function paintOriginGvgBoardUnit(card, unit, face) {
-  card.classList.add("mf-battle-unit--cutout");
-  card.hidden = false;
-  card.classList.remove("hidden", "is-empty-lane");
-  const img = card.querySelector("img.mf-battle-cutout") || card.querySelector("img");
-  if (img && unit.art) {
-    img.classList.add("mf-battle-cutout");
-    img.removeAttribute("data-mf-src");
-    img.src = unit.art;
-    img.classList.toggle("mf-battle-cutout--cat", /cat-heroes/.test(unit.art));
-    img.classList.toggle("mf-battle-cutout--monster", /dojo|monsters/.test(unit.art));
-    applySpriteFacing(img, { artSrc: unit.art, desiredFace: face, unit });
-  }
-  const nameEl = card.querySelector(".font-headline-md, b, h4");
-  if (nameEl) nameEl.textContent = unit.name || "";
-  const em = card.querySelector("em");
-  if (em) em.textContent = "";
-  decorateBattleUnitIdle(card, unit, unit.lane ?? 0);
-}
-
-function markOriginGvgEmptySlot(card) {
-  card.hidden = false;
-  card.classList.remove("hidden");
-  card.classList.add("is-empty-lane");
-}
-
 /** Dungeon + raid live fights paint the GvG 9×9 board (3 rows × тыл · центр · авангард per side). */
-function squadBoardActive() {
+function pohodyBoardActive() {
   return state.battleMode === "dungeon" || state.battleMode === "boss";
+}
+
+/** Live 6×6 / 9×9 board: dungeon, raid, or a guild-war squad fight. */
+function squadBoardActive() {
+  if (pohodyBoardActive()) return true;
+  return state.battleMode === "guild_demo" && (state.battle?.trios | 0) > 1;
+}
+
+/** 6v6/9v9 battle from the server (trio turns + team energy reserve). */
+function squadBattle(diff = state.battle) {
+  return (diff?.trios | 0) > 1;
+}
+
+/**
+ * 6v6/9v9 sim team from a 9-cell lobby: one trio per seat (player first, then bots); each cat keeps
+ * its cell's lane. Seats with fewer than 3 placed cats drop out; under 2 trios → null (stays 3v3).
+ */
+function squadPlanFromPlace(place, roster) {
+  const groups = new Map();
+  (place || []).forEach((key, cell) => {
+    const cat = key ? (roster || []).find((c) => c.key === key) : null;
+    if (!cat?.tid) return;
+    const k = String(key);
+    const seat = k.slice(0, k.lastIndexOf(":"));
+    if (!groups.has(seat)) groups.set(seat, { seat, bot: !!cat.bot, cats: [] });
+    groups.get(seat).cats.push({ tid: cat.tid, cell });
+  });
+  const trios = [...groups.values()]
+    .filter((g) => g.cats.length === 3)
+    .sort((a, b) => Number(a.bot) - Number(b.bot) || a.seat.localeCompare(b.seat));
+  if (trios.length < 2 || trios[0].bot) return null;
+  const cats = trios.flatMap((g) => g.cats);
+  return {
+    tids: cats.map((c) => c.tid),
+    lanes: cats.map((c) => squadBoardCellLane(c.cell)),
+    cells: cats.map((c) => c.cell),
+  };
+}
+
+function originPohodySquadPlan() {
+  if (!state.oxPohodyLaunched) return null;
+  return squadPlanFromPlace(ensureOriginPohodyPlace(), originPohodyRoster());
+}
+
+/** Sim team index from `p1_N_tid` / `p2_N_tid` / `bot_N_tid`. */
+function squadUnitIndex(u) {
+  const m = String(u?.id || "").match(/^(?:p1|p2|bot)_(\d+)_/);
+  return m ? Number(m[1]) : -1;
+}
+
+/** Lobby cells per sim team index for the live squad battle (null = derive from trio/lane). */
+function squadBoardCellsFor(diff = state.battle) {
+  const map = state.squadBoardCells;
+  if (!map || !diff?.battleId || map.battleId !== diff.battleId) return null;
+  return map;
 }
 
 function syncSquadBoardSlots(on) {
@@ -19829,7 +19876,7 @@ function syncSquadBoardSlots(on) {
   const want = on ? 9 : 3;
   const have = document.querySelectorAll("#viewPracticeFight #pfAllies [data-slot]").length;
   if (have !== want) ensureOriginGvgFightSlots(want);
-  if (on) originGvgBoardClass(9);
+  if (on) originGvgBoardClass(state.battleMode === "guild_demo" ? originGvgSize() : 9);
   else if (root.classList.contains("mf-gvg-board")) originGvgBoardClass(3);
   root.classList.toggle("mf-squad-board", !!on);
 }
@@ -19867,6 +19914,15 @@ function squadBoardCellLane(cell) {
 /** 9 ally cells in lobby order: own 3 cats bound to live sim units, bot cats as stubs. */
 function squadBoardAllies(live) {
   const cells = Array(9).fill(null);
+  const map = squadBoardCellsFor();
+  if (map?.allies && squadBattle()) {
+    // 6v6/9v9: every ally is a live sim unit; put it back on its lobby cell.
+    live.forEach((u) => {
+      const cell = map.allies[squadUnitIndex(u)];
+      if (cell != null && !cells[cell]) cells[cell] = u;
+    });
+    return cells;
+  }
   const used = new Set();
   const take = (tid, lane) => {
     const hit =
@@ -20054,6 +20110,22 @@ function squadBoardIsBoss(u) {
  */
 function squadBoardEnemies(live) {
   const cells = Array(9).fill(null);
+  if (squadBattle()) {
+    const mirror = (list) => list.map((_, i) => list[i - (i % 3) + (2 - (i % 3))]);
+    // 6v6/9v9: all foes are live. Guild war keeps the rolled foe cells; PvE trio 0 holds the
+    // middle row, trios 1/2 the rows above/below, column from the sim lane.
+    const map = squadBoardCellsFor();
+    live.forEach((u) => {
+      let cell = map?.foes ? map.foes[squadUnitIndex(u)] : null;
+      if (cell == null) {
+        const row = [1, 0, 2][Math.max(0, Math.min(2, u.trio | 0))];
+        cell = row * 3 + (2 - Math.max(0, Math.min(2, u.lane | 0)));
+      }
+      if (cells[cell]) cell = [...cells.keys()].find((i) => !cells[i] && Math.floor(i / 3) === Math.floor(cell / 3)) ?? cells.findIndex((c) => !c);
+      if (cell != null && cell >= 0) cells[cell] = u;
+    });
+    return mirror(cells);
+  }
   live.forEach((u) => {
     const lane = Math.max(0, Math.min(2, u.lane | 0));
     if (!cells[3 + lane]) cells[3 + lane] = u;
@@ -20084,122 +20156,72 @@ function squadBoardEnemies(live) {
   return cells;
 }
 
-function paintOriginGvgBoardHand() {
-  const hand = document.querySelector("#viewPracticeFight #pfHand");
-  if (!hand) return;
-  if (!Object.keys(cardEffectCatalog).length) bootCardEffects();
-  const tids = originGvgMyBoardTids();
-  const diff = {
-    active: -1,
-    result: null,
-    units: tids.map((tid) => ({ id: tid, alive: true, statuses: [] })),
-    hand: [],
-  };
-  hand.classList.add("mf-attack-hand");
-  hand.innerHTML = "";
-  let n = 0;
-  tids.forEach((tid) => {
-      heroDeckCards(tid).forEach((card) => {
-        hand.appendChild(
-          makeAttackHandButton({ ...card, unitId: tid, handIndex: n, playable: false }, diff),
-        );
-        n += 1;
-      });
-    });
-  if (!n) {
-    hand.innerHTML = `<button type="button" class="mf-atk-card mf-atk-card--text pf-card" disabled>${fightHandPlaceholderInner("deck")}</button>`;
-  }
-}
-
-function openOriginGvgBoard() {
+/**
+ * Live 6×6 / 9×9 guild war: allies = player trio + bot trios from the lobby cells, foes = rolled
+ * foe cells. The server runs bot trios; the player plays trio 0 and shares the team energy reserve.
+ */
+async function startOriginGvgSquadFight() {
+  if (state.pvpStarting) return;
   const size = originGvgSize();
-  const cells = originGvgBoardTids();
-  state.battle = null;
-  state.lastResult = null;
-  state.battleMode = "guild_demo";
-  state.oxGvgLobby = true;
-  state.oxGvgLoad = false;
-  ensureOriginGvgFightSlots(size === 3 ? 3 : 9);
-  originGvgBoardClass(size);
-  document.documentElement.classList.remove("mf-squad-board");
-  applyPracticeFightBackdrop();
-  showView("viewPracticeFight");
-  bindPracticeFight();
-  const allies = [...document.querySelectorAll("#viewPracticeFight #pfAllies [data-slot]")];
-  const enemies = [...document.querySelectorAll("#viewPracticeFight #pfEnemies [data-slot]")];
-  const foes = ensureOriginGvgFoes();
-  allies.forEach((card, i) => {
-    const tid = cells[i] || "";
-    if (!tid) {
-      markOriginGvgEmptySlot(card);
-      return;
-    }
-    card.classList.remove("is-empty-lane");
-    const meta = starterMeta(tid) || {};
-    paintOriginGvgBoardUnit(
-      card,
-      {
-        id: tid || `gvg_empty_${i}`,
-        templateId: tid,
-        role: meta.role && meta.role !== "?" ? meta.role : "fighter",
-        element: meta.element && meta.element !== "?" ? meta.element : "",
-        lane: i % 3,
-        alive: true,
-        name: catNameByTid(tid),
-        art: catCombatArt(tid, i % 3, { full: true }) || catHeroBattleArt(tid),
-      },
-      "right",
-    );
-  });
-  enemies.forEach((card, i) => {
-    // Foe cells use lobby lanes (col 2 = vanguard); the right side mirrors so its vanguard faces VS.
-    const cell = i - (i % 3) + (2 - (i % 3));
-    const tid = foes[cell] || "";
-    if (!tid) {
-      markOriginGvgEmptySlot(card);
-      return;
-    }
-    card.classList.remove("is-empty-lane");
-    const meta = starterMeta(tid) || {};
-    paintOriginGvgBoardUnit(
-      card,
-      {
-        id: `gvg_foe_${i}`,
-        templateId: tid,
-        role: meta.role && meta.role !== "?" ? meta.role : "fighter",
-        element: meta.element && meta.element !== "?" ? meta.element : "",
-        lane: i % 3,
-        alive: true,
-        name: catNameByTid(tid),
-        art: catHeroBattleArt(tid),
-      },
-      "left",
-    );
-  });
-  if ($("pfRound")) {
-    $("pfRound").textContent =
-      size === 6
-        ? loc("АРЕНА · 6×6", "ARENA · 6x6")
-        : size === 9
-          ? loc("ОСАДА ЗАМКА · 9×9", "CASTLE SIEGE · 9x9")
-          : loc(`ВОЙНА ГИЛЬДИЙ · ${size}×${size}`, `GUILD WAR · ${size}x${size}`);
+  const plan = squadPlanFromPlace(ensureOriginGvgPlace(), originGvgRosterCats());
+  const foePlace = ensureOriginGvgFoes();
+  const foeCells = foePlace.map((tid, cell) => (tid ? cell : -1)).filter((cell) => cell >= 0);
+  if (!plan || plan.tids.length !== size || foeCells.length !== size) {
+    toast(loc(`Нужно ${size / 3} полные тройки на поле`, `Need ${size / 3} full trios placed`));
+    returnToOriginGvgFightLobby();
+    return;
   }
-  if ($("pfEnergy")) {
-    $("pfEnergy").textContent = t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях");
+  state.pvpStarting = true;
+  state._abandonedBattleId = "";
+  try {
+    state.battleMode = "guild_demo";
+    state.pvpLiveHuman = false;
+    state.pvpSeat = 0;
+    state.pvpMatchId = "";
+    const team1 = plan.tids;
+    const team2 = foeCells.map((cell) => foePlace[cell]);
+    state.pvpOpponentTeam = [...team2];
+    ensureOriginGvgFightSlots(9);
+    originGvgBoardClass(size);
+    const { data } = await api("/api/battle/v1/CreatePvP", {
+      method: "POST",
+      body: JSON.stringify({
+        matchId: `gvg${size}_${Date.now()}`,
+        team1,
+        team2,
+        lanes1: plan.lanes,
+        lanes2: foeCells.map(squadBoardCellLane),
+        seed: Date.now() % 1e9,
+        autoPlay: false,
+        humanP2: false,
+        turnTimerSec: 0,
+        teamGear1: teamGearForTemplates(team1, "pvp"),
+        teamGear2: teamGearForTemplates(team2, "pvp"),
+      }),
+    });
+    state.squadBoardCells = { battleId: data?.battleId || "", allies: plan.cells, foes: foeCells };
+    state.pvpAutoBattle = false;
+    resetPvpFightPots();
+    await applyDiff(data, `CreatePvP guild_demo ${size}x${size}`);
+  } catch (err) {
+    log(`Guild ${size}x${size} fail: ${err.message}`, "pvp");
+    alert(err.message);
+  } finally {
+    state.pvpStarting = false;
   }
-  paintOriginGvgBoardHand();
-  const end = $("pfEndTurn");
-  if (end) end.disabled = true;
-  const autoBtn = $("pfAutoBattle");
-  if (autoBtn) autoBtn.disabled = true;
-  showGateTip(t("guild.battle.gate", "Бой гильдий 6×6 и 9×9 — подними ранг в боях"));
 }
 
 function enterOriginGvgFight() {
   state.oxGvgLoad = false;
   const n = originGvgSize();
   if (n !== 3) {
-    openOriginGvgBoard();
+    toast(
+      loc(
+        `Война гильдий · ${n}×${n} · тройки ходят по очереди, запас энергии общий`,
+        `Guild war · ${n}x${n} · trios take turns, energy reserve is shared`,
+      ),
+    );
+    void startOriginGvgSquadFight();
     return;
   }
   ensureOriginGvgFightSlots(3);
@@ -20237,6 +20259,7 @@ async function startOriginGvgPvpStub() {
     });
     state.pvpAutoBattle = false;
     resetPvpFightPots();
+    resetRunTally();
     await applyDiff(data, "CreatePvP guild_demo");
   } catch (err) {
     log(`Guild demo fail: ${err.message}`, "pvp");
@@ -23039,8 +23062,78 @@ function victoryFoeTemplateIds(fallbackIds) {
   return null;
 }
 
+function unitTally(u) {
+  const t = u?.tally || {};
+  return {
+    dealt: Number(t.dealt) || 0,
+    taken: Number(t.taken) || 0,
+    healed: Number(t.healed) || 0,
+    shield: Number(t.shield) || 0,
+  };
+}
+
+/** New run (chapter / dungeon / raid / practice / PvP match): forget previous battle totals. */
+function resetRunTally() {
+  state.runTally = { mode: state.battleMode || "", battles: {} };
+}
+
+/** Snapshot server tallies of a finished battle; waves of one run are summed on result forms. */
+function recordRunTally(diff) {
+  if (!diff?.battleId || !Array.isArray(diff.units)) return;
+  if (!state.runTally || state.runTally.mode !== (state.battleMode || "")) resetRunTally();
+  state.runTally.battles[diff.battleId] = diff.units.map((u) => ({
+    side: u.side,
+    lane: u.lane,
+    tally: unitTally(u),
+  }));
+}
+
+/** Per-lane totals for a side. sumRun adds every recorded battle of the run (ally waves carry over). */
+function sideLaneTallies(side, { sumRun = false } = {}) {
+  const out = [0, 1, 2].map(() => ({ dealt: 0, taken: 0, healed: 0, shield: 0 }));
+  const add = (rows) => {
+    for (const r of rows || []) {
+      if (r.side !== side || !out[r.lane]) continue;
+      const t = r.tally || unitTally(r);
+      for (const k of Object.keys(out[r.lane])) out[r.lane][k] += t[k] || 0;
+    }
+  };
+  const cur = state.battle;
+  const battles = sumRun && state.runTally ? { ...state.runTally.battles } : {};
+  if (cur?.battleId && Array.isArray(cur.units)) {
+    battles[cur.battleId] = cur.units.map((u) => ({ side: u.side, lane: u.lane, tally: unitTally(u) }));
+  }
+  for (const rows of Object.values(battles)) add(rows);
+  return out;
+}
+
+/** Lane with the biggest contribution (damage + heal + shield); -1 when nobody did anything. */
+function tallyMvpLane(tallies) {
+  let best = -1;
+  let bestScore = 0;
+  tallies.forEach((t, lane) => {
+    const score = t.dealt + t.healed + t.shield;
+    if (score > bestScore) {
+      bestScore = score;
+      best = lane;
+    }
+  });
+  return best;
+}
+
+function tallyStats(t) {
+  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
+  return [
+    { label: "Урон", value: fmt(t.dealt), tone: "primary" },
+    { label: "Щит", value: fmt(t.shield), tone: "outline" },
+    { label: "Хил", value: fmt(t.healed), tone: "secondary" },
+  ];
+}
+
 function victoryCatCards() {
   const ids = victoryAllyTemplateIds();
+  const tallies = sideLaneTallies(0, { sumRun: true });
+  const mvpLane = tallyMvpLane(tallies);
   return PRACTICE_VISUAL_LANES.map((laneIdx, visualPos) => {
     const templateId = ids[laneIdx] || STARTERS[laneIdx] || STARTERS[0];
     const hero =
@@ -23057,33 +23150,13 @@ function victoryCatCards() {
         role: "fighter",
       };
     const meta = VICTORY_SLOT_META[visualPos];
-    const isMvp = !!meta?.mvp;
+    const isMvp = laneIdx === mvpLane;
     const art =
       catCombatArt(hero.templateId, laneIdx, { full: true }) ||
       catHeroBattleArt(hero.templateId) ||
       catHeroArt(hero.templateId) ||
       "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
-    const dmg = Math.round((hero.dmg || 4) * (isMvp ? 520 : 280));
-    const heal = hero.role === "support" || hero.role === "mage" ? Math.round((hero.shield || 3) * 420) : 0;
-    const taken = Math.round((hero.hp || 30) * (hero.role === "tank" ? 85 : 40));
-    const stats =
-      visualPos === 0
-        ? [
-            { label: "Урон", value: String(dmg), tone: "outline" },
-            { label: "Лечение", value: heal.toLocaleString("ru-RU"), tone: "secondary" },
-            { label: "Получено", value: taken.toLocaleString("ru-RU"), tone: "tertiary" },
-          ]
-        : visualPos === 1
-          ? [
-              { label: "Урон", value: dmg.toLocaleString("ru-RU"), tone: "primary" },
-              { label: "Крит", value: `${12 + (hero.dmg || 4)}%`, tone: "tertiary" },
-              { label: "Опыт", value: "+150", tone: "outline" },
-            ]
-          : [
-              { label: "Блок", value: String(Math.round((hero.shield || 4) * 260)), tone: "outline" },
-              { label: "Урон", value: String(Math.round((hero.dmg || 4) * 180)), tone: "outline" },
-              { label: "Принято", value: taken.toLocaleString("ru-RU"), tone: "tertiary" },
-            ];
+    const stats = tallyStats(tallies[laneIdx]);
     return {
       id: hero.templateId,
       name: hero.name,
@@ -23109,7 +23182,7 @@ function victoryToneClass(tone) {
 }
 
 function victoryHeroCardHtml(card, meta) {
-  const mvp = !!(card.mvp || meta.mvp);
+  const mvp = !!card.mvp;
   const stats = (card.stats || [])
     .map(
       (s) =>
@@ -23138,12 +23211,14 @@ function victoryEnemyShowcaseCards() {
     .filter((u) => u.side === 1 && !String(unitTemplateId(u) || "").includes("empty_lane"))
     .slice()
     .sort((a, b) => (a.lane ?? 0) - (b.lane ?? 0));
+  const tallies = sideLaneTallies(1);
+  const mvpLane = tallyMvpLane(tallies);
   return PRACTICE_VISUAL_LANES.map((laneIdx, visualPos) => {
     const u = enemies.find((e) => e.lane === laneIdx) || null;
     if (!u) return null;
     const tid = unitTemplateId(u);
     const meta = VICTORY_SLOT_META[visualPos];
-    const isMvp = !!meta?.mvp;
+    const isMvp = laneIdx === mvpLane;
     const hero = practiceHeroByTemplate(tid);
     const name =
       hero?.name ||
@@ -23166,11 +23241,7 @@ function victoryEnemyShowcaseCards() {
       accent: hero?.accent || meta?.accent || "primary",
       lvl: hero?.lvl || 1,
       archetype: CAT_HERO_BLURB[tid]?.split("·")[0]?.trim() || roleRu,
-      stats: [
-        { label: "Урон", value: "—", tone: "outline" },
-        { label: "Щит", value: "—", tone: "outline" },
-        { label: "Итог", value: "Победа", tone: "primary" },
-      ],
+      stats: tallyStats(tallies[laneIdx]),
       foot: isMvp ? "MVP боя" : "Победитель",
       mvp: isMvp,
     };
@@ -23213,6 +23284,13 @@ function renderPveVictory() {
     if (el) el.textContent = value;
   };
   const waveN = pveFightNum(state.selectedStageId);
+  const vicCards = win ? victoryCatCards() : victoryEnemyShowcaseCards();
+  const lanePaint = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
+  const mvpPos = vicCards.findIndex((c) => c?.mvp);
+  const mvpLabel = mvpPos >= 0 ? `MVP: ${vicCards[mvpPos].name || lanePaint[mvpPos]}` : "MVP: —";
+  const fallen = (state.battle?.units || []).filter(
+    (u) => u.side === 0 && !u.alive && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  ).length;
   if (win) {
     setText("pveVicBadge", `ЭКСПЕДИЦИЯ ЗАВЕРШЕНА · 3/3 ВОЛНЫ ЗАЧИЩЕНО`);
     setText("pveVicTitle", "СЛАВНАЯ ПОБЕДА!");
@@ -23220,8 +23298,8 @@ function renderPveVictory() {
       "pveVicLead",
       `Пит-Босс «${data.bossName}» повержен! Ваши герои стяжали славу и сокровища Очага.`,
     );
-    setText("pveVicLosses", "0 Потерь");
-    setText("pveVicMvp", "MVP: Центр");
+    setText("pveVicLosses", `${fallen} Потерь`);
+    setText("pveVicMvp", mvpLabel);
     setText("pveVicGold", "+2,400");
     setText("pveVicGems", "+480");
     setText("pveVicDust", "+1,200");
@@ -23233,7 +23311,7 @@ function renderPveVictory() {
       `Стая «${data.faction || "врагов"}» удержала Очаг. На экране — команда победителя.`,
     );
     setText("pveVicLosses", "Отряд пал");
-    setText("pveVicMvp", "MVP: враг");
+    setText("pveVicMvp", mvpLabel);
     setText("pveVicGold", "0");
     setText("pveVicGems", "0");
     setText("pveVicDust", "0");
@@ -23241,9 +23319,7 @@ function renderPveVictory() {
   setText("pveVicTime", `${mm}:${ss}`);
   setText("pveVicRounds", `${turn || 5} Раундов`);
   const vicSlots = document.querySelectorAll("#pveVicSlots article");
-  const vicCards = win ? victoryCatCards() : victoryEnemyShowcaseCards();
   // Visual L→R = тыл · центр · авангард (D-034); slot chrome stays positional.
-  const lanePaint = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
   const roleEm = {
     tank: { label: "Таунт", cls: "is-tank" },
     fighter: { label: "Крит DPS", cls: "is-dps" },
@@ -23298,7 +23374,7 @@ function renderPveVictory() {
     }
     article.dataset.role = role || article.dataset.role || "";
     article.classList.toggle("is-dps", paint.cls === "is-dps");
-    article.classList.toggle("is-mvp", i === 1 && win);
+    article.classList.toggle("is-mvp", !!card.mvp);
   });
   const bg = document.querySelector("#viewPveVictory .pve-vic-bg, #viewPveVictory .mf-vic__bg img");
   if (bg) {
@@ -23497,13 +23573,16 @@ function renderPvpVictory() {
   }
   const list = root?.querySelector(".col-cats, #colVicSlots, .mf-vic__squad");
   if (list) {
-    const squad = win
-      ? victorySideTemplateIds(0) || pvpSquadIds()
-      : victoryFoeTemplateIds(state.pvpOpponentTeam) || [];
-    const visual = PRACTICE_VISUAL_LANES.map((i) => squad[i]).filter(Boolean);
+    const res = (state.lastResult || state.battle)?.result;
+    const winSide = res === "p2_win" ? 1 : res === "p1_win" ? 0 : win ? pvpMySeat() : 1 - pvpMySeat();
+    const squad =
+      victorySideTemplateIds(winSide) || (win ? pvpSquadIds() : state.pvpOpponentTeam || []);
+    const tallies = sideLaneTallies(winSide);
+    const mvpLane = tallyMvpLane(tallies);
     const lanes = ["ТЫЛ", "ЦЕНТР", "АВАНГАРД"];
-    list.innerHTML = visual
-      .map((tid, idx) => {
+    list.innerHTML = PRACTICE_VISUAL_LANES.map((lane) => ({ lane, tid: squad[lane] }))
+      .filter((x) => x.tid)
+      .map(({ lane, tid }, idx) => {
         const hero = practiceHeroByTemplate(tid);
         const role = hero?.role || starterMeta(tid).role;
         const name = hero?.name || catSheetName({ templateId: tid });
@@ -23512,18 +23591,17 @@ function renderPvpVictory() {
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
           "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
-        const mvp = idx === 1;
+        const mvp = lane === mvpLane;
         const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
+        const stats = tallyStats(tallies[lane])
+          .map((s) => `<div><span>${s.label.toUpperCase()}</span><b>${s.value}</b></div>`)
+          .join("");
         return `<li class="mf-vic-card${mvp ? " is-mvp" : ""}" data-vic-tid="${tid}">
 ${mvp ? `<div class="mf-vic-mvp">MVP</div>` : ""}
 <div class="mf-vic-card__thumb"><img alt="" src="${art}" class="mf-battle-cutout"/><b>${name}</b></div>
 <div class="mf-vic-card__body">
 <div class="mf-vic-card__top"><strong>${lanes[idx] || "СЛОТ"}</strong><em>${roleRu}</em></div>
-<div class="mf-vic-card__stats">
-<div><span>РОЛЬ</span><b>${roleRu}</b></div>
-<div><span>ИТОГ</span><b>${win ? "Победа" : "Победа врага"}</b></div>
-<div><span>ХОДЫ</span><b>${turn || "—"}</b></div>
-</div>
+<div class="mf-vic-card__stats">${stats}</div>
 </div>
 </li>`;
       })
@@ -23662,11 +23740,67 @@ function paintResultWinForm() {
       }
     });
   }
+  paintResultWinStats(root);
   const retrySpan = root.querySelector("#rwBtnRetry span:not(.material-symbols-outlined)");
   if (retrySpan) {
     retrySpan.textContent =
       mode === "dungeon" ? "Повторить данж" : mode === "boss" ? "Повторить рейд" : "Повторить";
   }
+}
+
+/** Board slots: own sim cats get server HP + run tallies; stub cats (no sim unit) show «—». */
+function paintResultWinStats(root) {
+  const allies = (state.battle?.units || []).filter(
+    (u) => u.side === 0 && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  );
+  const tallies = sideLaneTallies(0, { sumRun: true });
+  const used = new Set();
+  const fmt = (n) => (n >= 10000 ? `${(n / 1000).toFixed(1)}k` : Number(n || 0).toLocaleString("ru-RU"));
+  root.querySelectorAll("[data-rw-name]").forEach((nameEl) => {
+    const i = nameEl.getAttribute("data-rw-name");
+    const tid = root.querySelector(`img[data-rw-slot="${i}"]`)?.getAttribute("data-rw-tid") || "";
+    const u = tid ? allies.find((a) => !used.has(a) && unitTemplateId(a) === tid) : null;
+    if (u) used.add(u);
+    const bar = nameEl.nextElementSibling;
+    const spans = bar?.nextElementSibling?.querySelectorAll("span") || [];
+    if (bar?.firstElementChild) {
+      const pct = u && u.maxHp ? Math.round((Math.max(0, u.hp) / u.maxHp) * 100) : 0;
+      bar.firstElementChild.style.width = u ? `${pct}%` : "0%";
+    }
+    if (spans[0]) spans[0].textContent = u ? `${Math.max(0, u.hp)}/${u.maxHp} HP` : "— HP";
+    if (spans[1]) {
+      const t = u ? tallies[u.lane] : null;
+      spans[1].textContent = t ? `⚔ ${fmt(t.dealt)} · 🛡 ${fmt(t.shield)} · ✚ ${fmt(t.healed)}` : "—";
+      spans[1].title = t ? "Урон · Щит · Хил" : "";
+    }
+  });
+}
+
+/** Dungeon/raid defeat: own squad with real run tallies (Урон / Щит / Хил). */
+function paintResultLoseSquad() {
+  const root = $("viewResultLose");
+  const lead = $("resultLoseLead");
+  if (!root || !lead) return;
+  let strip = $("resultLoseSquad");
+  if (!strip) {
+    strip = document.createElement("div");
+    strip.id = "resultLoseSquad";
+    strip.className = "grid grid-cols-3 gap-space-xs w-full my-2";
+    lead.insertAdjacentElement("afterend", strip);
+  }
+  const cards = (state.battle?.units || []).some((u) => u.side === 0) ? victoryCatCards() : [];
+  strip.hidden = !cards.length;
+  strip.innerHTML = cards
+    .map(
+      (c) => `<div class="bg-surface-container-high/90 rounded-lg p-space-xs flex flex-col items-center text-center${c.mvp ? " border border-primary/60" : ""}">
+<img alt="${c.name}" class="h-16 object-contain mf-battle-cutout" src="${c.art}" decoding="async"/>
+<span class="font-label-md text-label-md text-primary font-bold truncate w-full">${c.name}${c.mvp ? " · MVP" : ""}</span>
+<div class="flex flex-col text-[11px] text-on-surface-variant w-full leading-tight">${c.stats
+        .map((s) => `<span>${s.label}: <b class="${victoryToneClass(s.tone)}">${s.value}</b></span>`)
+        .join("")}</div>
+</div>`,
+    )
+    .join("");
 }
 
 function renderResult() {
@@ -23730,6 +23864,7 @@ function renderResult() {
       state.battleMode === "dungeon" || state.battleMode === "boss" ? "Коллекция" : "Расстановка";
   }
   if (win) paintResultWinForm();
+  else paintResultLoseSquad();
   paintExpeditionResultBackdrop();
   // Wire painted win / lose CTAs once (scoped — avoid double-binding whole document).
   const roots = [$("viewResultWin"), $("viewResultLose")].filter(Boolean);
@@ -25522,7 +25657,7 @@ function applyPracticeFightBackdrop() {
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
-      : squadBoardActive()
+      : pohodyBoardActive()
         ? squadBoardStageArt()
         : gvgSize === 6
         ? "/stitch-assets/fight-arenas/pvp.webp?v=ox3"
@@ -25553,6 +25688,8 @@ function renderPracticeFight() {
   const mine = diff.active === 0 && !diff.result;
   const reserved = mine ? handSelectionReservedAp() : 0;
   const shownEnergy = Math.max(0, energy - reserved);
+  const teamReserve = squadTeamReserveLeft(diff, shownEnergy, mine);
+  const reserveNote = squadBattle(diff) ? loc(` · запас команды ${teamReserve}`, ` · team reserve ${teamReserve}`) : "";
   const isPve = state.battleMode === "pve";
   if (isPve) syncPveFromStageId(state.selectedStageId);
   applyPracticeFightBackdrop();
@@ -25591,18 +25728,18 @@ function renderPracticeFight() {
     } else if (state.battleMode === "boss") {
       const t = formatBattleTimer(battleTurnTimerSec());
       $("pfEnergy").textContent = loc(
-        `РЕЙД · ход ${t} · Энергия ${energy}`,
-        `RAID · turn ${t} · Energy ${energy}`,
+        `РЕЙД · ход ${t} · Энергия ${energy}${reserveNote}`,
+        `RAID · turn ${t} · Energy ${energy}${reserveNote}`,
       );
     } else if (state.battleMode === "dungeon") {
       $("pfEnergy").textContent = loc(
-        `ДАНЖ · Энергия хода ${energy}`,
-        `DUNGEON · Turn energy ${energy}`,
+        `ДАНЖ · Энергия хода ${energy}${reserveNote}`,
+        `DUNGEON · Turn energy ${energy}${reserveNote}`,
       );
     } else if (state.battleMode === "guild_demo") {
       $("pfEnergy").textContent = loc(
-        `ВОЙНА ГИЛЬДИЙ · Энергия хода ${energy}`,
-        `GUILD WAR · Turn energy ${energy}`,
+        `ВОЙНА ГИЛЬДИЙ · Энергия хода ${energy}${reserveNote}`,
+        `GUILD WAR · Turn energy ${energy}${reserveNote}`,
       );
     } else {
       $("pfEnergy").textContent = loc(
@@ -25657,6 +25794,7 @@ function renderPracticeFight() {
   if ($("pfDrawCount")) $("pfDrawCount").textContent = String(drawCount);
   if ($("pfDiscardCount")) $("pfDiscardCount").textContent = String(discardCount);
   const pips = $("pfOrbPips");
+  // 6v6/9v9: the tail of the lit pips is the team reserve (own fresh energy is spent first).
   if (pips) {
     pips.innerHTML = "";
     for (let i = 0; i < energyMax; i++) {
@@ -25665,9 +25803,11 @@ function renderPracticeFight() {
         i < shownEnergy
           ? "w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_rgba(253,186,69,0.8)]"
           : "w-2 h-2 rounded-full bg-surface-container-highest border border-outline-variant/40";
+      if (i < shownEnergy && i >= shownEnergy - teamReserve) pip.classList.add("pf-pip-reserve");
       pips.appendChild(pip);
     }
   }
+  paintSquadTeamReserve(diff, teamReserve);
   const clearedByUnit = activeCleanseFlashes(
     diff.events,
     `${diff.battleId || ""}:${diff.seq ?? ""}`,
@@ -25855,7 +25995,7 @@ function renderPracticeFight() {
   }
   const autoBtn = $("pfAutoBattle");
   if (autoBtn) {
-    autoBtn.disabled = !!diff.result || state.oppThrowPlaying;
+    autoBtn.disabled = !!diff.result || state.oppThrowPlaying || squadBattle(diff);
     syncPvpAutoBattleUi();
   }
   if (!state.pvpFightPots) resetPvpFightPots();
@@ -25934,6 +26074,7 @@ function bindPracticeFight() {
     }
     const id = btn.id;
     if (id === "pfAutoBattle") {
+      if (squadBattle(state.battle)) return;
       togglePvpAutoBattle();
       return;
     }
@@ -26081,6 +26222,70 @@ function resetPvpFightPots() {
     energy: battlePotionLoadoutQty("potion_energy"),
     cleanse: battlePotionLoadoutQty("potion_cleanse"),
   };
+}
+
+/** Trios on one side; PvE stages may field 3/6/9 monsters regardless of the hero count. */
+function squadSideTrios(diff, side) {
+  const per = Array.isArray(diff?.sideTrios) ? Number(diff.sideTrios[side | 0]) : 0;
+  return Math.max(1, per || Number(diff?.trios) || 1);
+}
+
+/** Team energy handed down by earlier trios; own fresh energy is spent before the reserve. */
+function squadTeamReserveLeft(diff, shownEnergy, mine) {
+  if (!squadBattle(diff)) return 0;
+  const raw = Math.max(0, Number(diff.p1?.reserve) || 0);
+  return mine ? Math.min(raw, Math.max(0, shownEnergy)) : raw;
+}
+
+/** 6v6/9v9: the «Запас команды» plate takes the auto-battle slot; 3v3 keeps «Авто-бой». */
+function paintSquadTeamReserve(diff, reserve) {
+  const autoBtn = $("pfAutoBattle");
+  let plate = $("pfTeamReserve");
+  const squad = squadBattle(diff);
+  if (autoBtn) {
+    autoBtn.hidden = squad;
+    autoBtn.style.display = squad ? "none" : "";
+  }
+  if (!squad) {
+    if (plate) {
+      plate.hidden = true;
+      plate.style.display = "none";
+    }
+    return;
+  }
+  if (state.pvpAutoBattle) setPvpAutoBattle(false, { silent: true });
+  if (!plate && autoBtn) {
+    plate = document.createElement("div");
+    plate.id = "pfTeamReserve";
+    plate.className = "pv-auto pv-team-reserve";
+    plate.setAttribute("role", "status");
+    plate.setAttribute("aria-live", "polite");
+    autoBtn.insertAdjacentElement("afterend", plate);
+  }
+  if (!plate) return;
+  plate.hidden = false;
+  plate.style.display = "";
+  const trios = squadSideTrios(diff, diff.active);
+  const trio = Math.min(trios, (Number(diff.activeTrio) || 0) + 1);
+  const side = diff.active === 0 ? loc("наша", "ours") : loc("враг", "foe");
+  plate.title = loc(
+    "Неистраченная энергия переходит следующей тройке команды. Тратить запас может любой игрок команды в свой ход.",
+    "Unspent energy passes to the team's next trio. Any teammate can spend the reserve on their turn.",
+  );
+  plate.innerHTML = `<span class="pv-auto-left"><span class="material-symbols-outlined" aria-hidden="true">battery_charging_full</span>${loc("Запас команды", "Team reserve")}</span><span class="pv-auto-right"><b class="pv-team-reserve__num">${reserve}</b><em>${loc(`тройка ${trio}/${trios} · ${side}`, `trio ${trio}/${trios} · ${side}`)}</em></span>`;
+  plate.classList.toggle("is-on", reserve > 0);
+}
+
+/** Unused tray potions → CreatePvE loadout; the sim applies and consumes them (D-168). */
+function fightPotionLoadoutIds() {
+  if (!state.pvpFightPots) resetPvpFightPots();
+  return Object.entries(PVP_FIGHT_POT_META)
+    .filter(([key]) => (Number(state.pvpFightPots[key]) || 0) > 0)
+    .map(([, meta]) => meta.potionId);
+}
+
+function serverPotionAvailable(potionId, diff = state.battle) {
+  return (diff?.potionTray || []).some((p) => p.potionId === potionId && p.available);
 }
 
 function syncPvpAutoBattleUi() {
@@ -26478,6 +26683,11 @@ async function usePvpFightPotion(slotKey) {
     toast(state.locale === "ru" ? "Баночка пуста" : "Potion empty");
     return;
   }
+  if (serverPotionAvailable(meta.potionId)) {
+    await useServerFightPotion(slotKey, meta, qty);
+    return;
+  }
+  // Fallback for fights created without a server loadout (PvP): HUD-only effect.
   const applied = applyFightPotionEffect(slotKey);
   if (!applied.ok) {
     toast(applied.msg || "Нельзя");
@@ -26503,6 +26713,54 @@ async function usePvpFightPotion(slotKey) {
     state.lastBattleFxKey = fxKey;
     playCombatEvents(diff);
   }
+}
+
+/** Blocks a potion the sim would reject (stays in tray), same rules as sim usePotion. */
+function fightPotionPrecheck(slotKey) {
+  const allies = fightPotionAliveAllies(state.battle);
+  if (!allies.length) return "Нет живых котиков";
+  if (slotKey === "heal" && allies.every((u) => (u.hp | 0) >= (u.maxHp | 0))) {
+    return "Все котики уже полные HP";
+  }
+  if (slotKey === "cleanse" && !allies.some((u) => unitDebuffEntries(u).length > 0)) {
+    return "Нет дебаффов на отряде";
+  }
+  return "";
+}
+
+function fightPotionResultMsg(slotKey, diff = state.battle) {
+  const unitName = (id) => {
+    const u = (diff?.units || []).find((x) => x.id === id);
+    return (u && catSheetName({ templateId: unitTemplateId(u), catId: u.id })) || u?.name || "Котик";
+  };
+  const events = diff?.events || [];
+  if (slotKey === "heal") {
+    const ev = events.find((e) => e.kind === "heal");
+    return ev ? `${unitName(ev.targetId)} +${ev.amount} HP` : "HP восстановлено";
+  }
+  if (slotKey === "cleanse") {
+    const ev = events.find((e) => e.kind === "status" && e.statusOp === "clear");
+    return ev ? `${unitName(ev.targetId)}: −${statusMetaFor(ev.status).label || ev.status}` : "Дебафф снят";
+  }
+  return "+1 энергия · можно доп. удар";
+}
+
+/** D-168 · server-owned potion: HP/energy/status come back in the stateDiff, never mutated locally. */
+async function useServerFightPotion(slotKey, meta, qty) {
+  const blocked = fightPotionPrecheck(slotKey);
+  if (blocked) {
+    toast(blocked);
+    return;
+  }
+  const ok = await submitAction({ kind: "potion", potionId: meta.potionId });
+  if (!ok) return;
+  if (meta.matId) barnMatSpend(meta.matId, 1);
+  state.pvpFightPots[slotKey] = qty - 1;
+  renderPvpFightPots(true);
+  syncMythfelTopbar();
+  const msg = fightPotionResultMsg(slotKey);
+  toast(`${meta.name}: ${msg}`);
+  log(`fight potion ${slotKey} → ${state.pvpFightPots[slotKey]} left · ${msg}`, "pvp");
 }
 
 function leavePvpFight() {
@@ -26744,6 +27002,7 @@ async function applyDiff(diff, note = "") {
     state.battleMode === "boss" &&
     !raidPathIsBossNode(state.selectedStageId);
   if (diff.result) {
+    recordRunTally(diff);
     if (state.battleMode === "pvp") stopPvpLivePoll();
     // Mid-chapter / mid-dungeon / mid-raid wins skip victory view until final boss node.
     if (!midChapterPveWin && !midDungeonWin && !midRaidWin) {
@@ -26858,22 +27117,30 @@ async function createPvE({ autoPlay = false, seed = 0, stageId = null, team = nu
   const body = {
     stageId: sid,
     team: squad,
-    potions: [],
+    potions: fightPotionLoadoutIds(),
     seed,
     autoPlay,
     teamGear: teamGearForTemplates(squad, "pve"),
   };
   if (Array.isArray(carry) && carry.length === 3) body.carryAlive = carry.map(Boolean);
+  // 6v6/9v9 dungeon/raid: plan team is trio-major (player trio first), lanes from lobby cells.
+  const squadFight = squad.length > 3 && squad === plan.team;
+  if (squadFight && Array.isArray(plan.lanes) && plan.lanes.length === squad.length) body.lanes = plan.lanes;
   const { data } = await api("/api/battle/v1/CreatePvE", {
     method: "POST",
     body: JSON.stringify(body),
   });
+  state.squadBoardCells =
+    squadFight && Array.isArray(plan.squadCells)
+      ? { battleId: data?.battleId || "", allies: plan.squadCells, foes: null }
+      : null;
   return data;
 }
 
+/** @returns {Promise<boolean>} true when the server accepted the action. */
 async function submitAction(action) {
-  if (!state.battle?.battleId) return;
-  if (state.oppThrowPlaying || state.actionBusy) return;
+  if (!state.battle?.battleId) return false;
+  if (state.oppThrowPlaying || state.actionBusy) return false;
   // Outside commit loop, end/surrender/keep drop any leftover picks.
   if (
     !state.turnCommitPlaying &&
@@ -26906,7 +27173,7 @@ async function submitAction(action) {
       state._abandonedBattleId &&
       (data?.battleId === state._abandonedBattleId || body.battleId === state._abandonedBattleId)
     ) {
-      return;
+      return false;
     }
     // After own endTurn: PvE/bot-smoke resolve AI on server; live human waits for poll.
     // Paint stateDiff FIRST (HP/floats), then face-down throw overlay for AI only.
@@ -26932,6 +27199,7 @@ async function submitAction(action) {
     } else if (state.pvpLiveHuman) {
       ensurePvpLivePoll();
     }
+    return true;
   } catch (err) {
     state.oppThrowPlaying = false;
     hideOppThrow();
@@ -26960,6 +27228,7 @@ async function submitAction(action) {
         /* ignore */
       }
     }
+    return false;
   } finally {
     state.actionBusy = false;
     if (state.battle) {
@@ -26993,6 +27262,9 @@ async function startYard(autoPlay = false) {
       toast("Выберите 3 котиков в боевой отряд");
       return;
     }
+    // Fresh tray before CreatePvE so the server loadout matches it (waves reuse what is left).
+    resetPvpFightPots();
+    resetRunTally();
     const diff = await createPvE({
       autoPlay,
       seed: autoPlay ? 20261104 : 0,
@@ -27002,7 +27274,6 @@ async function startYard(autoPlay = false) {
     });
     state.pvpAutoBattle = false;
     syncPvpAutoBattleUi();
-    resetPvpFightPots();
     await applyDiff(diff, autoPlay ? "CreatePvE autoPlay" : `CreatePvE ${plan.stageId}`);
   } catch (err) {
     log(`CreatePvE fail: ${err.message}`);
@@ -27759,12 +28030,12 @@ function pveChapterLobbyLoreHtml(chapter) {
   const boss = loc(data.bossName || "", data.bossNameEn || data.bossName || "");
   const item = pveChapterChestItemName(chapter);
   return `<div class="mf-ox-pve-lore__row">
-      <span class="mf-ox-pve-lore__k">${loc("Задача", "Task")}</span>
+      <span class="mf-ox-pve-lore__k">${loc("Задача:", "Task:")}</span>
       <em class="mf-ox-pve-lore__verb">${loc("Убить босса", "Kill the boss")}</em>
       <ul class="mf-ox-pve-lore__chips">
         <li class="mf-ox-pve-lore__chip is-boss">${escapeCardHtml(boss)}<i>${loc("босс", "boss")}</i></li>
       </ul>
-      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы", "Prizes")}</span>
+      <span class="mf-ox-pve-lore__k mf-ox-pve-lore__k--end">${loc("Призы:", "Prizes:")}</span>
       <ul class="mf-ox-pve-lore__chips mf-ox-pve-lore__chips--prize">
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("золото", "gold")}</b></li>
         <li class="mf-ox-pve-lore__chip mf-ox-pve-lore__chip--prize"><b>${loc("сундук", "chest")}</b><em>${escapeCardHtml(item)}</em></li>
@@ -28608,6 +28879,7 @@ async function pvpStart() {
     if ((data.active | 0) === seat) verifyPvpHandCards(data);
     state.pvpAutoBattle = false;
     resetPvpFightPots();
+    resetRunTally();
     await applyDiff(data, live ? "CreatePvP live" : "CreatePvP");
     if (live) ensurePvpLivePoll();
   } catch (err) {

@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 8,
+        "atk": 6,
         "charm": 1,
-        "hp": 76,
+        "hp": 46,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_a_1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_a_2",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_a_3",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_a_4",
           "cost": 1,
           "effectOps": [],
@@ -80,9 +80,9 @@
     },
     {
       "baseStats": {
-        "atk": 5,
+        "atk": 4,
         "charm": 1,
-        "hp": 56,
+        "hp": 34,
         "skill": 2,
         "spd": 3
       },
@@ -93,7 +93,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 6,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -112,7 +112,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 6,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -131,7 +131,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 7,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -150,7 +150,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 6,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -176,15 +176,15 @@
     },
     {
       "baseStats": {
-        "atk": 8,
+        "atk": 6,
         "charm": 1,
-        "hp": 76,
+        "hp": 46,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_b_1",
           "cost": 1,
           "effectOps": [],
@@ -198,7 +198,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_b_2",
           "cost": 1,
           "effectOps": [],
@@ -212,7 +212,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_b_3",
           "cost": 1,
           "effectOps": [],
@@ -226,7 +226,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_fighter_m5f2_b_4",
           "cost": 1,
           "effectOps": [],

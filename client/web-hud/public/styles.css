@@ -20207,11 +20207,8 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   gap: 0.4rem 0.5rem;
   min-width: 0;
 }
-.mf-ox-pve-lore__k--end {
-  margin-left: auto;
-}
 .mf-ox-pve-lore__k {
-  flex: 0 0 3.4rem;
+  flex: 0 0 auto;
   margin: 0;
   font-size: 0.58rem;
   font-weight: 900;
@@ -20219,6 +20216,9 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   text-transform: uppercase;
   color: #8a5a28;
   line-height: 1.1;
+}
+.mf-ox-pve-lore__k--end {
+  margin-left: auto;
 }
 .mf-ox-pve-lore__verb {
   flex: 0 0 auto;
@@ -24369,7 +24369,7 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .w-full.h-2\.5
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] > .flex.items-center.gap-1 {
   display: none !important;
 }
-/* GvG preview board only — live dungeon/raid squad board keeps auto-battle + pots. */
+/* GvG preview board only — live squad board keeps the tray (auto-battle slot shows the team reserve). */
 html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfAutoBattle,
 html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pv-pots {
   display: none !important;
@@ -24470,4 +24470,20 @@ html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::before {
 }
 html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
   right: 0;
+}
+
+/* 6v6/9v9 (D-168): team energy reserve plate in the auto-battle slot + reserve pips. */
+#viewPracticeFight .pv-team-reserve {
+  cursor: default;
+  justify-content: space-between;
+}
+#viewPracticeFight .pv-team-reserve__num {
+  font-weight: 900;
+  font-size: 0.95em;
+  color: #a65f12;
+}
+#viewPracticeFight .pv-team-reserve.is-on .pv-team-reserve__num { color: #1a4a22; }
+#viewPracticeFight #pfOrbPips .pf-pip-reserve {
+  background: #5fd0ff !important;
+  box-shadow: 0 0 6px rgba(95, 208, 255, 0.85) !important;
 }

@@ -26,6 +26,11 @@ type Diff struct {
 	TurnDeadlineUnix int64             `json:"turnDeadlineUnix,omitempty"`
 	P2Human          bool              `json:"p2Human,omitempty"`
 	ViewerSeat       *int              `json:"viewerSeat,omitempty"`
+	// 6v6/9v9 only (omitted in 3v3): trios per side and whose trio holds the turn.
+	Trios      int   `json:"trios,omitempty"`
+	SideTrios  []int `json:"sideTrios,omitempty"` // [p1, p2]; PvE stages may differ from the player
+	ActiveTrio int   `json:"activeTrio,omitempty"`
+	HumanTurn  bool  `json:"humanTurn,omitempty"`
 }
 
 type Player struct {
@@ -33,12 +38,15 @@ type Player struct {
 	MilkDrops  int `json:"milkDrops"`
 	MilkBursts int `json:"milkBursts"`
 	KeepCost   int `json:"keepCost"`
+	// Reserve — 6v6/9v9 team pool carried from earlier trios; part of Energy, visible to the whole side.
+	Reserve int `json:"reserve,omitempty"`
 }
 
 type Unit struct {
 	ID           string   `json:"id"`
 	Side         int      `json:"side"`
 	Lane         int      `json:"lane"`
+	Trio         int      `json:"trio,omitempty"`
 	Role         string   `json:"role"`
 	Element      string   `json:"element"`
 	HP           int      `json:"hp"`
@@ -51,6 +59,7 @@ type Unit struct {
 	HandCount    int      `json:"handCount"`
 	DrawCount    int      `json:"drawCount"`
 	DiscardCount int      `json:"discardCount"`
+	Tally        sim.Tally `json:"tally"`
 }
 
 type Status struct {
@@ -106,12 +115,14 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 			MilkDrops:  b.P1.MilkDrops,
 			MilkBursts: b.P1.MilkBursts,
 			KeepCost:   b.P1.KeepCost,
+			Reserve:    b.P1.Reserve,
 		},
 		P2: Player{
 			Energy:     b.P2.Energy,
 			MilkDrops:  b.P2.MilkDrops,
 			MilkBursts: b.P2.MilkBursts,
 			KeepCost:   b.P2.KeepCost,
+			Reserve:    b.P2.Reserve,
 		},
 		CanKeep:    !finished && b.Active == sim.SideP1,
 		CanEndTurn: !finished && b.Active == sim.SideP1,
@@ -122,6 +133,12 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 	}
 	if d.Events == nil {
 		d.Events = []sim.CombatEvent{}
+	}
+	if b.Squad() {
+		d.Trios = b.Trios
+		d.SideTrios = []int{b.SideTrios[0], b.SideTrios[1]}
+		d.ActiveTrio = b.ActiveTrio
+		d.HumanTurn = !finished && b.HumanSlot(b.Active, b.ActiveTrio)
 	}
 
 	energy := b.P1.Energy
@@ -146,6 +163,7 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 			ID:           u.ID,
 			Side:         int(u.Side),
 			Lane:         u.Lane,
+			Trio:         u.Trio,
 			Role:         u.Role,
 			Element:      u.Element,
 			HP:           u.HP,
@@ -158,8 +176,9 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 			HandCount:    len(u.Hand),
 			DrawCount:    len(u.DrawPile),
 			DiscardCount: len(u.Discard),
+			Tally:        u.Tally,
 		})
-		if !showHand || u.Side != b.Active || !u.Alive {
+		if !showHand || !b.CanAct(u) {
 			continue
 		}
 		stunned := unitCC(u)

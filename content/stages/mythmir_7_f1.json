@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 12,
+        "atk": 4,
         "charm": 1,
-        "hp": 125,
+        "hp": 42,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 12,
+          "atk": 4,
           "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 12,
+          "atk": 4,
           "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 13,
+          "atk": 5,
           "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 12,
+          "atk": 4,
           "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -80,9 +80,9 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 3,
         "charm": 1,
-        "hp": 104,
+        "hp": 36,
         "skill": 2,
         "spd": 3
       },
@@ -93,7 +93,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 8,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -112,7 +112,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 8,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -131,7 +131,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 9,
+              "amount": 5,
               "op": "heal"
             }
           ],
@@ -150,7 +150,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 8,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -176,15 +176,15 @@
     },
     {
       "baseStats": {
-        "atk": 9,
+        "atk": 4,
         "charm": 1,
-        "hp": 87,
+        "hp": 38,
         "skill": 2,
         "spd": 5
       },
       "deck": [
         {
-          "atk": 9,
+          "atk": 4,
           "cardId": "card_wolf_claw_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -198,7 +198,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 9,
+          "atk": 4,
           "cardId": "card_wolf_claw2_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -212,7 +212,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 10,
+          "atk": 5,
           "cardId": "card_wolf_claw3_m2f1",
           "cost": 1,
           "effectOps": [],
@@ -226,7 +226,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 9,
+          "atk": 4,
           "cardId": "card_wolf_claw4_m2f1",
           "cost": 1,
           "effectOps": [],

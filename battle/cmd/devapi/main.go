@@ -83,7 +83,8 @@ type createPvEReq struct {
 	Seed       int64           `json:"seed"`
 	AutoPlay   bool            `json:"autoPlay"`
 	CarryAlive []bool          `json:"carryAlive"` // D-039 Mythmir wave carry; omit = all alive
-	TeamGear   []sim.GearBonus `json:"teamGear"`   // len 3 armor/weapon bonuses; enemy HP stays fixed
+	TeamGear   []sim.GearBonus `json:"teamGear"`   // len = team armor/weapon bonuses; enemy HP stays fixed
+	Lanes      []int           `json:"lanes"`      // 6v6/9v9: per-cat lane from lobby cells; omit = index % 3
 }
 
 type createPvPReq struct {
@@ -97,6 +98,8 @@ type createPvPReq struct {
 	HumanP2      bool            `json:"humanP2"` // live MM: both humans (D-061)
 	TurnTimerSec int             `json:"turnTimerSec"`
 	Seat         *int            `json:"seat"` // optional viewer seat for hand filter
+	Lanes1       []int           `json:"lanes1"` // 6v6/9v9 lobby lanes; omit = index % 3
+	Lanes2       []int           `json:"lanes2"`
 }
 
 type submitReq struct {
@@ -123,8 +126,8 @@ func (s *server) createPvE(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "stageId required", http.StatusBadRequest)
 		return
 	}
-	if len(req.Team) != 3 {
-		http.Error(w, "team must be 3", http.StatusBadRequest)
+	if n := len(req.Team); n != 3 && n != 6 && n != 9 {
+		http.Error(w, "team must be 3, 6 or 9", http.StatusBadRequest)
 		return
 	}
 	seed := req.Seed
@@ -132,7 +135,7 @@ func (s *server) createPvE(w http.ResponseWriter, r *http.Request) {
 		seed = time.Now().UnixNano()
 	}
 	id := fmt.Sprintf("pve_%d", s.seq.Add(1))
-	b, err := mode.CreatePvE(s.cat, id, req.StageID, seed, req.Team, req.Potions, req.CarryAlive, req.TeamGear)
+	b, err := mode.CreatePvESquad(s.cat, id, req.StageID, seed, req.Team, req.Potions, req.CarryAlive, req.TeamGear, mode.SquadOpts{Lanes1: req.Lanes})
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -165,8 +168,8 @@ func (s *server) createPvP(w http.ResponseWriter, r *http.Request) {
 	if req.MatchID == "" {
 		req.MatchID = fmt.Sprintf("m_%d", s.seq.Add(1))
 	}
-	if len(req.Team1) != 3 || len(req.Team2) != 3 {
-		http.Error(w, "teams must be 3v3", http.StatusBadRequest)
+	if n := len(req.Team1); (n != 3 && n != 6 && n != 9) || len(req.Team2) != n {
+		http.Error(w, "teams must be 3v3, 6v6 or 9v9", http.StatusBadRequest)
 		return
 	}
 
@@ -197,7 +200,7 @@ func (s *server) createPvP(w http.ResponseWriter, r *http.Request) {
 		turnSec = defaultPvPTurnSec
 	}
 	id := fmt.Sprintf("pvp_%d", s.seq.Add(1))
-	b, err := mode.CreatePvP(s.cat, id, req.MatchID, seed, req.Team1, req.Team2, nil, nil, req.TeamGear1, req.TeamGear2, req.HumanP2, turnSec)
+	b, err := mode.CreatePvPSquad(s.cat, id, req.MatchID, seed, req.Team1, req.Team2, nil, nil, req.TeamGear1, req.TeamGear2, req.HumanP2, turnSec, mode.SquadOpts{Lanes1: req.Lanes1, Lanes2: req.Lanes2})
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return

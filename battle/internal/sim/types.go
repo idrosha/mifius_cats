@@ -26,6 +26,7 @@ type Unit struct {
 	ID           string            `json:"id"`
 	Side         Side              `json:"side"`
 	Lane         int               `json:"lane"` // 0..2
+	Trio         int               `json:"trio"` // squad seat 0..2 in 6v6/9v9; always 0 in 3v3
 	Role         string            `json:"role"`
 	Element      string            `json:"element"`
 	MaxHP        int               `json:"maxHp"`
@@ -51,6 +52,16 @@ type Unit struct {
 	Alive        bool              `json:"alive"`
 	AtkBuff      int               `json:"atkBuff"`
 	AtkBuffDur   int               `json:"atkBuffDur"`
+	Tally        Tally             `json:"tally"`
+}
+
+// Tally — per-unit battle totals for result screens, summed from emitted CombatEvents.
+// Damage counts HP lost + shield absorbed; potions have no source and count for nobody.
+type Tally struct {
+	Dealt  int `json:"dealt"`
+	Taken  int `json:"taken"`
+	Healed int `json:"healed"`
+	Shield int `json:"shield"`
 }
 
 type PlayerState struct {
@@ -60,6 +71,9 @@ type PlayerState struct {
 	BonusE     int `json:"bonusE"` // permanent from Milk Burst
 	BonusDraw  int `json:"bonusDraw"`
 	KeepCost   int `json:"keepCost"`
+	// Reserve — 6v6/9v9 team pool: energy a trio left unspent, carried to the next trio of the
+	// same side. Already included in Energy; Reserve ≤ Energy (own energy is spent first).
+	Reserve int `json:"reserve"`
 }
 
 type ActionKind string
@@ -140,6 +154,103 @@ type Battle struct {
 	TurnTimerSec int
 	// TurnDeadlineUnix — unix seconds when active side's turn expires; 0 = none.
 	TurnDeadlineUnix int64
+	// Trios — max squads on a side (1 = 3v3). SideTrios — per side (3/6/9 units → 1/2/3); PvE stages
+	// may field a different count than the player. Sides alternate one trio per step; each side
+	// cycles its living trios (NextTrio), so the side with fewer trios answers every enemy trio.
+	// A round is RoundPairs steps of both sides (max living trios at round start).
+	Trios      int
+	SideTrios  [2]int
+	ActiveTrio int
+	NextTrio   [2]int
+	RoundPair  int
+	RoundPairs int
+	// HumanTriosP1/P2 — trios [0, n) of that side are driven by players; the rest are bots.
+	HumanTriosP1 int
+	HumanTriosP2 int
+}
+
+// Squad reports a 6v6/9v9 battle (trio turns + team energy reserve).
+func (b *Battle) Squad() bool {
+	return b != nil && b.Trios > 1
+}
+
+// livingTrio — living units of one trio on a side.
+func (b *Battle) livingTrio(side Side, trio int) []*Unit {
+	var out []*Unit
+	for _, u := range b.Units {
+		if u.Side == side && u.Trio == trio && u.Alive {
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
+// livingTrioCount — trios of a side with at least one living unit.
+func (b *Battle) livingTrioCount(side Side) int {
+	n := 0
+	for t := 0; t < b.SideTrios[side]; t++ {
+		if len(b.livingTrio(side, t)) > 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// nextLivingTrio — first living trio of a side at or after `from` (cyclic); -1 if wiped.
+func (b *Battle) nextLivingTrio(side Side, from int) int {
+	n := b.SideTrios[side]
+	for i := 0; i < n; i++ {
+		t := (from + i) % n
+		if len(b.livingTrio(side, t)) > 0 {
+			return t
+		}
+	}
+	return -1
+}
+
+// turnUnits — living units allowed to act right now (the active trio in 6v6/9v9).
+func (b *Battle) turnUnits(side Side) []*Unit {
+	if !b.Squad() {
+		return b.living(side)
+	}
+	return b.livingTrio(side, b.ActiveTrio)
+}
+
+// CanAct — unit belongs to the side and trio whose turn it is.
+func (b *Battle) CanAct(u *Unit) bool {
+	if u == nil || !u.Alive || u.Side != b.Active {
+		return false
+	}
+	return !b.Squad() || u.Trio == b.ActiveTrio
+}
+
+// HumanSlot — the (side, trio) seat is played by a human, so bots must stop there.
+func (b *Battle) HumanSlot(side Side, trio int) bool {
+	if side == SideP1 {
+		n := b.HumanTriosP1
+		if n <= 0 {
+			n = 1
+		}
+		return trio < n
+	}
+	if b.Mode != ModePvP || !b.P2Human {
+		return false
+	}
+	n := b.HumanTriosP2
+	if n <= 0 {
+		n = 1
+	}
+	return trio < n
+}
+
+func (ps *PlayerState) spend(n int) {
+	ps.Energy -= n
+	if ps.Reserve > ps.Energy {
+		ps.Reserve = ps.Energy
+	}
+	if ps.Reserve < 0 {
+		ps.Reserve = 0
+	}
 }
 
 func (b *Battle) clearEvents() {
@@ -151,6 +262,25 @@ func (b *Battle) emit(ev CombatEvent) {
 		return
 	}
 	b.Events = append(b.Events, ev)
+	b.tally(ev)
+}
+
+func (b *Battle) tally(ev CombatEvent) {
+	src := b.unitByID(ev.SourceID)
+	switch {
+	case ev.Kind == "hit":
+		n := ev.Amount + ev.ShieldAbsorb
+		if src != nil {
+			src.Tally.Dealt += n
+		}
+		if t := b.unitByID(ev.TargetID); t != nil {
+			t.Tally.Taken += n
+		}
+	case ev.Kind == "heal" && src != nil:
+		src.Tally.Healed += ev.Amount
+	case ev.Kind == "status" && ev.StatusOp == "shield" && src != nil:
+		src.Tally.Shield += ev.Amount
+	}
 }
 
 func (b *Battle) player(side Side) *PlayerState {

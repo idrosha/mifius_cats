@@ -14,10 +14,10 @@ import (
 type dungeonCoopCatalog struct {
 	Version int `json:"version"`
 	Party   struct {
-		Players        int    `json:"players"`
-		CatsPerPlayer  int    `json:"catsPerPlayer"`
-		Combat         string `json:"combat"`
-		MaxPlayers     int    `json:"maxPlayers"`
+		Players       int    `json:"players"`
+		CatsPerPlayer int    `json:"catsPerPlayer"`
+		Combat        string `json:"combat"`
+		MaxPlayers    int    `json:"maxPlayers"`
 	} `json:"party"`
 	Timing struct {
 		ShortMaxMin int `json:"shortMaxMin"`
@@ -25,9 +25,9 @@ type dungeonCoopCatalog struct {
 		MinDeltaMin int `json:"minDeltaMin"`
 	} `json:"timing"`
 	Dungeons []struct {
-		ID         string `json:"id"`
-		Faction    string `json:"faction"`
-		RareItems  []struct {
+		ID        string `json:"id"`
+		Faction   string `json:"faction"`
+		RareItems []struct {
 			ID string `json:"id"`
 		} `json:"rareItems"`
 		Paths map[string]struct {
@@ -126,8 +126,8 @@ func TestDungeonCoop_StagesExist(t *testing.T) {
 				if !ok {
 					t.Fatalf("%s/%s missing stage %s", d.ID, pathName, sid)
 				}
-				if len(st.EnemyTeam) != 3 {
-					t.Fatalf("%s enemies=%d want 3v3", sid, len(st.EnemyTeam))
+				if n := len(st.EnemyTeam); n != 3 && n != 6 && n != 9 {
+					t.Fatalf("%s enemies=%d want 3, 6 or 9", sid, n)
 				}
 			}
 		}

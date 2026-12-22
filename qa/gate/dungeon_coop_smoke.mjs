@@ -126,7 +126,7 @@ for (const d of doc.dungeons || []) {
         }
         const st = readJSON(stageFile);
         if (st.stageId !== sid) bad(`${sid} stageId field=${st.stageId}`);
-        if (!Array.isArray(st.enemyTeam) || st.enemyTeam.length !== 3) {
+        if (!Array.isArray(st.enemyTeam) || ![3, 6, 9].includes(st.enemyTeam.length)) {
           bad(`${sid} enemies=${st.enemyTeam?.length}`);
         }
         const isBoss = /_boss(_long)?$/.test(String(sid));

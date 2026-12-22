@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 10,
+        "atk": 4,
         "charm": 1,
-        "hp": 102,
+        "hp": 41,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_a_1",
           "cost": 1,
           "effectOps": [],
@@ -27,7 +27,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_a_2",
           "cost": 1,
           "effectOps": [],
@@ -42,7 +42,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_a_3",
           "cost": 1,
           "effectOps": [],
@@ -56,7 +56,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_a_4",
           "cost": 1,
           "effectOps": [],
@@ -83,9 +83,9 @@
     },
     {
       "baseStats": {
-        "atk": 9,
+        "atk": 4,
         "charm": 1,
-        "hp": 136,
+        "hp": 54,
         "skill": 1,
         "spd": 2
       },
@@ -105,7 +105,7 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 9,
+          "shield": 4,
           "tags": [
             "shield"
           ],
@@ -126,14 +126,14 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 9,
+          "shield": 4,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 3,
           "cardId": "card_redd_bash_m3f2",
           "cost": 1,
           "effectOps": [],
@@ -147,7 +147,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 3,
           "cardId": "card_redd_bash2_m3f2",
           "cost": 1,
           "effectOps": [],
@@ -173,15 +173,15 @@
     },
     {
       "baseStats": {
-        "atk": 10,
+        "atk": 4,
         "charm": 1,
-        "hp": 102,
+        "hp": 41,
         "skill": 2,
         "spd": 6
       },
       "deck": [
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_b_1",
           "cost": 1,
           "effectOps": [],
@@ -196,7 +196,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_b_2",
           "cost": 1,
           "effectOps": [],
@@ -211,7 +211,7 @@
           "targetRule": "backline"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_b_3",
           "cost": 1,
           "effectOps": [],
@@ -225,7 +225,7 @@
           "targetRule": "center"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_assassin_m3f2_b_4",
           "cost": 1,
           "effectOps": [],

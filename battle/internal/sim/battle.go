@@ -19,16 +19,19 @@ type CreateParams struct {
 	PotionsP2    []string
 	P2Human      bool
 	TurnTimerSec int
+	// HumanTriosP1/P2 — 6v6/9v9: how many leading trios of a side are players (0 = 1).
+	HumanTriosP1 int
+	HumanTriosP2 int
 }
 
 // GearBonus — flat loadout stats from armor/weapons (HUD sheet). Applied at spawn only.
 // Enemy stages never receive gear; their HP stays the content baseline (unified PvE HP).
 type GearBonus struct {
-	HP   int `json:"hp"`
-	Atk  int `json:"atk"`
-	Def  int `json:"def"`
-	Spd  int `json:"spd"`
-	Crit int `json:"crit,omitempty"` // 1 point = 1% chance to crit a non-crit card
+	HP     int  `json:"hp"`
+	Atk    int  `json:"atk"`
+	Def    int  `json:"def"`
+	Spd    int  `json:"spd"`
+	Crit   int  `json:"crit,omitempty"`   // 1 point = 1% chance to crit a non-crit card
 	Rank   int  `json:"rank,omitempty"`   // cat rank for passive chance (D-136)
 	Mythic bool `json:"mythic,omitempty"` // mythic layers only (D-150)
 }
@@ -45,12 +48,17 @@ type SpawnUnit struct {
 	// CarryAlive: nil = alive at MaxHP; false = spawn dead (Mythmir wave carry, D-039 / §4.1).
 	// true = living unit restored to MaxHP on the next chapter level.
 	CarryAlive *bool
+	// Lane: nil = index % 3; 6v6/9v9 lobby cells may put two cats of a trio on one lane.
+	Lane *int
 }
 
 // NewBattle builds the shared core used by CreatePvE and CreatePvP.
+// Each side fields 3, 6 or 9 units (sizes may differ in PvE); unit i belongs to trio i/3.
 func NewBattle(p CreateParams) (*Battle, error) {
-	if len(p.P1Team) != 3 || len(p.P2Team) != 3 {
-		return nil, fmt.Errorf("team must be 3v3, got %d vs %d", len(p.P1Team), len(p.P2Team))
+	n1, n2 := len(p.P1Team), len(p.P2Team)
+	validSize := func(n int) bool { return n == 3 || n == 6 || n == 9 }
+	if !validSize(n1) || !validSize(n2) {
+		return nil, fmt.Errorf("each team must be 3, 6 or 9, got %d vs %d", n1, n2)
 	}
 	b := &Battle{
 		ID:                p.BattleID,
@@ -68,22 +76,35 @@ func NewBattle(p CreateParams) (*Battle, error) {
 		cardsPlayedByUnit: map[string]int{},
 		P2Human:           p.P2Human,
 		TurnTimerSec:      p.TurnTimerSec,
+		Trios:             max(n1, n2) / 3,
+		SideTrios:         [2]int{n1 / 3, n2 / 3},
+		HumanTriosP1:      p.HumanTriosP1,
+		HumanTriosP2:      p.HumanTriosP2,
 	}
-	for i, s := range p.P1Team {
-		u, err := spawn(s, SideP1, i, b.rng)
-		if err != nil {
-			return nil, err
+	for side, team := range [][]SpawnUnit{p.P1Team, p.P2Team} {
+		for i, s := range team {
+			lane := i % 3
+			if s.Lane != nil && *s.Lane >= 0 && *s.Lane <= 2 {
+				lane = *s.Lane
+			}
+			u, err := spawn(s, Side(side), lane, b.rng)
+			if err != nil {
+				return nil, err
+			}
+			u.Trio = i / 3
+			b.Units = append(b.Units, u)
 		}
-		b.Units = append(b.Units, u)
 	}
-	for i, s := range p.P2Team {
-		u, err := spawn(s, SideP2, i, b.rng)
-		if err != nil {
-			return nil, err
+	if b.Squad() {
+		b.startSquadRound()
+		if t := b.nextLivingTrio(SideP1, 0); t >= 0 {
+			b.beginTrioTurn(SideP1, t)
+		} else {
+			b.beginSideTurn(SideP1, true)
 		}
-		b.Units = append(b.Units, u)
+	} else {
+		b.beginSideTurn(SideP1, true)
 	}
-	b.beginSideTurn(SideP1, true)
 	b.record("battle_start", nil)
 	return b, nil
 }
@@ -199,14 +220,30 @@ func spawn(s SpawnUnit, side Side, lane int, rng *RNG) (*Unit, error) {
 }
 
 func (b *Battle) beginSideTurn(side Side, isRoundStart bool) {
+	b.beginTrioTurn(side, 0)
+	_ = isRoundStart
+}
+
+// beginTrioTurn starts one trio's turn. 3v3 has a single trio per side.
+// 6v6/9v9: fresh energy is added on top of the side's carried Reserve; only that trio draws.
+func (b *Battle) beginTrioTurn(side Side, trio int) {
 	b.Active = side
+	b.ActiveTrio = trio
+	if n := b.SideTrios[side]; n > 0 {
+		b.NextTrio[side] = (trio + 1) % n
+	}
 	b.cardsPlayedByUnit = map[string]int{}
 	firstActor := side == b.First
 	e, _ := energyDrawFor(b.Turn, firstActor)
 	ps := b.player(side)
 	ps.Energy = e + ps.BonusE
+	if b.Squad() {
+		ps.Energy += ps.Reserve
+	} else {
+		ps.Reserve = 0
+	}
 	ps.KeepCost = 1
-	living := b.living(side)
+	living := b.turnUnits(side)
 	drawN := DrawPerLiving(len(living)) + ps.BonusDraw
 	for _, u := range living {
 		// Kept cards already sit in Hand from endTurn; clear Keep marks for the new turn (§3.3–3.4).
@@ -218,7 +255,6 @@ func (b *Battle) beginSideTurn(side Side, isRoundStart bool) {
 	}
 	b.supportCleanseTurn(side)
 	b.refreshTurnDeadline()
-	_ = isRoundStart
 }
 
 // refreshTurnDeadline sets TurnDeadlineUnix from TurnTimerSec (0 clears).
@@ -259,7 +295,7 @@ func (b *Battle) EnforceTurnDeadline() (bool, error) {
 
 // discardUnusedHand moves non-Kept hand cards into discard at end of that side's turn (§3.3).
 func (b *Battle) discardUnusedHand(side Side) {
-	for _, u := range b.living(side) {
+	for _, u := range b.turnUnits(side) {
 		keptHand := make([]int, 0, len(u.Hand))
 		for i, hi := range u.Hand {
 			if i < len(u.KeepMask) && u.KeepMask[i] {

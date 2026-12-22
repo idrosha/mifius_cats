@@ -118,7 +118,7 @@ func magicHit(attacker *Unit) bool {
 }
 
 func (b *Battle) supportCleanseTurn(side Side) {
-	for _, u := range b.living(side) {
+	for _, u := range b.turnUnits(side) {
 		if u.Role != "support" || !u.ClassPassive || u.hasStatus("stun") || u.hasStatus("sleep") {
 			continue
 		}

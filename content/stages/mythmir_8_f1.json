@@ -4,15 +4,15 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 12,
+        "atk": 4,
         "charm": 1,
-        "hp": 135,
+        "hp": 41,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 10,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_a_1",
           "cost": 1,
           "effectOps": [],
@@ -26,7 +26,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 10,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_a_2",
           "cost": 1,
           "effectOps": [],
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 12,
+          "atk": 4,
           "cardId": "bot_stonedog_fighter_m3f1_a_3",
           "cost": 1,
           "effectOps": [],
@@ -54,7 +54,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 10,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_a_4",
           "cost": 1,
           "effectOps": [],
@@ -80,9 +80,9 @@
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 3,
         "charm": 1,
-        "hp": 121,
+        "hp": 48,
         "skill": 1,
         "spd": 2
       },
@@ -102,7 +102,7 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 11,
+          "shield": 5,
           "tags": [
             "shield"
           ],
@@ -123,14 +123,14 @@
           "element": "stone",
           "hits": 0,
           "name_key": "card.bot_redd_roar",
-          "shield": 10,
+          "shield": 4,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 2,
           "cardId": "card_redd_bash_m3f1",
           "cost": 1,
           "effectOps": [],
@@ -144,7 +144,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 5,
+          "atk": 2,
           "cardId": "card_redd_bash2_m3f1",
           "cost": 1,
           "effectOps": [],
@@ -170,15 +170,15 @@
     },
     {
       "baseStats": {
-        "atk": 9,
+        "atk": 4,
         "charm": 1,
-        "hp": 102,
+        "hp": 41,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_b_1",
           "cost": 1,
           "effectOps": [],
@@ -192,7 +192,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_b_2",
           "cost": 1,
           "effectOps": [],
@@ -206,7 +206,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 9,
+          "atk": 4,
           "cardId": "bot_stonedog_fighter_m3f1_b_3",
           "cost": 1,
           "effectOps": [],
@@ -220,7 +220,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 8,
+          "atk": 3,
           "cardId": "bot_stonedog_fighter_m3f1_b_4",
           "cost": 1,
           "effectOps": [],
