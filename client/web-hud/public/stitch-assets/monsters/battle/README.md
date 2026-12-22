@@ -38,12 +38,13 @@ Masters: `_src/cel3/*.jpg` (gitignored, local only).
 Bake: `scripts/cutout-white-png.ps1` (edge flood-fill → RGBA PNG, 900px tall) then `node scripts/png-to-webp.mjs in.png out.webp`.
 
 Dungeon stages are cloned from Mythmir and keep PvE templateIds, so `DUNGEON_MONSTER_FACTION` re-skins the live dungeon
-fight by unit role (`dungeonMonsterFaction` / `unitMonsterFaction` in `app.js`); class names live in `MONSTER_ROLE_NAME_RU`.
+fight by unit role (`dungeonMonsterFaction` / `unitMonsterFaction` in `app.js`); class names live in `MONSTER_ROLE_NAME_RU`,
+boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/prototypes/dungeon-raid-cel3.html`.
 
 | Faction | Where | Files | Status |
 |---|---|---|---|
 | `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
-| — | dungeon howl | — | todo |
+| `howl_glacier` | dungeon howl | `dungeon-howl-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | — | dungeon whisper | — | todo |
 | `solar_lions` | raid myaurra | — | todo (redraw + assassin/ranger/mage) |
 | `deep_lynxes` | raid talass | — | todo (redraw + assassin/ranger/mage) |

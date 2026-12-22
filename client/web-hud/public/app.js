@@ -11325,6 +11325,15 @@ const MONSTER_BATTLE_BY_FACTION = {
     support: ["/stitch-assets/monsters/battle/dungeon-scarlet-support-cutout-faceleft.webp?v=cel3"],
     pitboss: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
   },
+  howl_glacier: {
+    tank: ["/stitch-assets/monsters/battle/dungeon-howl-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/dungeon-howl-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/dungeon-howl-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/dungeon-howl-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/dungeon-howl-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/dungeon-howl-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=cel3"],
+  },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
     tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
@@ -11415,6 +11424,12 @@ function monsterFactionFromTid(tid) {
  */
 const DUNGEON_MONSTER_FACTION = {
   scarlet: "scarlet_ring",
+  howl: "howl_glacier",
+};
+
+/** Dungeon boss names (catalog boss_ru), ahead of the Mythmir pitboss names the cloned tids imply. */
+const DUNGEON_BOSS_NAME_RU = {
+  dungeon_howl: "Мать Стаи Снежногрив",
 };
 
 /** Per-class display names for factions whose templateIds don't encode the faction. */
@@ -11426,6 +11441,14 @@ const MONSTER_ROLE_NAME_RU = {
     ranger: "Арбалетчик арены",
     mage: "Огнезов арены",
     support: "Глашатай арены",
+  },
+  howl_glacier: {
+    tank: "Ледниковый страж",
+    fighter: "Воющий налётчик",
+    assassin: "Морозный клык",
+    ranger: "Ледяной лучник",
+    mage: "Зов метели",
+    support: "Щенок-горнист",
   },
 };
 
@@ -11458,6 +11481,7 @@ const MONSTER_SPECIES_RU = {
   ny_giant: "великан",
   ny_toy: "щелкунчик",
   scarlet_ring: "пёс",
+  howl_glacier: "хаски",
   solar_lions: "лев",
   deep_lynxes: "рысь",
   kitsune_ash: "кицунэ",
@@ -11492,7 +11516,7 @@ function hashPickArt(key, pool) {
 /** Coop-dungeon boss cutout aliases (unique stage ids → named files). */
 const DUNGEON_BOSS_BATTLE_ART = {
   dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
-  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=df1"],
+  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=cel3"],
   dungeon_whisper: [
     "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=df1",
     "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=df1",
@@ -11592,6 +11616,12 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-scarlet-ranger-cutout-faceleft",
   "dungeon-scarlet-mage-cutout-faceleft",
   "dungeon-scarlet-support-cutout-faceleft",
+  "dungeon-howl-tank-cutout-faceleft",
+  "dungeon-howl-fighter-cutout-faceleft",
+  "dungeon-howl-assassin-cutout-faceleft",
+  "dungeon-howl-ranger-cutout-faceleft",
+  "dungeon-howl-mage-cutout-faceleft",
+  "dungeon-howl-support-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -24681,6 +24711,9 @@ function pveBotDisplayName(templateId, role) {
   if (dungeonFaction && !tid.includes("pitboss")) {
     const name = MONSTER_ROLE_NAME_RU[dungeonFaction]?.[String(role || "").toLowerCase()];
     if (name) return name;
+  }
+  for (const [key, name] of Object.entries(DUNGEON_BOSS_NAME_RU)) {
+    if (tid.includes(key)) return name;
   }
   if (tid.includes("pitboss_dog") || tid.includes("baron")) return "Барон Гав";
   if (tid.includes("pitboss_wolf") || tid.includes("alpha_m2")) return "Лютый Клык";
