@@ -24308,14 +24308,15 @@ html.mf-shell-mobile .mf-shell-guild-war-detail__squad--9.mf-vic__squad {
   max-width: none !important;
 }
 
-/* D-156: 6x6 / 9x9 guild board — short hand tray, heroes small enough to fit. */
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-console,
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-console-row,
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand,
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .mf-attack-hand {
+/* D-156: 6x6 / 9x9 guild board — short hand tray, heroes small enough to fit.
+   Live dungeon/raid squad board (.mf-squad-board) keeps the full live-fight tray. */
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pf-console,
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pf-console-row,
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand,
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .mf-attack-hand {
   --mf-hand-h: clamp(4.35rem, 22vh, 6.1rem) !important;
 }
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pf-cmd {
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pf-cmd {
   --mf-hand-h: clamp(4.35rem, 22vh, 6.1rem);
   height: var(--mf-hand-h) !important;
   min-height: var(--mf-hand-h) !important;
@@ -24331,8 +24332,8 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand {
   gap: 0.16rem !important;
   overflow-x: auto;
 }
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand > .mf-atk-card,
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-hand-slot {
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand > .mf-atk-card,
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand .mf-hand-slot {
   width: calc(var(--mf-hand-h) * 2 / 3) !important;
   height: var(--mf-hand-h) !important;
 }
@@ -24368,8 +24369,9 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .w-full.h-2\.5
 html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] > .flex.items-center.gap-1 {
   display: none !important;
 }
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfAutoBattle,
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight .pv-pots {
+/* GvG preview board only — live dungeon/raid squad board keeps auto-battle + pots. */
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfAutoBattle,
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pv-pots {
   display: none !important;
 }
 html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight #pfAllies > *,
@@ -24407,7 +24409,7 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight [data-slot] .font-headline
   max-width: 100%;
 }
 /* Short guild tray: name and effect stay inside the card, art stays visible. */
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live {
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand .mf-atk-card__live {
   top: auto !important;
   bottom: 0 !important;
   height: 58% !important;
@@ -24418,13 +24420,13 @@ html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live
   overflow: hidden !important;
   justify-content: flex-end !important;
 }
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live-title {
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand .mf-atk-card__live-title {
   font-size: 8px !important;
   line-height: 1.05 !important;
   max-height: 2.15em !important;
   overflow: hidden !important;
 }
-html.mf-in-live-fight.mf-gvg-board #viewPracticeFight #pfHand .mf-atk-card__live-effect {
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight #pfHand .mf-atk-card__live-effect {
   font-size: 7px !important;
   line-height: 1.1 !important;
   max-height: 2.3em !important;
