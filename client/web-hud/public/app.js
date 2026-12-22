@@ -23545,11 +23545,67 @@ function paintResultWinForm() {
       }
     });
   }
+  paintResultWinStats(root);
   const retrySpan = root.querySelector("#rwBtnRetry span:not(.material-symbols-outlined)");
   if (retrySpan) {
     retrySpan.textContent =
       mode === "dungeon" ? "Повторить данж" : mode === "boss" ? "Повторить рейд" : "Повторить";
   }
+}
+
+/** Board slots: own sim cats get server HP + run tallies; stub cats (no sim unit) show «—». */
+function paintResultWinStats(root) {
+  const allies = (state.battle?.units || []).filter(
+    (u) => u.side === 0 && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  );
+  const tallies = sideLaneTallies(0, { sumRun: true });
+  const used = new Set();
+  const fmt = (n) => (n >= 10000 ? `${(n / 1000).toFixed(1)}k` : Number(n || 0).toLocaleString("ru-RU"));
+  root.querySelectorAll("[data-rw-name]").forEach((nameEl) => {
+    const i = nameEl.getAttribute("data-rw-name");
+    const tid = root.querySelector(`img[data-rw-slot="${i}"]`)?.getAttribute("data-rw-tid") || "";
+    const u = tid ? allies.find((a) => !used.has(a) && unitTemplateId(a) === tid) : null;
+    if (u) used.add(u);
+    const bar = nameEl.nextElementSibling;
+    const spans = bar?.nextElementSibling?.querySelectorAll("span") || [];
+    if (bar?.firstElementChild) {
+      const pct = u && u.maxHp ? Math.round((Math.max(0, u.hp) / u.maxHp) * 100) : 0;
+      bar.firstElementChild.style.width = u ? `${pct}%` : "0%";
+    }
+    if (spans[0]) spans[0].textContent = u ? `${Math.max(0, u.hp)}/${u.maxHp} HP` : "— HP";
+    if (spans[1]) {
+      const t = u ? tallies[u.lane] : null;
+      spans[1].textContent = t ? `⚔ ${fmt(t.dealt)} · 🛡 ${fmt(t.shield)} · ✚ ${fmt(t.healed)}` : "—";
+      spans[1].title = t ? "Урон · Щит · Хил" : "";
+    }
+  });
+}
+
+/** Dungeon/raid defeat: own squad with real run tallies (Урон / Щит / Хил). */
+function paintResultLoseSquad() {
+  const root = $("viewResultLose");
+  const lead = $("resultLoseLead");
+  if (!root || !lead) return;
+  let strip = $("resultLoseSquad");
+  if (!strip) {
+    strip = document.createElement("div");
+    strip.id = "resultLoseSquad";
+    strip.className = "grid grid-cols-3 gap-space-xs w-full my-2";
+    lead.insertAdjacentElement("afterend", strip);
+  }
+  const cards = (state.battle?.units || []).some((u) => u.side === 0) ? victoryCatCards() : [];
+  strip.hidden = !cards.length;
+  strip.innerHTML = cards
+    .map(
+      (c) => `<div class="bg-surface-container-high/90 rounded-lg p-space-xs flex flex-col items-center text-center${c.mvp ? " border border-primary/60" : ""}">
+<img alt="${c.name}" class="h-16 object-contain mf-battle-cutout" src="${c.art}" decoding="async"/>
+<span class="font-label-md text-label-md text-primary font-bold truncate w-full">${c.name}${c.mvp ? " · MVP" : ""}</span>
+<div class="flex flex-col text-[11px] text-on-surface-variant w-full leading-tight">${c.stats
+        .map((s) => `<span>${s.label}: <b class="${victoryToneClass(s.tone)}">${s.value}</b></span>`)
+        .join("")}</div>
+</div>`,
+    )
+    .join("");
 }
 
 function renderResult() {
@@ -23613,6 +23669,7 @@ function renderResult() {
       state.battleMode === "dungeon" || state.battleMode === "boss" ? "Коллекция" : "Расстановка";
   }
   if (win) paintResultWinForm();
+  else paintResultLoseSquad();
   // Wire painted win / lose CTAs once (scoped — avoid double-binding whole document).
   const roots = [$("viewResultWin"), $("viewResultLose")].filter(Boolean);
   for (const root of roots) {
