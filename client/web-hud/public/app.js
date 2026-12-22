@@ -111,7 +111,7 @@ const RAID_BOSS_UI = {
   },
   talass: {
     boss_ru: "Таласс",
-    art: "/stitch-assets/monsters/battle/raid-lynx-boss-cutout-faceleft.webp?v=cel3",
+    art: "/stitch-assets/monsters/battle/raid-deep-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Бездна Усов",
     mech_ru: "Шёпот глубин",
     phase_ru: "Прилив",
@@ -11354,13 +11354,13 @@ const MONSTER_BATTLE_BY_FACTION = {
     pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c"],
   },
   deep_lynxes: {
-    tank: ["/stitch-assets/monsters/battle/raid-lynx-tank-cutout-faceleft.webp?v=cel3"],
-    fighter: ["/stitch-assets/monsters/battle/raid-lynx-fighter-cutout-faceleft.webp?v=cel3"],
-    assassin: ["/stitch-assets/monsters/battle/raid-lynx-assassin-cutout-faceleft.webp?v=cel3"],
-    ranger: ["/stitch-assets/monsters/battle/raid-lynx-ranger-cutout-faceleft.webp?v=cel3"],
-    mage: ["/stitch-assets/monsters/battle/raid-lynx-mage-cutout-faceleft.webp?v=cel3"],
-    support: ["/stitch-assets/monsters/battle/raid-lynx-support-cutout-faceleft.webp?v=cel3"],
-    pitboss: ["/stitch-assets/monsters/battle/raid-lynx-boss-cutout-faceleft.webp?v=cel3"],
+    tank: ["/stitch-assets/monsters/battle/raid-deep-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-deep-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-deep-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-deep-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-deep-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-deep-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-deep-boss-cutout-faceleft.webp?v=cel3"],
   },
   kitsune_ash: {
     tank: ["/stitch-assets/monsters/battle/kitsune-tank-cutout.webp?v=raid2"],
@@ -11448,7 +11448,7 @@ const COOP_BOSS_NAME_RU = {
   dungeon_howl: "Мать Стаи Снежногрив",
   dungeon_whisper: "Некроарх Мор-Эхо",
   pitboss_myaurra: "Мяурра Триумфальная",
-  pitboss_talass: "Левиафан-рысь Таласс",
+  pitboss_talass: "Левиафан Таласс",
 };
 
 /** Per-class display names for factions whose templateIds don't encode the faction. */
@@ -11486,12 +11486,12 @@ const MONSTER_ROLE_NAME_RU = {
     support: "Жрица Солнца",
   },
   deep_lynxes: {
-    tank: "Якорный страж",
-    fighter: "Трезубец глубин",
-    assassin: "Ныряльщица бездны",
+    tank: "Черепаха-якорник",
+    fighter: "Акула-пильщик",
+    assassin: "Мурена-тень",
     ranger: "Гарпунёр",
-    mage: "Жемчужная волшебница",
-    support: "Жрица прилива",
+    mage: "Удильщица бездны",
+    support: "Аксолотль-жрица",
   },
 };
 
@@ -11527,7 +11527,7 @@ const MONSTER_SPECIES_RU = {
   howl_glacier: "хаски",
   whisper_crypt: "нежить",
   solar_lions: "лев",
-  deep_lynxes: "рысь",
+  deep_lynxes: "морской монстр",
   kitsune_ash: "кицунэ",
 };
 
@@ -11674,13 +11674,13 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "raid-solar-mage-cutout-faceleft",
   "raid-solar-support-cutout-faceleft",
   "raid-solar-boss-cutout-faceleft",
-  "raid-lynx-tank-cutout-faceleft",
-  "raid-lynx-fighter-cutout-faceleft",
-  "raid-lynx-assassin-cutout-faceleft",
-  "raid-lynx-ranger-cutout-faceleft",
-  "raid-lynx-mage-cutout-faceleft",
-  "raid-lynx-support-cutout-faceleft",
-  "raid-lynx-boss-cutout-faceleft",
+  "raid-deep-tank-cutout-faceleft",
+  "raid-deep-fighter-cutout-faceleft",
+  "raid-deep-assassin-cutout-faceleft",
+  "raid-deep-ranger-cutout-faceleft",
+  "raid-deep-mage-cutout-faceleft",
+  "raid-deep-support-cutout-faceleft",
+  "raid-deep-boss-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
