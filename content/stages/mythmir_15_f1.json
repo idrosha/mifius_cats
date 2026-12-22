@@ -4,9 +4,9 @@
   "enemyTeam": [
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 5,
         "charm": 1,
-        "hp": 107,
+        "hp": 64,
         "skill": 1,
         "spd": 2
       },
@@ -26,7 +26,7 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_ghost_ward",
-          "shield": 7,
+          "shield": 4,
           "tags": [
             "shield"
           ],
@@ -47,14 +47,14 @@
           "element": "bolt",
           "hits": 0,
           "name_key": "card.bot_ghost_ward",
-          "shield": 5,
+          "shield": 3,
           "tags": [
             "shield"
           ],
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_tank_m5f1_b1",
           "cost": 1,
           "effectOps": [],
@@ -68,7 +68,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_nutcracker_tank_m5f1_b2",
           "cost": 1,
           "effectOps": [],
@@ -94,15 +94,15 @@
     },
     {
       "baseStats": {
-        "atk": 7,
+        "atk": 6,
         "charm": 1,
-        "hp": 89,
+        "hp": 53,
         "skill": 2,
         "spd": 4
       },
       "deck": [
         {
-          "atk": 7,
+          "atk": 6,
           "cardId": "bot_nutcracker_fighter_m5f1_1",
           "cost": 1,
           "effectOps": [],
@@ -116,7 +116,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 6,
           "cardId": "bot_nutcracker_fighter_m5f1_2",
           "cost": 1,
           "effectOps": [],
@@ -130,7 +130,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 6,
           "cardId": "bot_nutcracker_fighter_m5f1_3",
           "cost": 1,
           "effectOps": [],
@@ -144,7 +144,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 7,
+          "atk": 6,
           "cardId": "bot_nutcracker_fighter_m5f1_4",
           "cost": 1,
           "effectOps": [],
@@ -170,9 +170,9 @@
     },
     {
       "baseStats": {
-        "atk": 6,
+        "atk": 5,
         "charm": 1,
-        "hp": 69,
+        "hp": 41,
         "skill": 2,
         "spd": 3
       },
@@ -183,7 +183,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 2,
               "op": "heal"
             }
           ],
@@ -202,7 +202,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 2,
               "op": "heal"
             }
           ],
@@ -221,7 +221,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 6,
+              "amount": 4,
               "op": "heal"
             }
           ],
@@ -240,7 +240,7 @@
           "cost": 1,
           "effectOps": [
             {
-              "amount": 3,
+              "amount": 2,
               "op": "heal"
             }
           ],

@@ -59,6 +59,7 @@ type Unit struct {
 	HandCount    int      `json:"handCount"`
 	DrawCount    int      `json:"drawCount"`
 	DiscardCount int      `json:"discardCount"`
+	Tally        sim.Tally `json:"tally"`
 }
 
 type Status struct {
@@ -175,6 +176,7 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 			HandCount:    len(u.Hand),
 			DrawCount:    len(u.DrawPile),
 			DiscardCount: len(u.Discard),
+			Tally:        u.Tally,
 		})
 		if !showHand || !b.CanAct(u) {
 			continue

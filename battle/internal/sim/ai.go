@@ -285,6 +285,11 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 // so leftover energy is not dumped on an empty end-turn.
 // Uses applyAction (no Events clear) so AdvancePvEBots can accumulate hit cues after endTurn.
 func (b *Battle) submitAIAction() error {
+	if a, ok := b.aiPotion(); ok {
+		if err := b.applyAction(a); err == nil {
+			return nil
+		}
+	}
 	tried := map[string]bool{}
 	for {
 		a := b.chooseActionSkipping(tried)

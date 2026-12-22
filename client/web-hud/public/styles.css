@@ -15301,6 +15301,9 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   min-width: 0;
   flex: 0 1 48%;
 }
+.mf-shell-guild-war__meta:not(:has(*)) {
+  display: none;
+}
 .mf-shell-guild-war__meta .mf-shell-guilds__war-stats {
   margin-left: 0;
   justify-content: flex-end;

@@ -6,7 +6,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 44,
+        "hp": 31,
         "skill": 2,
         "spd": 4
       },
@@ -40,7 +40,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_snowman_fighter_m1f1_a_a3",
           "cost": 1,
           "effectOps": [],
@@ -82,7 +82,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 44,
+        "hp": 31,
         "skill": 2,
         "spd": 4
       },
@@ -116,7 +116,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_snowman_fighter_m1f1_b_a3",
           "cost": 1,
           "effectOps": [],
@@ -158,7 +158,7 @@
       "baseStats": {
         "atk": 5,
         "charm": 1,
-        "hp": 44,
+        "hp": 31,
         "skill": 2,
         "spd": 4
       },
@@ -192,7 +192,7 @@
           "targetRule": "nearest"
         },
         {
-          "atk": 6,
+          "atk": 5,
           "cardId": "bot_snowman_fighter_m1f1_c_a3",
           "cost": 1,
           "effectOps": [],

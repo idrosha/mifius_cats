@@ -28,7 +28,7 @@ func (b *Battle) applyAction(a Action) error {
 	case ActionKeep:
 		return b.keepCard(a)
 	case ActionPotion:
-		return fmt.Errorf("potions not in Phase 1 slice loadout play")
+		return b.usePotion(a)
 	default:
 		return fmt.Errorf("unknown action %s", a.Kind)
 	}
