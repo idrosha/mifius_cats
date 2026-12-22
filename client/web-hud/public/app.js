@@ -4504,6 +4504,44 @@ function dungeonById(id = state.selectedDungeonId) {
   return list.find((d) => d.id === id) || list[0] || null;
 }
 
+const EXPEDITION_BG_V = "loc2";
+
+/** Dungeon/raid location plates: lobby · fight · victory. */
+function expeditionBgUrl(kind, id, screen = "lobby") {
+  const raid = kind === "raid";
+  if (!id) {
+    return raid
+      ? "/stitch-assets/modes/raid-lair-bg.webp"
+      : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+  }
+  const prefix = raid ? "raid" : "dungeon";
+  const file =
+    screen === "fight"
+      ? `${prefix}-${id}-fight.webp`
+      : screen === "victory"
+        ? `${prefix}-${id}-victory.webp`
+        : `${prefix}-${id}-bg.webp`;
+  return `/stitch-assets/modes/${file}?v=${EXPEDITION_BG_V}`;
+}
+
+function paintCssBg(el, url) {
+  if (!el || !url) return;
+  el.style.backgroundImage = `url("${url}")`;
+  el.style.backgroundSize = "cover";
+  el.style.backgroundPosition = "center";
+  el.removeAttribute("data-mf-bg");
+}
+
+function paintExpeditionResultBackdrop() {
+  const mode = state.battleMode;
+  if (mode !== "dungeon" && mode !== "boss") return;
+  const kind = mode === "boss" ? "raid" : "dungeon";
+  const id = kind === "raid" ? raidDef()?.raidId : dungeonById()?.id;
+  const url = expeditionBgUrl(kind, id, "victory");
+  paintCssBg(document.querySelector("#viewResultWin .bg-cover"), url);
+  paintCssBg(document.querySelector("#viewResultLose .bg-cover"), url);
+}
+
 function dungeonPathNodes(dungeonId = state.selectedDungeonId, path = state.dungeonPath, fork = state.dungeonFork) {
   const d = dungeonById(dungeonId);
   const route = d?.paths?.[path];
@@ -5416,7 +5454,7 @@ function renderDungeonLobby() {
     const bg = root.querySelector("[data-dungeon-stage-bg]");
     if (bg) {
       const rid = rdef?.raidId || state.raidId;
-      bg.src = rid ? `/stitch-assets/modes/raid-${rid}-bg.webp?v=loc1` : "/stitch-assets/modes/raid-lair-bg.webp";
+      bg.src = expeditionBgUrl("raid", rid, "lobby");
     }
     // Keep stage bg only — no pitboss cutout over the lair (lobby reads as place, not portrait).
     root.querySelector("[data-dungeon-boss-art]")?.classList.add("hidden");
@@ -5517,7 +5555,7 @@ function renderDungeonLobby() {
     if (rewardsLabel) rewardsLabel.textContent = "Награды склепа";
     const bg = root.querySelector("[data-dungeon-stage-bg]");
     if (bg) {
-      bg.src = d?.id ? `/stitch-assets/modes/dungeon-${d.id}-bg.webp?v=loc1` : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+      bg.src = expeditionBgUrl("dungeon", d?.id, "lobby");
     }
     root.querySelector("[data-dungeon-boss-art]")?.classList.add("hidden");
     state.raidDeployOpen = false;
@@ -7903,9 +7941,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
     const title = dung?.title_ru || "Подземелье";
     const boss = dung?.boss_ru || title;
     if (art) {
-      const src = dung?.id
-        ? `/stitch-assets/modes/dungeon-${dung.id}-bg.webp?v=loc1`
-        : "/stitch-assets/modes/dungeon-crypt-bg.webp";
+      const src = expeditionBgUrl("dungeon", dung?.id, "lobby");
       art.src = src;
       art.setAttribute("data-mf-src", src);
     }
@@ -7928,9 +7964,7 @@ function fillRaidLoadInfo(kind = state._raidLoadKind || "raid") {
   const ui = RAID_BOSS_UI[raid?.raidId] || RAID_BOSS_UI.myaurra;
   const title = raid?.title_ru || "Рейд легиона";
   if (art) {
-    const src = raid?.raidId
-      ? `/stitch-assets/modes/raid-${raid.raidId}-bg.webp?v=loc1`
-      : "/stitch-assets/modes/raid-lair-bg.webp";
+    const src = expeditionBgUrl("raid", raid?.raidId, "lobby");
     art.src = src;
     art.setAttribute("data-mf-src", src);
   }
@@ -15902,11 +15936,9 @@ const POHODY_PARTY = () => loc("3 по 9 котов", "3 by 9 cats");
 
 function pohodyStageArt() {
   if (isRaidLobby()) {
-    const id = state.raidId || "myaurra";
-    return `/stitch-assets/modes/raid-${id}-bg.webp`;
+    return expeditionBgUrl("raid", state.raidId || "myaurra", "lobby");
   }
-  const id = state.selectedDungeonId || "scarlet";
-  return `/stitch-assets/modes/dungeon-${id}-bg.webp`;
+  return expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "lobby");
 }
 
 function pohodyBossUi() {
@@ -19803,8 +19835,8 @@ function syncSquadBoardSlots(on) {
 }
 
 function squadBoardStageArt() {
-  if (state.battleMode === "boss") return `/stitch-assets/modes/raid-${state.raidId || "myaurra"}-bg.webp`;
-  return `/stitch-assets/modes/dungeon-${state.selectedDungeonId || "scarlet"}-bg.webp`;
+  if (state.battleMode === "boss") return expeditionBgUrl("raid", state.raidId || "myaurra", "fight");
+  return expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "fight");
 }
 
 /**
@@ -19876,39 +19908,180 @@ function squadBoardAllies(live) {
   return cells;
 }
 
-const SQUAD_BOARD_ALT_ROLE = {
-  tank: "fighter",
-  fighter: "tank",
-  assassin: "ranger",
-  ranger: "assassin",
-  mage: "support",
-  support: "mage",
+/**
+ * Foe formations for the 9×9 board. The live 3v3 wave always holds the middle row (boss in the
+ * centre cell); `top` / `bottom` are the rows above and below, each [авангард, центр, тыл],
+ * `null` = empty cell. Size 3 / 6 / 9 = how many foes stand on the board.
+ */
+const SQUAD_FORMATIONS = {
+  // 3 — only the live wave.
+  scout: {
+    ru: "Разведка",
+    top: [null, null, null],
+    bottom: [null, null, null],
+  },
+  // 6 — live wave + 3: each one leans on a different column.
+  ram: {
+    ru: "Таран",
+    top: ["tank", "fighter", null],
+    bottom: ["assassin", null, null],
+  },
+  flank: {
+    ru: "Удар с тыла",
+    top: [null, null, "ranger"],
+    bottom: [null, "assassin", "mage"],
+  },
+  line: {
+    ru: "Двойная линия",
+    top: ["tank", "assassin", "ranger"],
+    bottom: [null, null, null],
+  },
+  escort: {
+    ru: "Малая свита",
+    top: [null, "tank", null],
+    bottom: [null, "support", "mage"],
+  },
+  // 9 — full board.
+  wedge: {
+    ru: "Клин",
+    top: ["fighter", "assassin", "ranger"],
+    bottom: ["fighter", "assassin", "support"],
+  },
+  wall: {
+    ru: "Стена щитов",
+    top: ["tank", "fighter", "ranger"],
+    bottom: ["tank", "fighter", "mage"],
+  },
+  ambush: {
+    ru: "Засада",
+    top: ["assassin", "ranger", "mage"],
+    bottom: ["assassin", "mage", "ranger"],
+  },
+  volley: {
+    ru: "Залп",
+    top: ["tank", "ranger", "ranger"],
+    bottom: ["tank", "mage", "support"],
+  },
+  hunt: {
+    ru: "Охота стаи",
+    top: ["assassin", "fighter", "ranger"],
+    bottom: ["assassin", "fighter", "ranger"],
+  },
+  rite: {
+    ru: "Ритуал",
+    top: ["tank", "mage", "support"],
+    bottom: ["tank", "mage", "support"],
+  },
+  retinue: {
+    ru: "Свита босса",
+    top: ["tank", "assassin", "mage"],
+    bottom: ["fighter", "support", "ranger"],
+  },
 };
 
 /**
- * 9 foe cells in display order: live 3 hold the middle row; rows above/below are stubs of the
- * same lane (solo boss / empty lanes stay alone). Mirrored like the GvG board — foe vanguard faces VS.
+ * Stage node → formation, per dungeon / raid (stage ids `dungeon_<id>_<node>` / `raid_<id>_<node>`).
+ * Short path = fewer foes (3 → 6 → boss + 5), long path = more (6 → 9 → 9 → boss + 8).
+ * Raid entry `a` runs before the path vote; the raid boss stage is shared, so it picks by path.
+ */
+const SQUAD_FORMATION_BY_STAGE = {
+  scarlet: {
+    short_1: "scout",
+    short_2: "ram",
+    boss: "escort",
+    long_1: "line",
+    long_2: "wedge",
+    long_3a: "wall",
+    long_3b: "volley",
+    boss_long: "retinue",
+  },
+  howl: {
+    short_1: "scout",
+    short_2: "flank",
+    boss: "escort",
+    long_1: "ram",
+    long_2: "hunt",
+    long_3a: "ambush",
+    long_3b: "hunt",
+    long_4: "volley",
+    boss_long: "retinue",
+  },
+  whisper: {
+    short_1: "scout",
+    short_2: "flank",
+    boss: "escort",
+    long_1: "line",
+    long_2: "ambush",
+    long_3a: "rite",
+    long_3b: "wall",
+    boss_long: "retinue",
+  },
+  myaurra: { a: "line", b: "ram", c: "wall", boss: { short: "escort", long: "retinue" } },
+  talass: { a: "flank", b: "line", c: "ambush", boss: { short: "escort", long: "retinue" } },
+  vulcan: { a: "ram", b: "flank", c: "wedge", boss: { short: "escort", long: "retinue" } },
+};
+
+function squadBoardFormation(stageId = state.selectedStageId) {
+  const m = /^(?:dungeon|raid)_([a-z]+)_(.+)$/.exec(String(stageId || ""));
+  let key = m ? SQUAD_FORMATION_BY_STAGE[m[1]]?.[m[2]] : null;
+  if (key && typeof key === "object") {
+    const path = String(stageId).startsWith("raid_") ? state.raidPath : state.dungeonPath;
+    key = key[path === "long" ? "long" : "short"];
+  }
+  const fallback = /boss/.test(String(stageId || "")) ? "escort" : "line";
+  return SQUAD_FORMATIONS[key] || SQUAD_FORMATIONS[fallback];
+}
+
+function squadBoardFormationSize(f = squadBoardFormation()) {
+  return 3 + [...f.top, ...f.bottom].filter(Boolean).length;
+}
+
+function squadBoardFormationLabel() {
+  const f = squadBoardFormation();
+  const n = squadBoardFormationSize(f);
+  return `${f.ru} · ${n} ${n === 3 ? loc("врага", "foes") : loc("врагов", "foes")}`;
+}
+
+function squadBoardIsBoss(u) {
+  const tid = String(unitTemplateId(u) || "");
+  return /boss/i.test(tid) || String(u?.role || "").toLowerCase() === "pitboss";
+}
+
+/**
+ * 9 foe cells in display order (авангард nearest VS): live 3 hold the middle row, the stage
+ * formation fills the rows above/below with stubs of the same faction. Stub tids reuse a live
+ * guard's `bot_<faction>_` prefix (never the boss tid, or every stub would draw the boss art).
  */
 function squadBoardEnemies(live) {
   const cells = Array(9).fill(null);
-  [0, 1, 2].forEach((lane) => {
-    const u = live.find((x) => (x.lane | 0) === lane);
-    if (!u) return;
-    const col = 2 - lane;
-    cells[3 + col] = u;
-    const tid = String(unitTemplateId(u) || "");
-    const role = String(u.role || "fighter").toLowerCase();
-    if (tid.includes("empty_lane") || /boss/i.test(tid) || role === "pitboss") return;
-    [0, 2].forEach((row) => {
-      cells[row * 3 + col] = squadBoardStub(1, row * 3 + lane, tid, {
-        role: row === 2 ? SQUAD_BOARD_ALT_ROLE[role] || role : role,
-        element: u.element,
-        lane,
-        maxHp: u.maxHp,
+  live.forEach((u) => {
+    const lane = Math.max(0, Math.min(2, u.lane | 0));
+    if (!cells[3 + lane]) cells[3 + lane] = u;
+  });
+  const guards = live.filter(
+    (u) => !squadBoardIsBoss(u) && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  );
+  const base = guards[0];
+  const prefix = /^(bot_[a-z]+_)/.exec(String(unitTemplateId(base) || ""))?.[1];
+  if (!prefix) return cells;
+  const formation = squadBoardFormation();
+  [
+    [0, formation.top],
+    [2, formation.bottom],
+  ].forEach(([row, roles]) => {
+    roles.forEach((role, col) => {
+      if (!role) return;
+      const cell = row * 3 + col;
+      const peer = guards.find((u) => (u.lane | 0) === col) || base;
+      cells[cell] = squadBoardStub(1, cell, `${prefix}${role}_sq${cell}`, {
+        role,
+        element: peer.element,
+        lane: col,
+        maxHp: peer.maxHp,
       });
     });
   });
-  return cells.map((_, i) => cells[i - (i % 3) + (2 - (i % 3))]);
+  return cells;
 }
 
 function paintOriginGvgBoardHand() {
@@ -23557,6 +23730,7 @@ function renderResult() {
       state.battleMode === "dungeon" || state.battleMode === "boss" ? "Коллекция" : "Расстановка";
   }
   if (win) paintResultWinForm();
+  paintExpeditionResultBackdrop();
   // Wire painted win / lose CTAs once (scoped — avoid double-binding whole document).
   const roots = [$("viewResultWin"), $("viewResultLose")].filter(Boolean);
   for (const root of roots) {
@@ -25388,6 +25562,11 @@ function renderPracticeFight() {
   const listBySide = (side) => (diff.units || []).filter((u) => u.side === side);
   const squadBoard = squadBoardActive();
   syncSquadBoardSlots(squadBoard);
+  const squadToastKey = state.battle?.battleId || state.battle?.id || state.selectedStageId;
+  if (squadBoard && state.battle && state._squadFormationToastFor !== squadToastKey) {
+    state._squadFormationToastFor = squadToastKey;
+    toast(`${loc("Расстановка врага", "Enemy formation")}: ${squadBoardFormationLabel()}`);
+  }
   const allies = squadBoard
     ? squadBoardAllies(listBySide(0))
     : PRACTICE_VISUAL_LANES.map((lane) => listBySide(0).find((u) => u.lane === lane) || null);
@@ -25461,12 +25640,12 @@ function renderPracticeFight() {
     } else if (state.battleMode === "dungeon") {
       const d = dungeonById();
       headTier.textContent = (d?.title_ru || loc("Данж", "Dungeon")).toUpperCase();
-      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${POHODY_PARTY()}`;
+      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${squadBoardFormationLabel()} · ${POHODY_PARTY()}`;
     } else if (state.battleMode === "boss") {
       const r = raidDef();
       const ui = RAID_BOSS_UI[r?.raidId || state.raidId] || RAID_BOSS_UI.myaurra;
       headTier.textContent = (r?.title_ru || loc("Рейд", "Raid")).toUpperCase();
-      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${POHODY_PARTY()}`;
+      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${squadBoardFormationLabel()} · ${POHODY_PARTY()}`;
     } else {
       headTier.textContent = "КОМАНДА МАНЕКЕНОВ";
       if (headSub) headSub.textContent = "Угроза: Уровень 44 • Тренировочные идолы";
