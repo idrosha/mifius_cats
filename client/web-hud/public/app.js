@@ -104,21 +104,21 @@ function compareHeroTemplateOrder(tidA, tidB) {
 const RAID_BOSS_UI = {
   myaurra: {
     boss_ru: "Мяурра",
-    art: "/stitch-assets/monsters/battle/myaurra-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c",
     place_ru: "Небесный Двор",
     mech_ru: "Удар стаи",
     phase_ru: "Пса-Бури",
   },
   talass: {
     boss_ru: "Таласс",
-    art: "/stitch-assets/monsters/battle/talass-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-deep-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Бездна Усов",
     mech_ru: "Шёпот глубин",
     phase_ru: "Прилив",
   },
   vulcan: {
     boss_ru: "Вулкан",
-    art: "/stitch-assets/monsters/battle/vulcan-pitboss-cutout.webp?v=raid1",
+    art: "/stitch-assets/monsters/battle/raid-ash-boss-cutout-faceleft.webp?v=cel3",
     place_ru: "Пепельный Трон",
     mech_ru: "Девять хвостов",
     phase_ru: "Пепел",
@@ -2539,13 +2539,12 @@ function showPassGateTip() {
 function logicalViewId() {
   if (state.battle && !state.battle.result) {
     // PvE live fight reuses practice HUD (cutouts + hand + FX). Painted #viewPveFight is stub chrome only.
-    if (state.battleMode === "boss") {
-      return "viewRaidBattle";
-    }
+    // Dungeon + raid share the 9-cell squad board (GvG 9×9 layout) on the same HUD.
     if (
       state.battleMode === "practice" ||
       state.battleMode === "pve" ||
       state.battleMode === "dungeon" ||
+      state.battleMode === "boss" ||
       state.battleMode === "guild_demo"
     ) {
       return "viewPracticeFight";
@@ -2561,6 +2560,9 @@ function logicalViewId() {
         (state.battle?.result === "p1_win" && !state.lastResult))) ||
     (state.battleMode === "dungeon" &&
       (state.dungeonAdvancing ||
+        (state.battle?.result === "p1_win" && !state.lastResult))) ||
+    (state.battleMode === "boss" &&
+      (state.raidAdvancing ||
         (state.battle?.result === "p1_win" && !state.lastResult)))
   ) {
     return "viewPracticeFight";
@@ -5077,6 +5079,7 @@ function renderDungeonTeamPicker() {
       .map((c) => {
         if (!c) return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         const art =
+          catDisplayArt(c) ||
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
           `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
         return `<img alt="" src="${art}"/>`;
@@ -5191,7 +5194,8 @@ function renderDungeonSquadStrip() {
     const c = cats[i];
     const role = c && typeof homeCatRole === "function" ? homeCatRole(c) : "";
     const art = c
-      ? (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
+      ? catDisplayFullArt(c) ||
+        (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
         `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
@@ -6398,7 +6402,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k" : "";
+    const art = c ? catDisplayFullArt(c) || catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -6477,6 +6481,7 @@ function renderPveYardTeamPicker() {
           return `<span class="w-[1.55rem] h-[1.55rem] rounded bg-[#120f0d] border border-outline-variant/40 flex-shrink-0"></span>`;
         }
         const art =
+          catDisplayArt(c) ||
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
           `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
         return `<img alt="" src="${art}"/>`;
@@ -6809,24 +6814,54 @@ function resolveRaidPathVote() {
 
 function openRaidPathVote() {
   state.raidPathVoteOpen = true;
-  state.raidBattlePreview = true;
+  state.raidBattlePreview = false;
+  state.raidAdvancing = false;
   state.battle = null;
   state.lastResult = null;
   state.raidPathVotes = { short: 0, long: 0, myVote: null, botsDone: false };
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  navigate("boss_raid", { primary: "combat" });
+  renderRaidPathVotePanel();
   toast("Отряд сражён · голосуйте за короткий или длинный путь");
+}
+
+/** Body-hosted vote panel (squad board flow): lock → next raid node fight. */
+function bindFloatingRaidPathVote(panel) {
+  if (panel.dataset.floatBound === "1") return;
+  panel.dataset.floatBound = "1";
+  panel.addEventListener("click", (ev) => {
+    if (panel.parentElement !== document.body) return;
+    const voteBtn = ev.target.closest("[data-raid-vote]");
+    if (voteBtn) {
+      ev.stopPropagation();
+      castRaidPathVote(voteBtn.getAttribute("data-raid-vote"));
+      return;
+    }
+    const act = ev.target.closest("[data-hud-action]")?.getAttribute("data-hud-action");
+    if (act === "raid-path-bots") {
+      ev.stopPropagation();
+      fillRaidPathBotVotes();
+      return;
+    }
+    if (act === "raid-path-lock") {
+      ev.stopPropagation();
+      if (resolveRaidPathVote()) {
+        renderRaidPathVotePanel();
+        void startRaidNodeFight({ autoPlay: false });
+      }
+    }
+  });
 }
 
 function renderRaidPathVotePanel() {
   const root = $("viewRaidBattle");
-  if (!root) return;
-  const host =
-    root.querySelector("[data-raid-battle-root]") ||
-    root.querySelector("main.raid-battle-12-stage") ||
-    root.querySelector("main") ||
-    root;
-  let panel = root.querySelector("[data-raid-path-vote]");
+  const onBoard = !!root && logicalViewId() === "viewRaidBattle";
+  const host = onBoard
+    ? root.querySelector("[data-raid-battle-root]") ||
+      root.querySelector("main.raid-battle-12-stage") ||
+      root.querySelector("main") ||
+      root
+    : document.body;
+  let panel = document.querySelector("[data-raid-path-vote]");
   if (!state.raidPathVoteOpen) {
     if (panel) panel.classList.add("hidden");
     return;
@@ -6839,6 +6874,7 @@ function renderRaidPathVotePanel() {
   } else if (panel.parentElement !== host) {
     host.appendChild(panel);
   }
+  bindFloatingRaidPathVote(panel);
   panel.classList.remove("hidden");
   const labels = raidPathVoteLabels();
   const v = state.raidPathVotes;
@@ -7760,11 +7796,15 @@ async function advanceRaidNodeAfterWin() {
   state.selectedStageId = nodes[state.raidPathNodeIndex];
   state.battle = null;
   state.lastResult = null;
-  state.raidBattlePreview = true;
+  state.raidBattlePreview = false;
   state.formationMode = "raid";
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  state.raidAdvancing = true;
   toast(`Узел ${state.raidPathNodeIndex + 1}/${nodes.length} · 3 по 9 котов · ${state.selectedStageId}`);
+  try {
+    await startRaidNodeFight({ autoPlay: false });
+  } finally {
+    state.raidAdvancing = false;
+  }
   return true;
 }
 
@@ -7991,20 +8031,24 @@ async function enterDungeonBattleFromLoad({ autoPlay = false } = {}) {
   return true;
 }
 
-/** Finish load overlay → raid_battle formation (gates already passed). */
-function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
-  showRaidLoad(false);
+/** Finish load overlay → raid entry fight on the 9-cell squad board (gates already passed). */
+async function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
+  clearRaidLoadTimer();
   resetRaidPathVote();
   const stageId = raidEntryStageId();
   state.battleMode = "boss";
   state.selectedStageId = stageId;
   state.raidPathNodeIndex = 0;
   state.formationMode = "raid";
-  state.raidBattlePreview = true;
-  state._raidAutoPlay = !!autoPlay;
-  navigate("raid_battle", { primary: "combat" });
-  renderRaidBattleStub();
+  state.raidBattlePreview = false;
+  state.battle = null;
+  state.lastResult = null;
   toast(`3 по 9 котов · входной отряд · путь выберете после победы`);
+  try {
+    await startRaidNodeFight({ autoPlay });
+  } finally {
+    showRaidLoad(false);
+  }
   return true;
 }
 
@@ -11124,15 +11168,85 @@ function catHeroListArt(templateId) {
   return catHeroThumb(templateId) || catHeroArt(templateId) || catHeroBattleArt(templateId) || "";
 }
 
+const MYTHIC_CUTOUT_VER = "mythcut4";
+
+function catShopTid(catOrTid) {
+  const raw = typeof catOrTid === "string" ? catOrTid : catOrTid?.templateId;
+  if (!raw) return "";
+  return (typeof deckShopTemplate === "function" ? deckShopTemplate(raw) : null) || raw;
+}
+
+function catRoleKey(cat) {
+  return cat?.role || starterMeta(cat?.templateId)?.role || "";
+}
+
+/** Transparent mythic cutout (D-115 / D-153). Lists use thumbs; stage/battle use the full PNG. */
+function catMythicCutout(catOrSpecies, role, { full = false } = {}) {
+  const species = typeof catOrSpecies === "string" ? catOrSpecies : catOrSpecies?.mythicSpecies;
+  const roleKey = role || catRoleKey(typeof catOrSpecies === "object" ? catOrSpecies : null);
+  if (!species || !roleKey) return "";
+  const file = `${species}-${roleKey}.png`;
+  const dir = full ? "/stitch-assets/cat-heroes/mythic/" : "/stitch-assets/cat-heroes/mythic/thumbs/";
+  return `${dir}${file}?v=${MYTHIC_CUTOUT_VER}`;
+}
+
+function catPortraitArt(cat, { full = false } = {}) {
+  const mythic = catMythicCutout(cat, null, { full });
+  if (mythic) return mythic;
+  const tid = catShopTid(cat);
+  if (full) return catHeroBattleArt(tid) || catHeroArt(tid) || "";
+  return catHeroListArt(tid) || catHeroArt(tid) || "";
+}
+
 /** Bred mythic portrait (D-153). Domestic cats keep the shop thumb. */
 function catDisplayArt(cat) {
-  const species = cat?.mythicSpecies;
-  const role = cat?.role || starterMeta(cat?.templateId)?.role;
-  if (species && role) {
-    return `/stitch-assets/cat-heroes/mythic/${species}-${role}.jpg?v=myth1`;
+  return catPortraitArt(cat, { full: false });
+}
+
+function catDisplayFullArt(cat) {
+  return catPortraitArt(cat, { full: true });
+}
+
+/** Sim-order ally cats: [авангард, центр, тыл]. */
+function combatSquadCatsSim() {
+  if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
+  const mode = String(state.battleMode || "");
+  let pi = state.colPresetIndex || 0;
+  if (mode === "pvp") pi = typeof pvpArenaPresetIndex === "function" ? pvpArenaPresetIndex() : pi;
+  else if (mode === "dungeon" || mode === "boss" || mode === "raid") {
+    pi = typeof dungeonPresetIndex === "function" ? dungeonPresetIndex() : pi;
   }
-  const tid = (typeof deckShopTemplate === "function" ? deckShopTemplate(cat?.templateId) : null) || cat?.templateId;
-  return catHeroListArt(tid) || "";
+  const preset = state.profile?.presets?.[pi];
+  const visual = [0, 1, 2].map((i) => collectionCatById(preset?.catIds?.[i]) || null);
+  if (visual.filter(Boolean).length === 3) return [visual[2], visual[1], visual[0]];
+  return null;
+}
+
+function battleUnitLane(unit) {
+  if (Number.isFinite(Number(unit?.lane))) return Number(unit.lane);
+  const m = String(unit?.id || "").match(/^(?:p1|p2|bot)_(\d+)_/);
+  return m ? Number(m[1]) : -1;
+}
+
+function allyCatForBattleUnit(unit) {
+  if (!unit) return null;
+  const id = String(unit.id || "");
+  if (id.startsWith("p2_") || id.startsWith("bot_") || unit.side === 1) return null;
+  const cats = combatSquadCatsSim();
+  if (!cats) return null;
+  const lane = battleUnitLane(unit);
+  if (lane < 0 || lane > 2) return null;
+  return cats[lane] || null;
+}
+
+function catCombatArt(tid, lane, { full = true } = {}) {
+  const cats = combatSquadCatsSim();
+  const cat = cats && lane >= 0 ? cats[lane] : null;
+  if (cat && (!tid || catShopTid(cat) === catShopTid(tid) || cat.templateId === tid)) {
+    return catPortraitArt(cat, { full }) || "";
+  }
+  if (full) return catHeroBattleArt(tid) || catHeroArt(tid) || "";
+  return catHeroListArt(tid) || catHeroArt(tid) || "";
 }
 
 function ownsShopTemplate(templateId) {
@@ -11315,24 +11429,61 @@ const MONSTER_BATTLE_BY_FACTION = {
     support: ["/stitch-assets/monsters/battle/ny-toy-support-cutout-faceleft.webp?v=ny1"],
     pitboss: ["/stitch-assets/monsters/battle/ny-toy-pitboss-cutout-faceleft.webp?v=ny1"],
   },
+  // Coop dungeon factions (cel3) — own roster, all six classes + boss.
+  scarlet_ring: {
+    tank: ["/stitch-assets/monsters/battle/dungeon-scarlet-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/dungeon-scarlet-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/dungeon-scarlet-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/dungeon-scarlet-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/dungeon-scarlet-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/dungeon-scarlet-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
+  },
+  howl_glacier: {
+    tank: ["/stitch-assets/monsters/battle/dungeon-howl-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/dungeon-howl-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/dungeon-howl-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/dungeon-howl-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/dungeon-howl-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/dungeon-howl-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=cel3"],
+  },
+  whisper_crypt: {
+    tank: ["/stitch-assets/monsters/battle/dungeon-whisper-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/dungeon-whisper-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/dungeon-whisper-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/dungeon-whisper-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/dungeon-whisper-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/dungeon-whisper-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=cel3"],
+  },
   // Raid factions (docs/raids) — PNG cutouts 2026-11-22 + missing role cutouts
   solar_lions: {
-    tank: ["/stitch-assets/monsters/battle/solar-lion-tank-cutout.webp?v=raid1"],
-    fighter: ["/stitch-assets/monsters/battle/solar-lion-fighter-cutout.webp?v=raid1"],
-    support: ["/stitch-assets/monsters/battle/solar-lion-support-cutout.webp?v=raid2"],
-    pitboss: ["/stitch-assets/monsters/battle/myaurra-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-solar-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-solar-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-solar-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-solar-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-solar-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-solar-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-solar-boss-cutout-faceleft.webp?v=cel3c"],
   },
   deep_lynxes: {
-    tank: ["/stitch-assets/monsters/battle/deep-lynx-tank-cutout.webp?v=raid1"],
-    fighter: ["/stitch-assets/monsters/battle/deep-lynx-fighter-cutout.webp?v=raid2"],
-    support: ["/stitch-assets/monsters/battle/deep-lynx-support-cutout.webp?v=raid1"],
-    pitboss: ["/stitch-assets/monsters/battle/talass-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-deep-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-deep-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-deep-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-deep-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-deep-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-deep-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-deep-boss-cutout-faceleft.webp?v=cel3"],
   },
   kitsune_ash: {
-    tank: ["/stitch-assets/monsters/battle/kitsune-tank-cutout.webp?v=raid2"],
-    fighter: ["/stitch-assets/monsters/battle/kitsune-fighter-cutout.webp?v=raid1"],
-    support: ["/stitch-assets/monsters/battle/kitsune-support-cutout.webp?v=raid1"],
-    pitboss: ["/stitch-assets/monsters/battle/vulcan-pitboss-cutout.webp?v=raid1"],
+    tank: ["/stitch-assets/monsters/battle/raid-ash-tank-cutout-faceleft.webp?v=cel3"],
+    fighter: ["/stitch-assets/monsters/battle/raid-ash-fighter-cutout-faceleft.webp?v=cel3"],
+    assassin: ["/stitch-assets/monsters/battle/raid-ash-assassin-cutout-faceleft.webp?v=cel3"],
+    ranger: ["/stitch-assets/monsters/battle/raid-ash-ranger-cutout-faceleft.webp?v=cel3"],
+    mage: ["/stitch-assets/monsters/battle/raid-ash-mage-cutout-faceleft.webp?v=cel3"],
+    support: ["/stitch-assets/monsters/battle/raid-ash-support-cutout-faceleft.webp?v=cel3"],
+    pitboss: ["/stitch-assets/monsters/battle/raid-ash-boss-cutout-faceleft.webp?v=cel3"],
   },
 };
 
@@ -11399,6 +11550,88 @@ function monsterFactionFromTid(tid) {
   return MONSTER_FACTION_BY_CHAPTER[ch - 1] || "dogs";
 }
 
+/**
+ * Coop dungeons field their own faction. Stage files are cloned from Mythmir and still carry
+ * PvE templateIds (bot_redd_* …), so the live dungeon fight re-skins by role instead.
+ */
+const DUNGEON_MONSTER_FACTION = {
+  scarlet: "scarlet_ring",
+  howl: "howl_glacier",
+  whisper: "whisper_crypt",
+};
+
+/** Dungeon/raid boss names (catalog boss_ru), ahead of the Mythmir pitboss names the cloned tids imply. */
+const COOP_BOSS_NAME_RU = {
+  dungeon_howl: "Мать Стаи Снежногрив",
+  dungeon_whisper: "Некроарх Мор-Эхо",
+  pitboss_myaurra: "Мяурра Триумфальная",
+  pitboss_talass: "Левиафан Таласс",
+  pitboss_vulcan: "Кицунэ-Император Вулкан",
+};
+
+/** Per-class display names for factions whose templateIds don't encode the faction. */
+const MONSTER_ROLE_NAME_RU = {
+  scarlet_ring: {
+    tank: "Щитоносец Кольца",
+    fighter: "Цепной громила",
+    assassin: "Алый головорез",
+    ranger: "Арбалетчик арены",
+    mage: "Огнезов арены",
+    support: "Глашатай арены",
+  },
+  howl_glacier: {
+    tank: "Ледниковый страж",
+    fighter: "Воющий налётчик",
+    assassin: "Морозный клык",
+    ranger: "Ледяной лучник",
+    mage: "Зов метели",
+    support: "Щенок-горнист",
+  },
+  whisper_crypt: {
+    tank: "Страж склепа",
+    fighter: "Могильный гуль",
+    assassin: "Чумной ворон",
+    ranger: "Костяной лучник",
+    mage: "Ворон-проклятник",
+    support: "Банши-лиса",
+  },
+  solar_lions: {
+    tank: "Страж Двора",
+    fighter: "Тронный гвардеец",
+    assassin: "Львица-клинок",
+    ranger: "Лучник Солнца",
+    mage: "Писарь Вердиктов",
+    support: "Жрица Солнца",
+  },
+  deep_lynxes: {
+    tank: "Черепаха-якорник",
+    fighter: "Акула-пильщик",
+    assassin: "Мурена-тень",
+    ranger: "Гарпунёр",
+    mage: "Удильщица бездны",
+    support: "Аксолотль-жрица",
+  },
+  kitsune_ash: {
+    tank: "Обсидиановый страж",
+    fighter: "Ронин с нагинатой",
+    assassin: "Дымный ниндзя",
+    ranger: "Лучник лисьего огня",
+    mage: "Пепельный оммёдзи",
+    support: "Мико святилища",
+  },
+};
+
+/** Dungeon faction for the live dungeon fight, or null when art for it is not shipped yet. */
+function dungeonMonsterFaction() {
+  if (state.battleMode !== "dungeon") return null;
+  const faction = DUNGEON_MONSTER_FACTION[String(state.selectedDungeonId || "")];
+  return faction && MONSTER_BATTLE_BY_FACTION[faction] ? faction : null;
+}
+
+function unitMonsterFaction(tid) {
+  return dungeonMonsterFaction() || monsterFactionFromTid(tid);
+}
+
 /** Species noun for death overlay (CSS uppercases). Dummies / PvE·dungeon·raid bots. */
 const MONSTER_SPECIES_RU = {
   dogs: "пёс",
@@ -11416,8 +11649,11 @@ const MONSTER_SPECIES_RU = {
   ny_cookie: "пряник",
   ny_giant: "великан",
   ny_toy: "щелкунчик",
+  scarlet_ring: "пёс",
+  howl_glacier: "хаски",
+  whisper_crypt: "нежить",
   solar_lions: "лев",
-  deep_lynxes: "рысь",
+  deep_lynxes: "морской монстр",
   kitsune_ash: "кицунэ",
 };
 
@@ -11429,7 +11665,7 @@ function unitFatalityLabel(u) {
     return "манекен отдыхает";
   }
   if (tid.startsWith("bot_") || id.startsWith("bot_") || tid.includes("pitboss")) {
-    const species = MONSTER_SPECIES_RU[monsterFactionFromTid(tid)] || "монстр";
+    const species = MONSTER_SPECIES_RU[unitMonsterFaction(tid)] || "монстр";
     return `${species} отдыхает`;
   }
   return "котик отдыхает";
@@ -11449,12 +11685,9 @@ function hashPickArt(key, pool) {
 
 /** Coop-dungeon boss cutout aliases (unique stage ids → named files). */
 const DUNGEON_BOSS_BATTLE_ART = {
-  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=df1"],
-  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=df1"],
-  dungeon_whisper: [
-    "/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=df1",
-    "/stitch-assets/monsters/battle/dungeon-whisper-echo-boss-cutout-faceleft.webp?v=df1",
-  ],
+  dungeon_scarlet: ["/stitch-assets/monsters/battle/dungeon-scarlet-boss-cutout-faceleft.webp?v=cel3"],
+  dungeon_howl: ["/stitch-assets/monsters/battle/dungeon-howl-boss-cutout-faceleft.webp?v=cel3"],
+  dungeon_whisper: ["/stitch-assets/monsters/battle/dungeon-whisper-boss-cutout-faceleft.webp?v=cel3"],
 };
 
 function dungeonBossArtPool(tid) {
@@ -11470,7 +11703,7 @@ function monsterBattleArt(unit) {
   const tid = unitTemplateId(unit);
   const dungeonPool = dungeonBossArtPool(tid);
   if (dungeonPool?.length) return hashPickArt(tid || unit?.id || role, dungeonPool);
-  const faction = monsterFactionFromTid(tid);
+  const faction = unitMonsterFaction(tid);
   const byFaction = MONSTER_BATTLE_BY_FACTION[faction];
   const isPitboss = String(tid || "").includes("pitboss");
   const pool =
@@ -11485,6 +11718,11 @@ function monsterBattleArt(unit) {
 function battleUnitArt(unit) {
   if (!unit) return null;
   const tid = unitTemplateId(unit);
+  const ally = allyCatForBattleUnit(unit);
+  if (ally?.mythicSpecies) {
+    const mythic = catMythicCutout(ally, null, { full: true });
+    if (mythic) return mythic;
+  }
   if (tid && Object.prototype.hasOwnProperty.call(CAT_HERO_BATTLE_ART, tid)) {
     return CAT_HERO_BATTLE_ART[tid];
   }
@@ -11542,8 +11780,45 @@ const MONSTER_NATIVE_FACE_LEFT = new Set([
   "dungeon-howl-boss-cutout",
   "dungeon-howl-boss-cutout-faceleft",
   "dungeon-whisper-boss-cutout",
-  "dungeon-whisper-boss-cutout-faceleft",
-  "dungeon-whisper-echo-boss-cutout-faceleft",
+  "dungeon-whisper-boss-cutout-faceleft",  "dungeon-scarlet-tank-cutout-faceleft",
+  "dungeon-scarlet-fighter-cutout-faceleft",
+  "dungeon-scarlet-assassin-cutout-faceleft",
+  "dungeon-scarlet-ranger-cutout-faceleft",
+  "dungeon-scarlet-mage-cutout-faceleft",
+  "dungeon-scarlet-support-cutout-faceleft",
+  "dungeon-howl-tank-cutout-faceleft",
+  "dungeon-howl-fighter-cutout-faceleft",
+  "dungeon-howl-assassin-cutout-faceleft",
+  "dungeon-howl-ranger-cutout-faceleft",
+  "dungeon-howl-mage-cutout-faceleft",
+  "dungeon-howl-support-cutout-faceleft",
+  "dungeon-whisper-tank-cutout-faceleft",
+  "dungeon-whisper-fighter-cutout-faceleft",
+  "dungeon-whisper-assassin-cutout-faceleft",
+  "dungeon-whisper-ranger-cutout-faceleft",
+  "dungeon-whisper-mage-cutout-faceleft",
+  "dungeon-whisper-support-cutout-faceleft",
+  "raid-solar-tank-cutout-faceleft",
+  "raid-solar-fighter-cutout-faceleft",
+  "raid-solar-assassin-cutout-faceleft",
+  "raid-solar-ranger-cutout-faceleft",
+  "raid-solar-mage-cutout-faceleft",
+  "raid-solar-support-cutout-faceleft",
+  "raid-solar-boss-cutout-faceleft",
+  "raid-deep-tank-cutout-faceleft",
+  "raid-deep-fighter-cutout-faceleft",
+  "raid-deep-assassin-cutout-faceleft",
+  "raid-deep-ranger-cutout-faceleft",
+  "raid-deep-mage-cutout-faceleft",
+  "raid-deep-support-cutout-faceleft",
+  "raid-deep-boss-cutout-faceleft",
+  "raid-ash-tank-cutout-faceleft",
+  "raid-ash-fighter-cutout-faceleft",
+  "raid-ash-assassin-cutout-faceleft",
+  "raid-ash-ranger-cutout-faceleft",
+  "raid-ash-mage-cutout-faceleft",
+  "raid-ash-support-cutout-faceleft",
+  "raid-ash-boss-cutout-faceleft",
   "myaurra-pitboss-cutout",
   "talass-pitboss-cutout",
   "vulcan-pitboss-cutout",
@@ -13508,7 +13783,7 @@ function syncMythfelHomeShell(cat) {
   if (!shell || !cat) return;
   const name = catSheetName(cat);
   // Origin home stage: transparent battle cutout (no baked plate / black square).
-  const art = catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
+  const art = catDisplayFullArt(cat) || catHeroBattleArt(cat.templateId) || catHeroArt(cat.templateId);
   const m = starterMeta(cat.templateId);
   const role = catRoleLabel(cat.role || m.role);
   const el = catElementLabel(cat.element || m.element);
@@ -15063,8 +15338,8 @@ function oxBreedOpenYarn() {
   const role = res.role || child?.role;
   const title = res.name || oxBreedKitName(el, { mythic: !!res.mythic });
   const art =
-    catDisplayArt(child) ||
-    (res.mythicSpecies && role ? `/stitch-assets/cat-heroes/mythic/${res.mythicSpecies}-${role}.jpg?v=myth1` : "") ||
+    catDisplayFullArt(child) ||
+    (res.mythicSpecies && role ? catMythicCutout(res.mythicSpecies, role, { full: true }) : "") ||
     catHeroListArt(res.templateId) ||
     catHeroArt(res.templateId);
   const overlay = document.createElement("div");
@@ -15263,7 +15538,7 @@ function syncMythfelBreedingShell() {
     const info = $(side === "father" ? "mfOxBreedFatherInfo" : "mfOxBreedMotherInfo");
     const parentBtn = shell.querySelector(`[data-ox-breed-pick="${side}"]`);
     if (cat) {
-      const src = catDisplayArt(cat) || catHeroListArt(cat.templateId) || catHeroArt(cat.templateId);
+      const src = catDisplayFullArt(cat) || catHeroListArt(cat.templateId) || catHeroArt(cat.templateId);
       if (art) {
         art.hidden = false;
         if (src) art.src = src;
@@ -15781,7 +16056,13 @@ function originPohodyPlaceHtml() {
         .map((row) => {
           const i = col + row * 3;
           const cat = roster.find((c) => c.key === place[i]);
-          const art = cat && typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "";
+          const slot = cat && !cat.bot ? Number(String(cat.key || "").split(":")[1]) : NaN;
+          const owned = Number.isFinite(slot)
+            ? collectionCatById(state.profile?.presets?.[dungeonPresetIndex()]?.catIds?.[slot])
+            : null;
+          const art = cat
+            ? (owned && catDisplayArt(owned)) || (typeof catHeroArt === "function" ? catHeroArt(cat.tid) || "" : "")
+            : "";
           return `<button type="button" class="mf-ox-gvg-place__cell${cat ? "" : " is-empty"}${state.oxPohodyPickCell === i ? " is-pick" : ""}" data-ox-pohody-cell="${i}">
             ${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : `<span>+</span>`}
             ${cat ? `<em>${escapeHtml(catRoleLabel(cat.role))}</em>` : ""}
@@ -15800,7 +16081,11 @@ function originPohodyPickHtml() {
   const roster = originPohodyRoster().filter((c) => !c.bot && !placed.has(c.key));
   return `<div class="mf-ox-gvg-pick" role="listbox" aria-label="${loc("Кого поставить", "Who to place")}">${roster
     .map((c) => {
-      const art = typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "";
+      const slot = Number(String(c.key || "").split(":")[1]);
+      const owned = !c.bot && Number.isFinite(slot)
+        ? collectionCatById(state.profile?.presets?.[dungeonPresetIndex()]?.catIds?.[slot])
+        : null;
+      const art = (owned && catDisplayArt(owned)) || (typeof catHeroListArt === "function" ? catHeroListArt(c.tid) : "");
       return `<button type="button" data-ox-pohody-place="${escAttr(c.key)}">${art ? mfImgHtml(art, { lazy: false, cls: "mf-ox-gvg-guild__thumb" }) : ""}<span>${escapeHtml(catRoleLabel(c.role))}</span></button>`;
     })
     .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`;
@@ -16153,9 +16438,10 @@ function syncMythfelPohodyShell() {
   const lineHost = shell.querySelector("#mfOxPohodyLine");
   if (lineHost) {
     lineHost.innerHTML = line
-      .map((tid) => {
+      .map((tid, i) => {
         if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
-        const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
+        const owned = i < 3 ? collectionCatById(state.profile?.presets?.[dungeonPresetIndex()]?.catIds?.[i]) : null;
+        const art = (owned && catDisplayArt(owned)) || (typeof catHeroListArt === "function" ? catHeroListArt(tid) : "");
         const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
         return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${escapeHtml(catRoleLabel(role))}</em></div>`;
       })
@@ -16929,9 +17215,12 @@ function originGvgFightLobbyHtml() {
         })
         .join("") || `<p>${loc("Сначала выберите отряд", "Choose a squad first")}</p>`}</div>`;
   const slots = (size === 3 ? own : lineTids)
-    .map((tid) => {
+    .map((tid, i) => {
       if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>${loc("Слот", "Slot")}</em></div>`;
-      if (size === 3) return originPvpFilledSlotHtml(tid);
+      if (size === 3) {
+        const cat = collectionCatById(state.profile?.presets?.[state.colPresetIndex || 0]?.catIds?.[i]);
+        return originPvpFilledSlotHtml(tid, cat);
+      }
       const art = typeof catHeroListArt === "function" ? catHeroListArt(tid) : "";
       const role = starterMeta(tid)?.role || String(tid).split("_").find((part) => CAT_ROLE_RU[part]) || "";
       return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${escapeHtml(catRoleLabel(role))}</em></div>`;
@@ -18778,11 +19067,11 @@ function originPvpMysterySlotHtml(searching) {
   return `<div class="mf-ox-slot is-empty is-mystery${searching ? " is-searching" : ""}"><span>?</span><em>${searching ? "…" : "—"}</em></div>`;
 }
 
-function originPvpFilledSlotHtml(tid) {
+function originPvpFilledSlotHtml(tid, cat) {
   if (!tid) return originPvpMysterySlotHtml(false);
   // Lobby slots: list thumbs (full plates wait for load/fight).
-  const art = catHeroListArt(tid);
-  const name = CAT_SHEET_NAMES[tid] || tid;
+  const art = (cat && catDisplayArt(cat)) || catHeroListArt(tid);
+  const name = (cat && catSheetName(cat)) || CAT_SHEET_NAMES[tid] || tid;
   return `<div class="mf-ox-slot">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${name}</em></div>`;
 }
 
@@ -18859,7 +19148,7 @@ function syncMythfelPvpShell() {
         const cat = collectionCatById(slotIds[i]);
         const tid = cat?.templateId;
         if (!tid) return `<div class="mf-ox-slot is-empty"><span>+</span><em>Слот</em></div>`;
-        return originPvpFilledSlotHtml(tid);
+        return originPvpFilledSlotHtml(tid, cat);
       })
       .join("");
   }
@@ -18982,7 +19271,7 @@ function renderHomeRoster(cat) {
   const thumbHtml = (c) => {
     const on = c.catId === cat?.catId;
     const name = catSheetName(c);
-    const art = catHeroListArt(c.templateId);
+    const art = catDisplayArt(c) || catHeroListArt(c.templateId);
     return `<button type="button" data-home-cat="${c.catId}" class="mf-shell-thumb${on ? " is-on" : ""}" title="${name}">
       ${art ? mfImgHtml(art) : `<span>🐾</span>`}
     </button>`;
@@ -19007,7 +19296,7 @@ function renderHomeRoster(cat) {
     );
     axList.innerHTML = pool.map((tid, i) => {
       const owned = ownedByTpl.get(tid) || cats.find((c) => (deckShopTemplate(c.templateId) || c.templateId) === tid);
-      const art = catHeroListArt(tid);
+      const art = (owned && catDisplayArt(owned)) || catHeroListArt(tid);
       const name = (owned && catSheetName(owned)) || catNameByTid(tid);
       const on = !!(owned && (owned.catId === cat?.catId || tid === activeTid));
       if (!owned) {
@@ -19051,7 +19340,7 @@ function renderHome() {
   }
   const cat = homeActiveCat();
   if (!cat) return;
-  const art = catHeroArt(cat.templateId);
+  const art = catDisplayFullArt(cat) || catHeroArt(cat.templateId);
   const name = catSheetName(cat);
   const title = $("homeHeroTitle");
   if (title) title.textContent = `ЭКИПИРОВКА ГЕРОЯ: ${name.toUpperCase()}`;
@@ -19498,6 +19787,130 @@ function markOriginGvgEmptySlot(card) {
   card.classList.add("is-empty-lane");
 }
 
+/** Dungeon + raid live fights paint the GvG 9×9 board (3 rows × тыл · центр · авангард per side). */
+function squadBoardActive() {
+  return state.battleMode === "dungeon" || state.battleMode === "boss";
+}
+
+function syncSquadBoardSlots(on) {
+  const root = document.documentElement;
+  const want = on ? 9 : 3;
+  const have = document.querySelectorAll("#viewPracticeFight #pfAllies [data-slot]").length;
+  if (have !== want) ensureOriginGvgFightSlots(want);
+  if (on) originGvgBoardClass(9);
+  else if (root.classList.contains("mf-gvg-board")) originGvgBoardClass(3);
+  root.classList.toggle("mf-squad-board", !!on);
+}
+
+function squadBoardStageArt() {
+  if (state.battleMode === "boss") return `/stitch-assets/modes/raid-${state.raidId || "myaurra"}-bg.webp`;
+  return `/stitch-assets/modes/dungeon-${state.selectedDungeonId || "scarlet"}-bg.webp`;
+}
+
+/**
+ * Stub board unit (bot cat / extra foe). Sim is 3v3, so stubs never act; ids keep the
+ * `p1_N_tid` / `bot_N_tid` shape (N ≥ 10) so template + art lookups work without hitting live units.
+ */
+function squadBoardStub(side, n, tid, { role, element, lane, maxHp }) {
+  const hp = Math.max(1, Number(maxHp) || 100);
+  return {
+    id: `${side === 0 ? "p1" : "bot"}_${10 + n}_${tid}`,
+    side,
+    role: role || "fighter",
+    element: element || "",
+    lane,
+    alive: true,
+    hp,
+    maxHp: hp,
+    shield: 0,
+    statuses: [],
+  };
+}
+
+/** Lobby cell (col 2 = авангард) → sim lane (0 = front). */
+function squadBoardCellLane(cell) {
+  return 2 - (cell % 3);
+}
+
+/** 9 ally cells in lobby order: own 3 cats bound to live sim units, bot cats as stubs. */
+function squadBoardAllies(live) {
+  const cells = Array(9).fill(null);
+  const used = new Set();
+  const take = (tid, lane) => {
+    const hit =
+      live.find((u) => !used.has(u.id) && unitTemplateId(u) === tid) ||
+      live.find((u) => !used.has(u.id) && u.lane === lane);
+    if (hit) used.add(hit.id);
+    return hit || null;
+  };
+  if (state.oxPohodyLaunched) {
+    const roster = originPohodyRoster();
+    ensureOriginPohodyPlace().forEach((key, cell) => {
+      const cat = key ? roster.find((c) => c.key === key) : null;
+      if (!cat) return;
+      const lane = squadBoardCellLane(cell);
+      if (!cat.bot) {
+        cells[cell] = take(cat.tid, lane);
+        return;
+      }
+      const meta = starterMeta(cat.tid) || {};
+      const peer = live.find((u) => u.lane === lane) || live[0];
+      cells[cell] = squadBoardStub(0, cell, cat.tid, {
+        role: cat.role || meta.role,
+        element: meta.element && meta.element !== "?" ? meta.element : "",
+        lane,
+        maxHp: peer?.maxHp,
+      });
+    });
+  }
+  // Wing cats without a lobby cell (direct launch) → middle row by sim lane, then any free cell.
+  live
+    .filter((u) => !used.has(u.id))
+    .forEach((u) => {
+      const col = 2 - Math.max(0, Math.min(2, u.lane | 0));
+      const cell = [3 + col, col, 6 + col, ...cells.keys()].find((i) => !cells[i]);
+      if (cell == null) return;
+      cells[cell] = u;
+      used.add(u.id);
+    });
+  return cells;
+}
+
+const SQUAD_BOARD_ALT_ROLE = {
+  tank: "fighter",
+  fighter: "tank",
+  assassin: "ranger",
+  ranger: "assassin",
+  mage: "support",
+  support: "mage",
+};
+
+/**
+ * 9 foe cells in display order: live 3 hold the middle row; rows above/below are stubs of the
+ * same lane (solo boss / empty lanes stay alone). Mirrored like the GvG board — foe vanguard faces VS.
+ */
+function squadBoardEnemies(live) {
+  const cells = Array(9).fill(null);
+  [0, 1, 2].forEach((lane) => {
+    const u = live.find((x) => (x.lane | 0) === lane);
+    if (!u) return;
+    const col = 2 - lane;
+    cells[3 + col] = u;
+    const tid = String(unitTemplateId(u) || "");
+    const role = String(u.role || "fighter").toLowerCase();
+    if (tid.includes("empty_lane") || /boss/i.test(tid) || role === "pitboss") return;
+    [0, 2].forEach((row) => {
+      cells[row * 3 + col] = squadBoardStub(1, row * 3 + lane, tid, {
+        role: row === 2 ? SQUAD_BOARD_ALT_ROLE[role] || role : role,
+        element: u.element,
+        lane,
+        maxHp: u.maxHp,
+      });
+    });
+  });
+  return cells.map((_, i) => cells[i - (i % 3) + (2 - (i % 3))]);
+}
+
 function paintOriginGvgBoardHand() {
   const hand = document.querySelector("#viewPracticeFight #pfHand");
   if (!hand) return;
@@ -19535,6 +19948,7 @@ function openOriginGvgBoard() {
   state.oxGvgLoad = false;
   ensureOriginGvgFightSlots(size === 3 ? 3 : 9);
   originGvgBoardClass(size);
+  document.documentElement.classList.remove("mf-squad-board");
   applyPracticeFightBackdrop();
   showView("viewPracticeFight");
   bindPracticeFight();
@@ -19559,7 +19973,7 @@ function openOriginGvgBoard() {
         lane: i % 3,
         alive: true,
         name: catNameByTid(tid),
-        art: catHeroBattleArt(tid),
+        art: catCombatArt(tid, i % 3, { full: true }) || catHeroBattleArt(tid),
       },
       "right",
     );
@@ -21456,7 +21870,7 @@ function breedFillParentCard(root, slot, cat) {
   const m = cat ? starterMeta(cat.templateId) : {};
   const role = cat ? CAT_ROLE_RU[cat.role || m.role] || cat.role || "—" : "—";
   const el = cat ? CAT_ELEMENT_RU[cat.element || m.element] || cat.element || "—" : "—";
-  const art = cat ? catHeroArt(cat.templateId) : "";
+  const art = cat ? catDisplayFullArt(cat) || catHeroArt(cat.templateId) : "";
   const prog = cat ? getCatProg(cat) : null;
   const gene = cat ? catGeneInfo(cat) : null;
   const power = cat ? sheetPower(statsForCat(cat)) : null;
@@ -21553,7 +21967,7 @@ function breedOpenPicker(slot) {
             const prog = getCatProg(c);
             const gene = catGeneInfo(c);
             const el = CAT_ELEMENT_RU[catElementOf(c)] || "—";
-            const src = catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
+            const src = catDisplayArt(c) || catHeroThumb(c.templateId) || catHeroArt(c.templateId) || "";
             return `<li><button type="button" data-breed-pick="${c.catId}" ${disabled ? "disabled" : ""} class="${on ? "is-on" : ""}">
               ${src ? `<img alt="" src="${src}" decoding="async" loading="lazy"/>` : `<span class="breed-parent-picker__ph">+</span>`}
               <span class="breed-parent-picker__meta"><b>${catSheetName(c)}</b><em>Ранг ${prog.rank} · ${el} · ${gene.quality}%</em></span>
@@ -22543,6 +22957,7 @@ function victoryCatCards() {
     const meta = VICTORY_SLOT_META[visualPos];
     const isMvp = laneIdx === mvpLane;
     const art =
+      catCombatArt(hero.templateId, laneIdx, { full: true }) ||
       catHeroBattleArt(hero.templateId) ||
       catHeroArt(hero.templateId) ||
       "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
@@ -22977,6 +23392,7 @@ function renderPvpVictory() {
         const role = hero?.role || starterMeta(tid).role;
         const name = hero?.name || catSheetName({ templateId: tid });
         const art =
+          (win ? catCombatArt(tid, PRACTICE_VISUAL_LANES[idx], { full: true }) : "") ||
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
           "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
@@ -24688,6 +25104,14 @@ function pveBotDisplayName(templateId, role) {
   const tid = String(templateId || "");
   const roleRu = CAT_ROLE_RU[role] || role || "";
   if (tid.includes("empty_lane")) return "";
+  const roleNames = MONSTER_ROLE_NAME_RU[unitMonsterFaction(tid)];
+  if (roleNames && !tid.includes("pitboss")) {
+    const name = roleNames[String(role || "").toLowerCase()];
+    if (name) return name;
+  }
+  for (const [key, name] of Object.entries(COOP_BOSS_NAME_RU)) {
+    if (tid.includes(key)) return name;
+  }
   if (tid.includes("pitboss_dog") || tid.includes("baron")) return "Барон Гав";
   if (tid.includes("pitboss_wolf") || tid.includes("alpha_m2")) return "Лютый Клык";
   if (tid.includes("pitboss_redd") || tid.includes("alpha_m3")) return "Алый Вожак";
@@ -24793,7 +25217,7 @@ function warmOriginCriticalArt() {
     const owned = (state.profile?.cats || [])
       .filter((c) => c.role !== "farm")
       .slice(0, 8)
-      .map((c) => catHeroListArt(c.templateId))
+      .map((c) => catDisplayArt(c) || catHeroListArt(c.templateId))
       .filter(Boolean);
     preloadImages(owned);
   };
@@ -24845,10 +25269,11 @@ function preloadPveFightAssets(chapter = state.pveChapter) {
     if (art) urls.push(art);
   }
   const squad = combatSquadForPrefetch();
-  for (const tid of squad) {
-    const art = catHeroBattleArt(tid);
+  const allyCats = combatSquadCatsSim();
+  squad.forEach((tid, i) => {
+    const art = (i < 3 && allyCats?.[i] ? catDisplayFullArt(allyCats[i]) : "") || catHeroBattleArt(tid);
     if (art) urls.push(art);
-  }
+  });
   const faction = MONSTER_FACTION_BY_CHAPTER[n - 1];
   const byFaction = MONSTER_BATTLE_BY_FACTION[faction];
   if (byFaction) {
@@ -24979,7 +25404,9 @@ function applyPracticeFightBackdrop() {
   const url =
     state.battleMode === "pve"
       ? pveStageArt(state.pveChapter, state.pveStage)
-      : gvgSize === 6
+      : squadBoardActive()
+        ? squadBoardStageArt()
+        : gvgSize === 6
         ? "/stitch-assets/fight-arenas/pvp.webp?v=ox3"
         : gvgSize === 9
           ? "/stitch-assets/pve-fight/ch1-entrance.webp?v=d118"
@@ -25015,12 +25442,16 @@ function renderPracticeFight() {
   // Enemies face left: L→R = авангард · центр · тыл (tank left, nearest VS) — do NOT reuse PRACTICE_VISUAL_LANES.
   // Keep a fixed 3-slot array (incl. empty_lane / missing) so solo boss stays front of a 3v3 grid (D-105).
   const listBySide = (side) => (diff.units || []).filter((u) => u.side === side);
-  const allies = PRACTICE_VISUAL_LANES.map(
-    (lane) => listBySide(0).find((u) => u.lane === lane) || null,
-  );
-  const enemies = [0, 1, 2].map((lane) => listBySide(1).find((u) => u.lane === lane) || null);
-  const drawCount = allies.reduce((n, u) => n + (u?.drawCount || 0), 0);
-  const discardCount = allies.reduce((n, u) => n + (u?.discardCount || 0), 0);
+  const squadBoard = squadBoardActive();
+  syncSquadBoardSlots(squadBoard);
+  const allies = squadBoard
+    ? squadBoardAllies(listBySide(0))
+    : PRACTICE_VISUAL_LANES.map((lane) => listBySide(0).find((u) => u.lane === lane) || null);
+  const enemies = squadBoard
+    ? squadBoardEnemies(listBySide(1))
+    : [0, 1, 2].map((lane) => listBySide(1).find((u) => u.lane === lane) || null);
+  const drawCount = listBySide(0).reduce((n, u) => n + (u?.drawCount || 0), 0);
+  const discardCount = listBySide(0).reduce((n, u) => n + (u?.discardCount || 0), 0);
   const energyMax = Math.max(energyTurnCap(diff.turn, true), energy);
   if ($("pfRound")) {
     $("pfRound").textContent = practiceFightRoundText(diff);
@@ -25083,6 +25514,15 @@ function renderPracticeFight() {
       const data = pveChapterData(state.pveChapter);
       headTier.textContent = (data.faction || "ВРАГИ").toUpperCase();
       if (headSub) headSub.textContent = `${data.bossName || "Питбосс"} · ${data.threatStars || ""}`;
+    } else if (state.battleMode === "dungeon") {
+      const d = dungeonById();
+      headTier.textContent = (d?.title_ru || loc("Данж", "Dungeon")).toUpperCase();
+      if (headSub) headSub.textContent = `${d?.boss_ru || ""} · ${POHODY_PARTY()}`;
+    } else if (state.battleMode === "boss") {
+      const r = raidDef();
+      const ui = RAID_BOSS_UI[r?.raidId || state.raidId] || RAID_BOSS_UI.myaurra;
+      headTier.textContent = (r?.title_ru || loc("Рейд", "Raid")).toUpperCase();
+      if (headSub) headSub.textContent = `${ui?.boss_ru || ""} · ${POHODY_PARTY()}`;
     } else {
       headTier.textContent = "КОМАНДА МАНЕКЕНОВ";
       if (headSub) headSub.textContent = "Угроза: Уровень 44 • Тренировочные идолы";
@@ -25188,7 +25628,7 @@ function renderPracticeFight() {
         img.alt = hero?.name || display;
         const dummyFallbacks = PRACTICE_DUMMY_ART_FALLBACKS[tid] || [];
         bindBattleUnitImg(img, art, dummyFallbacks);
-        const cutout = !!isBot || !!art.includes("/battle/");
+        const cutout = !!isBot || !!art.includes("/battle/") || !!art.includes("/mythic/");
         img.classList.toggle("object-contain", cutout);
         img.classList.toggle("object-cover", !cutout);
         img.classList.toggle("object-top", !cutout);
@@ -25342,6 +25782,17 @@ function leaveLiveFightHud() {
     returnToOriginGvgFightLobby();
     return;
   }
+  if (mode === "dungeon" || mode === "boss") {
+    state.dungeonAdvancing = false;
+    state.raidAdvancing = false;
+    state.raidBattlePreview = false;
+    state.raidPathVoteOpen = false;
+    state.dungeonPathVoteOpen = false;
+    renderRaidPathVotePanel();
+    renderDungeonPathVotePanel();
+    navigate(mode === "boss" ? "boss_raid" : "boss_dungeon", { primary: "combat" });
+    return;
+  }
   if (mode === "pve") navigate("yard", { primary: "combat" });
   else navigate("practice");
 }
@@ -25437,7 +25888,7 @@ function pvpUnitCard(u, foe, cleansedIds = []) {
   const role = CAT_ROLE_RU[u.role] || u.role || "";
   const tid = unitTemplateId(u);
   const name = catSheetName({ templateId: tid, catId: u.id });
-  const art = catHeroBattleArt(tid) || catHeroBattleArt(u.id);
+  const art = battleUnitArt(u) || catHeroBattleArt(tid) || catHeroBattleArt(u.id);
   const rest = unitFatalityLabel(u);
   li.className = (u.alive ? "" : "mf-unit-dead") + " mf-battle-unit--cutout";
   const roleKey = String(u.role || "").toLowerCase();
@@ -27705,7 +28156,7 @@ function applyPvpArenaSquad(id) {
   return true;
 }
 
-function pvpRosterEntry(templateId) {
+function pvpRosterEntry(templateId, cat) {
   const hero = practiceHeroByTemplate(templateId);
   const meta = starterMeta(templateId);
   const role = hero?.role || meta.role || "?";
@@ -27713,17 +28164,18 @@ function pvpRosterEntry(templateId) {
   const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
   const elRu = CAT_ELEMENT_RU[el] || el;
   const hp = Number(hero?.hp) || 30;
+  const named = cat || { templateId };
   return {
     templateId,
-    name: hero?.short || hero?.name || catSheetName({ templateId }),
-    fullName: hero?.name || catSheetName({ templateId }),
+    name: (cat && catSheetName(cat)) || hero?.short || hero?.name || catSheetName({ templateId }),
+    fullName: (cat && catSheetName(cat)) || hero?.name || catSheetName({ templateId }),
     role: elRu ? `${roleRu} · ${elRu}` : roleRu,
     roleRu,
     roleKey: role,
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
+    art: catDisplayFullArt(named) || catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
     bm: hero?.bm || 4500,
   };
 }
@@ -27731,9 +28183,14 @@ function pvpRosterEntry(templateId) {
 /** Visual L→R тыл · центр · авангард from sim [front, mid, rear]. */
 function pvpVisualRoster(teamIds) {
   const ids = Array.isArray(teamIds) ? teamIds : [];
-  return PRACTICE_VISUAL_LANES.map((i) => ids[i])
-    .filter(Boolean)
-    .map(pvpRosterEntry);
+  const cats = typeof combatSquadCatsSim === "function" ? combatSquadCatsSim() : null;
+  return PRACTICE_VISUAL_LANES.map((lane) => {
+    const tid = ids[lane];
+    if (!tid) return null;
+    const cat = cats?.[lane];
+    const match = cat && (catShopTid(cat) === catShopTid(tid) || cat.templateId === tid) ? cat : null;
+    return pvpRosterEntry(tid, match);
+  }).filter(Boolean);
 }
 
 /** Enemy load/fight L→R = авангард · центр · тыл (tank nearest VS) — raw sim, no PRACTICE_VISUAL_LANES. */
@@ -29077,7 +29534,7 @@ function renderCollectionTeams(cats) {
         </span>
       </button>`;
     }
-    const art = catHeroArt(c.templateId);
+    const art = catDisplayFullArt(c) || catHeroArt(c.templateId);
     const name = catSheetName(c);
     const role = CAT_ROLE_RU[homeCatRole(c)] || "";
     return `<button type="button" draggable="true" data-col-preset="${pi}" data-col-slot="${i}" data-col-slot-cat="${c.catId}" data-col-drop="1" class="${base} is-filled relative overflow-hidden border border-primary/30 cursor-grab active:cursor-grabbing hover:border-primary/60 bg-surface-container-high/60">
@@ -29769,7 +30226,7 @@ function practiceSquadFilledSlot(hero, visualPos, opts = {}) {
   const laneIdx = PRACTICE_VISUAL_LANES[visualPos] ?? visualPos;
   const accent = hero.accent || "primary";
   const accentText = practiceAccentTextClass(accent);
-  const art = catHeroArt(hero.templateId) || "";
+  const art = catCombatArt(hero.templateId, laneIdx, { full: true }) || catHeroArt(hero.templateId) || "";
   const laneFull = PRACTICE_LANE_LABEL[laneIdx] || "";
   const lane = dense ? (laneFull === "Авангард" ? "Аванг" : laneFull) : laneFull;
   const hpPct = Math.min(100, Math.round((hero.hp / 50) * 100));
@@ -29897,7 +30354,7 @@ function practiceMatchAllyCard(hero, accentFallback) {
   }
   const accent = hero.accent || accentFallback || "primary";
   const accentText = practiceAccentTextClass(accent);
-  const art = catHeroArt(hero.templateId) || "";
+  const art = catCombatArt(hero.templateId, hero.lane ?? 0, { full: false }) || catHeroArt(hero.templateId) || "";
   const face = spriteFaceHtml(
     `<img alt="${hero.short}" class="w-full h-full object-cover object-top mf-hero-portrait" src="${art}"/>`,
     { artSrc: art, desiredFace: "right" }
