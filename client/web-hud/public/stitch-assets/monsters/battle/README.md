@@ -21,12 +21,32 @@ Ch3 red dogs → RGBA `redd-*-cutout.webp` (shield tank / dual-axe fighter / fla
 Ch4 zombies → RGBA `zombie-*-cutout.webp` (axe tank / cleaver fighter / dagger support / scythe pitboss).
 Ch5 ghosts → RGBA `ghost-*-cutout.webp` (flail-shield tank / scimitar fighter / shaman support / banner-sword pitboss).
 Raid factions (`docs/raids`, 2026-11-22) → PNG cutouts + JPG masters:
-- `solar_lions` — `solar-lion-{tank,fighter}-cutout` · pitboss `myaurra-pitboss-cutout` (Мяурра)
-- `deep_lynxes` — `deep-lynx-{tank,support}-cutout` · pitboss `talass-pitboss-cutout` (Таласс)
+- `solar_lions` — cel3 `raid-solar-*` (see table below); old `solar-lion-*` / `myaurra-pitboss-cutout` kept only for legacy stitch placeholders
+- `deep_lynxes` — cel3 `raid-lynx-*` (see table below); old `deep-lynx-*` / `talass-pitboss-cutout` no longer wired
 - `kitsune_ash` — `kitsune-{fighter,support}-cutout` · pitboss `vulcan-pitboss-cutout` (Вулкан)
 Template hints: `pitboss_myaurra` / `bot_solar_*`, `pitboss_talass` / `bot_lynx_*`, `pitboss_vulcan` / `bot_kitsune_*`.
 Load/fight backdrops: `pve-load/chapter-2-frost.webp` + `pve-fight/ch2-{entrance,tunnel,boss}.webp` (order locked).
 See `manifest.json` for source UUID → file map (Mythmir pool); raid PNGs wired in `MONSTER_BATTLE_BY_FACTION`.
 
-Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*` (+ whisper-echo). Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
+Coop dungeon bosses (`docs/dungeons-coop-3.md`): alias cutouts `dungeon-{scarlet,howl,whisper}-boss-cutout*`. Wired by `DUNGEON_BOSS_BATTLE_ART` when templateId contains `dungeon_scarlet|howl|whisper`.
+
+## cel3 — own factions for coop dungeons and raids
+
+Each dungeon/raid gets its own faction (not PvE monsters) with all six classes + boss, in the chapter cel2 look
+(bright cel shading, thick dark outline, cartoon face), authored facing **LEFT** (listed in `MONSTER_NATIVE_FACE_LEFT`).
+Masters: `_src/cel3/*.jpg` (gitignored, local only).
+Bake: `scripts/cutout-white-png.ps1` (edge flood-fill → RGBA PNG, 900px tall) then `node scripts/png-to-webp.mjs in.png out.webp`.
+
+Dungeon stages are cloned from Mythmir and keep PvE templateIds, so `DUNGEON_MONSTER_FACTION` re-skins the live dungeon
+fight by unit role (`dungeonMonsterFaction` / `unitMonsterFaction` in `app.js`); class names live in `MONSTER_ROLE_NAME_RU`,
+boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/prototypes/dungeon-raid-cel3.html`.
+
+| Faction | Where | Files | Status |
+|---|---|---|---|
+| `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| `howl_glacier` | dungeon howl | `dungeon-howl-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| `solar_lions` | raid myaurra | `raid-solar-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| `deep_lynxes` | raid talass | `raid-lynx-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
+| `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |
 
