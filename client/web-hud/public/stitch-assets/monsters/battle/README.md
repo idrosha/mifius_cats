@@ -45,7 +45,7 @@ boss names in `DUNGEON_BOSS_NAME_RU`. Local preview: `/stitch-assets/monsters/pr
 |---|---|---|---|
 | `scarlet_ring` | dungeon scarlet | `dungeon-scarlet-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
 | `howl_glacier` | dungeon howl | `dungeon-howl-{tank,fighter,assassin,ranger,mage,support,boss}-cutout-faceleft.webp` | ✅ |
-| — | dungeon whisper | — | todo |
+| `whisper_crypt` | dungeon whisper | `dungeon-whisper-{tank,fighter,assassin,ranger,mage,support,boss,echo-boss}-cutout-faceleft.webp` | ✅ |
 | `solar_lions` | raid myaurra | — | todo (redraw + assassin/ranger/mage) |
 | `deep_lynxes` | raid talass | — | todo (redraw + assassin/ranger/mage) |
 | `kitsune_ash` | raid vulcan | — | todo (redraw + assassin/ranger/mage) |
