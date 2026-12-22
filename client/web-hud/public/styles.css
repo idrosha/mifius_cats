@@ -15301,21 +15301,6 @@ html.mf-shell-mobile #viewBreeding.mf-has-shell #mfShellBreed {
   min-width: 0;
   flex: 0 1 48%;
 }
-.mf-shell-guild-war__sizes {
-  flex: 0 0 24rem;
-  max-width: 42vw;
-  align-self: center;
-  min-width: 0;
-}
-.mf-shell-guild-war__sizes + .mf-shell-guild-war__meta {
-  flex: 0 0 auto;
-  align-self: center;
-}
-.mf-shell-guild-war__sizes .mf-ox-gvg-size {
-  flex: 1 1 0;
-  min-width: 0;
-  white-space: nowrap;
-}
 .mf-shell-guild-war__meta:not(:has(*)) {
   display: none;
 }

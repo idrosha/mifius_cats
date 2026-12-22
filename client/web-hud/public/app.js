@@ -17873,13 +17873,6 @@ function syncMythfelGuildsShell() {
           const joinHint = inGuild
             ? ""
             : `<p class="mf-shell-guild-pane__note">${loc("Статистика сезона появится, когда вступите в гильдию.", "Season stats appear after you join a guild.")}</p>`;
-          const sizeN = originGvgSize();
-          const sizeBtns = [3, 6, 9]
-            .map(
-              (n) =>
-                `<button type="button" class="mf-ox-gvg-size${sizeN === n ? " is-on" : ""}" data-gvg-size="${n}">${n} vs ${n}</button>`,
-            )
-            .join("");
           body.innerHTML = `<div class="mf-shell-guild-war">
           <section class="mf-shell-guild-war__panel">
             <div class="mf-shell-guild-war__top">
@@ -17892,7 +17885,6 @@ function syncMythfelGuildsShell() {
                   <em>${lead}</em>
                 </div>
               </div>
-              <div class="mf-ox-gvg-sizes mf-shell-guild-war__sizes" role="group" aria-label="${loc("Формат", "Format")}">${sizeBtns}</div>
               <div class="mf-shell-guild-war__meta">
                 ${warStatsHtml}
               </div>
