@@ -16462,13 +16462,7 @@ function syncMythfelPohodyShell() {
   const sub = shell.querySelector("#mfOxPohodySub");
   const placed = ensureOriginPohodyPlace().filter(Boolean).length;
   const field = shell.querySelector(".mf-ox-pohody__place");
-  if (field) {
-    field.style.backgroundImage = `url("${pohodyStageArt()}")`;
-    const fightBg = raid
-      ? expeditionBgUrl("raid", state.raidId || "myaurra", "fight")
-      : expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "fight");
-    field.style.setProperty("--pohody-cell-bg", `url("${fightBg}")`);
-  }
+  if (field) field.style.backgroundImage = `url("${pohodyStageArt()}")`;
   const boss = pohodyBossUi();
   const bossArt = shell.querySelector("#mfOxPohodyBossArt");
   if (bossArt && bossArt.getAttribute("src") !== boss.art) bossArt.setAttribute("src", boss.art);
