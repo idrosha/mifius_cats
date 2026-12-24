@@ -39,13 +39,18 @@ export const SHOP_COMMON_COMBAT = [
 const STARTER_POTION_IDS = ["potion_heal", "potion_energy", "potion_cleanse"];
 const STARTER_FISH = 300;
 const STARTER_ROLES = ["tank", "fighter", "support"];
+const STARTER_ELEMENTS = ["fire", "water", "wind"];
 
-/** D-172: random common of each starter role (shop_{role}_{fire|water|wind}). */
+/** D-172: common tank + fighter + support, each a different element in random order. */
 export function rollStarterTrio(randomInt = crypto.randomInt) {
-  return STARTER_ROLES.map((role) => {
-    const pool = SHOP_COMMON_COMBAT.filter((c) => c.role === role);
-    return pool[randomInt(pool.length)];
-  });
+  const elements = STARTER_ELEMENTS.slice();
+  for (let i = elements.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [elements[i], elements[j]] = [elements[j], elements[i]];
+  }
+  return STARTER_ROLES.map((role, i) =>
+    SHOP_COMMON_COMBAT.find((c) => c.role === role && c.element === elements[i]),
+  );
 }
 
 function utcDayString(now = Date.now()) {
@@ -54,8 +59,8 @@ function utcDayString(now = Date.now()) {
 
 /**
  * §5.1 starter grant for registration (D-172):
- * random common tank + fighter + support, preset tank→fighter→support,
- * potions heal/energy/cleanse ×1, 3 PvE bowls / 5 PvP tickets, 300 gold (fish), 20 scrap, 0 yarn.
+ * common tank + fighter + support of three different elements, preset tank→fighter→support,
+ * potions heal/energy/cleanse ×1, 3 PvE bowls / 5 PvP tickets, 300 gold (fish), no scrap, 0 yarn.
  */
 export function buildMvpStarterProfile(userId, login = userId, { randomInt } = {}) {
   const starters = rollStarterTrio(randomInt);
@@ -78,7 +83,7 @@ export function buildMvpStarterProfile(userId, login = userId, { randomInt } = {
     login,
     fish: STARTER_FISH,
     yarn: 0,
-    scrap: 20,
+    scrap: 0,
     medals: 0,
     bowls: 3,
     pvpTickets: 5,

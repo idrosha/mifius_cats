@@ -39,7 +39,6 @@
 ### MUST
 - Аккаунт (device + optional email/social later)
 - Стартовый грант (§5.1, `D-172`): случайные обычные танк + боец + саппорт, 300 золота, 3 разные баночки; коллекция 15 слотов / 5 пресетов
-- 1 farm-cat в инвентаре при регистрации (без crop-геймплея на SL; см. §5.1)
 - Бой 3v3 vs бот (Мифмир / PvE) и vs игрок (Дуэли + Арена 4 нед)
 - Последовательные ходы, 4 карты/котик, пассивы глаз/ушей
 - 5 ролей × 6 стихий (контент не обязан покрыть все 30 пар)
@@ -108,7 +107,7 @@
 
 **Пресет 3v3:** tank + (fighter\|assassin\|ranger\|mage) + support.  
 **PvP bot MM stub (`D-083`):** каждый поиск — новый random 3 из shop commons, unique ids: `(tank|fighter)` · any DPS (`fighter|assassin|ranger|mage`) · `(ranger|mage|support)`. Не SoT награды.  
-**Стартеры (`D-172`):** случайный обычный танк + случайный обычный боец + случайный обычный саппорт из shop commons (`shop_{role}_{fire|water|wind}`); остальные shop commons — покупка.
+**Стартеры (`D-172`):** обычные танк + боец + саппорт из shop commons, стихии у троих разные (fire/water/wind в случайном порядке); остальные shop commons — покупка.
 
 **Колоды:** колода кота задаётся его `templateId` из content — у одинаковых котов одинаковые колоды. Стартовые трио у игроков различаются стихиями (`D-172`, заменяет прежний equal-decks кит).
 
@@ -356,16 +355,16 @@ Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn`
 
 | Позиция | Значение |
 |---|---|
-| Боевые коты (`D-172`) | случайный `shop_tank_*` + случайный `shop_fighter_*` + случайный `shop_support_*` (стихия fire/water/wind, равновероятно; level 1, rarity common, `origin: starter`) |
+| Боевые коты (`D-172`) | `shop_tank_*` + `shop_fighter_*` + `shop_support_*`, стихии у троих разные (fire/water/wind в случайном порядке); level 1, rarity common, `origin: starter` |
 | Колоды | 3×6 карт из content шаблона каждого кота (§2.1) |
 | Пресет | lane0 tank → lane1 fighter → lane2 support |
 | Зелья (`D-172`) | `potion_heal` + `potion_energy` + `potion_cleanse` — **×1** каждого |
 | Экипировка | **нет** pendant / bow |
-| Farm-cat | **1** × `starter_farm_grass` (`origin` farm); crop-loop **выкл.** до Phase 6 / `feature_flags.farm_gameplay`; UI «Скоро» |
+| Farm-cat | **нет** (`D-172`) |
 | `bowls` | 3 (дневной кап free) |
 | `pvpTickets` | 5 (spend после unlock `pve_unlock_n=3`) |
 | `fish` (золото) | 300 (`D-172`) |
-| `scrap` | 20 |
+| `scrap` | 0 (`D-172`) |
 | `yarn` | 0 |
 | `medals` | 0 |
 | Jar key | 0 при регистрации |
@@ -500,7 +499,7 @@ Assets/
 | Bows | 16 |
 | Potions | 6 (каталог ниже) |
 | PvE nodes | **30** = **10 глав × 3 уровня** (Мифмир, §4.1 / `D-118`); новогодний эвент ещё **5×3** (`D-167`) |
-| Starter cats | 3 боевых + 1 farm-cat template (`starter_farm_grass`) |
+| Starter cats | 3 боевых из 18 shop commons (`D-172`); `starter_farm_grass` в контенте, на старте не выдаётся |
 | Jar tables | 2 (cats, gear) |
 
 Карты: короткие имена, ≤140 символов эффекта RU.

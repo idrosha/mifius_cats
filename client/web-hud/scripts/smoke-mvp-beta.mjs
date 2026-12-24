@@ -94,6 +94,8 @@ async function run() {
     for (const c of reg.json.profile.cats) {
       assert.match(c.templateId, new RegExp(`^shop_${c.role}_(fire|water|wind)$`), "D-172 random common");
     }
+    assert.equal(new Set(reg.json.profile.cats.map((c) => c.element)).size, 3, "D-172 distinct elements");
+    assert.equal(reg.json.profile.scrap, 0);
     assert.equal(reg.json.profile.bowls, 3);
     assert.equal(reg.json.profile.pvpTickets, 5);
     assert.equal(reg.json.profile.fish, 300);

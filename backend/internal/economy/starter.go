@@ -20,11 +20,11 @@ var StarterRoles = []string{"tank", "fighter", "support"}
 // StarterElements — shop commons come in fire / water / wind (D-059).
 var StarterElements = []string{"fire", "water", "wind"}
 
-// StarterRandIntN picks an element index; tests may replace it.
-var StarterRandIntN = rand.IntN
+// StarterElementOrder returns a permutation of StarterElements indexes; tests may replace it.
+var StarterElementOrder = rand.Perm
 
 // GrantStarterKit — атомарно с NewPlayer (§5.1, D-172).
-// Случайные обычные танк + боец + саппорт, 1 farm-cat, 3 баночки ×1, без gear.
+// Обычные танк + боец + саппорт трёх разных стихий, 3 баночки ×1, без gear и farm-cat.
 // Клиент не inventорит награды.
 func GrantStarterKit(p *Player) error {
 	if p == nil {
@@ -35,16 +35,17 @@ func GrantStarterKit(p *Player) error {
 	}
 
 	p.Fish = StarterFish
-	p.Scrap = 20
+	p.Scrap = 0
 	p.Yarn = 0
 	p.Medals = 0
 	p.Bowls = 3
 	p.PvPTickets = 5
 	_ = SeedDungeonKeys(p)
 
-	cats := make([]CatInstance, 0, 4)
+	order := StarterElementOrder(len(StarterElements))
+	cats := make([]CatInstance, 0, len(StarterRoles))
 	for i, role := range StarterRoles {
-		element := StarterElements[StarterRandIntN(len(StarterElements))]
+		element := StarterElements[order[i]]
 		cats = append(cats, CatInstance{
 			CatID:      fmt.Sprintf("%s_c%d", p.UserID, i+1),
 			TemplateID: fmt.Sprintf("shop_%s_%s", role, element),
@@ -59,15 +60,6 @@ func GrantStarterKit(p *Player) error {
 			Origin:     "starter",
 		})
 	}
-	cats = append(cats, CatInstance{
-		CatID:      fmt.Sprintf("%s_farm1", p.UserID),
-		TemplateID: "starter_farm_grass",
-		Role:       "farm",
-		Element:    "grass",
-		Level:      1,
-		Rarity:     "common",
-		Origin:     "farm",
-	})
 	p.Cats = cats
 
 	// Default preset: lane0 tank → lane1 fighter → lane2 support
