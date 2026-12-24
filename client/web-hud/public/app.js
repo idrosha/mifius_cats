@@ -25182,6 +25182,69 @@ async function commitHandSelectionAndEndTurn() {
   }
 }
 
+const CARD_ZOOM_HOLD_MS = 350;
+let cardZoomActive = null;
+
+function hideCardZoom() {
+  const b = cardZoomActive;
+  if (!b) return;
+  cardZoomActive = null;
+  b.classList.remove("is-zoomed");
+  b.style.removeProperty("transform");
+  b.style.removeProperty("transform-origin");
+  b.parentElement?.classList.remove("is-card-zoom");
+}
+
+function showCardZoom(b) {
+  hideCardZoom();
+  const r = b.getBoundingClientRect();
+  if (!r.height || !b.isConnected) return;
+  const margin = 8;
+  const scale = Math.max(1, Math.min(2.4, (r.bottom - margin) / r.height, (innerWidth - margin * 2) / r.width));
+  const w = r.width * scale;
+  const cx = r.left + r.width / 2;
+  const left = Math.min(Math.max(cx - w / 2, margin), innerWidth - margin - w);
+  const dx = left + w / 2 - cx;
+  cardZoomActive = b;
+  b.parentElement?.classList.add("is-card-zoom");
+  b.classList.add("is-zoomed");
+  b.style.setProperty("transform-origin", "50% 100%", "important");
+  b.style.setProperty("transform", `translateX(${dx}px) scale(${scale})`, "important");
+}
+
+/** Press-and-hold a hand card → enlarged preview for reading; release restores it. */
+function bindCardHoldZoom(b) {
+  let timer = 0;
+  let zoomed = false;
+  const release = () => {
+    clearTimeout(timer);
+    timer = 0;
+    if (cardZoomActive === b) hideCardZoom();
+  };
+  b.addEventListener("pointerdown", (ev) => {
+    if (ev.button > 0) return;
+    zoomed = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      zoomed = true;
+      showCardZoom(b);
+    }, CARD_ZOOM_HOLD_MS);
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"]) {
+    b.addEventListener(type, release);
+  }
+  b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  b.addEventListener("click", (ev) => {
+    if (!zoomed) return;
+    zoomed = false;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+  });
+}
+
+window.addEventListener("pointerup", hideCardZoom);
+window.addEventListener("blur", hideCardZoom);
+
 /** Portrait attack-card button for practice / PvP / wire battle hands. */
 function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   const b = document.createElement("button");
@@ -25241,6 +25304,8 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
     b.innerHTML = `${costBadge}${orderBadge}<b class="mf-atk-card__meta">${liveTitle}</b><span class="mf-atk-card__sub">${cost} AP</span>${effect}`;
   }
 
+  bindCardHoldZoom(b);
+  bindCardHoldZoom(b);
   b.addEventListener("click", () => {
     if (b.disabled) return;
     const live = state.battle;
