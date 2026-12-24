@@ -13786,6 +13786,80 @@ html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
   background: #c2b3a3;
   padding: 0.08rem 0.06rem 0.05rem;
 }
+.mf-shell-home__cell.is-chest {
+  cursor: pointer;
+}
+.mf-shell-home__cell.is-chest:hover {
+  border-color: #d7a35a;
+}
+.mf-shell-home__cell.is-opening {
+  cursor: pointer;
+  overflow: hidden;
+  animation: mf-chest-shake 0.28s ease-in-out;
+}
+.mf-shell-home__drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  text-align: center;
+  --drop-glow: rgba(255, 214, 120, 0.85);
+  background: radial-gradient(circle at 50% 42%, var(--drop-glow) 0%, rgba(255, 244, 222, 0) 62%), #fff7ea;
+  animation: mf-drop-pop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) 0.24s both;
+}
+.mf-shell-home__drop.is-rare { --drop-glow: rgba(110, 170, 255, 0.8); }
+.mf-shell-home__drop.is-epic { --drop-glow: rgba(190, 120, 255, 0.8); }
+.mf-shell-home__drop.is-legendary,
+.mf-shell-home__drop.is-mythic { --drop-glow: rgba(255, 170, 60, 0.9); }
+#viewHome #mfShellHome #mfShellHomeInv .mf-shell-home__drop img {
+  background: none !important;
+  width: auto !important;
+  height: 52% !important;
+  max-width: 92% !important;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 0.35rem var(--drop-glow));
+}
+.mf-shell-home__cell .mf-shell-home__drop b {
+  flex: 0 0 auto;
+  font-size: 0.55rem;
+  color: #4a2c20;
+}
+.mf-shell-home__cell .mf-shell-home__drop em {
+  position: static;
+  padding: 0;
+  background: none;
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: #8a5a3c;
+}
+@keyframes mf-chest-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes mf-drop-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.mf-shell-home__open {
+  position: absolute;
+  left: 50%;
+  bottom: 1.15rem;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  background: #6b4434;
+  color: #fff3e2;
+  font-style: normal;
+  font-size: 0.55rem;
+  font-weight: 800;
+  pointer-events: none;
+}
 .mf-shell-home__cell em {
   position: absolute;
   top: 0.12rem;
@@ -14497,6 +14571,17 @@ html.mf-shell-mobile #viewRatingGuilds.mf-has-shell > main {
 .mf-ox-breed__rune.is-on {
   border-style: solid;
   background: #fff;
+}
+.mf-ox-breed__rune img {
+  width: 2.1rem;
+  height: 2.1rem;
+  min-height: 0;
+  object-fit: contain;
+  background: none;
+}
+.mf-ox-breed__rune:not(.is-on) img {
+  opacity: 0.45;
+  filter: grayscale(0.5);
 }
 .mf-ox-breed__rune strong {
   font-size: 0.72rem;

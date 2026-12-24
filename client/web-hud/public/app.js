@@ -587,6 +587,8 @@ const BARN_MATS_SEED = [
   { id: "rune_shard", name: "Руна заточки", kind: "rune", rarity: "rare", qty: 3, tag: "Заточка", desc: "Заточка брони и оружия · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic2" },
   { id: "breed_rune_knot", name: "Красная руна скрещивания", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/item-icons/breed-rune-red.webp?v=ic2" },
   { id: "breed_rune_bond", name: "Синяя руна скрещивания", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с красной потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/item-icons/breed-rune-blue.webp?v=ic2" },
+  { id: "chest_cat", name: "Сундук с котиком", kind: "chest", rarity: "epic", qty: 0, tag: "Сундук", desc: "Нажмите, чтобы открыть: случайный герой, которого у вас ещё нет.", iconSrc: "/stitch-assets/item-icons/cat-chest.webp?v=ic3" },
+  { id: "chest_armor", name: "Сундук брони", kind: "chest", rarity: "rare", qty: 0, tag: "Сундук", desc: "Нажмите, чтобы открыть: деталь сета брони по рангу котика.", iconSrc: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12" },
   { id: "key_dungeon", name: "Ключ данжа", kind: "key", rarity: "rare", qty: 0, tag: "Данжи", desc: "1 ключ = 1 вход в любой данж. Тратится, когда нет ключа самого данжа.", iconSrc: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1" },
   { id: "key_raid", name: "Ключ рейда", kind: "key", rarity: "epic", qty: 3, tag: "Рейды", desc: "1 ключ = 1 вход в рейд.", iconSrc: "/stitch-assets/item-icons/key-raid.webp?v=ic1" },
   { id: "blade_iron", name: "Булатный клинок", kind: "craft", rarity: "rare", qty: 0, tag: "Кузница", desc: "Заготовка оружия · кузня Очага.", iconSrc: "/barn-icons/dagger.png" },
@@ -1044,7 +1046,7 @@ const PASS_ICON = {
   potionTrio: "/stitch-assets/pass-icons/potion-trio.webp?v=cut9",
   ring: "/barn-icons/ring.webp",
   chest: "/barn-icons/chest.webp",
-  catBox: "/stitch-assets/pass-icons/cat-box.webp",
+  catBox: "/stitch-assets/item-icons/cat-chest.webp?v=ic3",
   seeds: "/barn-icons/seeds.webp",
   wood: "/barn-icons/wood.webp",
   iron: "/barn-icons/iron.webp",
@@ -1059,7 +1061,7 @@ const PASS_ICON = {
   panzer: "/barn-icons/guard.webp",
   gloves: "/barn-icons/dagger.webp",
   dragonSet: "/barn-icons/guard.webp",
-  sunBars: "/stitch-assets/pass-icons/cat-box.webp",
+  sunBars: "/stitch-assets/item-icons/cat-chest.webp?v=ic3",
   freeBox: "/barn-icons/chest.webp",
   rune: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic2",
   armorChest: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
@@ -1092,6 +1094,8 @@ const BREED_RUNES = {
   breed_rune_bond: { bonus: 35, shortRu: "Синяя", shortEn: "Blue" },
 };
 const BREED_SUCCESS_CAP = 80;
+/** Left cell takes the red rune, right cell the blue one. */
+const BREED_RUNE_SLOT_IDS = ["breed_rune_knot", "breed_rune_bond"];
 /** Temporary breeding QA: every attempt succeeds and the child is the pair's mythic. */
 const BREED_TEST_ALWAYS_SUCCESS = true;
 const BREED_RUNE_DROP = {
@@ -2145,7 +2149,7 @@ function mergeBarnMatsSeed() {
     const seed = BARN_MATS_SEED.find((s) => s.id === m.id);
     // Saved mats keep the old plated URL; bag cells must pick up the seed cutout.
     if (seed?.iconSrc) m.iconSrc = seed.iconSrc;
-    if (seed) Object.assign(m, { name: seed.name, desc: seed.desc, tag: seed.tag, rarity: seed.rarity });
+    if (seed) Object.assign(m, { name: seed.name, desc: seed.desc, tag: seed.tag, rarity: seed.rarity, kind: seed.kind });
     if (m.kind === "tool" || String(m.id || "").startsWith("tool_")) ensureToolDurability(m);
   }
 }
@@ -3781,7 +3785,6 @@ function breedRuneBonus() {
 function breedSuccessChance(ev) {
   const base = Number(ev?.successChance) || 0;
   if (!base) return 0;
-  if (BREED_TEST_ALWAYS_SUCCESS) return 100;
   return Math.min(BREED_SUCCESS_CAP, base + breedRuneBonus());
 }
 
@@ -3949,6 +3952,55 @@ function grantPassGuaranteedSet() {
   return { cat, pieces, setId };
 }
 
+/** Bag chests from the pass: spend one, roll its contents, return what to reveal. */
+function openBagChest(id) {
+  if (barnMatQty(id) < 1) return null;
+  if (id === "chest_armor") {
+    if (!passKitCat()) {
+      toast(loc("Нет котика для брони", "No cat for the armor"));
+      return null;
+    }
+    barnMatSpend(id, 1);
+    const piece = grantPassArmorChest();
+    persistGearStub();
+    return piece
+      ? { icon: piece.iconSrc || PASS_ICON.armorChest, name: piece.name, rarity: piece.rarity || "rare", sub: loc("Броня", "Armor") }
+      : { icon: PASS_ICON.armorChest, name: loc("Пусто", "Empty"), rarity: "common", sub: "" };
+  }
+  if (id === "chest_cat") {
+    if (!state.profile) {
+      toast(loc("Нет профиля — сундук недоступен", "No profile — chest unavailable"));
+      return null;
+    }
+    barnMatSpend(id, 1);
+    const cat = grantHeroFromChest({ silent: false });
+    persistGearStub();
+    return cat
+      ? { icon: catDisplayArt(cat), name: catSheetName(cat), rarity: cat.rarity || "rare", sub: loc("Новый герой", "New hero") }
+      : { icon: PASS_ICON.gold, name: loc("+50 пряжи", "+50 yarn"), rarity: "common", sub: loc("Все герои уже есть", "All heroes owned") };
+  }
+  return null;
+}
+
+/** In-place chest reveal: the opened cell shows the drop, then the bag re-renders. */
+function revealBagChest(cell, drop, done) {
+  cell.classList.add("is-opening");
+  cell.innerHTML = `<div class="mf-shell-home__drop is-${escapeCardHtml(drop.rarity)}">
+      <img alt="" src="${drop.icon}" decoding="async"/>
+      <b>${escapeCardHtml(drop.name)}</b>
+      ${drop.sub ? `<em>${escapeCardHtml(drop.sub)}</em>` : ""}
+    </div>`;
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    done();
+  };
+  const timer = setTimeout(close, 2200);
+  cell.addEventListener("click", close, { once: true });
+}
+
 function missingHeroTemplates() {
   const owned = new Set((state.profile?.cats || []).map((c) => c.templateId));
   return HERO_CHEST_POOL.filter((id) => !owned.has(id));
@@ -4022,11 +4074,11 @@ function applyPassGrant(grant) {
     return;
   }
   if (grant.type === "hero_chest") {
-    grantHeroFromChest({ silent: false });
+    barnMatAdd("chest_cat", 1);
     return;
   }
   if (grant.type === "armor_chest") {
-    grantPassArmorChest();
+    barnMatAdd("chest_armor", 1);
     return;
   }
   if (grant.type === "rune") {
@@ -13343,6 +13395,19 @@ function bindHomeEquipClicks() {
       syncMythfelHomePanes(homeActiveCat());
       return;
     }
+    const chestCell = event.target.closest("[data-home-inv^='chest_']");
+      if (chestCell && root.contains(chestCell)) {
+        if (chestCell.classList.contains("is-opening")) return;
+        const drop = openBagChest(chestCell.getAttribute("data-home-inv"));
+        if (drop) {
+          renderHomeRoster(homeActiveCat());
+          revealBagChest(chestCell, drop, () => {
+            renderMythfelHomeInv();
+            if (typeof renderHome === "function") renderHome();
+          });
+        }
+        return;
+      }
     const cat = homeActiveCat();
     if (!cat) return;
     const invKindFilter = event.target.closest("[data-home-inv-filter]");
@@ -13739,7 +13804,7 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "23";
+const ORIGIN_HOME_V = "24";
 
 /** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
 const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest", "key"]);
@@ -14287,10 +14352,12 @@ function renderMythfelHomeInv() {
       .map((m) => {
         const qty = Number(m.qty) || 0;
         const tip = escapeCardHtml(`${m.name} · ×${qty}${m.tag ? ` · ${m.tag}` : ""}`);
-        return `<div class="mf-shell-home__cell" title="${tip}" data-home-inv="${m.id}">
+        const chest = m.kind === "chest";
+        return `<div class="mf-shell-home__cell${chest ? " is-chest" : ""}" title="${tip}" data-home-inv="${m.id}"${chest ? ' role="button" tabindex="0"' : ""}>
         <img alt="" src="${m.iconSrc || ""}" decoding="async"/>
         <b>${escapeCardHtml(m.name)}</b>
         <em>×${qty}</em>
+        ${chest ? `<i class="mf-shell-home__open">${loc("Открыть", "Open")}</i>` : ""}
       </div>`;
       })
       .join("");
@@ -14859,7 +14926,7 @@ function syncMythfelPracticeShell() {
   syncMythfelTopbar();
 }
 
-const ORIGIN_SHOP_V = "8";
+const ORIGIN_SHOP_V = "9";
 /** Premium SKUs (рыбки / yarn IAP) — D-089. */
 const ORIGIN_PREMIUM_OFFERS = [
   {
@@ -15041,7 +15108,7 @@ function syncMythfelShopShell() {
   const passPrice = 1000;
   rows.push(`
     <article class="mf-ox-offer">
-      <div class="mf-ox-offer__ico">🏅</div>
+      <div class="mf-ox-offer__ico"><img alt="" src="/stitch-assets/item-icons/pass-badge.webp?v=ic3" decoding="async"/></div>
       <div class="mf-ox-offer__body">
         <strong>${loc("Боевой пасс", "Battle pass")}</strong>
         <span>${loc("Энергия 10/день · ×2 XP · финал: кот", "Energy 10/day · ×2 XP · finale: cat")} · ${passPrice} ${premiumCurrencyLabel()}</span>
@@ -15101,7 +15168,7 @@ function syncMythfelShopShell() {
 }
 
 /** Origin «Скрещевание» — strip + pads + local demo ritual (D-091 · §4.4.1). */
-const ORIGIN_BREED_V = "32"; // rune cells beside the token (D-117)
+const ORIGIN_BREED_V = "33"; // rune cells beside the token (D-117)
 const BREED_TOKEN_COST = 1;
 const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=byk2";
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
@@ -15368,14 +15435,10 @@ function oxBreedToggleRune(slot) {
   if (slots[slot]) {
     slots[slot] = null;
   } else {
-    const pick =
-      breedRuneFreeQty("breed_rune_bond") > 0
-        ? "breed_rune_bond"
-        : breedRuneFreeQty("breed_rune_knot") > 0
-          ? "breed_rune_knot"
-          : null;
-    if (!pick) {
-      toast(loc("Руны скрещивания падают только в данже и рейде", "Breed runes drop only in dungeons and raids"));
+    const pick = BREED_RUNE_SLOT_IDS[slot];
+    if (!pick || breedRuneFreeQty(pick) <= 0) {
+      const name = BARN_MATS_SEED.find((m) => m.id === pick)?.name || loc("руны", "rune");
+      toast(loc(`Нет: ${name} — купите в Лавке или добудьте в данже/рейде`, `No ${name} — buy in the Shop or loot in dungeons/raids`));
       return;
     }
     slots[slot] = pick;
@@ -15385,15 +15448,14 @@ function oxBreedToggleRune(slot) {
 }
 
 function oxBreedRuneCellHtml(slot) {
-  const id = state.breedRuneSlots?.[slot] || null;
-  const spec = BREED_RUNES[id];
-  const free = breedRuneFreeQty("breed_rune_knot") + breedRuneFreeQty("breed_rune_bond");
-  const label = spec ? loc(spec.shortRu, spec.shortEn) : loc("руна", "rune");
-  const bonus = spec ? `+${spec.bonus}%` : "+";
-  return `<button type="button" class="mf-ox-breed__rune${id ? " is-on" : ""}" data-ox-breed-rune="${slot}" title="${loc("Руна скрещивания", "Breed rune")}">
-    <strong>${bonus}</strong>
-    <em>${label}</em>
-    <span>×${id ? barnMatQty(id) : free}</span>
+  const runeId = BREED_RUNE_SLOT_IDS[slot];
+  const on = state.breedRuneSlots?.[slot] === runeId;
+  const spec = BREED_RUNES[runeId];
+  const seed = BARN_MATS_SEED.find((m) => m.id === runeId);
+  return `<button type="button" class="mf-ox-breed__rune${on ? " is-on" : ""}" data-ox-breed-rune="${slot}" title="${escapeCardHtml(seed?.name || loc("Руна скрещивания", "Breed rune"))}">
+    ${seed?.iconSrc ? `<img alt="" src="${seed.iconSrc}" decoding="async"/>` : ""}
+    <strong>+${spec?.bonus || 0}%</strong>
+    <span>×${barnMatQty(runeId)}</span>
   </button>`;
 }
 
@@ -21261,10 +21323,11 @@ function passClaimReward(track, day, { silent = false } = {}) {
   applyPassGrant(reward.grant);
   persistPassStub();
   if (!silent) {
+    const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
     toast(
       track === "elite"
-        ? `Элита · день ${day}: ${reward.name}`
-        : `Обычный · день ${day}: ${reward.name}`,
+        ? `Элита · день ${day}: ${reward.name}${where}`
+        : `Обычный · день ${day}: ${reward.name}${where}`,
     );
   }
   return true;
