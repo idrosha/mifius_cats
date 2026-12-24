@@ -24700,3 +24700,85 @@ html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
   background: var(--mf-item-plate);
   box-shadow: 0 0 0 2px rgba(215, 163, 90, 0.45);
 }
+
+/* Fight tray, every mode: a little wider than one card so energy, auto-battle and potions fit inside. */
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act),
+html.mf-in-live-fight.mf-gvg-board:not(.mf-squad-board) #viewPracticeFight .pf-cmd {
+  --mf-tray-w: max(9.5rem, calc(var(--mf-hand-h) * 0.82));
+  width: var(--mf-tray-w) !important;
+  max-width: var(--mf-tray-w) !important;
+  flex-basis: var(--mf-tray-w) !important;
+  justify-content: space-between !important;
+  gap: 0.22rem !important;
+  min-width: 0 !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) > * {
+  min-width: 0 !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-ap-num {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 0.22rem !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-ap-num em {
+  display: inline-flex !important;
+  white-space: nowrap !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-end-sub {
+  display: none !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.2rem !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto-left {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+  gap: 0.12rem !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto-right {
+  flex: 0 0 auto !important;
+  gap: 0.15rem !important;
+  white-space: nowrap !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto-right em {
+  padding: 0 !important;
+  letter-spacing: 0.02em !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve {
+  flex-wrap: wrap !important;
+  row-gap: 0 !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-pots {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.22rem !important;
+  width: 100% !important;
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-pot {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: 2.4rem !important;
+  aspect-ratio: 1 !important;
+  justify-self: center !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-pot img {
+  background: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
