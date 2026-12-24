@@ -584,11 +584,13 @@ const BARN_MATS_SEED = [
   { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png?v=cut1" },
   { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png?v=cut1" },
   { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png?v=cut1" },
-  { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/kb-v3/items/item-1.webp" },
-  { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
-  { id: "rune_crest", name: "Гребень руны", kind: "rune", rarity: "epic", qty: 0, tag: "Заточка", desc: "Сильная руна точки · +28% шанс. Дроп из данжей/рейдов.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
-  { id: "breed_rune_knot", name: "Руна уз", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/kb-v3/items/item-2.webp" },
-  { id: "breed_rune_bond", name: "Руна связи", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с узлом потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
+  { id: "rune_shard", name: "Осколок руны", kind: "rune", rarity: "common", qty: 2, tag: "Заточка", desc: "Слабая руна точки · +5% шанс. Шмотка не сгорает при фейле.", iconSrc: "/stitch-assets/item-icons/rune-shard.webp?v=ic1" },
+  { id: "rune_mark", name: "Руна Метки", kind: "rune", rarity: "rare", qty: 1, tag: "Заточка", desc: "Средняя руна точки · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/item-icons/rune-mark.webp?v=ic1" },
+  { id: "rune_crest", name: "Гребень руны", kind: "rune", rarity: "epic", qty: 0, tag: "Заточка", desc: "Сильная руна точки · +28% шанс. Дроп из данжей/рейдов.", iconSrc: "/stitch-assets/item-icons/rune-crest.webp?v=ic1" },
+  { id: "breed_rune_knot", name: "Руна уз", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/item-icons/breed-rune-knot.webp?v=ic1" },
+  { id: "breed_rune_bond", name: "Руна связи", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с узлом потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/item-icons/breed-rune-bond.webp?v=ic1" },
+  { id: "key_dungeon", name: "Ключ данжа", kind: "key", rarity: "rare", qty: 0, tag: "Данжи", desc: "1 ключ = 1 вход в любой данж. Тратится, когда нет ключа самого данжа.", iconSrc: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1" },
+  { id: "key_raid", name: "Ключ рейда", kind: "key", rarity: "epic", qty: 3, tag: "Рейды", desc: "1 ключ = 1 вход в рейд.", iconSrc: "/stitch-assets/item-icons/key-raid.webp?v=ic1" },
   { id: "blade_iron", name: "Булатный клинок", kind: "craft", rarity: "rare", qty: 0, tag: "Кузница", desc: "Заготовка оружия · кузня Очага.", iconSrc: "/barn-icons/dagger.png" },
   { id: "plate_hearth", name: "Кираса Горна", kind: "craft", rarity: "epic", qty: 0, tag: "Кузница", desc: "Доспех из кузни · smoke craft.", iconSrc: "/barn-icons/chest.png" },
   { id: "scroll_spark", name: "Свиток Искры", kind: "scroll", rarity: "rare", qty: 0, tag: "Свитки", desc: "Боевой свиток · вспышка на 1 ход.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
@@ -1081,6 +1083,8 @@ const PASS_ICON = {
   freeBox: "/barn-icons/chest.webp",
   rune: "/stitch-assets/pass-icons/armor-rune.webp?v=cut13",
   armorChest: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
+  keyDungeon: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1",
+  keyRaid: "/stitch-assets/item-icons/key-raid.webp?v=ic1",
   set: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
   weapon: "/barn-icons/dagger.webp",
 };
@@ -1198,6 +1202,21 @@ const PASS_SEASON_TRACK = (() => {
     tag: "ФИНАЛ",
     grant: { type: "hero_chest" },
   };
+  // Every 7th paid day: 3 keys, dungeon and raid in turn.
+  const eliteKeys = (day) =>
+    (day / 7) % 2 === 1
+      ? {
+          name: "Ключи данжа ×3",
+          nameEn: "Dungeon keys ×3",
+          img: PASS_ICON.keyDungeon,
+          grant: { type: "mat", id: "key_dungeon", amount: 3 },
+        }
+      : {
+          name: "Ключи рейда ×3",
+          nameEn: "Raid keys ×3",
+          img: PASS_ICON.keyRaid,
+          grant: { type: "mat", id: "key_raid", amount: 3 },
+        };
   const freeFinale = {
     name: "3 000 золота",
     nameEn: "3,000 gold",
@@ -1211,6 +1230,7 @@ const PASS_SEASON_TRACK = (() => {
     let elite = eliteTrio;
     if (day === PASS_SEASON_DAYS) elite = eliteFinale;
     else if (day === 10 || day === 20) elite = eliteGold;
+    else if (day % 7 === 0) elite = eliteKeys(day);
     else if (chestDays.has(day)) elite = eliteChest;
     else if (day % 3 === 0) elite = eliteRune;
     rows.push({ day, free, elite });
@@ -1226,6 +1246,9 @@ if (PASS_SEASON_TRACK[29].free.grant?.type !== "fish" || PASS_SEASON_TRACK[29].f
 }
 if (PASS_SEASON_TRACK.filter((r) => r.elite.grant?.type === "armor_chest").length !== 8) {
   throw new Error("paid pass must have exactly 8 armor chests");
+}
+if (![7, 14, 21, 28].every((d) => /^key_/.test(PASS_SEASON_TRACK[d - 1].elite.grant?.id || "") && PASS_SEASON_TRACK[d - 1].elite.grant.amount === 3)) {
+  throw new Error("paid pass days 7/14/21/28 must grant 3 keys");
 }
 if (PASS_SEASON_TRACK[29].elite.grant?.type !== "hero_chest") {
   throw new Error("paid pass finale must be a cat chest");
@@ -4566,15 +4589,20 @@ function dungeonPathNodes(dungeonId = state.selectedDungeonId, path = state.dung
   return prefix.concat(forkNodes);
 }
 
+/** Per-dungeon keys plus universal «Ключ данжа» from the bag. */
 function dungeonKeyCount(id = state.selectedDungeonId) {
   const d = ensureDungeonProgress();
-  return Number(d.keys[id] || 0);
+  return Number(d.keys[id] || 0) + barnMatQty("key_dungeon");
+}
+
+function raidKeyCount() {
+  return barnMatQty("key_raid");
 }
 
 async function spendDungeonKey(id = state.selectedDungeonId) {
   const d = ensureDungeonProgress();
   const n = Number(d.keys[id] || 0);
-  if (n <= 0) return false;
+  if (n <= 0) return barnMatSpend("key_dungeon", 1);
   const userId = state.profile?.userId || state.session?.userId || "local_smoke";
   try {
     const { data } = await api("/api/dev/dungeon/keys/spend", {
@@ -5183,6 +5211,7 @@ function enableDungeonSoloTestStub() {
   const prog = ensureDungeonProgress();
   const id = state.selectedDungeonId || "scarlet";
   prog.keys[id] = Math.max(prog.keys[id] | 0, 5);
+  if (isRaidLobby() && raidKeyCount() < 5) barnMatAdd("key_raid", 5 - raidKeyCount());
   persistProgress();
   state.battleMode = isRaidLobby() ? "boss" : "dungeon";
   renderDungeonLobby();
@@ -7867,6 +7896,10 @@ async function advanceRaidNodeAfterWin() {
 /** Soft-launch gates before raid load / formation preview. Tips on fail. */
 function raidFightGatesOk() {
   ensureRaidLegion();
+  if (raidKeyCount() <= 0) {
+    showGateTip(loc("Нет ключа рейда — купите в Лавке", "No raid key — buy one in the Shop"));
+    return false;
+  }
   if (!dungeonPartyReadyForStart()) {
     const readyN = (state.dungeonParty || []).filter((p) => p.ready).length;
     showGateTip(
@@ -8098,12 +8131,13 @@ async function enterRaidBattleFromLoad({ autoPlay = false } = {}) {
   state.raidBattlePreview = false;
   state.battle = null;
   state.lastResult = null;
-  toast(`3 по 9 котов · входной отряд · путь выберете после победы`);
+  toast(`3 по 9 котов · входной отряд · путь выберете после победы · ключ −1`);
   try {
     await startRaidNodeFight({ autoPlay });
   } finally {
     showRaidLoad(false);
   }
+  barnMatSpend("key_raid", 1);
   return true;
 }
 
@@ -9286,7 +9320,7 @@ function purchaseShopSku(sku, price, card) {
     return true;
   }
   {
-    const pot = ORIGIN_POTION_OFFERS.find((p) => p.id === id);
+    const pot = [...ORIGIN_POTION_OFFERS, ...ORIGIN_ITEM_OFFERS].find((p) => p.id === id);
     if (pot) {
       if (!spendFish(cost || pot.price)) return false;
       const mat = barnMatAdd(pot.matId, pot.qty);
@@ -13723,10 +13757,10 @@ function syncMythfelDockActive() {
   });
 }
 
-const ORIGIN_HOME_V = "21";
+const ORIGIN_HOME_V = "22";
 
 /** Consumables shown on Коты → Сумка (D-028 stub; not farm mats). */
-const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest"]);
+const HOME_INV_KINDS = new Set(["potion", "rune", "breed", "consumable", "scroll", "chest", "key"]);
 
 /** Сумка chips — same chrome as Броня filters. */
 const HOME_INV_FILTERS = [
@@ -13735,6 +13769,7 @@ const HOME_INV_FILTERS = [
   { id: "jar", labelRu: "Банки", labelEn: "Jars" },
   { id: "rune", labelRu: "Руны", labelEn: "Runes" },
   { id: "token", labelRu: "Жетоны", labelEn: "Tokens" },
+  { id: "key", labelRu: "Ключи", labelEn: "Keys" },
 ];
 
 function homeInvMatchesFilter(mat, filter) {
@@ -13744,6 +13779,7 @@ function homeInvMatchesFilter(mat, filter) {
   const kind = String(mat?.kind || "");
   if (f === "jar") return kind === "potion";
   if (f === "rune") return kind === "rune";
+  if (f === "key") return kind === "key";
   if (f === "token") return kind === "breed" || kind === "consumable" || /token/i.test(id);
   if (f === "chest") return kind === "chest" || /^chest_/i.test(id);
   return true;
@@ -14841,7 +14877,7 @@ function syncMythfelPracticeShell() {
   syncMythfelTopbar();
 }
 
-const ORIGIN_SHOP_V = "6";
+const ORIGIN_SHOP_V = "7";
 /** Premium SKUs (рыбки / yarn IAP) — D-089. */
 const ORIGIN_PREMIUM_OFFERS = [
   {
@@ -14904,6 +14940,93 @@ const ORIGIN_POTION_OFFERS = [
     price: 100,
     currency: "fish",
     img: "/stitch-assets/pass-icons/potion-energy.webp?v=cut5",
+  },
+];
+/** Keys and runes for gold — same buy path as potions. */
+const ORIGIN_ITEM_OFFERS = [
+  {
+    id: "key_dungeon_pack",
+    name: "Ключ данжа ×3",
+    nameEn: "Dungeon key ×3",
+    detail: "Вход в любой данж",
+    detailEn: "Entry to any dungeon",
+    matId: "key_dungeon",
+    qty: 3,
+    price: 200,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1",
+  },
+  {
+    id: "key_raid_pack",
+    name: "Ключ рейда ×3",
+    nameEn: "Raid key ×3",
+    detail: "Вход в рейд",
+    detailEn: "Raid entry",
+    matId: "key_raid",
+    qty: 3,
+    price: 400,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/key-raid.webp?v=ic1",
+  },
+  {
+    id: "rune_shard_pack",
+    name: "Осколок руны ×5",
+    nameEn: "Rune shard ×5",
+    detail: "Заточка · +5% шанс",
+    detailEn: "Sharpening · +5% chance",
+    matId: "rune_shard",
+    qty: 5,
+    price: 100,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/rune-shard.webp?v=ic1",
+  },
+  {
+    id: "rune_mark_pack",
+    name: "Руна Метки ×3",
+    nameEn: "Mark rune ×3",
+    detail: "Заточка · +15% шанс",
+    detailEn: "Sharpening · +15% chance",
+    matId: "rune_mark",
+    qty: 3,
+    price: 250,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/rune-mark.webp?v=ic1",
+  },
+  {
+    id: "rune_crest_pack",
+    name: "Гребень руны ×1",
+    nameEn: "Crest rune ×1",
+    detail: "Заточка · +28% шанс",
+    detailEn: "Sharpening · +28% chance",
+    matId: "rune_crest",
+    qty: 1,
+    price: 300,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/rune-crest.webp?v=ic1",
+  },
+  {
+    id: "pack_breed_rune_knot",
+    name: "Руна уз ×1",
+    nameEn: "Knot rune ×1",
+    detail: "Скрещивание · +25 к шансу",
+    detailEn: "Breeding · +25 chance",
+    matId: "breed_rune_knot",
+    qty: 1,
+    price: 300,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/breed-rune-knot.webp?v=ic1",
+  },
+  {
+    id: "pack_breed_rune_bond",
+    name: "Руна связи ×1",
+    nameEn: "Bond rune ×1",
+    detail: "Скрещивание · +35 к шансу",
+    detailEn: "Breeding · +35 chance",
+    matId: "breed_rune_bond",
+    qty: 1,
+    price: 500,
+    currency: "fish",
+    img: "/stitch-assets/item-icons/breed-rune-bond.webp?v=ic1",
   },
 ];
 /** @deprecated alias — Origin premium row used to be coin bags only. */
@@ -14982,7 +15105,7 @@ function syncMythfelShopShell() {
         <button type="button" class="mf-ox-btn" data-ox-shop-buy="${bag.id}" data-ox-price="${bag.price}">${loc("Купить", "Buy")}</button>
       </article>`);
   }
-  for (const pot of ORIGIN_POTION_OFFERS) {
+  for (const pot of [...ORIGIN_POTION_OFFERS, ...ORIGIN_ITEM_OFFERS]) {
     rows.push(`
       <article class="mf-ox-offer mf-ox-offer--coins">
         <div class="mf-ox-offer__ico"><img alt="" src="${pot.img}" decoding="async"/></div>
@@ -16230,6 +16353,10 @@ function toggleOriginPohodyReady() {
     toast(loc("Нет ключа — купите за рыбу", "No key — buy one for fish"));
     return;
   }
+  if (isRaidLobby() && raidKeyCount() <= 0) {
+    toast(loc("Нет ключа рейда — купите в Лавке", "No raid key — buy one in the Shop"));
+    return;
+  }
   state.oxPohodyReady = true;
   armOriginPohodyCountdown();
 }
@@ -16446,11 +16573,13 @@ function syncMythfelPohodyShell() {
         </button>`;
       })
       .join("");
+    const raidKeys = raidKeyCount();
     const raidRows = (raid ? state.raidsCatalog?.raids || [] : [])
       .map((r) => {
         const on = r.raidId === state.raidId;
         return `<button type="button" class="mf-ox-pohody__pick${on ? " is-on" : ""}" data-ox-raid="${r.raidId}">
           <b>${r.title_ru || r.raidId}</b>
+          <em title="${loc("Ключи", "Keys")}"><span class="material-symbols-outlined" aria-hidden="true">key</span>${raidKeys}</em>
         </button>`;
       })
       .join("");
