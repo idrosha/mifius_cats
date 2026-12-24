@@ -20046,6 +20046,60 @@ function syncSquadBoardSlots(on) {
   root.classList.toggle("mf-squad-board", !!on);
 }
 
+/**
+ * 6×6 / 9×9: hero sizes are fixed in rem, so on short screens three rows overflow the arena and
+ * the top row slides under the round bar. Shrink both sides by one factor to fit the free band
+ * between the top bar and the hand tray.
+ */
+function fitSquadBoardSides() {
+  const view = $("viewPracticeFight");
+  const sides = ["#pfAllies", "#pfEnemies"].map((sel) => view?.querySelector(sel)).filter(Boolean);
+  sides.forEach((el) => {
+    el.style.scale = "";
+    el.style.translate = "";
+    el.style.transformOrigin = "";
+  });
+  const arena = view?.querySelector(".pf-arena");
+  if (!arena || !view.offsetWidth || !document.documentElement.classList.contains("mf-gvg-board")) return;
+  const box = arena.getBoundingClientRect();
+  const bar = view.querySelector(".pf-top")?.getBoundingClientRect();
+  const top = Math.max(box.top, bar?.height ? bar.bottom : box.top) + 2;
+  const bottom = box.bottom - 2;
+  if (bottom - top < 40) return;
+  const spans = sides.map((el) => {
+    const rects = [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+    if (!rects.length) return null;
+    return { el, top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) };
+  });
+  const tallest = Math.max(0, ...spans.map((s) => (s ? s.bottom - s.top : 0)));
+  if (!tallest) return;
+  const k = Math.min(1, (bottom - top) / tallest);
+  spans.forEach((s) => {
+    if (!s) return;
+    const mid = (s.top + s.bottom) / 2;
+    const half = ((s.bottom - s.top) * k) / 2;
+    let dy = 0;
+    if (k < 1) dy = (top + bottom) / 2 - mid;
+    else if (mid - half < top) dy = top - (mid - half);
+    else if (mid + half > bottom) dy = bottom - (mid + half);
+    if (k === 1 && !dy) return;
+    const r = s.el.getBoundingClientRect();
+    s.el.style.transformOrigin = `50% ${mid - r.top}px`;
+    if (k < 1) s.el.style.scale = String(k);
+    if (dy) s.el.style.translate = `0 ${dy}px`;
+  });
+}
+
+let _squadFitRaf = 0;
+function queueFitSquadBoardSides() {
+  cancelAnimationFrame(_squadFitRaf);
+  _squadFitRaf = requestAnimationFrame(() => {
+    _squadFitRaf = 0;
+    fitSquadBoardSides();
+  });
+}
+window.addEventListener("resize", queueFitSquadBoardSides);
+
 function squadBoardStageArt() {
   if (state.battleMode === "boss") return expeditionBgUrl("raid", state.raidId || "myaurra", "fight");
   return expeditionBgUrl("dungeon", state.selectedDungeonId || "scarlet", "fight");
@@ -25012,7 +25066,15 @@ function toggleHandCardSelection(c, diff) {
   if (state.actionBusy || battleFxLocked()) return;
   if (state.pvpAutoBattle) return;
   if (!c?.playable || unitCrowdControlled(diff, c.unitId)) return;
-  if (state.battleMode === "guild_demo" && originGvgSize() !== 3 && !originGvgMyBoardTids().includes(c.unitId)) return;
+  // Squad fights: the server hand already holds only the human trio (bot trios play server-side).
+  if (
+    state.battleMode === "guild_demo" &&
+    originGvgSize() !== 3 &&
+    !squadBattle(diff) &&
+    !originGvgMyBoardTids().includes(unitTemplateId(c.unitId))
+  ) {
+    return;
+  }
   if (!Array.isArray(state.handSelection)) state.handSelection = [];
   const key = handSelKey(c);
   const idx = state.handSelection.findIndex((s) => handSelKey(s) === key);
@@ -26315,6 +26377,8 @@ function renderPracticeFight() {
   if (!state.pvpFightPots) resetPvpFightPots();
   renderPvpFightPots(mine && !state.pvpAutoBattle);
   syncLiveFightTrayLocale();
+  fitSquadBoardSides();
+  queueFitSquadBoardSides();
   if (
     state.pvpAutoBattle &&
     mine &&
