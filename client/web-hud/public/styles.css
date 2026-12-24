@@ -14225,6 +14225,8 @@ html.mf-shell-mobile #viewRatingGuilds.mf-has-shell > main {
   box-sizing: border-box;
 }
 .mf-ox-breed__token img {
+  background: none;
+  min-height: 0;
   width: 2.35rem;
   height: 2.35rem;
   object-fit: contain;
