@@ -2699,7 +2699,7 @@ function rewriteLegacyHeroArt(src) {
   if (!next) return src;
   return src
     .replace(/\/cat-heroes\/[^/?]+\.(?:webp|png)/, `/cat-heroes/${next}.png`)
-    .replace(/\?v=[^&]*/, "?v=cel18k");
+    .replace(/\?v=[^&]*/, "?v=cel3a");
 }
 
 function hydrateViewImages(root) {
@@ -5126,7 +5126,7 @@ function renderDungeonTeamPicker() {
         const art =
           catDisplayArt(c) ||
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
+          `/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a`
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -5241,7 +5241,7 @@ function renderDungeonSquadStrip() {
     const art = c
       ? catDisplayFullArt(c) ||
         (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-        `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
+        `/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a`
       : "";
     const name = c && typeof catSheetName === "function" ? catSheetName(c) : c?.templateId || "Пусто";
     const lvl = c?.level != null ? c.level : "—";
@@ -6458,7 +6458,7 @@ function renderPveYardSquad() {
   host.innerHTML = PVE_YARD_LANES.map((lane, i) => {
     const c = cats[i];
     const role = c ? homeCatRole(c) : "";
-    const art = c ? catDisplayFullArt(c) || catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k" : "";
+    const art = c ? catDisplayFullArt(c) || catHeroArt(c.templateId) || "/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a" : "";
     const name = c ? catSheetName(c) : "Пусто";
     const lvl = c?.level != null ? c.level : "—";
     const stats = c ? statsForCat(c) : null;
@@ -6539,7 +6539,7 @@ function renderPveYardTeamPicker() {
         const art =
           catDisplayArt(c) ||
           (typeof catHeroArt === "function" && catHeroArt(c.templateId)) ||
-          `/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k`
+          `/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a`
         return `<img alt="" src="${art}"/>`;
       })
       .join("");
@@ -7330,7 +7330,7 @@ function formationDisplayForTemplate(tid, fallbackName) {
   const art =
     (typeof catHeroArt === "function" && catHeroArt(tid)) ||
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.png?v=cel18k`
+    `/stitch-assets/cat-heroes/tank-fire.png?v=cel3a`
   return {
     name: hero?.short || fallbackName || tid,
     role,
@@ -8204,7 +8204,7 @@ function raidBattleRoleBadge(s) {
 function raidBattleCatArt(tid) {
   if (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[tid]) return CAT_HERO_BATTLE_ART[tid];
   if (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) return CAT_HERO_ART[tid];
-  return "/stitch-assets/cat-heroes/tank-fire.png?v=cel18k";
+  return "/stitch-assets/cat-heroes/tank-fire.png?v=cel3a";
 }
 
 /** Stitch legion-12 battle board: columns L→R = тыл → даль → штурм → авангард. */
@@ -8656,7 +8656,7 @@ function renderRaidFormationEditor() {
   const v = validateRaidComposition();
   const artFor = (tid) =>
     (typeof CAT_HERO_ART !== "undefined" && CAT_HERO_ART[tid]) ||
-    `/stitch-assets/cat-heroes/tank-fire.png?v=cel18k`
+    `/stitch-assets/cat-heroes/tank-fire.png?v=cel3a`
   lanes.innerHTML = "";
   const tip = document.createElement("p");
   tip.className = "meta formation-tip";
@@ -11069,52 +11069,52 @@ const CAT_SHEET_NAMES = {
  * Studio cutout + shared tavern hearth (`bg/tavern-shared.webp`). Breed map: fire→fire, water→ice, wind→stone.
  */
 const CAT_HERO_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.png?v=cel18k",
-  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.png?v=cel18k",
-  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.png?v=cel18k",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k",
-  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.png?v=cel18k",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.png?v=cel18k",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.png?v=cel18k",
-  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.png?v=cel18k",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.png?v=cel18k",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.png?v=cel18k",
-  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.png?v=cel18k",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.png?v=cel18k",
-  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.png?v=cel18k",
-  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.png?v=cel18k",
-  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.png?v=cel18k",
-  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.png?v=cel18k",
-  shop_support_water: "/stitch-assets/cat-heroes/support-water.png?v=cel18k",
-  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.png?v=cel18k",
-  starter_tank_stone: "/stitch-assets/cat-heroes/tank-wind.png?v=cel18k",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k",
-  starter_support_water: "/stitch-assets/cat-heroes/support-water.png?v=cel18k",
+  shop_tank_fire: "/stitch-assets/cat-heroes/tank-fire.png?v=cel3a",
+  shop_tank_water: "/stitch-assets/cat-heroes/tank-water.png?v=cel3a",
+  shop_tank_wind: "/stitch-assets/cat-heroes/tank-wind.png?v=cel3a",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a",
+  shop_fighter_water: "/stitch-assets/cat-heroes/fighter-water.png?v=cel3a",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/fighter-wind.png?v=cel3a",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/assassin-fire.png?v=cel3a",
+  shop_assassin_water: "/stitch-assets/cat-heroes/assassin-water.png?v=cel3a",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/assassin-wind.png?v=cel3a",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/ranger-fire.png?v=cel3a",
+  shop_ranger_water: "/stitch-assets/cat-heroes/ranger-water.png?v=cel3a",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/ranger-wind.png?v=cel3a",
+  shop_mage_fire: "/stitch-assets/cat-heroes/mage-fire.png?v=cel3a",
+  shop_mage_water: "/stitch-assets/cat-heroes/mage-water.png?v=cel3a",
+  shop_mage_wind: "/stitch-assets/cat-heroes/mage-wind.png?v=cel3a",
+  shop_support_fire: "/stitch-assets/cat-heroes/support-fire.png?v=cel3a",
+  shop_support_water: "/stitch-assets/cat-heroes/support-water.png?v=cel3a",
+  shop_support_wind: "/stitch-assets/cat-heroes/support-wind.png?v=cel3a",
+  starter_tank_stone: "/stitch-assets/cat-heroes/tank-wind.png?v=cel3a",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a",
+  starter_support_water: "/stitch-assets/cat-heroes/support-water.png?v=cel3a",
 };
 
 /** Fight board art — studio cutouts without tavern (D-037; RGBA cutouts). */
 const CAT_HERO_BATTLE_ART = {
-  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.png?v=cel18k",
-  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.png?v=cel18k",
-  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.png?v=cel18k",
-  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
-  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.png?v=cel18k",
-  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.png?v=cel18k",
-  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.png?v=cel18k",
-  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.png?v=cel18k",
-  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.png?v=cel18k",
-  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.png?v=cel18k",
-  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.png?v=cel18k",
-  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.png?v=cel18k",
-  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.png?v=cel18k",
-  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.png?v=cel18k",
-  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.png?v=cel18k",
-  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.png?v=cel18k",
-  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.png?v=cel18k",
-  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.png?v=cel18k",
-  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-wind.png?v=cel18k",
-  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
-  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.png?v=cel18k",
+  shop_tank_fire: "/stitch-assets/cat-heroes/battle/tank-fire.png?v=cel3a",
+  shop_tank_water: "/stitch-assets/cat-heroes/battle/tank-water.png?v=cel3a",
+  shop_tank_wind: "/stitch-assets/cat-heroes/battle/tank-wind.png?v=cel3a",
+  shop_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a",
+  shop_fighter_water: "/stitch-assets/cat-heroes/battle/fighter-water.png?v=cel3a",
+  shop_fighter_wind: "/stitch-assets/cat-heroes/battle/fighter-wind.png?v=cel3a",
+  shop_assassin_fire: "/stitch-assets/cat-heroes/battle/assassin-fire.png?v=cel3a",
+  shop_assassin_water: "/stitch-assets/cat-heroes/battle/assassin-water.png?v=cel3a",
+  shop_assassin_wind: "/stitch-assets/cat-heroes/battle/assassin-wind.png?v=cel3a",
+  shop_ranger_fire: "/stitch-assets/cat-heroes/battle/ranger-fire.png?v=cel3a",
+  shop_ranger_water: "/stitch-assets/cat-heroes/battle/ranger-water.png?v=cel3a",
+  shop_ranger_wind: "/stitch-assets/cat-heroes/battle/ranger-wind.png?v=cel3a",
+  shop_mage_fire: "/stitch-assets/cat-heroes/battle/mage-fire.png?v=cel3a",
+  shop_mage_water: "/stitch-assets/cat-heroes/battle/mage-water.png?v=cel3a",
+  shop_mage_wind: "/stitch-assets/cat-heroes/battle/mage-wind.png?v=cel3a",
+  shop_support_fire: "/stitch-assets/cat-heroes/battle/support-fire.png?v=cel3a",
+  shop_support_water: "/stitch-assets/cat-heroes/battle/support-water.png?v=cel3a",
+  shop_support_wind: "/stitch-assets/cat-heroes/battle/support-wind.png?v=cel3a",
+  starter_tank_stone: "/stitch-assets/cat-heroes/battle/tank-wind.png?v=cel3a",
+  starter_fighter_fire: "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a",
+  starter_support_water: "/stitch-assets/cat-heroes/battle/support-water.png?v=cel3a",
   // Practice dummies — dedicated no-bg mannequins (D-037 fight-only).
   bot_practice_tank_a: "/stitch-assets/dojo/battle/dummy-cat-tank.png?v=cat2",
   bot_practice_fighter_a: "/stitch-assets/dojo/battle/dummy-cat-fighter.png?v=cat2",
@@ -11215,7 +11215,7 @@ function catHeroThumb(templateId) {
   if (!full) return null;
   return full
     .replace("/cat-heroes/", "/cat-heroes/thumbs/")
-    .replace(/\?v=[^&]*/, "?v=cel18k");
+    .replace(/\?v=[^&]*/, "?v=cel3a");
 }
 
 /** Lobby/list art: thumbs first (~12–25KB) — never pull full battle plates into grids. */
@@ -11223,7 +11223,7 @@ function catHeroListArt(templateId) {
   return catHeroThumb(templateId) || catHeroArt(templateId) || catHeroBattleArt(templateId) || "";
 }
 
-const MYTHIC_CUTOUT_VER = "mythcut4";
+const MYTHIC_CUTOUT_VER = "cel3m";
 
 function catShopTid(catOrTid) {
   const raw = typeof catOrTid === "string" ? catOrTid : catOrTid?.templateId;
@@ -16763,7 +16763,7 @@ function originGuildWarFighter(templateId, name, role, dmg, shield, taken, mvp) 
     (typeof CAT_HERO_BATTLE_ART !== "undefined" && CAT_HERO_BATTLE_ART[templateId]) ||
     catHeroArt(templateId) ||
     CAT_HERO_ART[templateId] ||
-    "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
+    "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a";
   return {
     id: templateId,
     name,
@@ -23172,7 +23172,7 @@ function victoryCatCards() {
       catCombatArt(hero.templateId, laneIdx, { full: true }) ||
       catHeroBattleArt(hero.templateId) ||
       catHeroArt(hero.templateId) ||
-      "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
+      "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a";
     const stats = tallyStats(tallies[laneIdx]);
     return {
       id: hero.templateId,
@@ -23246,7 +23246,7 @@ function victoryEnemyShowcaseCards() {
       catHeroArt(tid) ||
       (PRACTICE_DUMMY_ART_FALLBACKS[tid] || [])[0] ||
       battleUnitArt(u) ||
-      "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k";
+      "/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a";
     const roleRu = CAT_ROLE_RU[u.role] || u.role || "ГЕРОЙ";
     return {
       id: tid || u.id,
@@ -23607,7 +23607,7 @@ function renderPvpVictory() {
           (win ? catCombatArt(tid, PRACTICE_VISUAL_LANES[idx], { full: true }) : "") ||
           catHeroBattleArt(tid) ||
           catHeroArt(tid) ||
-          "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k";
+          "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a";
         const mvp = lane === mvpLane;
         const roleRu = hero?.roleRu || CAT_ROLE_RU[role] || role;
         const stats = tallyStats(tallies[lane])
@@ -28594,7 +28594,7 @@ function pvpRosterEntry(templateId, cat) {
     lvl: hero?.lvl || 1,
     hp,
     hpLabel: `${hp} HP`,
-    art: catDisplayFullArt(named) || catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel18k",
+    art: catDisplayFullArt(named) || catHeroBattleArt(templateId) || catHeroArt(templateId) || "/stitch-assets/cat-heroes/battle/fighter-fire.png?v=cel3a",
     bm: hero?.bm || 4500,
   };
 }
@@ -32708,12 +32708,12 @@ function stubLogout() {
 
 const SETTINGS_STORAGE_KEY = "mythfel_settings_v1";
 const SETTINGS_AVATARS = [
-  "/stitch-assets/cat-heroes/tank-fire.png?v=cel18k",
-  "/stitch-assets/cat-heroes/fighter-fire.png?v=cel18k",
-  "/stitch-assets/cat-heroes/support-water.png?v=cel18k",
-  "/stitch-assets/cat-heroes/mage-fire.png?v=cel18k",
-  "/stitch-assets/cat-heroes/assassin-wind.png?v=cel18k",
-  "/stitch-assets/cat-heroes/ranger-water.png?v=cel18k",
+  "/stitch-assets/cat-heroes/tank-fire.png?v=cel3a",
+  "/stitch-assets/cat-heroes/fighter-fire.png?v=cel3a",
+  "/stitch-assets/cat-heroes/support-water.png?v=cel3a",
+  "/stitch-assets/cat-heroes/mage-fire.png?v=cel3a",
+  "/stitch-assets/cat-heroes/assassin-wind.png?v=cel3a",
+  "/stitch-assets/cat-heroes/ranger-water.png?v=cel3a",
 ];
 const DEFAULT_SETTINGS = {
   nickname: "",
