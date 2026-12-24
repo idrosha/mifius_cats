@@ -24307,6 +24307,19 @@ html.mf-shell-mobile .mf-shell-guild-war-detail__squad--9.mf-vic__squad {
   width: 100% !important;
   max-width: none !important;
 }
+/* Dungeon/raid victory reuses the GvG 9×9 result form; old Stitch result_win stays hidden. */
+#viewResultWin.is-squad-result main > :not(#rwSquadResult) {
+  display: none !important;
+}
+#viewResultWin:not(.is-squad-result) #rwSquadResult {
+  display: none;
+}
+#viewResultWin.is-squad-result #rwSquadResult {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #0c1624;
+}
 
 /* D-156: 6x6 / 9x9 guild board — short hand tray, heroes small enough to fit.
    Live dungeon/raid squad board (.mf-squad-board) keeps the full live-fight tray. */
