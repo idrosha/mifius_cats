@@ -23,6 +23,7 @@ const PACKS = [
   { title: "Пачка 1 — Рыжие (fire)", el: "fire" },
   { title: "Пачка 2 — Белые (water)", el: "water" },
   { title: "Пачка 3 — Серые (wind)", el: "wind" },
+  { title: "Мифики 1 — Львы (lion)", el: "lion" },
 ];
 const root = document.getElementById("root");
 for (const p of PACKS) {
@@ -33,7 +34,7 @@ for (const p of PACKS) {
   row.className = "row";
   for (const [role, name] of ROLES) {
     row.insertAdjacentHTML("beforeend",
-      `<figure><img src="${role}-${p.el}.webp?v=cel3l" alt="${name}"><figcaption><b>${role}</b>${name}</figcaption></figure>`);
+      `<figure><img src="${role}-${p.el}.webp?v=cel3m" alt="${name}"><figcaption><b>${role}</b>${name}</figcaption></figure>`);
   }
   root.append(row);
 }
