@@ -24731,7 +24731,10 @@ html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #vi
 html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-end-sub {
   display: none !important;
 }
-html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto {
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto[hidden] {
+  display: none !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-auto:not([hidden]) {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
@@ -24754,9 +24757,21 @@ html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #vi
   padding: 0 !important;
   letter-spacing: 0.02em !important;
 }
-html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve {
-  flex-wrap: wrap !important;
-  row-gap: 0 !important;
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve:not([hidden]) {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 0.05rem !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding-block: 0.2rem !important;
+}
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve > :is(.pv-auto-left, .pv-auto-right) {
+  justify-content: flex-start !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.15 !important;
 }
 html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-pots {
   display: grid !important;

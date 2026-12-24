@@ -26686,10 +26686,12 @@ function paintSquadTeamReserve(diff, reserve) {
   const autoBtn = $("pfAutoBattle");
   let plate = $("pfTeamReserve");
   const squad = squadBattle(diff);
+  const noAuto = squad || state.battleMode === "guild_demo";
   if (autoBtn) {
-    autoBtn.hidden = squad;
-    autoBtn.style.display = squad ? "none" : "";
+    autoBtn.hidden = noAuto;
+    autoBtn.style.display = noAuto ? "none" : "";
   }
+  if (noAuto && state.pvpAutoBattle) setPvpAutoBattle(false, { silent: true });
   if (!squad) {
     if (plate) {
       plate.hidden = true;
@@ -26898,9 +26900,10 @@ function renderPvpFight() {
   }
   const autoBtn = $("pvAutoBattle");
   if (autoBtn) {
-    autoBtn.disabled = !!diff.result || state.oppThrowPlaying;
-    syncPvpAutoBattleUi();
+    autoBtn.hidden = true;
+    autoBtn.disabled = true;
   }
+  if (state.pvpAutoBattle) setPvpAutoBattle(false, { silent: true });
   renderPvpFightPots(mine && !state.pvpAutoBattle);
   syncLiveFightTrayLocale();
   if (
