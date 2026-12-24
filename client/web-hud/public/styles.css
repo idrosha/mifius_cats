@@ -23328,15 +23328,9 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
 #mfShellPohody .mf-ox-gvg-lane__cells {
   grid-template-rows: repeat(3, 2.4rem);
 }
-/* Title + formation count on one line; lanes centred in the stage; hero pick under the lanes. */
-#mfShellPohody .mf-ox-pohody__place > .mf-ox-gvg-guild__head > div {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  white-space: nowrap;
-}
-#mfShellPohody #mfOxPohodySub::before {
-  content: "· ";
+/* Stage title plate hidden for now; lanes centred in the stage; hero pick under the lanes. */
+#mfShellPohody .mf-ox-pohody__place > .mf-ox-gvg-guild__head {
+  display: none;
 }
 #mfShellPohody #mfOxPohodyPlace {
   margin: auto 0 1.8rem;
