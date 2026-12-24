@@ -20013,6 +20013,10 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-world--practice .mf-ox-vs {
   border-color: rgba(201, 149, 74, 0.55) !important;
   box-shadow: none !important;
 }
+#mfShellPractice .mf-ox-vs.mf-ox-vs--row,
+html.mf-shell-mobile #mfShellPractice .mf-ox-world--practice .mf-ox-vs.mf-ox-vs--row {
+  background: #b98a55 url("/stitch-assets/fight-arenas/practice.webp?v=ox2") center 72% / cover no-repeat !important;
+}
 html.mf-shell-mobile #mfShellPractice .mf-ox-vs__side--row,
 html.mf-shell-mobile #mfShellPractice .mf-ox-vs__side {
   display: grid !important;
@@ -20072,19 +20076,35 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-mini small {
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
+  left: 0.3rem;
+  right: 0.3rem;
   padding: 0 0.15rem;
-  background: linear-gradient(180deg, transparent, rgba(244, 230, 214, 0.95));
+  background: #f4e6d6;
+  border: 1px solid #d7a35a;
 }
+/* Name + role = one solid plate (readable over the dojo art). */
 html.mf-shell-mobile #mfShellPractice .mf-ox-mini em {
-  bottom: 0.7rem;
+  bottom: 0.72rem;
+  border-bottom: 0;
+  border-radius: 0.35rem 0.35rem 0 0;
+  color: #2c1c22 !important;
+  font-size: 0.58rem !important;
+  font-weight: 800 !important;
+  line-height: 0.8rem !important;
 }
 html.mf-shell-mobile #mfShellPractice .mf-ox-mini small {
   bottom: 0.1rem;
-  font-size: 0.45rem !important;
+  border-top: 0;
+  border-radius: 0 0 0.35rem 0.35rem;
+  color: #8a4b16 !important;
+  font-size: 0.5rem !important;
+  font-weight: 700 !important;
+  line-height: 0.62rem !important;
 }
 html.mf-shell-mobile #mfShellPractice .mf-ox-mini.is-empty em {
   position: static !important;
   background: none;
+  border: 0;
 }
 html.mf-shell-mobile #mfShellPractice .mf-ox-world--practice .mf-ox-panel--roster {
   grid-column: 1 !important;
@@ -23922,7 +23942,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   min-height: 0;
   padding: 0;
   overflow: hidden;
-  background: #7ec85a url("/stitch-assets/mode-banners/gvg-formation-grass.png?v=gvg2") center 58% / cover no-repeat;
+  background: #c9a46a url("/stitch-assets/mode-banners/gvg-arena-colosseum.webp?v=arena1") center 62% / cover no-repeat;
 }
 .mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__head {
   position: absolute;
