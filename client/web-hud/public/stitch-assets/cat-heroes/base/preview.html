@@ -18,7 +18,7 @@
 <div id="packs"></div>
 <script>
 const ROLES = [["tank","Танк"],["fighter","Боец"],["assassin","Убийца"],["ranger","Стрелок"],["mage","Маг"],["support","Саппорт"]];
-const PACKS = [["fire","Огонь"],["wind","Ветер"]];
+const PACKS = [["fire","Огонь"],["wind","Ветер"],["water","Вода"]];
 const root = document.getElementById("packs");
 for (const [el, elName] of PACKS) {
   root.insertAdjacentHTML("beforeend", `<h2>${elName}</h2><div class="row" id="p-${el}"></div>`);
