@@ -17568,10 +17568,23 @@ function originGuildWarMatchHtml(match) {
   const side = state.oxGuildWarSide === "losers" ? "losers" : "winners";
   const cards = (side === "winners" ? match.winners : match.losers).slice(0, size);
   const sideGuild = side === "winners" ? winnerName : loserName;
+  return squadResultHtml({
+    size,
+    cards,
+    side,
+    sideAttr: "data-guild-war-side",
+    back: `<button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1"><span class="material-symbols-outlined">arrow_back</span> ${loc("К недавним боям", "Recent battles")}</button>`,
+    line: `${match.us} <span>vs</span> ${match.them} · ${size}v${size}`,
+    winLine: `${loc("Победа", "Win")}: ${winnerName} · ${match.score} · ${sideGuild}`,
+  });
+}
+
+/** Squad result form (GvG 9×9 match detail look): title lines, winners/losers tabs, hero grid. */
+function squadResultHtml({ size, cards, side, sideAttr, back, line, winLine, bg = "" }) {
   const slots = cards
     .map((card, i) => victoryHeroCardHtml(card, originGuildWarSlotMeta(i, size)))
     .join("");
-  const hallBg = `/stitch-assets/victory/hall-cel.webp?v=${typeof STITCH_ASSET_V !== "undefined" ? STITCH_ASSET_V : "cel30"}`;
+  const hallBg = bg || `/stitch-assets/victory/hall-cel.webp?v=${typeof STITCH_ASSET_V !== "undefined" ? STITCH_ASSET_V : "cel30"}`;
   return `<div class="mf-shell-guild-war-detail mf-vic" data-gvg-size="${size}">
     <div class="mf-vic__bg" aria-hidden="true">
       <img class="col-bg" alt="" decoding="async" src="${hallBg}"/>
@@ -17579,14 +17592,14 @@ function originGuildWarMatchHtml(match) {
     </div>
     <header class="mf-vic__head mf-shell-guild-war-detail__head">
       <div class="mf-shell-guild-war-detail__chrome">
-        <button type="button" class="mf-shell-guild-war-detail__back" data-guild-war-back="1"><span class="material-symbols-outlined">arrow_back</span> ${loc("К недавним боям", "Recent battles")}</button>
+        ${back}
         <div class="mf-shell-guild-war-detail__titles">
-          <p class="mf-shell-guild-war-detail__line">${match.us} <span>vs</span> ${match.them} · ${size}v${size}</p>
-          <p class="mf-shell-guild-war-detail__line is-win">${loc("Победа", "Win")}: ${winnerName} · ${match.score} · ${sideGuild}</p>
+          <p class="mf-shell-guild-war-detail__line">${line}</p>
+          <p class="mf-shell-guild-war-detail__line is-win">${winLine}</p>
         </div>
         <div class="mf-vic__tabs mf-shell-guild-war-detail__tabs" role="tablist">
-          <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" data-guild-war-side="winners">${loc("Победители", "Winners")}</button>
-          <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" data-guild-war-side="losers">${loc("Проигравшие", "Losers")}</button>
+          <button type="button" class="mf-vic__tab${side === "winners" ? " is-on" : ""}" ${sideAttr}="winners">${loc("Победители", "Winners")}</button>
+          <button type="button" class="mf-vic__tab${side === "losers" ? " is-on" : ""}" ${sideAttr}="losers">${loc("Проигравшие", "Losers")}</button>
         </div>
       </div>
     </header>
@@ -23078,6 +23091,7 @@ function unitTally(u) {
 /** New run (chapter / dungeon / raid / practice / PvP match): forget previous battle totals. */
 function resetRunTally() {
   state.runTally = { mode: state.battleMode || "", battles: {} };
+  state.rwSide = "winners";
 }
 
 /** Snapshot server tallies of a finished battle; waves of one run are summed on result forms. */
@@ -23668,10 +23682,87 @@ function bindPvpVictory() {
 }
 
 /** Painted `#viewResultWin` chrome — dungeon/raid victory (Stitch result_win). */
+function expeditionSideCards(side) {
+  const units = (state.battle?.units || []).filter(
+    (u) => u.side === side && !String(unitTemplateId(u) || "").includes("empty_lane"),
+  );
+  const totals = units.map((u) => unitTally(u));
+  // Earlier nodes of the run: same squad order, so sum by position within the side.
+  for (const [id, rows] of Object.entries(state.runTally?.battles || {})) {
+    if (id === state.battle?.battleId) continue;
+    rows.filter((r) => r.side === side).forEach((r, i) => {
+      if (totals[i]) for (const k of Object.keys(totals[i])) totals[i][k] += r.tally?.[k] || 0;
+    });
+  }
+  const score = (t) => t.dealt + t.healed + t.shield;
+  let mvp = -1;
+  totals.forEach((t, i) => {
+    if (score(t) > (mvp < 0 ? 0 : score(totals[mvp]))) mvp = i;
+  });
+  return units.slice(0, 9).map((u, i) => {
+    const tid = unitTemplateId(u);
+    const name =
+      practiceHeroByTemplate(tid)?.name || CAT_SHEET_NAMES[tid] || pveBotDisplayName(tid, u.role) || tid;
+    const t = totals[i];
+    const card = originGuildWarFighter(tid, name, u.role || "fighter", t.dealt, t.shield, t.taken, i === mvp);
+    card.art = battleUnitArt(u) || card.art;
+    return card;
+  });
+}
+
+/** Dungeon/raid victory = GvG 9×9 result form; background = expedition victory plate. */
+function paintExpeditionSquadResult(root) {
+  const host = root.querySelector("main") || root;
+  let box = $("rwSquadResult");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "rwSquadResult";
+    host.appendChild(box);
+  }
+  const raid = state.battleMode === "boss";
+  const def = raid ? raidDef() : dungeonById();
+  const kind = raid ? "raid" : "dungeon";
+  const id = raid ? def?.raidId : def?.id;
+  const side = state.rwSide === "losers" ? "losers" : "winners";
+  const cards = expeditionSideCards(side === "winners" ? 0 : 1);
+  const turn = state.battle?.turn || state.battle?.round || state.lastResult?.turn || 0;
+  const title = def?.title_ru || (raid ? "Рейд" : "Данж");
+  const boss = (!raid && def?.boss_ru) || title;
+  box.innerHTML = squadResultHtml({
+    size: originGuildWarSize(cards.length),
+    cards,
+    side,
+    sideAttr: "data-rw-side",
+    bg: expeditionBgUrl(kind, id, "victory"),
+    back: `<button type="button" class="mf-shell-guild-war-detail__back" data-rw-back="1"><span class="material-symbols-outlined">arrow_back</span> ${loc("К походам", "Expeditions")}</button>`,
+    line: boss === title ? title : `${title} <span>·</span> ${boss}`,
+    winLine: `${loc("Победа", "Win")}: ${loc("Отряд Хранителя", "Keeper squad")}${turn ? ` · ${ruRounds(turn)}` : ""}`,
+  });
+  if (!box.dataset.bound) {
+    box.dataset.bound = "1";
+    box.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-rw-back]")) {
+        $("rwBtnRetry")?.click();
+        return;
+      }
+      const tab = ev.target.closest("[data-rw-side]");
+      if (!tab) return;
+      state.rwSide = tab.getAttribute("data-rw-side");
+      paintExpeditionSquadResult(root);
+    });
+  }
+  root.classList.add("is-squad-result");
+}
+
 function paintResultWinForm() {
   const root = $("viewResultWin");
   if (!root || root.querySelector("[data-purpose='wireframe']")) return;
   const mode = state.battleMode;
+  root.classList.remove("is-squad-result");
+  if (mode === "dungeon" || mode === "boss") {
+    paintExpeditionSquadResult(root);
+    return;
+  }
   const turn = state.battle?.turn || state.battle?.round || state.lastResult?.turn || 6;
   const sec = Math.max(48, Math.min(360, (turn || 6) * 28));
   const mm = String(Math.floor(sec / 60)).padStart(2, "0");
