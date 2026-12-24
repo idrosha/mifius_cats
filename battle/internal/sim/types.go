@@ -148,6 +148,12 @@ type Battle struct {
 	Events            []CombatEvent  // cleared at start of each action; copied into stateDiff
 	hitProc           string         // current class passive proc for this hit
 	passiveRng        *RNG           // class passive rolls; does not advance combat RNG
+	// TurnEvents — every event of the side currently acting (all its actions this turn).
+	TurnEvents []CombatEvent
+	// LastTurnEvents — full log of the previous side turn; the foe replays it before its own timer.
+	LastTurnEvents []CombatEvent
+	LastTurnSide   Side
+	LastTurnSeq    int // bumps on every endTurn (replay key)
 	// P2Human — live MM duel: both sides human; AdvancePvEBots must not auto-play P2 (D-061).
 	P2Human bool
 	// TurnTimerSec — per-side turn budget (0 = no deadline). Soft-launch PvP live = 30.
@@ -262,6 +268,7 @@ func (b *Battle) emit(ev CombatEvent) {
 		return
 	}
 	b.Events = append(b.Events, ev)
+	b.TurnEvents = append(b.TurnEvents, ev)
 	b.tally(ev)
 }
 

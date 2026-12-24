@@ -139,6 +139,7 @@ func (b *Battle) tryMilkBurst(ps *PlayerState) {
 }
 
 func (b *Battle) endTurn(a *Action) error {
+	defer b.closeTurnEvents(b.Active)
 	ps := b.player(b.Active)
 	// §3.3 / D-058: in 3v3 unused energy does not carry over and does not grant MilkDrops on endTurn.
 	// Even +1 drop per empty endTurn still triggered Milk Burst by turn 6–8 (5/5 AP, 9 cards in hand).
@@ -208,6 +209,59 @@ func (b *Battle) advanceTrioTurn() {
 func (b *Battle) startSquadRound() {
 	b.RoundPair = 0
 	b.RoundPairs = max(1, b.livingTrioCount(SideP1), b.livingTrioCount(SideP2))
+}
+
+// closeTurnEvents archives the ended side's turn log for the foe replay and, when a live
+// turn deadline is running, pushes it back so the next side's clock starts after that replay.
+func (b *Battle) closeTurnEvents(ended Side) {
+	b.LastTurnEvents = append([]CombatEvent(nil), b.TurnEvents...)
+	b.LastTurnSide = ended
+	b.LastTurnSeq++
+	b.TurnEvents = b.TurnEvents[:0]
+	if b.TurnDeadlineUnix > 0 {
+		b.TurnDeadlineUnix += TurnFxGraceSec(b.LastTurnEvents)
+	}
+}
+
+// TurnFxGraceSec estimates client replay time (~1.5s per source clip, cap 20s).
+func TurnFxGraceSec(events []CombatEvent) int64 {
+	clips := FxClipCount(events)
+	if clips == 0 {
+		return 0
+	}
+	g := 1 + (clips*3+1)/2
+	if g > 20 {
+		g = 20
+	}
+	return int64(g)
+}
+
+// FxClipCount mirrors the HUD groupEventsBySource split (battle-fx.js).
+func FxClipCount(events []CombatEvent) int {
+	n := 0
+	cur, active := "", ""
+	for _, ev := range events {
+		var key string
+		switch {
+		case ev.SourceID != "":
+			active = ev.SourceID
+			key = active
+		case ev.Kind == "hit":
+			active = ""
+			key = "dot:" + ev.TargetID
+		case ev.Kind == "dodge" || (ev.Kind == "status" && ev.StatusOp == "block"):
+			key = "react:" + ev.Kind + ":" + ev.TargetID
+		case active != "":
+			key = active
+		default:
+			key = "orphan:" + ev.Kind + ":" + ev.TargetID + ":" + ev.Status
+		}
+		if n == 0 || key != cur {
+			n++
+			cur = key
+		}
+	}
+	return n
 }
 
 func (b *Battle) tickStatuses(side Side) {

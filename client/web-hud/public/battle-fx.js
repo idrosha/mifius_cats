@@ -22,6 +22,8 @@ let combatFxEnabled = true;
 /** 1 = normal, 1.5 = faster, 2 = snappy. */
 let fxSpeed = 1;
 let fxToken = 0;
+/** Resolvers of in-flight playCombatEvents promises (skip / supersede settles them early). */
+const pendingFxDone = new Set();
 let activeFxNodes = 0;
 const FX_CONCURRENT_MAX = 12;
 const MOTION_CLASS = "mf-fx-motion";
@@ -1022,6 +1024,7 @@ export function isCombatFxEnabled() {
 /** Cancel pending combat presentation timers / floating nodes / motion. */
 export function skipCombatFx() {
   fxToken += 1;
+  settleCombatFx();
   activeFxNodes = 0;
   document
     .querySelectorAll(
@@ -1639,29 +1642,43 @@ function groupEventsBySource(events) {
  * Groups by sourceId into readable role clips (practice / PvE / PvP / raid).
  */
 export function playCombatEvents(diff) {
-  if (!combatFxEnabled) return;
+  if (!combatFxEnabled) return Promise.resolve();
   const events = diff?.events;
-  if (!Array.isArray(events) || !events.length) return;
+  if (!Array.isArray(events) || !events.length) return Promise.resolve();
   initAudioContext();
+  settleCombatFx();
   const token = ++fxToken;
   activeFxNodes = 0;
   resetAllMotionRoots();
   const groups = groupEventsBySource(events);
 
-  setTimeout(async () => {
-    if (token !== fxToken) return;
-    try {
-      for (const group of groups) {
+  return new Promise((resolve) => {
+    pendingFxDone.add(resolve);
+    setTimeout(async () => {
+      try {
         if (token !== fxToken) return;
-        await playActionBundle(diff, group, token);
-        await wait(70, token);
+        for (const group of groups) {
+          if (token !== fxToken) return;
+          await playActionBundle(diff, group, token);
+          await wait(70, token);
+        }
+      } catch (err) {
+        console.warn("combat fx", err);
+      } finally {
+        if (token === fxToken) {
+          resetAllMotionRoots();
+        }
+        pendingFxDone.delete(resolve);
+        resolve();
       }
-    } finally {
-      if (token === fxToken) {
-        resetAllMotionRoots();
-      }
-    }
-  }, fxMs(16));
+    }, fxMs(16));
+  });
+}
+
+function settleCombatFx() {
+  const list = [...pendingFxDone];
+  pendingFxDone.clear();
+  list.forEach((resolve) => resolve());
 }
 
 /** Resume audio after first user gesture. */

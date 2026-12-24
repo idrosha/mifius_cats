@@ -31,6 +31,12 @@ type Diff struct {
 	SideTrios  []int `json:"sideTrios,omitempty"` // [p1, p2]; PvE stages may differ from the player
 	ActiveTrio int   `json:"activeTrio,omitempty"`
 	HumanTurn  bool  `json:"humanTurn,omitempty"`
+	// Live PvP: full previous side turn for the foe replay (polling misses per-action events).
+	LastTurnEvents []sim.CombatEvent `json:"lastTurnEvents,omitempty"`
+	LastTurnSide   int               `json:"lastTurnSide,omitempty"`
+	LastTurnSeq    int               `json:"lastTurnSeq,omitempty"`
+	// Open turn log (foe finished the fight mid-turn: no endTurn archived it).
+	TurnEvents []sim.CombatEvent `json:"turnEvents,omitempty"`
 }
 
 type Player struct {
@@ -139,6 +145,14 @@ func FromBattleForSeat(b *sim.Battle, seat *int) Diff {
 		d.SideTrios = []int{b.SideTrios[0], b.SideTrios[1]}
 		d.ActiveTrio = b.ActiveTrio
 		d.HumanTurn = !finished && b.HumanSlot(b.Active, b.ActiveTrio)
+	}
+	if b.P2Human {
+		d.LastTurnEvents = append([]sim.CombatEvent(nil), b.LastTurnEvents...)
+		d.LastTurnSide = int(b.LastTurnSide)
+		d.LastTurnSeq = b.LastTurnSeq
+		if finished {
+			d.TurnEvents = append([]sim.CombatEvent(nil), b.TurnEvents...)
+		}
 	}
 
 	energy := b.P1.Energy

@@ -16,7 +16,7 @@ import {
   setCombatFxEnabled,
   isCombatFxEnabled,
   SoundFX,
-} from "./battle-fx.js?v=combatfx5";
+} from "./battle-fx.js?v=combatfx6";
 
 /** Debug / settings: `MythfelBattleFx.setFxSpeed(1.5)`, `.skipCombatFx()`. */
 window.MythfelBattleFx = {
@@ -1489,6 +1489,10 @@ const state = {
   handSelection: [],
   /** True while playing selected cards then endTurn. */
   turnCommitPlaying: false,
+  /** True while a server events[] replay runs: hand, end turn and the turn clock wait for it. */
+  combatFxPlaying: false,
+  /** Live PvP: `${battleId}:${lastTurnSeq}` of the last foe-turn replay already shown. */
+  pvpReplayTurnKey: "",
   /** In-fight auto-battle toggle (client AI loop; PvP + practice/PvE HUD). */
   pvpAutoBattle: false,
   /** Local fight potion tray qty (HUD smoke — Phase 1 sim rejects ActionPotion). */
@@ -8625,9 +8629,8 @@ function paintRaidFightTray(snap) {
         (!diff.canEndTurn ||
           !!diff.result ||
           diff.active !== 0 ||
-          state.oppThrowPlaying ||
+          battleFxLocked() ||
           state.actionBusy ||
-          state.turnCommitPlaying ||
           state.pvpAutoBattle));
     endBtn.classList.remove("opacity-50");
   }
@@ -24988,7 +24991,7 @@ function handSelectionCommitLabel(ru = state.locale === "ru") {
 /** Tap toggles selection; cards stay in hand until ЗАВЕРШИТЬ ХОД (D-053). */
 function toggleHandCardSelection(c, diff) {
   if (!diff || diff.result || diff.active !== 0) return;
-  if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying) return;
+  if (state.actionBusy || battleFxLocked()) return;
   if (state.pvpAutoBattle) return;
   if (!c?.playable || unitCrowdControlled(diff, c.unitId)) return;
   if (state.battleMode === "guild_demo" && originGvgSize() !== 3 && !originGvgMyBoardTids().includes(c.unitId)) return;
@@ -25039,7 +25042,7 @@ function resolveQueuedHandCard(sel) {
  * Enemy turn timer / opp throw start after endTurn as before.
  */
 async function commitHandSelectionAndEndTurn() {
-  if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying) return;
+  if (state.actionBusy || battleFxLocked()) return;
   const seat = pvpMySeat();
   if (!state.battle?.canEndTurn || state.battle?.result || (state.battle?.active | 0) !== seat) {
     return;
@@ -25108,11 +25111,7 @@ function makeAttackHandButton(c, diff, classNames = "mf-atk-card") {
   const title = cardLiveTitle(def, t(c.name_key, c.cardId));
   const cost = c.cost ?? "?";
   const cc = unitCrowdControlled(diff, c.unitId);
-  const busy =
-    !!state.oppThrowPlaying ||
-    !!state.actionBusy ||
-    !!state.pvpAutoBattle ||
-    !!state.turnCommitPlaying;
+  const busy = battleFxLocked() || !!state.actionBusy || !!state.pvpAutoBattle;
   const selected = isHandCardSelected(c);
   b.className = art
     ? `${classNames} mf-atk-card--art pf-card pf-card-art`
@@ -25377,8 +25376,74 @@ function escAttr(s) {
 /** PvP: shield bar only for allies (D-032). Practice/PvE: both sides visible for training. */
 function canSeeUnitShield(u) {
   if (!u) return false;
-  if (u.side === 0) return true;
+  if ((u.side | 0) === pvpMySeat()) return true;
   return state.battleMode !== "pvp";
+}
+
+/** Hand, end turn and the turn clock wait until the turn replay (FX / opp throw / commit) is over. */
+function battleFxLocked() {
+  return !!(state.combatFxPlaying || state.oppThrowPlaying || state.turnCommitPlaying);
+}
+
+/** D-032: tank buffs (shield, atk_up) on foe units are seen only by the buffer's own team. */
+function combatEventVisible(diff, ev) {
+  if (!ev || ev.kind !== "status") return true;
+  const units = diff?.units || [];
+  const target = units.find((u) => u.id === ev.targetId);
+  if (ev.statusOp === "shield") return canSeeUnitShield(target);
+  if (ev.statusOp !== "apply" || ev.status !== "atk_up") return true;
+  const source = units.find((u) => u.id === ev.sourceId);
+  if (String(source?.role || "").toLowerCase() !== "tank") return true;
+  return canSeeUnitShield(target);
+}
+
+/**
+ * Events to replay for this diff. Live PvP: foe turn plays as one full log once the turn
+ * passes (polling misses per-action events); a foe kill mid-turn replays the open turn log.
+ */
+function combatFxEventsFor(diff) {
+  let events = Array.isArray(diff?.events) ? diff.events : [];
+  if (state.pvpLiveHuman && diff?.battleId) {
+    const seat = pvpMySeat();
+    const turnKey = `${diff.battleId}:${diff.lastTurnSeq | 0}`;
+    if ((diff.lastTurnSeq | 0) > 0 && turnKey !== state.pvpReplayTurnKey) {
+      state.pvpReplayTurnKey = turnKey;
+      if ((diff.lastTurnSide | 0) !== seat) events = diff.lastTurnEvents || [];
+    } else if (diff.result && (diff.active | 0) !== seat && Array.isArray(diff.turnEvents)) {
+      events = diff.turnEvents;
+    }
+  }
+  return events.filter((ev) => combatEventVisible(diff, ev));
+}
+
+const COMBAT_FX_MAX_MS = 25000;
+
+/** Await a turn replay; a stuck FX chain never blocks the next turn longer than the cap. */
+async function playCombatEventsAwait(diff, events) {
+  let capTimer = 0;
+  const cap = new Promise((resolve) => {
+    capTimer = setTimeout(() => {
+      skipCombatFx();
+      resolve();
+    }, COMBAT_FX_MAX_MS);
+  });
+  try {
+    await Promise.race([playCombatEvents({ ...diff, events }), cap]);
+  } finally {
+    clearTimeout(capTimer);
+  }
+}
+
+function repaintActiveBattleView() {
+  const vid = logicalViewId();
+  try {
+    if (vid === "viewPracticeFight") renderPracticeFight();
+    else if (vid === "viewPvpFight") renderPvpFight();
+    else if (vid === "viewRaidBattle") renderRaidBattleStub();
+    else if (vid === "viewBattle") renderBattle();
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Bottom vitals: name | HP · HP bar · shield bar — same footer as PvE/practice. */
@@ -25815,11 +25880,13 @@ function pvpIWon(diff = state.battle) {
 
 /** Player-turn countdown (30s PvE/PvP, 60s otherwise); on 0 auto endTurn. */
 function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide = 0 } = {}) {
-  // Prefer server deadline when present (live PvP D-061).
+  const cap = battleTurnTimerSec();
+  // Prefer server deadline when present (live PvP D-061). It includes the foe-replay grace,
+  // so clamp to the turn budget: the clock reads full until the replay window is spent.
   const serverLeft = Number(state.battle?.turnLeftSec);
-  if (Number.isFinite(serverLeft) && serverLeft >= 0 && state.battle?.turnDeadlineUnix) {
-    state.battleTurnLeft = serverLeft;
-  }
+  const serverDeadline =
+    Number.isFinite(serverLeft) && serverLeft >= 0 && !!state.battle?.turnDeadlineUnix;
+  if (serverDeadline) state.battleTurnLeft = Math.min(cap, serverLeft);
   paintBattleTurnTimer(state.battleTurnLeft);
   if (!mine || state.battle?.result) {
     clearBattleTurnTimer();
@@ -25827,15 +25894,21 @@ function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide
     return;
   }
   const key = `${battleId || state.battle?.battleId || "b"}:${turn || state.battle?.turn || 0}:${activeSide}`;
-  if (state.battleTurnKey === key && state.battleTurnTimer) {
+  const fresh = state.battleTurnKey !== key;
+  // Turn replay still running: the clock waits (new turn shows the full budget).
+  if (battleFxLocked()) {
+    clearBattleTurnTimer();
+    if (fresh && !serverDeadline) state.battleTurnLeft = cap;
+    paintBattleTurnTimer(state.battleTurnLeft);
+    return;
+  }
+  if (!fresh && state.battleTurnTimer) {
     paintBattleTurnTimer(state.battleTurnLeft);
     return;
   }
   clearBattleTurnTimer();
   state.battleTurnKey = key;
-  if (!(Number.isFinite(serverLeft) && state.battle?.turnDeadlineUnix)) {
-    state.battleTurnLeft = battleTurnTimerSec();
-  }
+  if (fresh && !serverDeadline) state.battleTurnLeft = cap;
   paintBattleTurnTimer(state.battleTurnLeft);
   state.battleTurnTimer = setInterval(() => {
     if (!state.battle || state.battle.result) {
@@ -25847,11 +25920,12 @@ function syncBattleTurnTimer({ mine = false, turn = 0, battleId = "", activeSide
       clearBattleTurnTimer();
       return;
     }
+    if (battleFxLocked()) return;
     // Live human: server enforces deadline on GetBattle poll; client only paints.
     if (state.pvpLiveHuman && state.battle.turnDeadlineUnix) {
       const left = Math.max(
         0,
-        (state.battle.turnDeadlineUnix | 0) - Math.floor(Date.now() / 1000),
+        Math.min(cap, (state.battle.turnDeadlineUnix | 0) - Math.floor(Date.now() / 1000)),
       );
       state.battleTurnLeft = left;
       paintBattleTurnTimer(left);
@@ -26203,9 +26277,8 @@ function renderPracticeFight() {
       !diff.canEndTurn ||
       !!diff.result ||
       diff.active !== 0 ||
-      state.oppThrowPlaying ||
+      battleFxLocked() ||
       state.actionBusy ||
-      state.turnCommitPlaying ||
       state.pvpAutoBattle;
     const hint = end.querySelector(".pv-end-sub, :scope > span:last-of-type");
     if (hint) {
@@ -26229,8 +26302,7 @@ function renderPracticeFight() {
     mine &&
     !diff.result &&
     !state.actionBusy &&
-    !state.oppThrowPlaying &&
-    !state.turnCommitPlaying
+    !battleFxLocked()
   ) {
     queuePvpAutoBattleStep();
   }
@@ -26244,7 +26316,9 @@ function leaveLiveFightHud() {
   clearHandSelection();
   state.turnCommitPlaying = false;
   state.oppThrowPlaying = false;
+  state.combatFxPlaying = false;
   state.actionBusy = false;
+  skipCombatFx();
   hideOppThrow();
   const mode = state.battleMode;
   const live = state.battle && !state.battle.result;
@@ -26332,7 +26406,7 @@ function bindPracticeFight() {
 }
 
 function requestEndTurn() {
-  if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying) return;
+  if (state.actionBusy || battleFxLocked()) return;
   if (
     !state.battle?.canEndTurn ||
     state.battle?.result ||
@@ -26355,7 +26429,7 @@ function requestEndTurn() {
 
 /** Hotkeys 1–6: toggle select visible hand card (D-053); commit on ЗАВЕРШИТЬ ХОД / Space. */
 function playHandCardByHotkey(slotIndex) {
-  if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying) return;
+  if (state.actionBusy || battleFxLocked()) return;
   const diff = state.battle;
   if (!diff || diff.result || (diff.active | 0) !== pvpMySeat()) return;
   const cards = sortHandByVisualLanes(diff.hand || [], diff.units || []);
@@ -26563,7 +26637,7 @@ function renderPvpFightPots(mine) {
       const btn = $(btnId);
       if (!btn) continue;
       btn.classList.toggle("is-empty", qty <= 0);
-      btn.disabled = !mine || qty <= 0 || !!state.battle?.result || state.oppThrowPlaying || state.actionBusy;
+      btn.disabled = !mine || qty <= 0 || !!state.battle?.result || battleFxLocked() || state.actionBusy;
     }
   }
 }
@@ -26663,9 +26737,8 @@ function renderPvpFight() {
       !diff.canEndTurn ||
       !!diff.result ||
       (diff.active | 0) !== seat ||
-      state.oppThrowPlaying ||
+      battleFxLocked() ||
       state.actionBusy ||
-      state.turnCommitPlaying ||
       state.pvpAutoBattle;
     const sub = $("pvEndSub");
     if (sub) {
@@ -26688,8 +26761,7 @@ function renderPvpFight() {
     mine &&
     !diff.result &&
     !state.actionBusy &&
-    !state.oppThrowPlaying &&
-    !state.turnCommitPlaying
+    !battleFxLocked()
   ) {
     queuePvpAutoBattleStep();
   }
@@ -26753,7 +26825,7 @@ async function runPvpAutoBattleStep() {
     return;
   }
   const seat = pvpMySeat();
-  if (state.actionBusy || state.oppThrowPlaying || state.turnCommitPlaying || (diff.active | 0) !== seat) {
+  if (state.actionBusy || battleFxLocked() || (diff.active | 0) !== seat) {
     queuePvpAutoBattleStep();
     return;
   }
@@ -26894,8 +26966,7 @@ async function usePvpFightPotion(slotKey) {
   if (
     (state.battle.active | 0) !== pvpMySeat() ||
     state.actionBusy ||
-    state.oppThrowPlaying ||
-    state.turnCommitPlaying ||
+    battleFxLocked() ||
     state.pvpAutoBattle
   ) {
     return;
@@ -26996,7 +27067,9 @@ function leavePvpFight() {
   state.battleMode = "";
   state.pvpOpponentTeam = null;
   state.oppThrowPlaying = false;
+  state.combatFxPlaying = false;
   state.actionBusy = false;
+  skipCombatFx();
   hideOppThrow();
   navigate("pvp", { primary: "combat" });
 }
@@ -27098,9 +27171,8 @@ function renderBattle() {
     !diff.canEndTurn ||
     !!diff.result ||
     diff.active !== 0 ||
-    state.oppThrowPlaying ||
-    state.actionBusy ||
-    state.turnCommitPlaying;
+    battleFxLocked() ||
+    state.actionBusy;
   // Keep soft-launch control removed (D-052); sim Keep stays §3.4.
   state.selectedKeep = null;
   $("btnSurrender").disabled =
@@ -27255,15 +27327,22 @@ async function applyDiff(diff, note = "") {
     }
   }
   const fxKey = `${diff.battleId || ""}:${diff.seq ?? ""}`;
-  const shouldFx =
-    Array.isArray(diff.events) &&
-    diff.events.length > 0 &&
-    fxKey !== state.lastBattleFxKey;
+  const fxEvents = fxKey !== state.lastBattleFxKey ? combatFxEventsFor(diff) : [];
+  const shouldFx = fxEvents.length > 0 && isCombatFxEnabled();
+  // Lock before paint: hand / end turn / next turn clock stay idle until the replay ends.
+  if (shouldFx) state.combatFxPlaying = true;
   renderAll();
   if (shouldFx) {
     state.lastBattleFxKey = fxKey;
     // After DOM paint — hit/heal/block from server events only (no client SoT numbers).
-    playCombatEvents(diff);
+    try {
+      await playCombatEventsAwait(diff, fxEvents);
+    } finally {
+      state.combatFxPlaying = false;
+    }
+    // Left the fight during the replay: no wave/node advance for a dropped battle.
+    if (state.battle !== diff) return;
+    repaintActiveBattleView();
   }
   if (midChapterPveWin) {
     if (diff?.result === "p1_win") {
@@ -27399,22 +27478,24 @@ async function submitAction(action) {
       return false;
     }
     // After own endTurn: PvE/bot-smoke resolve AI on server; live human waits for poll.
-    // Paint stateDiff FIRST (HP/floats), then face-down throw overlay for AI only.
+    // Face-down throw first (board still pre-turn), then applyDiff replays the whole AI turn;
+    // the player's clock and hand unlock only after that replay.
     const shouldThrow =
       action.kind === "endTurn" &&
       prevActive === seat &&
       !state.pvpLiveHuman &&
       state.battle &&
       !state.battle.result;
-    // Lock hand before paint so mid-throw taps cannot double-submit.
-    if (shouldThrow) state.oppThrowPlaying = true;
-    await applyDiff(data, `${action.kind}${action.unitId ? " " + action.unitId : ""}`);
+    // Lock hand before the throw so mid-throw taps cannot double-submit.
     if (shouldThrow) {
+      state.oppThrowPlaying = true;
       const botMid = { active: 1, result: null, turn: prevTurn || 1 };
       if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(botMid);
       if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(botMid);
       await playOpponentDiscardThrow({ holdMs: data?.result ? 160 : 280 });
-      // Re-sync labels after throw (applyDiff already painted player-active state).
+    }
+    await applyDiff(data, `${action.kind}${action.unitId ? " " + action.unitId : ""}`);
+    if (shouldThrow) {
       if (state.battle && !state.battle.result) {
         if ($("pfRound")) $("pfRound").textContent = practiceFightRoundText(state.battle);
         if ($("pvRound")) $("pvRound").textContent = pvpFightRoundText(state.battle);
@@ -28995,21 +29076,36 @@ function ensurePvpLivePoll() {
 }
 
 async function pollPvpLiveOnce() {
-  if (!state.pvpLiveHuman || !state.battle?.battleId || state.actionBusy || state.turnCommitPlaying) {
+  if (
+    !state.pvpLiveHuman ||
+    !state.battle?.battleId ||
+    state.actionBusy ||
+    state.turnCommitPlaying ||
+    state.combatFxPlaying ||
+    pollPvpLiveOnce._busy
+  ) {
     return;
   }
   if (state.battle.result) {
     stopPvpLivePoll();
     return;
   }
+  pollPvpLiveOnce._busy = true;
   try {
     const seat = pvpMySeat();
     const { data } = await api(
       `/api/battle/v1/GetBattle?battleId=${encodeURIComponent(state.battle.battleId)}&seat=${seat}`,
     );
-    if (!data?.battleId) return;
+    if (!data?.battleId || data.battleId !== state.battle?.battleId) return;
     const prevSeq = state.battle.seq ?? 0;
     const prevActive = state.battle.active | 0;
+    // Foe still mid-turn: keep the board as it was; its whole turn replays when it passes.
+    if (prevActive !== seat && (data.active | 0) === prevActive && !data.result) {
+      state.battle.turnLeftSec = data.turnLeftSec;
+      state.battle.turnDeadlineUnix = data.turnDeadlineUnix;
+      paintBattleTurnTimer(Math.min(battleTurnTimerSec(), data.turnLeftSec | 0));
+      return;
+    }
     const changed =
       (data.seq ?? 0) !== prevSeq ||
       (data.active | 0) !== prevActive ||
@@ -29024,6 +29120,8 @@ async function pollPvpLiveOnce() {
     if (data.result) stopPvpLivePoll();
   } catch (err) {
     console.warn("pvp live poll", err);
+  } finally {
+    pollPvpLiveOnce._busy = false;
   }
 }
 
@@ -31692,7 +31790,9 @@ function bindRaidBattleStub() {
         state.battle = null;
         state.lastResult = null;
         state.oppThrowPlaying = false;
+        state.combatFxPlaying = false;
         state.actionBusy = false;
+        skipCombatFx();
         hideOppThrow();
       }
       state.raidBattlePreview = false;
