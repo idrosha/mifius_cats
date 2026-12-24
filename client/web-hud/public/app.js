@@ -20073,9 +20073,10 @@ function fitSquadBoardSides() {
   });
   const tallest = Math.max(0, ...spans.map((s) => (s ? s.bottom - s.top : 0)));
   if (!tallest) return;
-  const k = Math.min(1, (bottom - top) / tallest);
+  const foes3 = document.documentElement.classList.contains("mf-squad-foes-3");
   spans.forEach((s) => {
     if (!s) return;
+    const k = Math.min(1, (bottom - top) / (foes3 ? s.bottom - s.top : tallest));
     const mid = (s.top + s.bottom) / 2;
     const half = ((s.bottom - s.top) * k) / 2;
     let dy = 0;
@@ -20087,6 +20088,20 @@ function fitSquadBoardSides() {
     s.el.style.transformOrigin = `50% ${mid - r.top}px`;
     if (k < 1) s.el.style.scale = String(k);
     if (dy) s.el.style.translate = `0 ${dy}px`;
+  });
+}
+
+/** Dungeon/raid wave of ≤3 foes (middle row only) → foes drawn as one full-size 3v3 row. */
+function syncSquadFoesThree(squadBoard, enemies) {
+  const foes = (enemies || []).filter((u) => u && !String(unitTemplateId(u)).includes("empty_lane"));
+  const on =
+    !!squadBoard &&
+    foes.length > 0 &&
+    foes.length <= 3 &&
+    (enemies || []).every((u, i) => !u || (i >= 3 && i <= 5));
+  document.documentElement.classList.toggle("mf-squad-foes-3", on);
+  document.querySelectorAll("#viewPracticeFight #pfEnemies [data-slot]").forEach((slot, i) => {
+    slot.classList.toggle("is-squad-off", on && (i < 3 || i > 5));
   });
 }
 
@@ -26442,6 +26457,7 @@ function renderPracticeFight() {
   if (!state.pvpFightPots) resetPvpFightPots();
   renderPvpFightPots(mine && !state.pvpAutoBattle);
   syncLiveFightTrayLocale();
+  syncSquadFoesThree(squadBoard, enemies);
   fitSquadBoardSides();
   queueFitSquadBoardSides();
   if (

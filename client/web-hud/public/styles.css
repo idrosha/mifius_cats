@@ -24607,26 +24607,6 @@ html.mf-in-live-fight.mf-gvg-board-6 #viewPracticeFight .pf-arena::before {
 html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-stage {
   background-position: center 62% !important;
 }
-html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::before,
-html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1.15rem;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    linear-gradient(#6d6258, #6d6258) 0 0 / 100% 0.7rem repeat-y,
-    linear-gradient(90deg, #3f3832, #8a7d70 45%, #3f3832);
-}
-html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::before {
-  left: 0;
-}
-html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
-  right: 0;
-}
-
 /* 6v6/9v9 (D-168): team energy reserve plate in the auto-battle slot + reserve pips. */
 #viewPracticeFight .pv-team-reserve {
   cursor: default;
@@ -24821,4 +24801,31 @@ html :is(#pfHand, #pvHand, #rbHand, #hand) .mf-atk-card.is-zoomed {
   filter: none !important;
   transition: transform 0.16s ease-out !important;
   box-shadow: 0 0 0 2px rgba(253, 186, 69, 0.85), 0 22px 48px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Dungeon/raid squad board vs a wave of ≤3 foes: the foes keep the 3v3 look (one row, full-size). */
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies > [data-slot].is-squad-off {
+  display: none !important;
+}
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies {
+  align-content: end !important;
+  gap: 0 0.6rem !important;
+}
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies > *,
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout {
+  width: calc(6.6rem * var(--mf-role-w, 1)) !important;
+  max-width: calc(6.6rem * var(--mf-role-w, 1)) !important;
+}
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .relative.w-full,
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies .mf-battle-unit--cutout .mf-unit-frame {
+  height: calc(7.8rem * var(--mf-role-h, 1)) !important;
+  max-height: calc(7.8rem * var(--mf-role-h, 1)) !important;
+}
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies [data-slot] .font-headline-md {
+  font-size: 0.68rem !important;
+}
+html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies [data-slot].is-empty-lane {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
 }
