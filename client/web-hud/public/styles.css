@@ -23326,13 +23326,30 @@ html.mf-shell-mobile #viewBossDungeon.mf-has-shell > main {
   margin: 0;
 }
 #mfShellPohody .mf-ox-gvg-lane__cells {
-  grid-template-rows: repeat(3, 2.15rem);
+  grid-template-rows: repeat(3, 2rem);
+}
+/* Title + formation count on one line; lanes centred in the stage; hero pick under the lanes. */
+#mfShellPohody .mf-ox-pohody__place > .mf-ox-gvg-guild__head > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+#mfShellPohody #mfOxPohodySub::before {
+  content: "· ";
+}
+#mfShellPohody #mfOxPohodyPlace {
+  margin: auto 0;
+}
+#mfShellPohody .mf-ox-pohody__place .mf-ox-gvg-pick {
+  top: auto;
+  bottom: 0.05rem;
 }
 #mfShellPohody .mf-ox-gvg-place__cell,
 html.mf-shell-mobile #mfShellPohody .mf-ox-gvg-place__cell {
-  min-height: 2.15rem !important;
-  min-block-size: 2.15rem !important;
-  height: 2.15rem;
+  min-height: 2rem !important;
+  min-block-size: 2rem !important;
+  height: 2rem;
 }
 /* One row of 9 keeps the lineup inside the panel above the footer. */
 #mfShellPohody .mf-ox-slots--gvg[data-size="9"] {

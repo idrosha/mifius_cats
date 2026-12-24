@@ -15952,7 +15952,7 @@ function syncMythfelBattlesShell() {
 }
 
 /** Origin Походы lobby (D-116 / D-166): dungeon + raid, 9-cat placement. */
-const ORIGIN_POHODY_V = "7";
+const ORIGIN_POHODY_V = "8";
 const POHODY_PARTY = () => loc("3 по 9 котов", "3 by 9 cats");
 
 function pohodyStageArt() {
@@ -16272,10 +16272,10 @@ function ensureMythfelPohodyShell() {
             </div>
           </div>
           <div class="mf-ox-gvg-guild__list" id="mfOxPohodyPlace"></div>
+          <div id="mfOxPohodyPick"></div>
         </section>
       </div>
       <section class="mf-ox-panel mf-ox-panel--pvp-squad mf-ox-pohody__squad-panel">
-        <div id="mfOxPohodyPick"></div>
         <div class="mf-ox-panel__head">
           <div id="mfOxPohodyTabs"></div>
           <span id="mfOxPohodyCount"></span>
