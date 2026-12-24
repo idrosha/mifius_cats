@@ -24829,3 +24829,56 @@ html.mf-in-live-fight.mf-gvg-board.mf-squad-foes-3 #viewPracticeFight #pfEnemies
   min-height: 0 !important;
   max-height: none !important;
 }
+
+/* Guild lobby 6×6 / 9×9: seat tabs share one row, the count never wraps, both halves line up and slots fill the panel. */
+#mfShellGuild_guild_battle :is(.mf-ox-pvp-split__team, .mf-ox-pvp-split__search) {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+#mfShellGuild_guild_battle :is(.mf-ox-pvp-split__team, .mf-ox-pvp-split__search) > .mf-ox-panel__head {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 0.3rem !important;
+  height: 1.2rem !important;
+  min-height: 1.2rem !important;
+  margin-bottom: 0.2rem !important;
+}
+#mfShellGuild_guild_battle :is(.mf-ox-pvp-split__team, .mf-ox-pvp-split__search) > .mf-ox-panel__head > span {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+#mfShellGuild_guild_battle .mf-ox-gvg-players {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, auto) !important;
+  gap: 0.25rem !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#mfShellGuild_guild_battle .mf-ox-gvg-seat {
+  display: flex !important;
+  min-width: 0 !important;
+}
+#mfShellGuild_guild_battle .mf-ox-gvg-player {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding-inline: 0.2rem !important;
+  letter-spacing: -0.01em;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#mfShellGuild_guild_battle .mf-ox-gvg-bot {
+  flex: 0 0 auto !important;
+}
+#mfShellGuild_guild_battle :is(.mf-ox-pvp-split__team, .mf-ox-pvp-split__search) > .mf-ox-slots--gvg {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-top: 0 !important;
+}
+#mfShellGuild_guild_battle .mf-ox-slots--gvg .mf-ox-slot {
+  min-height: 0 !important;
+  height: 100% !important;
+}
