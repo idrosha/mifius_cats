@@ -24533,3 +24533,31 @@ html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
   background: #5fd0ff !important;
   box-shadow: 0 0 6px rgba(95, 208, 255, 0.85) !important;
 }
+/* Battle load screens: background art + progress bar only. */
+.dojo-load .dojo-load-head,
+.dojo-load .dojo-load-vs,
+.dojo-load .dojo-load-status,
+.dojo-load .dojo-load-meta,
+.raid-load .dojo-load-head,
+.raid-load .dojo-load-vs,
+.raid-load .dojo-load-status,
+.raid-load .dojo-load-meta,
+#viewPveLoad .pve-load-head,
+#viewPveLoad .pve-load-stage,
+#viewPveLoad .pve-load-squad,
+#viewPveLoad .pve-load-progress-labels,
+#viewPveLoad .pve-load-tip,
+#viewPveLoad .pve-load-cta,
+#viewPvpLoad .pvp-load-head,
+#viewPvpLoad .pvp-load-stage,
+#viewPvpLoad .pvp-load-roster,
+#viewPvpLoad .pvp-load-foot__label,
+#viewPvpLoad .pvp-load-foot__pct {
+  display: none !important;
+}
+.dojo-load .dojo-load-foot-stitch,
+.raid-load .dojo-load-foot-stitch,
+#viewPveLoad .pve-load-foot,
+#viewPvpLoad .pvp-load-foot {
+  margin-top: auto;
+}
