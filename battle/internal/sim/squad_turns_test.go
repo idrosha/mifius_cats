@@ -274,6 +274,34 @@ func TestSquadPvE_MoreMonsterTriosRotate(t *testing.T) {
 	}
 }
 
+// Allied bot trios spend only their own fresh energy: the pool the player banked waits for the player.
+func TestSquadPvE_AllyBotsKeepPlayerReserve(t *testing.T) {
+	cat := squadCatalog(t)
+	b, err := mode.CreatePvE(cat, "sqr", "dungeon_scarlet_boss", 2, squadTeam(2), nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	banked := b.P1.Energy
+	endTurn(t, b) // player trio 0 skips — whole budget goes to the pool
+	if b.P1.Reserve != banked {
+		t.Fatalf("skip must bank %d, reserve=%d", banked, b.P1.Reserve)
+	}
+	for g := 0; !b.Finished() && g < 2000 && !(b.Active == sim.SideP1 && b.ActiveTrio == 0); g++ {
+		if b.Active == sim.SideP1 && b.P1.Reserve < banked {
+			t.Fatalf("ally bot trio %d spent the player's reserve: R=%d want ≥%d", b.ActiveTrio, b.P1.Reserve, banked)
+		}
+		if err := b.SubmitAction(b.ChooseAction()); err != nil {
+			_ = b.SubmitAction(sim.Action{Kind: sim.ActionEndTurn})
+		}
+	}
+	if b.Finished() {
+		t.Skip("fight ended before the player trio came back")
+	}
+	if b.P1.Reserve < banked {
+		t.Fatalf("player trio must get back its pool: R=%d want ≥%d", b.P1.Reserve, banked)
+	}
+}
+
 // Monster bots spend their whole budget (fresh + team reserve) before ending a trio turn.
 func TestSquadPvE_BotsSpendAllEnergy(t *testing.T) {
 	cat := squadCatalog(t)

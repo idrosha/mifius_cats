@@ -26146,7 +26146,7 @@ function renderPracticeFight() {
   const reserved = mine ? handSelectionReservedAp() : 0;
   const shownEnergy = Math.max(0, energy - reserved);
   const teamReserve = squadTeamReserveLeft(diff, shownEnergy, mine);
-  const reserveNote = squadBattle(diff) ? loc(` · запас команды ${teamReserve}`, ` · team reserve ${teamReserve}`) : "";
+  const reserveNote = squadBattle(diff) ? loc(` · запас энергии ${teamReserve}`, ` · energy reserve ${teamReserve}`) : "";
   const isPve = state.battleMode === "pve";
   if (isPve) syncPveFromStageId(state.selectedStageId);
   applyPracticeFightBackdrop();
@@ -26727,14 +26727,11 @@ function paintSquadTeamReserve(diff, reserve) {
   if (!plate) return;
   plate.hidden = false;
   plate.style.display = "";
-  const trios = squadSideTrios(diff, diff.active);
-  const trio = Math.min(trios, (Number(diff.activeTrio) || 0) + 1);
-  const side = diff.active === 0 ? loc("наша", "ours") : loc("враг", "foe");
   plate.title = loc(
-    "Неистраченная энергия переходит следующей тройке команды. Тратить запас может любой игрок команды в свой ход.",
-    "Unspent energy passes to the team's next trio. Any teammate can spend the reserve on their turn.",
+    "Общий запас команды: неистраченная энергия игроков. Тратить его может любой игрок команды в свой ход.",
+    "Team pool: energy the players left unspent. Any teammate can spend it on their turn.",
   );
-  plate.innerHTML = `<span class="pv-auto-left"><span class="material-symbols-outlined" aria-hidden="true">battery_charging_full</span>${loc("Запас команды", "Team reserve")}</span><span class="pv-auto-right"><b class="pv-team-reserve__num">${reserve}</b><em>${loc(`тройка ${trio}/${trios} · ${side}`, `trio ${trio}/${trios} · ${side}`)}</em></span>`;
+  plate.innerHTML = `<span class="pv-auto-left"><span class="material-symbols-outlined" aria-hidden="true">battery_charging_full</span>${loc("Запас энергии", "Energy reserve")}</span><span class="pv-auto-right"><b class="pv-team-reserve__num">${reserve}</b></span>`;
   plate.classList.toggle("is-on", reserve > 0);
 }
 

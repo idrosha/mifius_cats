@@ -24738,20 +24738,13 @@ html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #vi
   letter-spacing: 0.02em !important;
 }
 html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve:not([hidden]) {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  justify-content: center !important;
-  gap: 0.05rem !important;
-  height: auto !important;
-  min-height: 0 !important;
-  padding-block: 0.2rem !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
 }
-html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve > :is(.pv-auto-left, .pv-auto-right) {
-  justify-content: flex-start !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  line-height: 1.15 !important;
+html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-team-reserve .pv-team-reserve__num {
+  font-size: 1.15em !important;
+  line-height: 1 !important;
 }
 html:is(.mf-in-live-fight, .mf-shell-mobile) :is(#viewPracticeFight .pf-cmd, #viewPvpFight .pv-act, #viewRaidBattle .pv-act) .pv-pots {
   display: grid !important;

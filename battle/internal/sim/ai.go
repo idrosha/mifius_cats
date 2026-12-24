@@ -165,7 +165,7 @@ func (b *Battle) ChooseAction() Action {
 
 func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 	side := b.Active
-	ps := b.player(side)
+	budget := b.aiEnergyBudget(side)
 	type cand struct {
 		unit     *Unit
 		handIdx  int
@@ -182,7 +182,7 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 				continue
 			}
 			card := u.Deck[cardIdx]
-			if card.Cost > ps.Energy {
+			if card.Cost > budget {
 				continue
 			}
 			if ClawBlocksRuffle(u, card.Tags) {
@@ -196,7 +196,7 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 			if card.Atk > 0 {
 				p = 100 + card.Atk
 				// Bias toward spending remaining energy this action.
-				if card.Cost == ps.Energy {
+				if card.Cost == budget {
 					p += 5
 				}
 				// Shared side E: pitboss strike first (mass cost-2 is still one hit).
@@ -232,7 +232,7 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 				// Heal with leftover E after boss, but never starve a living pitboss attack.
 				// Soften overheal: small chips don't dump all E into heal (lets REF burn healers).
 				miss := maxAllyMissingHP(b, side)
-				starve := healWouldStarvePitboss(b, side, ps.Energy, card.Cost, skip)
+				starve := healWouldStarvePitboss(b, side, budget, card.Cost, skip)
 				healAmt := healAmount(card)
 				chipSoft := miss < max(healAmt+2, 8)
 				if starve || chipSoft {
@@ -279,6 +279,16 @@ func (b *Battle) chooseActionSkipping(skip map[string]bool) Action {
 		UnitID:    best.unit.ID,
 		HandIndex: best.handIdx,
 	}
+}
+
+// aiEnergyBudget — energy a bot trio may spend. 6v6/9v9 bot trios on a side with players spend only
+// their own fresh energy: the team Reserve the players banked is left for the player trios.
+func (b *Battle) aiEnergyBudget(side Side) int {
+	ps := b.player(side)
+	if b.Squad() && b.HumanSlot(side, 0) && !b.HumanSlot(side, b.ActiveTrio) {
+		return max(0, ps.Energy-ps.Reserve)
+	}
+	return ps.Energy
 }
 
 // submitAIAction plays the best legal card, retrying other hand slots on reject
