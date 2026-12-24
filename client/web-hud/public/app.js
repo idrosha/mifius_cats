@@ -8061,9 +8061,9 @@ async function enterDungeonBattleFromLoad({ autoPlay = false } = {}) {
     toast("Нет узлов пути — проверьте dungeons_coop_v1.json");
     return false;
   }
-  if (!(await spendDungeonKey(dung.id))) {
+  if (dungeonKeyCount(dung.id) <= 0) {
     showRaidLoad(false);
-    toast("Не удалось списать ключ");
+    toast("Нет ключа — купите за рыбу");
     return false;
   }
   resetDungeonPathVote();
@@ -8072,14 +8072,17 @@ async function enterDungeonBattleFromLoad({ autoPlay = false } = {}) {
   state.selectedStageId = entry;
   state.battle = null;
   state.lastResult = null;
-  toast(
-    `${dung?.title_ru || "Данж"} · вход · ${state.dungeonSoloStub ? "соло-тест" : "пати"} · ключ −1`,
-  );
+  let started = false;
   try {
-    await startYard(autoPlay);
+    started = !!(await startYard(autoPlay));
   } finally {
     showRaidLoad(false);
   }
+  if (!started) return false;
+  await spendDungeonKey(dung.id);
+  toast(
+    `${dung?.title_ru || "Данж"} · вход · ${state.dungeonSoloStub ? "соло-тест" : "пати"} · ключ −1`,
+  );
   return true;
 }
 
@@ -16189,7 +16192,7 @@ function startOriginPohodyRun() {
 
 function armOriginPohodyCountdown() {
   if (!state.oxPohodyReady || state.oxPohodyCountTimer) return;
-  state.oxPohodyCount = 10;
+  state.oxPohodyCount = 3;
   state.oxPohodyCountTimer = setInterval(() => {
     if (state.tab !== "boss_dungeon") {
       clearOriginPohodyReady();
@@ -16847,7 +16850,7 @@ function originGvgPlayerTabsHtml(side) {
 
 function armOriginGvgCountdown() {
   if (!state.oxGvgReady || !state.oxGvgFoeReady || state.oxGvgCountTimer) return;
-  state.oxGvgCount = 10;
+  state.oxGvgCount = 3;
   state.oxGvgCountTimer = setInterval(() => {
     state.oxGvgCount -= 1;
     if (state.oxGvgCount > 0) {
@@ -27275,9 +27278,11 @@ async function startYard(autoPlay = false) {
     state.pvpAutoBattle = false;
     syncPvpAutoBattleUi();
     await applyDiff(diff, autoPlay ? "CreatePvE autoPlay" : `CreatePvE ${plan.stageId}`);
+    return true;
   } catch (err) {
     log(`CreatePvE fail: ${err.message}`);
-    alert(err.message);
+    toast(loc(`Сервер боя недоступен: ${err.message}`, `Battle server unavailable: ${err.message}`));
+    return false;
   }
 }
 
