@@ -14650,10 +14650,11 @@ function ensureMythfelTeamShell() {
  * MVP Beta test roster (D-077 / FULL-SPEC §1.1): all 18 shop commons are owned.
  * Client grant only — not economy SoT; shop UI still shows «Куплено».
  * QA login1–4 with qaStartTrio skip auto-grant — buy heroes in shop (D-087).
+ * Registered players keep their server starter trio (D-172).
  */
 function ensureMythfelElvenRosterOwned() {
   if (!state.profile) return;
-  if (state.profile.qaStartTrio) return;
+  if (state.profile.qaStartTrio || state.profile.mvpBetaStarter) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   for (const tid of HERO_CHEST_POOL) {
     // Exact shop_* only — starter_* twins must not block the 18 commons (D-077).

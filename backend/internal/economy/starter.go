@@ -1,30 +1,30 @@
 package economy
 
-import "fmt"
+import (
+	"fmt"
+	"math/rand/v2"
+)
 
-// SL potion catalog (§10 / §5.1) — ×1 each on registration.
+// Battle-tray potions (§5.1, D-172) — ×1 each on registration.
 var StarterPotionIDs = []string{
-	"potion_life",
-	"potion_stone_skin",
-	"potion_spark_claw",
-	"potion_nine_lives",
+	"potion_heal",
+	"potion_energy",
 	"potion_cleanse",
-	"potion_mint",
 }
 
-// CombatStarterTemplates — equal decks / fair PvP (§2.1, §5.1).
-var CombatStarterTemplates = []struct {
-	TemplateID string
-	Role       string
-	Element    string
-}{
-	{"starter_tank_stone", "tank", "stone"},
-	{"starter_fighter_fire", "fighter", "fire"},
-	{"starter_support_water", "support", "water"},
-}
+const StarterFish = 300
 
-// GrantStarterKit — атомарно с NewPlayer (§5.1).
-// Идентичный кит для всех новых аккаунтов: 3 боевых + 1 farm-cat, зелья×1, без gear.
+// StarterRoles — tank → fighter → support (§5.1 preset order).
+var StarterRoles = []string{"tank", "fighter", "support"}
+
+// StarterElements — shop commons come in fire / water / wind (D-059).
+var StarterElements = []string{"fire", "water", "wind"}
+
+// StarterRandIntN picks an element index; tests may replace it.
+var StarterRandIntN = rand.IntN
+
+// GrantStarterKit — атомарно с NewPlayer (§5.1, D-172).
+// Случайные обычные танк + боец + саппорт, 1 farm-cat, 3 баночки ×1, без gear.
 // Клиент не inventорит награды.
 func GrantStarterKit(p *Player) error {
 	if p == nil {
@@ -34,7 +34,7 @@ func GrantStarterKit(p *Player) error {
 		return fmt.Errorf("starter kit already granted")
 	}
 
-	p.Fish = 200
+	p.Fish = StarterFish
 	p.Scrap = 20
 	p.Yarn = 0
 	p.Medals = 0
@@ -43,15 +43,16 @@ func GrantStarterKit(p *Player) error {
 	_ = SeedDungeonKeys(p)
 
 	cats := make([]CatInstance, 0, 4)
-	for i, t := range CombatStarterTemplates {
+	for i, role := range StarterRoles {
+		element := StarterElements[StarterRandIntN(len(StarterElements))]
 		cats = append(cats, CatInstance{
 			CatID:      fmt.Sprintf("%s_c%d", p.UserID, i+1),
-			TemplateID: t.TemplateID,
-			Role:       t.Role,
-			Element:    t.Element,
+			TemplateID: fmt.Sprintf("shop_%s_%s", role, element),
+			Role:       role,
+			Element:    element,
 			Level:      1,
 			XP:         0,
-			Parts:      nil, // parts/cards from content templates — equal decks
+			Parts:      nil, // parts/cards from the content template
 			PendantID:  "",  // no starter gear
 			BowByPart:  nil,
 			Rarity:     "common",

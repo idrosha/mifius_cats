@@ -35,30 +35,30 @@ export const SHOP_COMMON_COMBAT = [
   { templateId: "shop_support_wind", role: "support", element: "wind" },
 ];
 
-const STARTER_POTION_IDS = [
-  "potion_life",
-  "potion_stone_skin",
-  "potion_spark_claw",
-  "potion_nine_lives",
-  "potion_cleanse",
-  "potion_mint",
-];
+/** D-172: one of each battle-tray potion (life · energy · cleanse). */
+const STARTER_POTION_IDS = ["potion_heal", "potion_energy", "potion_cleanse"];
+const STARTER_FISH = 300;
+const STARTER_ROLES = ["tank", "fighter", "support"];
+
+/** D-172: random common of each starter role (shop_{role}_{fire|water|wind}). */
+export function rollStarterTrio(randomInt = crypto.randomInt) {
+  return STARTER_ROLES.map((role) => {
+    const pool = SHOP_COMMON_COMBAT.filter((c) => c.role === role);
+    return pool[randomInt(pool.length)];
+  });
+}
 
 function utcDayString(now = Date.now()) {
   return new Date(now).toISOString().slice(0, 10);
 }
 
 /**
- * Pure §5.1 starter grant for MVP Beta registration (D-066):
- * 3 combat starters (equal decks), preset tank→fighter→support, 6 potions ×1,
- * 3 PvE bowls / 5 PvP tickets (free daily caps), 200 MIFOUS (fish), 20 scrap, 0 yarn.
+ * §5.1 starter grant for registration (D-172):
+ * random common tank + fighter + support, preset tank→fighter→support,
+ * potions heal/energy/cleanse ×1, 3 PvE bowls / 5 PvP tickets, 300 gold (fish), 20 scrap, 0 yarn.
  */
-export function buildMvpStarterProfile(userId, login = userId) {
-  const starters = [
-    { templateId: "starter_tank_stone", role: "tank", element: "stone" },
-    { templateId: "starter_fighter_fire", role: "fighter", element: "fire" },
-    { templateId: "starter_support_water", role: "support", element: "water" },
-  ];
+export function buildMvpStarterProfile(userId, login = userId, { randomInt } = {}) {
+  const starters = rollStarterTrio(randomInt);
   const cats = starters.map((c, i) => ({
     catId: `${userId}_c${i + 1}`,
     templateId: c.templateId,
@@ -76,7 +76,7 @@ export function buildMvpStarterProfile(userId, login = userId) {
   return {
     userId,
     login,
-    fish: 200,
+    fish: STARTER_FISH,
     yarn: 0,
     scrap: 20,
     medals: 0,
@@ -86,7 +86,7 @@ export function buildMvpStarterProfile(userId, login = userId) {
     cats,
     presets: [{ name: "Стартовый 3v3", catIds: presetIds }],
     potions: STARTER_POTION_IDS.map((potionId) => ({ potionId, count: 1 })),
-    equalDecks: true,
+    equalDecks: false,
     gear: null,
     qaFullKit: false,
     mvpBetaStarter: true,

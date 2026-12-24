@@ -70,9 +70,9 @@ async function run() {
     assert.equal(lo.json.feature_flags.mvp_beta, true, "feature_flags.mvp_beta must be true");
     assert.equal(lo.json.limits.ads_enabled, false, "ads_enabled must be false");
     assert.equal(lo.json.limits.shop_gacha_enabled, false, "shop_gacha_enabled must be false");
-    assert.equal(lo.json.limits.pve_per_day_free, 3);
-    assert.equal(lo.json.limits.pvp_per_day_free, 5);
-    assert.equal(lo.json.limits.pve_per_day_pass_mvp, 4);
+    assert.equal(lo.json.limits.pve_per_day_free, 6);
+    assert.equal(lo.json.limits.pvp_per_day_free, 6);
+    assert.equal(lo.json.limits.pve_per_day_pass_mvp, 10);
     assert.equal(lo.json.limits.pvp_per_day_pass_mvp, 10);
     assert.equal(lo.json.limits.pass_cat_xp_multiplier, 2);
     assert.equal(lo.json.limits.replays_max, 10);
@@ -90,11 +90,17 @@ async function run() {
     const uid = reg.json.session?.userId || reg.json.userId;
     assert.ok(uid, "userId required");
     assert.equal(reg.json.profile.cats.length, 3, "§5.1 starter grant = 3 cats");
+    assert.deepEqual(reg.json.profile.cats.map((c) => c.role), ["tank", "fighter", "support"], "D-172 starter roles");
+    for (const c of reg.json.profile.cats) {
+      assert.match(c.templateId, new RegExp(`^shop_${c.role}_(fire|water|wind)$`), "D-172 random common");
+    }
     assert.equal(reg.json.profile.bowls, 3);
     assert.equal(reg.json.profile.pvpTickets, 5);
-    assert.equal(reg.json.profile.fish, 200);
-    assert.equal(reg.json.profile.equalDecks, true);
-    assert.equal(Object.keys(reg.json.profile.potions || {}).length, 6);
+    assert.equal(reg.json.profile.fish, 300);
+    assert.deepEqual(
+      reg.json.profile.potions.map((p) => `${p.potionId}:${p.count}`),
+      ["potion_heal:1", "potion_energy:1", "potion_cleanse:1"],
+    );
     console.log("  [2/19] Register + §5.1 starter grant OK");
 
     // 3. Email link + login by linked email -> same userId
