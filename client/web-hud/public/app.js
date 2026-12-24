@@ -14899,14 +14899,14 @@ function syncMythfelPracticeShell() {
         return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
       }
       const art = catHeroListArt(h.templateId);
-      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${h.short}</em></button>`;
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${h.short}</em><small>${h.roleRu.charAt(0)}${h.roleRu.slice(1).toLowerCase()}</small></button>`;
     }).join("");
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
     foes.innerHTML = SHELL_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
-      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role} · ${d.hp}</small></div>`;
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
