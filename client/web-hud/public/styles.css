@@ -19924,6 +19924,10 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-world--practice .mf-ox-vs {
   border-color: rgba(201, 149, 74, 0.55) !important;
   box-shadow: none !important;
 }
+#mfShellPractice .mf-ox-vs.mf-ox-vs--row,
+html.mf-shell-mobile #mfShellPractice .mf-ox-world--practice .mf-ox-vs.mf-ox-vs--row {
+  background: #b98a55 url("/stitch-assets/fight-arenas/practice.webp?v=ox2") center 72% / cover no-repeat !important;
+}
 html.mf-shell-mobile #mfShellPractice .mf-ox-vs__side--row,
 html.mf-shell-mobile #mfShellPractice .mf-ox-vs__side {
   display: grid !important;
@@ -23833,7 +23837,7 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-gvg-hub .mf-ox-battles-arrow {
   min-height: 0;
   padding: 0;
   overflow: hidden;
-  background: #7ec85a url("/stitch-assets/mode-banners/gvg-formation-grass.png?v=gvg2") center 58% / cover no-repeat;
+  background: #c9a46a url("/stitch-assets/mode-banners/gvg-arena-colosseum.webp?v=arena1") center 62% / cover no-repeat;
 }
 .mf-ox-gvg-guild.is-place .mf-ox-gvg-guild__head {
   position: absolute;
