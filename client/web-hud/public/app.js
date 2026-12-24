@@ -584,13 +584,13 @@ const BARN_MATS_SEED = [
   { id: "potion_energy", name: "Эликсир энергии", kind: "potion", rarity: "rare", qty: 1, tag: "Бой · энергия", desc: "Бой: +1 энергия (AP) для доп. удара (D-080). Жёлтая.", iconSrc: "/barn-icons/potion-energy.png?v=cut1" },
   { id: "potion_cleanse", name: "Отвар очищения", kind: "potion", rarity: "rare", qty: 2, tag: "Бой · очищение", desc: "Бой: снимает 1 дебафф со случайного союзника (D-080). Синяя.", iconSrc: "/barn-icons/potion-cleanse.png?v=cut1" },
   { id: "potion_ember", name: "Мятный отвар", kind: "potion", rarity: "rare", qty: 0, tag: "Алхимия", desc: "Utility / классовый бафф · не боевой слот.", iconSrc: "/barn-icons/potion-ember.png?v=cut1" },
-  { id: "rune_shard", name: "Руна заточки", kind: "rune", rarity: "rare", qty: 3, tag: "Заточка", desc: "Заточка брони и оружия · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic2" },
-  { id: "breed_rune_knot", name: "Красная руна скрещивания", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/item-icons/breed-rune-red.webp?v=ic2" },
-  { id: "breed_rune_bond", name: "Синяя руна скрещивания", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с красной потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/item-icons/breed-rune-blue.webp?v=ic2" },
+  { id: "rune_shard", name: "Руна заточки", kind: "rune", rarity: "rare", qty: 3, tag: "Заточка", desc: "Заточка брони и оружия · +15% шанс. При провале вещь остаётся.", iconSrc: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic3" },
+  { id: "breed_rune_knot", name: "Красная руна скрещивания", kind: "rune", rarity: "rare", qty: 0, tag: "Скрещивание", desc: "+25 к шансу успеха. Дроп данжа и рейда. Списывается с попыткой.", iconSrc: "/stitch-assets/item-icons/breed-rune-red.webp?v=ic3" },
+  { id: "breed_rune_bond", name: "Синяя руна скрещивания", kind: "rune", rarity: "epic", qty: 0, tag: "Скрещивание", desc: "+35 к шансу успеха. Вместе с красной потолок 80%. Дроп данжа и рейда.", iconSrc: "/stitch-assets/item-icons/breed-rune-blue.webp?v=ic3" },
   { id: "chest_cat", name: "Сундук с котиком", kind: "chest", rarity: "epic", qty: 0, tag: "Сундук", desc: "Нажмите, чтобы открыть: случайный герой, которого у вас ещё нет.", iconSrc: "/stitch-assets/item-icons/cat-chest.webp?v=ic3" },
   { id: "chest_armor", name: "Сундук брони", kind: "chest", rarity: "rare", qty: 0, tag: "Сундук", desc: "Нажмите, чтобы открыть: деталь сета брони по рангу котика.", iconSrc: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12" },
-  { id: "key_dungeon", name: "Ключ данжа", kind: "key", rarity: "rare", qty: 0, tag: "Данжи", desc: "1 ключ = 1 вход в любой данж. Тратится, когда нет ключа самого данжа.", iconSrc: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1" },
-  { id: "key_raid", name: "Ключ рейда", kind: "key", rarity: "epic", qty: 3, tag: "Рейды", desc: "1 ключ = 1 вход в рейд.", iconSrc: "/stitch-assets/item-icons/key-raid.webp?v=ic1" },
+  { id: "key_dungeon", name: "Ключ данжа", kind: "key", rarity: "rare", qty: 0, tag: "Данжи", desc: "1 ключ = 1 вход в любой данж. Тратится, когда нет ключа самого данжа.", iconSrc: "/stitch-assets/item-icons/key-dungeon.webp?v=ic3" },
+  { id: "key_raid", name: "Ключ рейда", kind: "key", rarity: "epic", qty: 3, tag: "Рейды", desc: "1 ключ = 1 вход в рейд.", iconSrc: "/stitch-assets/item-icons/key-raid.webp?v=ic3" },
   { id: "blade_iron", name: "Булатный клинок", kind: "craft", rarity: "rare", qty: 0, tag: "Кузница", desc: "Заготовка оружия · кузня Очага.", iconSrc: "/barn-icons/dagger.png" },
   { id: "plate_hearth", name: "Кираса Горна", kind: "craft", rarity: "epic", qty: 0, tag: "Кузница", desc: "Доспех из кузни · smoke craft.", iconSrc: "/barn-icons/chest.png" },
   { id: "scroll_spark", name: "Свиток Искры", kind: "scroll", rarity: "rare", qty: 0, tag: "Свитки", desc: "Боевой свиток · вспышка на 1 ход.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
@@ -601,7 +601,7 @@ const BARN_MATS_SEED = [
   { id: "breed_stone_purr", name: "Каменный мур", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/stone.png" },
   { id: "breed_spark_pollen", name: "Искрящая пыльца", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/herbs.png" },
   { id: "breed_tide_scale", name: "Чешуя прилива", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "Реагент скрещивания.", iconSrc: "/barn-icons/fish.png" },
-  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082 / D-089).", iconSrc: "/stitch-assets/item-icons/breed-token.webp?v=ic2" },
+  { id: "breed_token", name: "Жетон скрещевания", kind: "breed", rarity: "rare", qty: 0, tag: "Питомник", desc: "1 жетон = 1 попытка скрещивания (§4.4.1 · D-082 / D-089).", iconSrc: "/stitch-assets/item-icons/breed-token.webp?v=ic3" },
   { id: "talisman_mythic_luck", name: "Амулет удачи", kind: "breed", rarity: "epic", qty: 0, tag: "Питомник", desc: "+20% mythic при скрещивании.", iconSrc: "/stitch-assets/kb-v3/items/item-3.webp" },
   { id: "rename_token", name: "Жетон переименования", kind: "consumable", rarity: "rare", qty: 0, tag: "Утилита", desc: "Сменить имя котика или отряда.", iconSrc: "/stitch-assets/kb-v3/items/item-4.webp" },
 ];
@@ -994,7 +994,7 @@ const PASS_ACTIVE_TIP = "Активируй боевой пасс";
 const SHOP_STUB_ROWS = [
   { id: "iap_yarn", label: "IAP · рыбки / донат", detail: "premium fish packs", gated: false },
   { id: "pass_buy", label: "Боевой пасс (сет + герой)", detail: "1000 рыбок · финал герой", gated: false, price: 1000 },
-  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · 1000 рыбок", gated: false, matId: "breed_token", buyQty: 1, price: 1000, iconSrc: "/stitch-assets/item-icons/breed-token.webp?v=ic2" },
+  { id: "breed_token", label: "Жетон скрещевания", detail: "1 попытка · 1000 рыбок", gated: false, matId: "breed_token", buyQty: 1, price: 1000, iconSrc: "/stitch-assets/item-icons/breed-token.webp?v=ic3" },
   { id: "fish_pack_m", label: "Мешок с золотом · +2000", detail: "1000 рыбок → золото", gated: false, price: 1000 },
   { id: "breed_milk_essence", label: "Эссенция молока", detail: "nursery mat · Soon", gated: true },
   { id: "breed_moon_whisker", label: "Лунный ус", detail: "nursery mat · Soon", gated: true },
@@ -1063,10 +1063,10 @@ const PASS_ICON = {
   dragonSet: "/barn-icons/guard.webp",
   sunBars: "/stitch-assets/item-icons/cat-chest.webp?v=ic3",
   freeBox: "/barn-icons/chest.webp",
-  rune: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic2",
+  rune: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic3",
   armorChest: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
-  keyDungeon: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1",
-  keyRaid: "/stitch-assets/item-icons/key-raid.webp?v=ic1",
+  keyDungeon: "/stitch-assets/item-icons/key-dungeon.webp?v=ic3",
+  keyRaid: "/stitch-assets/item-icons/key-raid.webp?v=ic3",
   set: "/stitch-assets/pass-icons/armor-chest.webp?v=cut12",
   weapon: "/barn-icons/dagger.webp",
 };
@@ -14938,7 +14938,7 @@ const ORIGIN_PREMIUM_OFFERS = [
     amount: 1,
     price: 1000,
     currency: "yarn",
-    img: "/stitch-assets/item-icons/breed-token.webp?v=ic2",
+    img: "/stitch-assets/item-icons/breed-token.webp?v=ic3",
   },
   {
     id: "fish_pack_m",
@@ -15003,7 +15003,7 @@ const ORIGIN_ITEM_OFFERS = [
     qty: 3,
     price: 200,
     currency: "fish",
-    img: "/stitch-assets/item-icons/key-dungeon.webp?v=ic1",
+    img: "/stitch-assets/item-icons/key-dungeon.webp?v=ic3",
   },
   {
     id: "key_raid_pack",
@@ -15015,7 +15015,7 @@ const ORIGIN_ITEM_OFFERS = [
     qty: 3,
     price: 400,
     currency: "fish",
-    img: "/stitch-assets/item-icons/key-raid.webp?v=ic1",
+    img: "/stitch-assets/item-icons/key-raid.webp?v=ic3",
   },
   {
     id: "rune_shard_pack",
@@ -15027,7 +15027,7 @@ const ORIGIN_ITEM_OFFERS = [
     qty: 3,
     price: 250,
     currency: "fish",
-    img: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic2",
+    img: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic3",
   },
   {
     id: "pack_breed_rune_knot",
@@ -15039,7 +15039,7 @@ const ORIGIN_ITEM_OFFERS = [
     qty: 1,
     price: 300,
     currency: "fish",
-    img: "/stitch-assets/item-icons/breed-rune-red.webp?v=ic2",
+    img: "/stitch-assets/item-icons/breed-rune-red.webp?v=ic3",
   },
   {
     id: "pack_breed_rune_bond",
@@ -15051,7 +15051,7 @@ const ORIGIN_ITEM_OFFERS = [
     qty: 1,
     price: 500,
     currency: "fish",
-    img: "/stitch-assets/item-icons/breed-rune-blue.webp?v=ic2",
+    img: "/stitch-assets/item-icons/breed-rune-blue.webp?v=ic3",
   },
 ];
 /** @deprecated alias — Origin premium row used to be coin bags only. */
@@ -15788,7 +15788,7 @@ function syncMythfelBreedingShell() {
       </button>`;
     } else {
       midSlot.innerHTML = `${oxBreedRuneCellHtml(0)}<div class="mf-ox-breed__token" title="${loc("Жетон скрещевания", "Breeding token")}">
-        <img alt="" src="/stitch-assets/item-icons/breed-token.webp?v=ic2" decoding="async"/>
+        <img alt="" src="/stitch-assets/item-icons/breed-token.webp?v=ic3" decoding="async"/>
         <em id="mfOxBreedTokenQty">${tokenQty}</em>
       </div>${oxBreedRuneCellHtml(1)}`;
     }
@@ -21983,8 +21983,8 @@ const BREED_MAT_ART = {
   milk: "/barn-icons/milk.webp",
   fish: "/barn-icons/fish.webp",
   "hearth-runes": "/barn-icons/stone.webp",
-  "breed-token": "/stitch-assets/item-icons/breed-token.webp?v=ic2",
-  breed_token: "/stitch-assets/item-icons/breed-token.webp?v=ic2",
+  "breed-token": "/stitch-assets/item-icons/breed-token.webp?v=ic3",
+  breed_token: "/stitch-assets/item-icons/breed-token.webp?v=ic3",
   "synth-potion": "/barn-icons/potions.webp",
 };
 

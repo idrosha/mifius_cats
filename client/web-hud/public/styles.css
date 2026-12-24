@@ -24670,3 +24670,33 @@ html.mf-in-live-fight.mf-gvg-board-9 #viewPracticeFight .pf-arena::after {
 #viewPvpLoad .pvp-load-foot {
   margin-top: auto;
 }
+
+/* Item plates match the hero thumbs (.mf-shell-thumb): cream well, thin gold rim. */
+:root {
+  --mf-item-plate: #f4e6d6;
+  --mf-item-rim: #d7a35a;
+}
+.mf-ox-offer__ico {
+  background: var(--mf-item-plate);
+  border-color: var(--mf-item-rim);
+}
+#viewHome #mfShellHome #mfShellHomeInv .mf-shell-home__cell {
+  background: var(--mf-item-plate);
+  border: 2px solid var(--mf-item-rim);
+  box-shadow: 0 2px 0 rgba(80, 48, 16, 0.12);
+}
+#viewHome #mfShellHome #mfShellHomeInv .mf-shell-home__cell img {
+  background: transparent !important;
+}
+#viewHome #mfShellHome #mfShellHomeInv .mf-shell-home__cell.is-chest:hover {
+  border-color: #b97f35;
+}
+.mf-ox-breed__rune,
+.mf-ox-breed__token {
+  background: var(--mf-item-plate);
+  border-color: var(--mf-item-rim);
+}
+.mf-ox-breed__rune.is-on {
+  background: var(--mf-item-plate);
+  box-shadow: 0 0 0 2px rgba(215, 163, 90, 0.45);
+}
