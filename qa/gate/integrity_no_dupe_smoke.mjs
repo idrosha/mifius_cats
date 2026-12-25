@@ -68,7 +68,7 @@ function catsOf(state) {
 async function run() {
   const child = spawn(process.execPath, [path.join(WEB_HUD_DIR, "server.mjs")], {
     cwd: WEB_HUD_DIR,
-    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1" },
+    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1", MVP_DEV_TOOLS: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";
@@ -331,6 +331,18 @@ async function run() {
     });
     if (xpHack.status === 403) ok("player cannot grant cat XP directly (QA only, D-173)");
     else bad(`cat-xp for player want 403, got ${xpHack.status} ${xpHack.text}`);
+
+    const freeRuns = [];
+    for (let i = 0; i < 8; i++) {
+      const r = await req("/api/dev/limits/spend", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, kind: "practice" }),
+      });
+      freeRuns.push(r.json?.rewarded);
+    }
+    const rewardedRuns = freeRuns.filter((x) => x === true).length;
+    if (rewardedRuns <= 5) ok(`free practice spends reward at most 5/day (got ${rewardedRuns}/8)`);
+    else bad(`free practice farm: ${rewardedRuns}/8 spends gave pass XP`);
 
     const bStart = await req("/api/dev/battle/start", {
       method: "POST",

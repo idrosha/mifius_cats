@@ -48,6 +48,9 @@ const DIRECT_CAT_PRICE_FISH = 100;
 const DIRECT_CAT_PRICE_YARN = 100;
 const REPORTED_BATTLES_MAX = 200;
 const PASS_PRICE_YARN = 0; // Beta / IAP sandbox ack (no store SDK in SSOT)
+const FREE_BATTLE_REWARDS_PER_DAY = 5;
+/** QA / CI shortcut endpoints (pass levels) for non-QA accounts. Off on real servers. */
+const DEV_TOOLS = process.env.MVP_DEV_TOOLS === "1";
 
 function readBody(req) {
   return new Promise(async (resolve) => {
@@ -298,9 +301,19 @@ function spendEnergy(acc, liveOps, kind) {
     return { ok: true, body: { kind: "pvp", spent: 1, pvpTickets: p.pvpTickets, pvpTicketsCap: caps.pvp } };
   }
   if (kind === "pvp_friendly" || kind === "practice") {
-    advanceQuests(acc, liveOps, kind === "practice" ? "any_battle" : "pvp_battle", 1);
-    awardPassXp(p, 100, 0);
-    return { ok: true, body: { kind, spent: 0, bowls: p.bowls, pvpTickets: p.pvpTickets } };
+    const day = utcDay();
+    if (p.freeBattleDay !== day) {
+      p.freeBattleDay = day;
+      p.freeBattlesRewarded = 0;
+    }
+    // Free modes cost nothing, so only the first few a day may move quests / pass XP.
+    const rewarded = (p.freeBattlesRewarded || 0) < FREE_BATTLE_REWARDS_PER_DAY;
+    if (rewarded) {
+      p.freeBattlesRewarded = (p.freeBattlesRewarded || 0) + 1;
+      advanceQuests(acc, liveOps, kind === "practice" ? "any_battle" : "pvp_battle", 1);
+      awardPassXp(p, 100, 0);
+    }
+    return { ok: true, body: { kind, spent: 0, rewarded, bowls: p.bowls, pvpTickets: p.pvpTickets } };
   }
   return { ok: false, status: 400, body: { error: "unknown_limit_kind" } };
 }
@@ -696,6 +709,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     const body = await readBody(req);
     const acc = getAccountById(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (!isQaLogin(acc.login) && !DEV_TOOLS) return json(403, { ok: false, error: "qa_only" }), true;
     ensureDailyReset(acc, liveOps);
     awardPassXp(acc.profile, Number(body.addXp || 0), Number(body.addLevels || 0));
     saveAccountsStore();

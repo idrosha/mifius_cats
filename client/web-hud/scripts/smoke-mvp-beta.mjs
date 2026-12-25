@@ -52,7 +52,7 @@ async function waitForServer(timeoutMs = 8000) {
 async function run() {
   const child = spawn(process.execPath, [path.join(WEB_HUD_DIR, "server.mjs")], {
     cwd: WEB_HUD_DIR,
-    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1" },
+    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1", MVP_DEV_TOOLS: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -387,7 +387,7 @@ async function run() {
       method: "POST",
       body: JSON.stringify({ userId: uid, addLevels: 30 }),
     });
-    assert.equal(prog.status, 200);
+    assert.equal(prog.status, 200, "pass/progress needs MVP_DEV_TOOLS=1 for non-QA accounts");
     assert.equal(prog.json.state.pass.finaleReady, true);
     const fin = await req("/api/dev/pass/complete", {
       method: "POST",
