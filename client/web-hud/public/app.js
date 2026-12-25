@@ -19381,10 +19381,7 @@ function ensureMythfelPvpShell() {
           return;
         }
         if (state.pvpSearching) {
-          if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
-          else state.pvpSearching = false;
-          syncMythfelPvpShell();
-          toast(loc("Поиск отменён", "Search cancelled"));
+          void cancelPvpSearch().then(() => syncMythfelPvpShell());
           return;
         }
         const btn = document.querySelector("#viewPvp #btnArenaSearch, #btnArenaSearch");
@@ -29513,7 +29510,7 @@ async function pvpStart() {
   }
   state.pvpStarting = true;
   const pvpKind =
-    state.pvpArenaMode === "friendly" ? "pvp_friendly" : state.pvpArenaMode === "casual" ? "pvp_casual" : "pvp";
+    state.pvpArenaMode === "friendly" ? "pvp_friendly" : isPvpCasualMode() ? "pvp_casual" : "pvp";
   if (!(await beginServerBattle(pvpKind))) {
     state.pvpStarting = false;
     clearInterval(state.pvpLoadTimer);
@@ -31793,6 +31790,11 @@ function clearPvpSearchTimer() {
   syncPvpSearchCtaUi();
 }
 
+/** Legacy arena stores "casual", the Origin PvP shell stores "unranked". */
+function isPvpCasualMode() {
+  return state.pvpArenaMode === "casual" || state.pvpArenaMode === "unranked";
+}
+
 function pvpMmUserId() {
   return state.session?.userId || state.profile?.userId || state.profile?.login || "local_smoke";
 }
@@ -32068,7 +32070,7 @@ function startPvpSearch() {
           userId: pvpMmUserId(),
           name: pvpMmDisplayName(),
           team: [...(state.pvpSquad || [])],
-          mode: state.pvpArenaMode === "casual" ? "unranked" : "ranked",
+          mode: isPvpCasualMode() ? "unranked" : "ranked",
           platform: clientPlatform(),
         }),
       });
