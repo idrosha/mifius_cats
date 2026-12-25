@@ -137,13 +137,13 @@
   .c-desc b{flex:none;font-size:8.5px;font-weight:900;color:#a8741a;text-transform:uppercase}
   .c-desc .lk b{color:var(--muted)} .c-desc .lk span{color:var(--muted)}
   .c-desc span{min-width:0}
-  .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:auto}
+  .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   .c-st{border:2px solid var(--border);border-radius:9px;background:var(--thumb);padding:3px 5px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:1px 4px;align-items:center}
   .c-st .n{font-weight:800;font-size:11.5px}
   .c-st .pm{grid-row:1;grid-column:3}
   .c-st .src{grid-column:1/4}
   .c-st.atk{border-color:var(--atk)} .c-st.hp{border-color:var(--hp)}
-  .c-foot{font-size:9.5px;color:var(--muted);line-height:1.25;border-top:1px dashed #dcc5ad;padding-top:3px}
+  .c-foot{margin-top:auto;font-size:9.5px;color:var(--muted);line-height:1.25;border-top:1px dashed #dcc5ad;padding-top:3px}
   .c-foot b{color:var(--ink)}
 </style>
 </head>
@@ -165,7 +165,7 @@
 <div class="screen" data-v="B"></div></section>
 
 <section><div class="vh"><h2>C · Путь рангов</h2><span class="tag">как боевой пропуск</span></div>
-<p class="why">Главное — дорожка рангов 1–10. Пассивки 1 / 8 / 9 / 10 стоят прямо на дорожке ромбами, под ней их текст в две колонки. Внизу три плитки статов и строка правил. Сразу видно, сколько идти до следующей пассивки.</p>
+<p class="why">Главное — дорожка рангов 1–10. Пассивки 1 / 8 / 9 / 10 стоят прямо на дорожке ромбами, под ней три плитки статов, ниже текст пассивок в две колонки и строка правил. Сразу видно, сколько идти до следующей пассивки.</p>
 <div class="screen" data-v="C"></div></section>
 
 <div class="tip" id="tip"></div>
@@ -269,8 +269,8 @@ C(s){
     <div class="c-line"><span class="fill" style="width:${fillW}%"></span>${dots}</div>
     <div class="c-cap" style="margin-top:3px"><span style="grid-column:1/11;text-align:left;padding-left:2px">${nx?`До «${nx.t}» — ещё ${nx.rank-s.rank} ${word(nx.rank-s.rank)}`:s.myth?"Все доступные пассивки открыты":"Пассивки 8–10 ранга откроются у мифика"} · каждый ранг: +10 ко всем статам и 10 очков</span></div>
   </div>
-  <div class="c-desc">${desc}</div>
   <div class="c-stats">${K.map(k=>`<div class="c-st ${k}">${ico(k)}<span class="n">${ST[k]}</span>${pm(s,k)}${src(s,k)}</div>`).join("")}</div>
+  <div class="c-desc">${desc}</div>
   <div class="c-foot" data-tip="${MYTH_F} ${ELEM_F}">💎 <b>Мифик</b> — ранг до 9, смесь — до 10 · 🔥 <b>Стихия</b> — своя карта +10%, ±15% против · ${TEAM.ic} <b>Команда</b> — ${TEAM.t}</div>`;
 },
 };
