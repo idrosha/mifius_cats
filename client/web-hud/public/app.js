@@ -13998,12 +13998,6 @@ function homeTreeIcon(key) {
   return `<img class="mf-shell-home__tree-ico" src="/stitch-assets/hero-icons/${file}.webp" alt="" width="16" height="16" />`;
 }
 
-function homeTreeAllocHtml(key, label, dis5) {
-  return `<span class="mf-shell-home__tree-alloc">
-      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>+5</button>
-    </span>`;
-}
-
 function treeDraftSpent(catId) {
   const d = state.treeAllocDraft?.[catId];
   if (!d) return 0;
@@ -14014,19 +14008,6 @@ function treeFreePoints(catId) {
   return Math.max(0, (getCatProg(catId).unspentPoints || 0) - treeDraftSpent(catId));
 }
 
-function treeShownStat(cat, key) {
-  const s = statsForCat(cat);
-  const add = Math.max(0, Number(state.treeAllocDraft?.[cat.catId]?.[key]) || 0);
-  if (!add || key === "spd") return s[key];
-  const tid = cat?.templateId;
-  const raw = (tid && CONTENT_CAT_BASE[tid]) || ROLE_CAT_BASE[cat?.role] || ROLE_CAT_BASE.fighter;
-  const prog = getCatProg(cat);
-  const rankBonus = Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS;
-  const mythicMul = prog?.mythic || cat?.mythic ? 1.15 : 1;
-  const rawKey = key === "def" ? 0 : raw[key];
-  const nextBase = Math.round((rawKey + rankBonus + (prog.allocated?.[key] || 0) + add + (cat?.inheritBonus || 0)) * mythicMul);
-  return s[key] - s.base[key] + nextBase;
-}
 
 function stageTreeAlloc(catId, statKey, amount = 5) {
   if (statKey !== "atk" && statKey !== "hp" && statKey !== "def") return false;
@@ -14039,6 +14020,15 @@ function stageTreeAlloc(catId, statKey, amount = 5) {
   const d = state.treeAllocDraft[catId] || { atk: 0, hp: 0, def: 0 };
   d[statKey] = (d[statKey] || 0) + n;
   state.treeAllocDraft[catId] = d;
+  renderHome();
+  return true;
+}
+
+function unstageTreeAlloc(catId, statKey, amount = 5) {
+  const d = state.treeAllocDraft?.[catId];
+  if (!d || !(Number(d[statKey]) > 0)) return false;
+  d[statKey] = Math.max(0, d[statKey] - Math.max(1, Number(amount) || 5));
+  if (!treeDraftSpent(catId)) delete state.treeAllocDraft[catId];
   renderHome();
   return true;
 }
@@ -14062,32 +14052,35 @@ function saveTreeAlloc(catId) {
   return true;
 }
 
+/** Totals live on the sheet badges; the tree row shows only where the bonus comes from. */
 function homeTreeStatHtml(cat, key) {
   const prog = getCatProg(cat);
-  const passive = key === "spd";
-  const dis5 = treeFreePoints(cat.catId) < 5 ? "disabled" : "";
   const label = catStatLabel(cat, key);
-  const shown = passive ? formatPassivePct(catPassiveChance(prog.rank)) : formatSheetNum(treeShownStat(cat, key));
-  const rankRaw = passive ? catPassiveRankGain(prog.rank, catMaxRank(cat)) : "";
-  const rankGain = passive
-    ? rankRaw === loc("макс.", "max")
-      ? loc("Макс", "Max")
-      : rankRaw
-    : prog.rank >= catMaxRank(cat)
-      ? loc("Макс", "Max")
-      : `+${CAT_RANK_AUTO_BONUS}`;
-  const self = passive
-    ? `<span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--self"></span>`
-    : `<span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--self">${homeTreeAllocHtml(key, label, dis5)}</span>`;
-  return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--${key}">
-    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${homeTreeIcon(passive ? "crit" : key)}<em>${label}</em></span>
-    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${shown}</b></span>
-    <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${rankGain}</small></span>
-    ${self}
+  const fromRank = Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS;
+  const own = Math.max(0, Number(prog.allocated?.[key]) || 0);
+  const draft = Math.max(0, Number(state.treeAllocDraft?.[cat.catId]?.[key]) || 0);
+  const dis5 = treeFreePoints(cat.catId) < 5 ? "disabled" : "";
+  return `<div class="mf-shell-home__tree-row mf-shell-home__tree-row--${key}">
+    <span class="mf-shell-home__tree-row-name">${homeTreeIcon(key)}<em>${label}</em></span>
+    <span class="mf-shell-home__tree-row-src">${loc("от ранга", "from rank")} <b>+${fromRank}</b> · ${loc("очки", "points")} <b>+${own}</b>${
+      draft ? ` · <b class="is-draft">+${draft}</b>` : ""
+    }</span>
+    <span class="mf-shell-home__tree-alloc">
+      <button type="button" data-cat-unalloc="${key}" aria-label="${label} −5" ${draft ? "" : "disabled"}>−</button>
+      <button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>+5</button>
+    </span>
   </div>`;
 }
 
+const CAT_PASSIVE_SOON = { ru: "Скоро", en: "Soon", soon: true };
+
+/** Every role shows ranks 1 · 8 · 9 · 10; layers without a design yet render as «Скоро». */
 function catPassiveLayers(role) {
+  const byRank = new Map(catPassiveLayersRaw(role).map((row) => [row.rank, row]));
+  return [1, 8, 9, 10].map((rank) => byRank.get(rank) || { rank, ...CAT_PASSIVE_SOON });
+}
+
+function catPassiveLayersRaw(role) {
   if (role === "tank") {
     return [
       { rank: 1, ru: "Блок снимает удар", en: "Block negates the hit" },
@@ -14129,29 +14122,57 @@ function catPassiveLayers(role) {
   ];
 }
 
-function homeTreePassivesHtml(cat) {
+function ruRankWord(n) {
+  const a = Math.abs(n) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return "рангов";
+  if (b === 1) return "ранг";
+  if (b >= 2 && b <= 4) return "ранга";
+  return "рангов";
+}
+
+/** Rank 1 opens by rank alone; 8–9 need a mythic; 10 needs a child of two mythics. Never bought with points. */
+function homeTreePassiveState(cat, rank) {
   const prog = getCatProg(cat);
+  const mix = Boolean(prog.mythicMix || cat?.mythicMix);
+  const mythic = mix || Boolean(prog.mythic || cat?.mythic);
+  const gateOk = rank < 8 ? true : rank >= 10 ? mix : mythic;
+  return { open: gateOk && prog.rank >= rank, reachable: gateOk && rank <= catMaxRank(cat), left: rank - prog.rank };
+}
+
+function homeTreePassivesHtml(cat) {
   const role = cat?.role || starterMeta(cat?.templateId)?.role || "fighter";
-  const icon = homeTreeIcon(role === "fighter" || !role ? "crit" : "spd");
-  const rows = catPassiveLayers(role)
+  let nextMarked = false;
+  const cells = catPassiveLayers(role)
     .map((row) => {
-      const mythic = Boolean(prog.mythic || cat?.mythic || prog.mythicMix || cat?.mythicMix);
-      const open = row.rank < 8 ? prog.rank >= row.rank : mythic && prog.rank >= row.rank;
-      const now = open ? loc(row.ru, row.en) : loc("закрыто", "locked");
-      const rankGain = row.rank <= 1 ? loc("есть", "on") : open ? loc("есть", "on") : loc(`${row.rank} ранг`, `rank ${row.rank}`);
-      return `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--pass${open ? "" : " is-lock"}">
-        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${icon}<em>${row.rank <= 1 ? loc("Сейчас", "Now") : loc(`${row.rank} ранг`, `rank ${row.rank}`)}</em></span>
-        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${now}</b></span>
-        <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${rankGain}</small></span>
+      const st = homeTreePassiveState(cat, row.rank);
+      const isNext = !st.open && st.reachable && !nextMarked;
+      if (isNext) nextMarked = true;
+      const text = loc(row.ru, row.en);
+      const status = st.open
+        ? loc("работает", "active")
+        : st.reachable
+          ? loc(`ещё ${st.left} ${ruRankWord(st.left)}`, `${st.left} more rank${st.left === 1 ? "" : "s"}`)
+          : row.rank >= 10
+            ? loc("нужна смесь мификов", "needs two mythics")
+            : loc("нужен мифик", "needs mythic");
+      const tip = `${loc(`${row.rank} ранг`, `Rank ${row.rank}`)}: ${text}. ${
+        st.open ? loc("Работает.", "Active.") : loc("Откроется сама, очки не тратятся.", "Unlocks by itself, no points spent.")
+      }`;
+      const cls = [st.open ? "is-on" : "is-lock", isNext ? "is-next" : "", row.soon ? "is-soon" : ""].filter(Boolean).join(" ");
+      return `<div class="mf-shell-home__tree-pcell ${cls}" title="${escapeHtml(tip)}">
+        <span class="mf-shell-home__tree-pcell-rank">${loc(`${row.rank} ранг`, `Rank ${row.rank}`)}<i>${st.open ? "✓" : "🔒"}</i></span>
+        <b>${escapeHtml(text)}</b>
+        <small>${status}</small>
       </div>`;
     })
     .join("");
-  const team = `<div class="mf-shell-home__tree-stat mf-shell-home__tree-stat--pass">
-      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--name">${icon}<em>${loc("Команда", "Team")}</em></span>
-      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--now"><b>${loc("3 одной стихии", "3 one element")}</b></span>
-      <span class="mf-shell-home__tree-cell mf-shell-home__tree-cell--rank"><small>${loc("урон +10%", "damage +10%")}</small></span>
+  const team = `<div class="mf-shell-home__tree-pcell is-team" title="${escapeHtml(loc("Командный бонус стихии в бою", "Team element bonus in battle"))}">
+      <span class="mf-shell-home__tree-pcell-rank">${loc("Команда", "Team")}<i>✧</i></span>
+      <b>${loc("3 одной стихии → урон +10%", "3 of one element → damage +10%")}</b>
+      <small>${loc("в бою", "in battle")}</small>
     </div>`;
-  return `<aside class="mf-shell-home__tree-pass">${rows}${team}</aside>`;
+  return `<div class="mf-shell-home__tree-pass">${cells}${team}</div>`;
 }
 
 function homeTreeLoreHtml(cat) {
@@ -14203,12 +14224,16 @@ function renderMythfelHomeTree(cat) {
   const hint = draftSpent
     ? loc("Сохраните очки", "Save the points")
     : freeNow > 0
-      ? loc("Распределите свободные очки", "Spend free points")
-      : loc("После ранга появится 10 очков", "Rank-up grants 10 points");
+      ? loc("Распределите свободные очки: +5 за клик", "Spend free points: +5 per click")
+      : loc("После ранга появится 10 очков и +10 ко всем статам", "Rank-up grants 10 points and +10 to all stats");
+  const mix = Boolean(prog.mythicMix || cat.mythicMix);
+  const mythTag = mix ? loc(" · смесь", " · mixed") : prog.mythic || cat.mythic ? loc(" · мифик", " · mythic") : "";
+  const loreOpen = state.homeTreeLoreOpen === cat.catId;
   root.innerHTML = `
     <div class="mf-shell-home__tree-head">
-      <strong>${loc("Ранг", "Rank")} ${prog.rank}${prog.mythic ? " · МИФИК" : ""}</strong>
+      <strong>${loc("Ранг", "Rank")} ${prog.rank}<small> / ${catMaxRank(cat)}${mythTag}</small></strong>
       <span>${loc("Свободные очки", "Free points")} <b data-tree-free>${freeNow}</b></span>
+      <button type="button" class="mf-shell-home__tree-info${loreOpen ? " is-on" : ""}" data-tree-lore aria-label="${loc("Описание", "About")}" aria-expanded="${loreOpen}">i</button>
       <span class="mf-shell-home__tree-actions">
         <button type="button" class="mf-shell-home__tree-rank is-beige" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""}>
           ${maxRank ? loc("Макс. ранг", "Max rank") : loc("Повысить ранг", "Rank up")}
@@ -14221,18 +14246,23 @@ function renderMythfelHomeTree(cat) {
         </button>
       </span>
     </div>
-    <p class="mf-shell-home__tree-hero"><b>${escapeCardHtml(catSheetName(cat))}</b> · ${escapeCardHtml(heroUse)}</p>
-    ${homeTreeLoreHtml(cat)}
-    <p class="mf-shell-home__tree-gene">${loc("Генотип", "Genotype")} ${Math.round(Number(gene.quality) || 0)}% · ${gene.status} · ${hint}</p>
-    <div class="mf-shell-home__tree-board">
-      <div class="mf-shell-home__tree-stats">
-        ${homeTreeStatHtml(cat, "atk")}
-        ${homeTreeStatHtml(cat, "hp")}
-        ${homeTreeStatHtml(cat, "def")}
-        ${homeTreeStatHtml(cat, "spd")}
-      </div>
-      ${homeTreePassivesHtml(cat)}
+    <p class="mf-shell-home__tree-gene">${hint}</p>
+    <div class="mf-shell-home__tree-stats">
+      ${homeTreeStatHtml(cat, "atk")}
+      ${homeTreeStatHtml(cat, "hp")}
+      ${homeTreeStatHtml(cat, "def")}
+    </div>
+    <p class="mf-shell-home__tree-sub">${loc("Пассивки · открываются сами с рангом", "Passives · unlock with rank")}</p>
+    ${homeTreePassivesHtml(cat)}
+    <div class="mf-shell-home__tree-lore" ${loreOpen ? "" : "hidden"}>
+      <p class="mf-shell-home__tree-hero"><b>${escapeCardHtml(catSheetName(cat))}</b> · ${escapeCardHtml(heroUse)}</p>
+      ${homeTreeLoreHtml(cat)}
+      <p class="mf-shell-home__tree-myth">${loc("Генотип", "Genotype")} ${Math.round(Number(gene.quality) || 0)}% · ${gene.status}</p>
     </div>`;
+  root.querySelector("[data-tree-lore]")?.addEventListener("click", () => {
+    state.homeTreeLoreOpen = loreOpen ? null : cat.catId;
+    renderMythfelHomeTree(cat);
+  });
   root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
     if (treeDraftSpent(cat.catId)) {
       toast(loc("Сначала сохраните очки", "Save the points first"));
@@ -14252,6 +14282,9 @@ function renderMythfelHomeTree(cat) {
     btn.addEventListener("click", () => {
       stageTreeAlloc(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 5);
     });
+  });
+  root.querySelectorAll("[data-cat-unalloc]").forEach((btn) => {
+    btn.addEventListener("click", () => unstageTreeAlloc(cat.catId, btn.getAttribute("data-cat-unalloc")));
   });
 }
 
