@@ -216,7 +216,9 @@ const QA_START_TRIO = [
   { templateId: "shop_fighter_fire", role: "fighter", element: "fire" },
   { templateId: "shop_support_water", role: "support", element: "water" },
 ];
-const QA_KIT_V = 3;
+const QA_KIT_V = 4;
+/** QA trio starts at R8 so breeding and dungeon/raid gates can be tested (D-173). */
+const QA_START_RANK = 8;
 
 function buildQaProfile(login) {
   const userId = login;
@@ -225,7 +227,7 @@ function buildQaProfile(login) {
     templateId: c.templateId,
     role: c.role,
     element: c.element,
-    level: 1,
+    level: QA_START_RANK,
     xp: 0,
     rarity: "common",
     origin: "shop",
@@ -241,8 +243,8 @@ function buildQaProfile(login) {
     yarn: 500,
     scrap: 200,
     medals: 0,
-    bowls: 6,
-    pvpTickets: 6,
+    bowls: 3,
+    pvpTickets: 5,
     jarKey: 0,
     cats,
     presets: [{ name: "Стартовый 3v3", catIds: presetIds }],

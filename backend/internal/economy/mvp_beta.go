@@ -11,7 +11,8 @@ import (
 // MVP Beta rules — FULL-SPEC §1.1, §5 / D-066.
 const (
 	MaxCatRank          = 8 // R1–R8; no separate account-level XP track
-	CatRankXPPerStep    = 100
+	CatXPPerBattleFree  = 15
+	CatXPPerBattlePass  = 16
 	DefaultSeasonMMR    = 1200
 	DefaultSeasonDays   = 28
 	MinParticipationWin = 5
@@ -56,13 +57,25 @@ func LinkEmail(p *Player, email string) error {
 	return nil
 }
 
-// AddCatRankXP grants rank XP to a single cat (R1–R8 cap; ×2 when pass ACTIVE, D-066).
+// CatRankXPCurve — XP from rank N to N+1, starting at R1 (R1→R8 = 3600, D-173).
+var CatRankXPCurve = [MaxCatRank - 1]int{300, 400, 450, 500, 550, 650, 750}
+
+// CatXPPerBattle — XP each squad cat earns per finished PvE/PvP battle, win or loss (D-173).
+// Free 8 battles × 15 → R8 in 30 days; pass 15 battles × 16 → 15 days.
+func CatXPPerBattle(passActive bool) int {
+	if passActive {
+		return CatXPPerBattlePass
+	}
+	return CatXPPerBattleFree
+}
+
+// AddCatRankXP grants rank XP to a single cat (R1–R8 cap, CatRankXPCurve).
 // No account-level XP track exists.
-func AddCatRankXP(p *Player, catID string, baseXP int, now time.Time) (int, error) {
+func AddCatRankXP(p *Player, catID string, xp int) (int, error) {
 	if p == nil {
 		return 0, ErrNilPlayer
 	}
-	if baseXP <= 0 {
+	if xp <= 0 {
 		return 0, nil
 	}
 	for i := range p.Cats {
@@ -72,13 +85,10 @@ func AddCatRankXP(p *Player, catID string, baseXP int, now time.Time) (int, erro
 		if p.Cats[i].Level < 1 {
 			p.Cats[i].Level = 1
 		}
-		earned := baseXP
-		if p.PassActive(now) {
-			earned *= 2
-		}
+		earned := xp
 		p.Cats[i].XP += earned
-		for p.Cats[i].Level < MaxCatRank && p.Cats[i].XP >= p.Cats[i].Level*CatRankXPPerStep {
-			p.Cats[i].XP -= p.Cats[i].Level * CatRankXPPerStep
+		for p.Cats[i].Level < MaxCatRank && p.Cats[i].XP >= CatRankXPCurve[p.Cats[i].Level-1] {
+			p.Cats[i].XP -= CatRankXPCurve[p.Cats[i].Level-1]
 			p.Cats[i].Level++
 		}
 		if p.Cats[i].Level >= MaxCatRank {

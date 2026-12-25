@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..");
 const WEB_HUD_DIR = path.join(ROOT, "client", "web-hud");
-const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "qa-accounts.json");
+const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "data", "qa-accounts.json");
 const PORT = Number(process.env.INTEGRITY_PORT || 18117);
 const BASE = `http://127.0.0.1:${PORT}`;
 
@@ -92,7 +92,7 @@ async function run() {
     const uid = reg.json.session?.userId || reg.json.userId;
     const starterCats = catsOf(reg.json).length;
     const starterFish = reg.json.profile?.fish;
-    if (!uid || starterCats < 3 || starterFish !== 200) {
+    if (!uid || starterCats < 3 || starterFish !== 300) {
       bad(`starter grant shape uid=${uid} cats=${starterCats} fish=${starterFish}`);
       return;
     }
@@ -325,13 +325,31 @@ async function run() {
       bad(`pass finale fin1=${fin1.status} fin2=${fin2.status} cats ${catsBeforeFin}→${catsAfterFin}`);
     }
 
-    const xpCap = await req("/api/dev/account/cat-xp", {
+    const xpHack = await req("/api/dev/account/cat-xp", {
       method: "POST",
       body: JSON.stringify({ userId: uid, catIds: [starterIds[0]], baseXp: 999999 }),
     });
-    const rank = xpCap.json?.updated?.[0]?.rank;
-    if (xpCap.status === 200 && rank === 8) ok("cat rank caps at R8");
-    else bad(`rank cap want 8, got ${rank} ${xpCap.status}`);
+    if (xpHack.status === 403) ok("player cannot grant cat XP directly (QA only, D-173)");
+    else bad(`cat-xp for player want 403, got ${xpHack.status} ${xpHack.text}`);
+
+    const bStart = await req("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "pvp", catIds: starterIds.slice(0, 3) }),
+    });
+    const tok = bStart.json?.token;
+    const finish = () =>
+      req("/api/dev/battle/finish", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, token: tok, result: "p2_win" }),
+      });
+    const bFin1 = await finish();
+    const bFin2 = await finish();
+    const gained = bFin1.json?.catXp?.gainedPerCat;
+    if (bStart.status === 200 && tok && bFin1.status === 200 && gained > 0 && bFin2.status === 409) {
+      ok(`battle XP token burns once (+${gained} per cat, loss counts)`);
+    } else {
+      bad(`battle token start=${bStart.status} fin1=${bFin1.status} gained=${gained} fin2=${bFin2.status}`);
+    }
 
     const fishBeforeRep = (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json;
     const fishR0 = fishBeforeRep?.profile?.fish ?? fishBeforeRep?.fish ?? 0;

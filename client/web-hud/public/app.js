@@ -2497,41 +2497,83 @@ async function syncMvpStateFromServer() {
   try {
     const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`);
     if (!data?.ok) return null;
-    state.mvpState = data;
-    if (data.profile) {
-      // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
-      // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
-      const keepPresets = state.profile?.presets;
-      const keepCats = state.profile?.cats;
-      const keepAutopicked = state._colAutopicked;
-      state.profile = { ...(state.profile || {}), ...data.profile };
-      if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
-      if (
-        Array.isArray(keepCats) &&
-        keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
-      ) {
-        state.profile.cats = keepCats;
-      }
-      if (keepAutopicked) state._colAutopicked = keepAutopicked;
-      // D-081: local Activate stub stays if mvp/state still has an inactive pass.
-      const keepLocalPass = !!(state.passOwned || state.passActiveStub) && !data.pass?.owned && !data.pass?.active;
-      state.passOwned = !!data.pass?.owned || keepLocalPass;
-      state.passActiveStub = !!data.pass?.active || keepLocalPass;
-      if (!keepLocalPass) {
-        state.passLevel = Number(data.pass?.level || state.passLevel || 1);
-        state.passXp = Number(data.pass?.xp || 0);
-      }
-      if (data.linkedEmail) {
-        const s = loadSettingsState();
-        s.email = data.linkedEmail;
-        saveSettingsState();
-      }
-    }
-    renderCurrency();
+    applyMvpState(data);
     return data;
   } catch {
     return null;
   }
+}
+
+/** Server cat level/xp is the rank SoT (D-173); local-only cats (bred) keep their local rank. */
+function applyServerCatRanks(serverCats) {
+  if (!Array.isArray(serverCats) || !serverCats.length) return;
+  loadCatProgression();
+  let changed = false;
+  for (const sc of serverCats) {
+    if (!sc?.catId || !Number.isFinite(Number(sc.level))) continue;
+    const rank = Math.max(1, Number(sc.level));
+    const xp = Math.max(0, Number(sc.xp) || 0);
+    const prog = getCatProg(sc.catId);
+    if (rank > prog.rank) {
+      prog.unspentPoints = (Number(prog.unspentPoints) || 0) + (rank - prog.rank) * CAT_RANK_FREE_POINTS;
+      prog.rank = rank;
+      changed = true;
+    } else if (rank < prog.rank) {
+      // Old client-side rank-ups / breed QA ranks: drop back to the earned rank.
+      prog.rank = rank;
+      prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
+      prog.unspentPoints = (rank - 1) * CAT_RANK_FREE_POINTS;
+      changed = true;
+    }
+    if (prog.xp !== xp) {
+      prog.xp = xp;
+      changed = true;
+    }
+    const local = (state.profile?.cats || []).find((c) => c.catId === sc.catId);
+    if (local) {
+      local.level = rank;
+      local.xp = xp;
+      local.rank = rank;
+    }
+  }
+  if (changed) persistCatProgression();
+}
+
+function applyMvpState(data) {
+  if (!data?.ok) return;
+  state.mvpState = data;
+  if (data.profile) {
+    // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+    // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
+    const keepPresets = state.profile?.presets;
+    const keepCats = state.profile?.cats;
+    const keepAutopicked = state._colAutopicked;
+    state.profile = { ...(state.profile || {}), ...data.profile };
+    if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+    if (
+      Array.isArray(keepCats) &&
+      keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
+    ) {
+      state.profile.cats = keepCats;
+    }
+    if (keepAutopicked) state._colAutopicked = keepAutopicked;
+    // D-081: local Activate stub stays if mvp/state still has an inactive pass.
+    const keepLocalPass = !!(state.passOwned || state.passActiveStub) && !data.pass?.owned && !data.pass?.active;
+    state.passOwned = !!data.pass?.owned || keepLocalPass;
+    state.passActiveStub = !!data.pass?.active || keepLocalPass;
+    if (!keepLocalPass) {
+      state.passLevel = Number(data.pass?.level || state.passLevel || 1);
+      state.passXp = Number(data.pass?.xp || 0);
+    }
+    if (data.linkedEmail) {
+      const s = loadSettingsState();
+      s.email = data.linkedEmail;
+      saveSettingsState();
+    }
+    applyServerCatRanks(data.profile.cats);
+  }
+  renderCurrency();
+  if (typeof syncMythfelTopbar === "function") syncMythfelTopbar();
 }
 
 /** Smoke / stub: pass ACTIVE until real passActiveUntil from profile. */
@@ -3040,8 +3082,8 @@ function renderCurrency() {
   };
   const p = state.profile;
   const mvp = isMvpBeta();
-  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? 10 : 6);
-  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 6);
+  const bowlsCap = dailyBowlsCap();
+  const pvpCap = dailyEnergyCap();
   // Prefer §5.1 grant currencies when profile loaded (soft brand = Мифиус / MIFOUS)
   const gold = p ? p.fish : state.wallet.gold;
   const milk = p ? `${p.bowls}/${bowlsCap}` : state.wallet.milk;
@@ -3071,7 +3113,7 @@ function applyStarterGrant(profile) {
   state.wallet = {
     gold: profile.fish,
     milk: profile.bowls,
-    energy: `${profile.pvpTickets}/${passActive() ? 10 : 6}`,
+    energy: `${profile.pvpTickets}/${dailyEnergyCap()}`,
     gems: profile.yarn,
   };
   const cats = profile?.cats || [];
@@ -3315,78 +3357,6 @@ function persistCatProgression() {
   } catch (_) {}
 }
 
-const CATS_RANK_ONE_KEY = "mythfel_cats_rank1_v1";
-/** One-shot breeding QA: ordinary cats rank 8, mythics 9, mythic mixes 10. */
-const CATS_BREED_TEST_RANK_KEY = "mythfel_cats_breed_test_rank_v1";
-
-/** One-shot: every owned cat starts this roster at rank 1. Later rank-ups stay. */
-function ensureCatsRankOne() {
-  if (state.catsRankOneDone) return;
-  try {
-    if (localStorage.getItem(CATS_RANK_ONE_KEY) === "1") {
-      state.catsRankOneDone = true;
-      return;
-    }
-  } catch (_) {}
-  loadCatProgression();
-  const ids = new Set(Object.keys(state.catProgression || {}));
-  for (const cat of state.profile?.cats || []) {
-    if (!cat?.catId) continue;
-    cat.rank = 1;
-    ids.add(cat.catId);
-  }
-  if (typeof homeRosterCats === "function") {
-    for (const cat of homeRosterCats()) {
-      if (cat?.catId) ids.add(cat.catId);
-    }
-  }
-  if (!ids.size) return;
-  for (const id of ids) {
-    const prog = getCatProg(id);
-    prog.rank = 1;
-    prog.unspentPoints = 0;
-    prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
-  }
-  persistCatProgression();
-  try {
-    localStorage.setItem(CATS_RANK_ONE_KEY, "1");
-  } catch (_) {}
-  state.catsRankOneDone = true;
-}
-
-function breedTestRankFor(cat, prog) {
-  const mix = Boolean(prog?.mythicMix || cat?.mythicMix);
-  const mythic = mix || Boolean(prog?.mythic || cat?.mythic);
-  if (mix) return 10;
-  if (mythic) return 9;
-  return 8;
-}
-
-/** Breeding QA: ordinary roster at 8 so same-element pairs work; mythics at 9 so they can cross. */
-function ensureBreedTestRanks() {
-  if (state.breedTestRanksDone) return;
-  try {
-    if (localStorage.getItem(CATS_BREED_TEST_RANK_KEY) === "1") {
-      state.breedTestRanksDone = true;
-      return;
-    }
-  } catch (_) {}
-  loadCatProgression();
-  const cats = (state.profile?.cats || []).filter((c) => c?.catId && c.role !== "farm");
-  if (!cats.length) return;
-  for (const cat of cats) {
-    const prog = getCatProg(cat);
-    const rank = breedTestRankFor(cat, prog);
-    prog.rank = rank;
-    cat.rank = rank;
-  }
-  persistCatProgression();
-  try {
-    localStorage.setItem(CATS_BREED_TEST_RANK_KEY, "1");
-  } catch (_) {}
-  state.breedTestRanksDone = true;
-}
-
 function getCatProg(catOrId) {
   loadCatProgression();
   const catId = typeof catOrId === "string" ? catOrId : catOrId?.catId;
@@ -3455,55 +3425,18 @@ function catGeneInfo(catOrId) {
   };
 }
 
-function catRankUpCost(rank) {
-  return Math.max(50, Math.round(rank * 50));
-}
-
-function rankUpCat(catId, spendGold = true) {
-  const prog = getCatProg(catId);
-  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
-  const cap = catMaxRank(cat || { catId });
-  if (prog.rank >= cap) {
-    toast(`Максимальный ранг (${cap}) достигнут`);
-    return false;
-  }
-  if (spendGold) {
-    const cost = catRankUpCost(prog.rank);
-    const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
-    if (gold < cost) {
-      toast(`Нужно ${cost} золота для повышения ранга (сейчас ${gold})`);
-      return false;
-    }
-    if (state.profile) state.profile.fish = gold - cost;
-    if (state.wallet) state.wallet.gold = gold - cost;
-  }
-  prog.rank += 1;
-  prog.unspentPoints += CAT_RANK_FREE_POINTS;
-  persistCatProgression();
-  toast(
-    `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
-  );
-  syncMythfelTopbar();
-  renderBreeding();
-  renderHome();
-  return true;
-}
-
-function catRankFloor(catId) {
-  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
-  return Math.max(1, Number(cat?.rank) || 1);
+function catAllocatedPoints(prog) {
+  return CAT_STAT_KEYS.reduce((sum, key) => sum + (Number(prog.allocated?.[key]) || 0), 0);
 }
 
 function catRankCanReset(catId) {
-  const prog = getCatProg(catId);
-  const spent = CAT_STAT_KEYS.reduce((sum, key) => sum + (Number(prog.allocated?.[key]) || 0), 0);
-  return prog.rank > catRankFloor(catId) || prog.unspentPoints > 0 || spent > 0;
+  return catAllocatedPoints(getCatProg(catId)) > 0;
 }
 
-/** Древо: вернуть ранг к базовому и снять очки прокачки. Цена 500 золота. Прошлые траты не возвращаются. */
+/** Древо: снять распределённые очки обратно в свободные. Ранг не падает — он заработан в боях (D-173). Цена 500 золота. */
 function resetCatRank(catId) {
   if (!catRankCanReset(catId)) {
-    toast("Ранг уже сброшен");
+    toast(loc("Очки не распределены", "No points spent"));
     return false;
   }
   const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
@@ -3514,11 +3447,10 @@ function resetCatRank(catId) {
   if (state.profile) state.profile.fish = gold - CAT_RANK_RESET_GOLD;
   if (state.wallet) state.wallet.gold = gold - CAT_RANK_RESET_GOLD;
   const prog = getCatProg(catId);
-  prog.rank = catRankFloor(catId);
-  prog.unspentPoints = 0;
+  prog.unspentPoints = (Number(prog.unspentPoints) || 0) + catAllocatedPoints(prog);
   prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
   persistCatProgression();
-  toast(`Ранг сброшен до ${prog.rank} · −${CAT_RANK_RESET_GOLD} золота`);
+  toast(loc(`Очки сброшены · −${CAT_RANK_RESET_GOLD} золота`, `Points reset · −${CAT_RANK_RESET_GOLD} gold`));
   syncMythfelTopbar();
   renderHome();
   return true;
@@ -4096,8 +4028,9 @@ async function buyBattlePass() {
   const originSl =
     document.documentElement.classList.contains("mf-shell-mobile") ||
     document.documentElement.classList.contains("apk-local");
-  // Prefer local stub on Origin/APK so Activate always works offline; still try MVP API when available.
-  if (!originSl && isMvpBeta() && uid) {
+  // Server pass gates chapters 4–5 / dungeons and the faster cat XP (D-173); local stub only when offline.
+  let serverOk = false;
+  if (uid) {
     try {
       const { data } = await api("/api/dev/shop/buy-pass", {
         method: "POST",
@@ -4105,24 +4038,30 @@ async function buyBattlePass() {
       });
       if (data?.ok) {
         await syncMvpStateFromServer();
-        state.passOwned = true;
-        state.passActiveStub = true;
-        persistPassStub();
-        toast(
-          state.locale === "ru"
-            ? "Боевой пасс активирован · элита открыта · заберите награды"
-            : "Battle Pass ACTIVE · claim elite rewards",
-        );
-        renderPass();
-        renderShop();
-        syncMythfelTopbar();
-        return true;
+        serverOk = true;
       }
     } catch (err) {
-      toast(err?.message || "Не удалось активировать пасс · включаю локально");
+      if (err?.status && err.status !== 404) {
+        toast(err?.message || "Не удалось активировать пасс");
+        return false;
+      }
     }
   }
-  if (state.passOwned && passActive()) {
+  if (serverOk && !originSl) {
+    state.passOwned = true;
+    state.passActiveStub = true;
+    persistPassStub();
+    toast(
+      state.locale === "ru"
+        ? "Боевой пасс активирован · элита открыта · заберите награды"
+        : "Battle Pass ACTIVE · claim elite rewards",
+    );
+    renderPass();
+    renderShop();
+    syncMythfelTopbar();
+    return true;
+  }
+  if (!serverOk && state.passOwned && passActive()) {
     toast("Боевой пасс уже активен · элита открыта");
     persistPassStub();
     renderPass();
@@ -5988,30 +5927,197 @@ function resolveBattlePlan(mode = state.battleMode) {
   };
 }
 
-/**
- * SL stub spend — HUD/profile only until economy-service (D1).
- * DEV: bowl gate off — PvE entry does not consume/block on bowls.
- * Flip FREE_PVE_BOWLS to false when daily limits return.
- */
-const FREE_PVE_BOWLS = true;
+/** D-173 daily battles: free 3 PvE + 5 PvP, pass 5 + 10. Server caps win when known. */
+const DAILY_CAPS = { free: { pve: 3, pvp: 5 }, pass: { pve: 5, pvp: 10 } };
+const PASS_ONLY_CHAPTERS_DEFAULT = [4, 5, 9, 10, 14, 15];
+const POHODY_MIN_RANK_DEFAULT = 8;
+const CAT_RANK_XP_CURVE_DEFAULT = [300, 400, 450, 500, 550, 650, 750];
 
+/** Offline / guest fallback only; signed-in players spend on the server (battle/start). */
 function spendBowlStub() {
-  if (FREE_PVE_BOWLS) return true;
   if (state.profile && typeof state.profile.bowls === "number") {
     if (state.profile.bowls <= 0) {
-      toast(t("limits.bowl.empty", "Миски на сегодня кончились (stub)"));
-      return false;
+      if (isQaProfileLogin()) state.profile.bowls = dailyBowlsCap();
+      else {
+        toast(loc("Миски на сегодня кончились", "No PvE bowls left today"));
+        return false;
+      }
     }
     state.profile.bowls -= 1;
     state.wallet.milk = state.profile.bowls;
     renderCurrency();
-    toast(`Миска −1 · осталось ${state.profile.bowls} (stub)`);
   }
   return true;
 }
 
+function dailyBowlsCap() {
+  return state.mvpState?.limits?.bowlsCap ?? (passActive() ? DAILY_CAPS.pass.pve : DAILY_CAPS.free.pve);
+}
+
 function dailyEnergyCap() {
-  return passActive() ? 10 : 6;
+  return state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? DAILY_CAPS.pass.pvp : DAILY_CAPS.free.pvp);
+}
+
+function catXpPerBattle() {
+  return Number(state.mvpState?.catXp?.perBattle) || (passActive() ? 16 : 15);
+}
+
+function catRankXpNeed(rank) {
+  const curve = state.mvpState?.catXp?.curve || CAT_RANK_XP_CURVE_DEFAULT;
+  return Number(curve[Math.max(1, Number(rank) || 1) - 1]) || 0;
+}
+
+/** "Опыт 45/300" for the next rank, or empty at the cap. */
+function catXpLabel(cat) {
+  const prog = getCatProg(cat);
+  if (prog.rank >= catMaxRank(cat)) return "";
+  const need = catRankXpNeed(prog.rank);
+  if (!need) return "";
+  return loc(`Опыт ${Number(prog.xp) || 0}/${need}`, `XP ${Number(prog.xp) || 0}/${need}`);
+}
+
+function pveChapterNeedsPass(ch) {
+  const list = state.mvpState?.gates?.passOnlyChapters || PASS_ONLY_CHAPTERS_DEFAULT;
+  return list.includes(Number(ch)) && !passActive();
+}
+
+function pohodyMinRank() {
+  return Number(state.mvpState?.gates?.pohodyMinRank) || POHODY_MIN_RANK_DEFAULT;
+}
+
+/** Dungeons and raids: active pass and all 3 squad cats at rank 8 (D-173). */
+function pohodyGateOk() {
+  const raid = typeof isRaidLobby === "function" && isRaidLobby();
+  if (!passActive()) {
+    showGateTip(
+      raid
+        ? loc("Рейды — только с боевым пассом", "Raids need an active Battle Pass")
+        : loc("Подземелья — только с боевым пассом", "Dungeons need an active Battle Pass"),
+    );
+    return false;
+  }
+  const need = pohodyMinRank();
+  const ids = (state.profile?.presets?.[dungeonPresetIndex()]?.catIds || []).filter(Boolean);
+  const low = ids.filter((id) => getCatProg(id).rank < need);
+  if (ids.length < 3 || low.length) {
+    showGateTip(loc(`Нужны все 3 кота отряда ${need} ранга`, `All 3 squad cats must be rank ${need}`));
+    return false;
+  }
+  return true;
+}
+
+function serverUserId() {
+  return state.session?.userId || state.profile?.userId || "";
+}
+
+function battleStartErrorText(err, mode) {
+  const code = err?.data?.error || err?.message || "";
+  if (code === "no_bowls") {
+    return passActive()
+      ? loc("Миски на сегодня кончились · новые завтра", "No PvE bowls left · new ones tomorrow")
+      : loc(
+          `Миски на сегодня кончились · с пассом ${DAILY_CAPS.pass.pve} в день`,
+          `No PvE bowls left · ${DAILY_CAPS.pass.pve} a day with the Pass`,
+        );
+  }
+  if (code === "no_pvp_tickets") {
+    return passActive()
+      ? loc("Билеты PvP на сегодня кончились · новые завтра", "No PvP tickets left · new ones tomorrow")
+      : loc(
+          `Билеты PvP на сегодня кончились · с пассом ${DAILY_CAPS.pass.pvp} в день`,
+          `No PvP tickets left · ${DAILY_CAPS.pass.pvp} a day with the Pass`,
+        );
+  }
+  if (code === "pass_required") {
+    if (mode === "pve") {
+      const ch = Number(err?.data?.chapter) || 0;
+      return loc(`Глава ${pveChapterLabel(ch)} — только с боевым пассом`, `Chapter ${pveChapterLabel(ch)} needs the Battle Pass`);
+    }
+    return loc("Подземелья и рейды — только с боевым пассом", "Dungeons and raids need the Battle Pass");
+  }
+  if (code === "squad_rank_too_low") {
+    const need = Number(err?.data?.need) || pohodyMinRank();
+    return loc(`Нужны все 3 кота отряда ${need} ранга`, `All 3 squad cats must be rank ${need}`);
+  }
+  if (code === "squad_need_3_owned_cats") {
+    return loc("Соберите отряд из 3 своих котиков", "Build a squad of 3 of your own cats");
+  }
+  return loc(`Бой не начат: ${code}`, `Battle not started: ${code}`);
+}
+
+/** Campaign chapters 11–15 are the New Year event, shown as 1–5. */
+function pveChapterLabel(ch) {
+  const n = Number(ch) || 0;
+  return n > 10 ? loc(`${n - 10} эвента`, `${n - 10} (event)`) : String(n);
+}
+
+/**
+ * D-173: the server checks gates, spends a bowl/ticket and returns a one-time XP token.
+ * mode: pve · pvp · pvp_casual · pvp_friendly · dungeon · raid. Returns false when blocked.
+ */
+async function beginServerBattle(mode, stageId = "") {
+  state.battleXpToken = "";
+  const localSpend = () => {
+    if (mode === "pve") return spendBowlStub();
+    if (mode === "pvp" || mode === "pvp_casual") return spendTicketStub();
+    return true;
+  };
+  const userId = serverUserId();
+  if (!userId) return localSpend();
+  const pi =
+    mode === "pve"
+      ? state.colPresetIndex || 0
+      : mode.startsWith("pvp")
+        ? pvpArenaPresetIndex()
+        : dungeonPresetIndex();
+  const catIds = (state.profile?.presets?.[pi]?.catIds || []).filter(Boolean);
+  try {
+    const { data } = await api("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId, mode, stageId, catIds }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    state.battleXpToken = data?.token || "";
+    state.battleXpMode = mode.startsWith("pvp") ? "pvp" : mode;
+    return true;
+  } catch (err) {
+    // Guest / offline dev host: no server account, keep the local stub.
+    if (!err?.status || err.status === 404) return localSpend();
+    toast(battleStartErrorText(err, mode));
+    return false;
+  }
+}
+
+/** Win or loss, same XP to the squad (D-173). The token burns on the first call. */
+async function finishServerBattle(diff) {
+  const token = state.battleXpToken;
+  if (!token || state.battleXpMode !== state.battleMode) return;
+  state.battleXpToken = "";
+  const userId = serverUserId();
+  if (!userId) return;
+  try {
+    const { data } = await api("/api/dev/battle/finish", {
+      method: "POST",
+      body: JSON.stringify({ userId, token, battleId: diff?.battleId || "", result: diff?.result || "" }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const xp = data?.catXp;
+    if (!xp?.updated?.length) return;
+    const ups = xp.updated.filter((u) => u.rankUp > 0);
+    const upText = ups.length
+      ? ups
+          .map((u) => {
+            const cat = collectionCatById(u.catId);
+            return `${cat ? catSheetName(cat) : u.catId} → ${loc("ранг", "rank")} ${u.rank}`;
+          })
+          .join(" · ")
+      : "";
+    toast(
+      loc(`Котам +${xp.gainedPerCat} опыта`, `Cats +${xp.gainedPerCat} XP`) + (upText ? ` · ${upText}` : ""),
+    );
+  } catch (err) {
+    log(`battle/finish fail: ${err?.message || err}`);
+  }
 }
 
 function isQaProfileLogin() {
@@ -13763,7 +13869,14 @@ function syncMythfelTopbar() {
     lvl.textContent = loc(`Ур. ${lv} · ${count} кот`, `Lv. ${lv} · ${count} cats`);
   }
   const w = state.wallet || {};
-  if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+  if (energy) {
+    const p = state.profile;
+    energy.textContent =
+      p && typeof p.bowls === "number" && typeof p.pvpTickets === "number"
+        ? `🥣 ${p.bowls}/${dailyBowlsCap()} · ⚡ ${p.pvpTickets}/${dailyEnergyCap()}`
+        : `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+    energy.title = loc("Бои на сегодня: PvE (миски) · PvP (билеты)", "Battles today: PvE (bowls) · PvP (tickets)");
+  }
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
   const fishPill = $("mfShellFish");
   if (fishPill) fishPill.textContent = `🐟 ${formatSheetNum(yarnBalance())}`;
@@ -14204,20 +14317,21 @@ function renderMythfelHomeTree(cat) {
     ? loc("Сохраните очки", "Save the points")
     : freeNow > 0
       ? loc("Распределите свободные очки", "Spend free points")
-      : loc("После ранга появится 10 очков", "Rank-up grants 10 points");
+      : loc("Новый ранг за опыт в боях даёт 10 очков", "Each rank earned in battles grants 10 points");
+  const xpLabel = catXpLabel(cat);
   root.innerHTML = `
     <div class="mf-shell-home__tree-head">
       <strong>${loc("Ранг", "Rank")} ${prog.rank}${prog.mythic ? " · МИФИК" : ""}</strong>
+      <span data-cat-xp title="${escapeCardHtml(loc("Опыт идёт только за бои PvE и PvP — победа или поражение", "XP comes only from PvE and PvP battles, win or lose"))}">${
+        maxRank ? loc("Макс. ранг", "Max rank") : xpLabel
+      }</span>
       <span>${loc("Свободные очки", "Free points")} <b data-tree-free>${freeNow}</b></span>
       <span class="mf-shell-home__tree-actions">
-        <button type="button" class="mf-shell-home__tree-rank is-beige" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""}>
-          ${maxRank ? loc("Макс. ранг", "Max rank") : loc("Повысить ранг", "Rank up")}
-        </button>
         <button type="button" class="mf-shell-home__tree-rank" data-tree-save="${cat.catId}" ${draftSpent ? "" : "disabled"}>
           ${loc("Сохранить", "Save")}
         </button>
         <button type="button" class="mf-shell-home__tree-rank" data-cat-rankreset="${cat.catId}" ${canReset ? "" : "disabled"}>
-          ${loc("Сбросить ранг", "Reset rank")} · ${CAT_RANK_RESET_GOLD}
+          ${loc("Сбросить очки", "Reset points")} · ${CAT_RANK_RESET_GOLD}
         </button>
       </span>
     </div>
@@ -14233,13 +14347,6 @@ function renderMythfelHomeTree(cat) {
       </div>
       ${homeTreePassivesHtml(cat)}
     </div>`;
-  root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
-    if (treeDraftSpent(cat.catId)) {
-      toast(loc("Сначала сохраните очки", "Save the points first"));
-      return;
-    }
-    rankUpCat(cat.catId, false);
-  });
   root.querySelector("[data-tree-save]")?.addEventListener("click", () => saveTreeAlloc(cat.catId));
   root.querySelector("[data-cat-rankreset]")?.addEventListener("click", () => {
     if (treeDraftSpent(cat.catId)) {
@@ -14669,7 +14776,6 @@ function syncMythfelTeamShell() {
   const shell = ensureMythfelTeamShell();
   if (!shell) return;
   ensureMythfelElvenRosterOwned();
-  ensureBreedTestRanks();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -15175,12 +15281,10 @@ const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=b
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch QA: roster + tokens. Breeding test then lifts ordinary cats to rank 8 and mythics to 9. */
+/** Soft-launch QA: roster + tokens. Ranks come from battles (server cat XP, D-173). */
 function breedEnsureSlDemoRanks() {
   ensureMythfelElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
-  ensureCatsRankOne();
-  ensureBreedTestRanks();
 }
 
 /**
@@ -16322,6 +16426,7 @@ function startOriginPohodyRun() {
     syncMythfelPohodyShell();
     return;
   }
+  if (!pohodyGateOk()) return;
   state.dungeonDeployPoolIds = [];
   ensureDungeonTestSquad();
   state.raidLegion = originPohodyLegion();
@@ -16378,6 +16483,7 @@ function toggleOriginPohodyReady() {
     toast(loc("Нет ключа рейда — купите в Лавке", "No raid key — buy one in the Shop"));
     return;
   }
+  if (!pohodyGateOk()) return;
   state.oxPohodyReady = true;
   armOriginPohodyCountdown();
 }
@@ -18890,6 +18996,12 @@ function ensureMythfelPveShell() {
           toast(loc("Скоро · главы 11–15", "Soon · chapters 11–15"));
           return;
         }
+        if (pveChapterNeedsPass(chNow)) {
+          showGateTip(
+            loc(`Глава ${pveChapterLabel(chNow)} — только с боевым пассом`, `Chapter ${pveChapterLabel(chNow)} needs the Battle Pass`),
+          );
+          return;
+        }
         if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
         state.battleMode = "pve";
         // Always enter chapter at wave 1 (soldiers I) — no node pick.
@@ -18955,8 +19067,10 @@ function syncMythfelPveShell() {
           ? `<em>${line1}</em><em>${line2}</em>`
           : `<em>${line1}</em>`;
         const num = ev ? n - 10 : n;
-        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
-          <span class="mf-ox-chapter__num"><strong>${num}</strong><small>${ev ? loc("эвент", "event") : loc("глава", "ch.")}</small></span>
+        const locked = !soon && pveChapterNeedsPass(n);
+        const tip = locked ? `${full} · ${loc("только с боевым пассом", "Battle Pass only")}` : full;
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}${locked ? " is-locked" : ""}" data-ox-pve-ch="${n}" title="${tip}">
+          <span class="mf-ox-chapter__num"><strong>${num}</strong><small>${locked ? "🔒 " : ""}${ev ? loc("эвент", "event") : loc("глава", "ch.")}</small></span>
           <span class="mf-ox-chapter__title">${titleHtml}</span>
         </button>`;
       })
@@ -19533,7 +19647,6 @@ function renderHome() {
   const root = $("viewHome");
   if (!root) return;
   ensureMythfelElvenRosterOwned();
-  ensureCatsRankOne();
   ensureMythfelShellChrome();
   ensureHomeDom(root);
   ensureMythfelHomeShell(root);
@@ -19656,7 +19769,6 @@ function renderHomeRankGenetics(root, cat) {
   if (!root || !cat) return;
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
-  const cost = catRankUpCost(prog.rank);
   const maxRank = prog.rank >= catMaxRank(cat);
   let panel = $("homeRankGeneticsPanel");
   if (!panel) {
@@ -19686,9 +19798,9 @@ function renderHomeRankGenetics(root, cat) {
         <span class="text-on-surface-variant">Gen ${prog.generation || 1}</span>
         <span class="font-bold ${gene.tone}">Гены: ${gene.quality}% (${gene.status})</span>
       </div>
-      <button type="button" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""} class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-primary text-on-primary hover:brightness-110 disabled:opacity-40 transition-all">
-        ${maxRank ? "МАКС. РАНГ" : `Повысить ранг (+10 ко всем +10 очк.) · ${cost} 🐟`}
-      </button>
+      <span data-cat-xp class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-surface-container-high text-on-surface">
+        ${maxRank ? "МАКС. РАНГ" : `${catXpLabel(cat)} · опыт только за бои`}
+      </span>
     </div>
     <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
       <div style="width:${gene.quality}%;background:${gene.barColor};height:100%;transition:width .25s ease"></div>
@@ -19710,9 +19822,6 @@ function renderHomeRankGenetics(root, cat) {
     <div class="text-[11px] ${gene.quality < 85 ? "text-error" : "text-on-surface-variant"}">${warnText}</div>
   `;
 
-  panel.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
-    rankUpCat(cat.catId);
-  });
   panel.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.getAttribute("data-cat-alloc");
@@ -21699,7 +21808,12 @@ function renderMvpPassPanel() {
   const ru = state.locale === "ru";
   const active = passActive();
   const st = state.mvpState;
-  const lim = st?.limits || { bowls: state.profile?.bowls ?? 6, bowlsCap: active ? 10 : 6, pvpTickets: state.profile?.pvpTickets ?? 6, pvpTicketsCap: active ? 10 : 6 };
+  const lim = st?.limits || {
+    bowls: state.profile?.bowls ?? dailyBowlsCap(),
+    bowlsCap: dailyBowlsCap(),
+    pvpTickets: state.profile?.pvpTickets ?? dailyEnergyCap(),
+    pvpTicketsCap: dailyEnergyCap(),
+  };
   const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: PASS_SEASON_DAYS, finaleReady: false, finaleClaimed: false };
 
   const titleEl = $("mvpPassTitle");
@@ -21710,11 +21824,15 @@ function renderMvpPassPanel() {
     chip.className = `px-2 py-0.5 rounded text-[10px] font-bold ${active ? "bg-secondary/20 text-secondary" : "bg-surface-container-highest text-on-surface-variant"}`;
   }
   const pveCap = $("mvpPassPveCap");
-  if (pveCap) pveCap.textContent = `${lim.bowls}/${lim.bowlsCap} (Pass: 4)`;
+  if (pveCap) pveCap.textContent = `${lim.bowls}/${lim.bowlsCap} (Pass: ${DAILY_CAPS.pass.pve})`;
   const pvpCap = $("mvpPassPvpCap");
-  if (pvpCap) pvpCap.textContent = `${lim.pvpTickets}/${lim.pvpTicketsCap} (Pass: 10)`;
+  if (pvpCap) pvpCap.textContent = `${lim.pvpTickets}/${lim.pvpTicketsCap} (Pass: ${DAILY_CAPS.pass.pvp})`;
   const xpMult = $("mvpPassXpMult");
-  if (xpMult) xpMult.textContent = active ? "2.0× ACTIVE" : "1.0× (Pass: 2.0×)";
+  if (xpMult) {
+    xpMult.textContent = ru
+      ? `${catXpPerBattle()} опыта за бой${active ? "" : " (с пассом 8 ранг вдвое быстрее)"}`
+      : `${catXpPerBattle()} XP per battle${active ? "" : " (Pass: rank 8 twice as fast)"}`;
+  }
 
   const buyBtn = $("btnMvpBuyPass");
   if (buyBtn) {
@@ -26486,6 +26604,8 @@ function leaveLiveFightHud() {
   hideOppThrow();
   const mode = state.battleMode;
   const live = state.battle && !state.battle.result;
+  // Abandoned mid-fight: no XP (the bowl/ticket stays spent).
+  if (live) state.battleXpToken = "";
   // Ignore late SubmitAction/applyDiff for this battleId (re-open practice fight bug).
   if (state.battle?.battleId) state._abandonedBattleId = state.battle.battleId;
   // Practice mid-fight exit → finished defeat screen (not a dangling live battle).
@@ -27469,6 +27589,7 @@ async function applyDiff(diff, note = "") {
     // Mid-chapter / mid-dungeon / mid-raid wins skip victory view until final boss node.
     if (!midChapterPveWin && !midDungeonWin && !midRaidWin) {
       state.lastResult = { battleId: diff.battleId, result: diff.result };
+      finishServerBattle(diff);
     }
     if (state.battleMode === "pve") {
       syncPveCarryFromBattle(diff);
@@ -27727,7 +27848,12 @@ async function startYard(autoPlay = false) {
     }
     const plan = resolveBattlePlan(state.battleMode);
     if (plan.mode === "pve" || plan.mode === "boss" || plan.mode === "dungeon") {
-      if (!spendBowlStub()) return;
+      const mode = plan.mode === "boss" ? "raid" : plan.mode;
+      if (mode === "pve" && pveChapterNeedsPass(parseMythmirStageId(plan.stageId)?.chapter)) {
+        showPassGateTip();
+        return false;
+      }
+      if (!(await beginServerBattle(mode, plan.stageId))) return false;
     }
     if (plan.mode === "practice" && (!Array.isArray(plan.team) || plan.team.length !== 3)) {
       toast("Выберите 3 котиков в боевой отряд");
@@ -28806,7 +28932,8 @@ async function pveLoadStart() {
   }
   const go = $("pveLoadGo");
   if (go) go.textContent = "ВХОД В БОЙ…";
-  await startYard(false);
+  const started = await startYard(false);
+  if (!started && state.tab === "pve_load" && !state.battle) navigate("pve", { primary: "combat" });
 }
 
 function applyPveFightStage(stage) {
@@ -29299,8 +29426,16 @@ async function pvpStart() {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
   }
-  if (!spendTicketStub()) return;
   state.pvpStarting = true;
+  const pvpKind =
+    state.pvpArenaMode === "friendly" ? "pvp_friendly" : state.pvpArenaMode === "casual" ? "pvp_casual" : "pvp";
+  if (!(await beginServerBattle(pvpKind))) {
+    state.pvpStarting = false;
+    clearInterval(state.pvpLoadTimer);
+    state.pvpLoadTimer = null;
+    if (state.tab === "pvp_load") navigate("pvp", { primary: "combat" });
+    return;
+  }
   if (state.tab === "pvp_load" && (state.pvpLoadPct || 0) < 100) {
     setPvpLoadProgress(100);
     clearInterval(state.pvpLoadTimer);
@@ -31788,6 +31923,15 @@ function startPvpSearch() {
     return;
   }
   if (!gateSquadNeedsThree(pvpArenaPresetIndex())) return;
+  if (
+    state.pvpArenaMode !== "friendly" &&
+    typeof state.profile?.pvpTickets === "number" &&
+    state.profile.pvpTickets <= 0 &&
+    !isQaProfileLogin()
+  ) {
+    toast(battleStartErrorText({ data: { error: "no_pvp_tickets" } }, "pvp"));
+    return;
+  }
   state.battleMode = "pvp";
   ensurePvpSquad();
   clearPvpSearchTimer();

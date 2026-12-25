@@ -1,7 +1,7 @@
 package economy
 
 // Limits — дневные капы free-игрока (§5). Pass умножает ×2 (SL/Full) или использует
-// явные PvEPerDayPass/PvPPerDayPass (MVP Beta D-066: 4 PvE / 10 PvP).
+// явные PvEPerDayPass/PvPPerDayPass (MVP Beta D-173: 5 PvE / 10 PvP).
 type Limits struct {
 	PvEPerDay     int // free bowls/day
 	PvPPerDay     int // free pvp tickets/day
@@ -14,12 +14,12 @@ func DefaultLimits() Limits {
 	return Limits{PvEPerDay: 3, PvPPerDay: 5}
 }
 
-// MVPBetaLimits — FULL-SPEC §1.1, §5 / D-066: Free 3/5, Pass ACTIVE 4 PvE / 10 PvP.
+// MVPBetaLimits — FULL-SPEC §1.1, §5 / D-173: Free 3/5, Pass ACTIVE 5 PvE / 10 PvP.
 func MVPBetaLimits() Limits {
 	return Limits{
 		PvEPerDay:     3,
 		PvPPerDay:     5,
-		PvEPerDayPass: 4,
+		PvEPerDayPass: 5,
 		PvPPerDayPass: 10,
 	}
 }

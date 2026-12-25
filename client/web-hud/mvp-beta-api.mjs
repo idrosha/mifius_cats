@@ -1,11 +1,12 @@
 /**
  * Server-authoritative MVP Beta API (D-066 / FULL-SPEC §1.1, §5, §8.3).
  * Handles:
- *  - Server-side daily limits (Free 6 energy · Pass ACTIVE 10 energy; D-087)
+ *  - Server-side daily limits (Free 3 PvE / 5 PvP · Pass ACTIVE 5 / 10; D-173)
+ *  - Battle start/finish: chapter + dungeon/raid gates, energy spend, one-time cat XP token (D-173)
  *  - Shop: direct cat purchase + Battle Pass activation; blocks shop gacha_jar (403)
  *  - Battle Pass progress + completion -> 1 random cat via server RNG (crypto.randomInt)
  *  - Daily quests (UTC daily reset, separate from bowls/tickets)
- *  - Cat Rank XP (R1–R8 cap, ×2 with Pass ACTIVE; no account-level XP track)
+ *  - Cat Rank XP (R1–R8 cap, 3600 XP; 15 per battle free · 16 with Pass; no account-level XP track)
  *  - Email linking for cross-client sync (TG / Web / Android / iOS)
  *  - 28-day Season leaderboard + prize tiers + soft MMR decay (anti-P2W)
  *  - Replays list & fetch capped at ≤10 per user
@@ -29,7 +30,14 @@ function isQaLogin(login) {
 }
 
 const MAX_CAT_RANK = 8;
-const CAT_XP_PER_RANK = 100;
+/** D-173: XP from rank N to N+1 (R1→R8 = 3600). */
+const CAT_RANK_XP_CURVE = [300, 400, 450, 500, 550, 650, 750];
+const CAT_XP_PER_BATTLE_FREE = 15;
+const CAT_XP_PER_BATTLE_PASS = 16;
+const PASS_ONLY_CHAPTERS = [4, 5, 9, 10, 14, 15];
+const POHODY_MIN_RANK = 8;
+const BATTLE_TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
+const BATTLE_TOKENS_MAX = 20;
 const PASS_MAX_LEVEL = 30;
 const PASS_XP_PER_LEVEL = 1000;
 const REPLAYS_MAX = 10;
@@ -71,11 +79,10 @@ function loadLiveOps(repoRoot) {
   } catch {
     return {
       limits: {
-        pve_per_day_free: 6,
-        pvp_per_day_free: 6,
-        pve_per_day_pass_mvp: 10,
+        pve_per_day_free: 3,
+        pvp_per_day_free: 5,
+        pve_per_day_pass_mvp: 5,
         pvp_per_day_pass_mvp: 10,
-        pass_cat_xp_multiplier: 2,
         ads_enabled: false,
         shop_gacha_enabled: false,
         replays_max: 10,
@@ -95,12 +102,12 @@ function capsFor(profile, liveOps, now = Date.now()) {
   const lim = liveOps?.limits || {};
   const mvp = !!liveOps?.feature_flags?.mvp_beta;
   const active = isPassActive(profile, now);
-  const pveFree = Number.isFinite(lim.pve_per_day_free) ? lim.pve_per_day_free : 6;
-  const pvpFree = Number.isFinite(lim.pvp_per_day_free) ? lim.pvp_per_day_free : 6;
+  const pveFree = Number.isFinite(lim.pve_per_day_free) ? lim.pve_per_day_free : 3;
+  const pvpFree = Number.isFinite(lim.pvp_per_day_free) ? lim.pvp_per_day_free : 5;
   if (!active) return { pve: pveFree, pvp: pvpFree };
   if (mvp) {
     return {
-      pve: Number.isFinite(lim.pve_per_day_pass_mvp) ? lim.pve_per_day_pass_mvp : 10,
+      pve: Number.isFinite(lim.pve_per_day_pass_mvp) ? lim.pve_per_day_pass_mvp : 5,
       pvp: Number.isFinite(lim.pvp_per_day_pass_mvp) ? lim.pvp_per_day_pass_mvp : 10,
     };
   }
@@ -206,28 +213,116 @@ function awardPassXp(profile, addXp = 0, addLevels = 0) {
   }
 }
 
-function awardCatsXp(profile, catIds, baseXp, now = Date.now()) {
-  const mult = isPassActive(profile, now) ? 2 : 1;
-  const gained = Math.max(0, Math.round(Number(baseXp || 0))) * mult;
+function rankCurve(liveOps) {
+  const c = liveOps?.limits?.cat_rank_xp_curve;
+  return Array.isArray(c) && c.length && c.every((n) => Number.isFinite(n) && n > 0) ? c : CAT_RANK_XP_CURVE;
+}
+
+function catXpPerBattle(profile, liveOps, now = Date.now()) {
+  const lim = liveOps?.limits || {};
+  if (isPassActive(profile, now)) {
+    return Number.isFinite(lim.cat_xp_per_battle_pass) ? lim.cat_xp_per_battle_pass : CAT_XP_PER_BATTLE_PASS;
+  }
+  return Number.isFinite(lim.cat_xp_per_battle_free) ? lim.cat_xp_per_battle_free : CAT_XP_PER_BATTLE_FREE;
+}
+
+function passOnlyChapters(liveOps) {
+  const c = liveOps?.limits?.pass_only_chapters;
+  return Array.isArray(c) ? c.map(Number) : PASS_ONLY_CHAPTERS;
+}
+
+function pohodyMinRank(liveOps) {
+  const n = Number(liveOps?.limits?.pohody_min_rank);
+  return Number.isFinite(n) && n > 0 ? n : POHODY_MIN_RANK;
+}
+
+function catRank(cat) {
+  return Math.max(1, Math.min(MAX_CAT_RANK, Number(cat?.level) || 1));
+}
+
+/** D-173: only the given squad catIds (max 3, owned) gain XP; rank stops at R8. */
+function awardCatsXp(profile, catIds, gained, liveOps) {
+  const curve = rankCurve(liveOps);
+  const ids = Array.isArray(catIds) ? catIds.map(String).slice(0, 3) : [];
+  const add = Math.max(0, Math.round(Number(gained) || 0));
   const updated = [];
-  const targets = Array.isArray(catIds) && catIds.length
-    ? (profile.cats || []).filter((c) => catIds.includes(c.catId) || catIds.includes(c.templateId))
-    : (profile.cats || []).slice(0, 3);
-  for (const cat of targets) {
-    if (!Number.isFinite(cat.level) || cat.level < 1) cat.level = 1;
+  for (const cat of (profile.cats || []).filter((c) => ids.includes(c.catId))) {
+    cat.level = catRank(cat);
     if (!Number.isFinite(cat.xp) || cat.xp < 0) cat.xp = 0;
-    cat.xp += gained;
-    while (cat.level < MAX_CAT_RANK && cat.xp >= cat.level * CAT_XP_PER_RANK) {
-      cat.xp -= cat.level * CAT_XP_PER_RANK;
+    const before = cat.level;
+    cat.xp += add;
+    while (cat.level < MAX_CAT_RANK && cat.xp >= (curve[cat.level - 1] ?? Infinity)) {
+      cat.xp -= curve[cat.level - 1];
       cat.level += 1;
     }
-    if (cat.level >= MAX_CAT_RANK) {
-      cat.level = MAX_CAT_RANK;
-      cat.xp = 0;
-    }
-    updated.push({ catId: cat.catId, templateId: cat.templateId, rank: cat.level, xp: cat.xp });
+    if (cat.level >= MAX_CAT_RANK) cat.xp = 0;
+    updated.push({
+      catId: cat.catId,
+      templateId: cat.templateId,
+      rank: cat.level,
+      xp: cat.xp,
+      xpToNext: cat.level >= MAX_CAT_RANK ? 0 : curve[cat.level - 1] || 0,
+      rankUp: cat.level - before,
+    });
   }
-  return { multiplier: mult, gainedPerCat: gained, updated };
+  return { gainedPerCat: add, updated };
+}
+
+/** Bowl (pve) or ticket (pvp) −1; friendly/practice are free. Caller saves the store. */
+function spendEnergy(acc, liveOps, kind) {
+  const p = acc.profile;
+  const caps = capsFor(p, liveOps);
+  const qa = isQaLogin(acc.login);
+  if (kind === "pve") {
+    if ((p.bowls || 0) < 1) {
+      // QA login1–4: instant refill so tests never hard-stop (D-087).
+      if (!qa) return { ok: false, status: 429, body: { error: "no_bowls", bowls: 0, bowlsCap: caps.pve } };
+      p.bowls = caps.pve;
+    }
+    p.bowls -= 1;
+    if (qa && p.bowls < 1) p.bowls = caps.pve;
+    advanceQuests(acc, liveOps, "pve_battle", 1);
+    awardPassXp(p, 150, 0);
+    return { ok: true, body: { kind: "pve", spent: 1, bowls: p.bowls, bowlsCap: caps.pve } };
+  }
+  if (kind === "pvp" || kind === "pvp_ranked" || kind === "pvp_unranked" || kind === "pvp_casual") {
+    if ((p.pvpTickets || 0) < 1) {
+      if (!qa) return { ok: false, status: 429, body: { error: "no_pvp_tickets", pvpTickets: 0, pvpTicketsCap: caps.pvp } };
+      p.pvpTickets = caps.pvp;
+    }
+    p.pvpTickets -= 1;
+    if (qa && p.pvpTickets < 1) p.pvpTickets = caps.pvp;
+    advanceQuests(acc, liveOps, "pvp_battle", 1);
+    awardPassXp(p, 200, 0);
+    return { ok: true, body: { kind: "pvp", spent: 1, pvpTickets: p.pvpTickets, pvpTicketsCap: caps.pvp } };
+  }
+  if (kind === "pvp_friendly" || kind === "practice") {
+    advanceQuests(acc, liveOps, kind === "practice" ? "any_battle" : "pvp_battle", 1);
+    awardPassXp(p, 100, 0);
+    return { ok: true, body: { kind, spent: 0, bowls: p.bowls, pvpTickets: p.pvpTickets } };
+  }
+  return { ok: false, status: 400, body: { error: "unknown_limit_kind" } };
+}
+
+function parseMythmirChapter(stageId) {
+  const m = /^mythmir_(\d+)_f[123]$/.exec(String(stageId || ""));
+  return m ? Number(m[1]) : 0;
+}
+
+/** Owned, distinct squad of exactly 3. */
+function ownedSquad(profile, catIds) {
+  const ids = Array.isArray(catIds) ? [...new Set(catIds.map(String).filter(Boolean))] : [];
+  if (ids.length !== 3) return null;
+  const cats = ids.map((id) => (profile.cats || []).find((c) => c.catId === id));
+  return cats.every(Boolean) ? cats : null;
+}
+
+function pruneBattleTokens(profile, now = Date.now()) {
+  const list = Object.entries(profile.battleTokens || {})
+    .filter(([, t]) => now - Number(t?.createdAt || 0) < BATTLE_TOKEN_TTL_MS)
+    .sort((a, b) => b[1].createdAt - a[1].createdAt)
+    .slice(0, BATTLE_TOKENS_MAX);
+  profile.battleTokens = Object.fromEntries(list);
 }
 
 function softDecayMmr(mmr, baseline = 1200, factor = 0.25) {
@@ -262,8 +357,16 @@ function buildStatePayload(acc, liveOps, now = Date.now()) {
       bowlsCap: caps.pve,
       pvpTickets: p.pvpTickets,
       pvpTicketsCap: caps.pvp,
-      catXpMultiplier: active ? 2 : 1,
       lastRefillUtcDate: p.lastRefillUtcDate,
+    },
+    catXp: {
+      perBattle: catXpPerBattle(p, liveOps, now),
+      curve: rankCurve(liveOps),
+      maxRank: MAX_CAT_RANK,
+    },
+    gates: {
+      passOnlyChapters: passOnlyChapters(liveOps),
+      pohodyMinRank: pohodyMinRank(liveOps),
     },
     pass: {
       seasonId,
@@ -280,7 +383,7 @@ function buildStatePayload(acc, liveOps, now = Date.now()) {
     quests: questSnapshots(acc, liveOps),
     replaysCount: (p.replays || []).length,
     replaysMax: REPLAYS_MAX,
-    profile: p,
+    profile: { ...p, battleTokens: undefined },
   };
 }
 
@@ -394,82 +497,107 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     return json(200, { ok: true, index: idx, preset: acc.profile.presets[idx], presets: acc.profile.presets }), true;
   }
 
-  // --- Award Cat Rank XP (R1–R8 cap, ×2 with Pass ACTIVE; no account XP) ---
+  // --- QA only: grant cat rank XP by hand (players earn XP via /api/dev/battle/finish) ---
   if (u.pathname === "/api/dev/account/cat-xp" && req.method === "POST") {
     const body = await readBody(req);
     const acc = getAccountById(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (!isQaLogin(acc.login)) return json(403, { ok: false, error: "qa_only" }), true;
     ensureDailyReset(acc, liveOps);
-    const resXp = awardCatsXp(acc.profile, body.catIds, Number(body.baseXp || 50));
+    const resXp = awardCatsXp(acc.profile, body.catIds, Number(body.xp ?? body.baseXp ?? 0), liveOps);
     saveAccountsStore();
-    return json(200, { ok: true, ...resXp, profile: acc.profile }), true;
+    return json(200, { ok: true, ...resXp, state: buildStatePayload(acc, liveOps) }), true;
   }
 
-  // --- Server-Side Daily Limits Spend (3/5 Free · 4/10 Pass ACTIVE) ---
+  // --- Server-Side Daily Limits Spend (D-173: 3/5 Free · 5/10 Pass ACTIVE) ---
   if (u.pathname === "/api/dev/limits/spend" && req.method === "POST") {
     const body = await readBody(req);
     const acc = getAccountById(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
-    const kind = String(body.kind || "pve").toLowerCase();
-    const caps = capsFor(acc.profile, liveOps);
+    const sp = spendEnergy(acc, liveOps, String(body.kind || "pve").toLowerCase());
+    if (!sp.ok) return json(sp.status, { ok: false, ...sp.body }), true;
+    saveAccountsStore();
+    return json(200, { ok: true, ...sp.body, state: buildStatePayload(acc, liveOps) }), true;
+  }
 
-    if (kind === "pve") {
-      if ((acc.profile.bowls || 0) < 1) {
-        // QA login1–4: instant refill so tests never hard-stop (D-087).
-        if (isQaLogin(acc.login)) acc.profile.bowls = caps.pve;
-        else return json(429, { ok: false, error: "no_bowls", bowls: 0, bowlsCap: caps.pve }), true;
+  // --- Battle start (D-173): gates + energy spend + one-time XP token ---
+  if (u.pathname === "/api/dev/battle/start" && req.method === "POST") {
+    const body = await readBody(req);
+    const acc = getAccountById(body.userId);
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    ensureDailyReset(acc, liveOps);
+    const p = acc.profile;
+    const mode = String(body.mode || "").toLowerCase();
+    const now = Date.now();
+    const pass = isPassActive(p, now);
+
+    if (mode === "dungeon" || mode === "raid") {
+      if (!pass) return json(403, { ok: false, error: "pass_required", mode }), true;
+      const squad = ownedSquad(p, body.catIds);
+      if (!squad) return json(400, { ok: false, error: "squad_need_3_owned_cats" }), true;
+      const need = pohodyMinRank(liveOps);
+      const low = squad.filter((c) => catRank(c) < need).map((c) => ({ catId: c.catId, rank: catRank(c) }));
+      if (low.length) return json(403, { ok: false, error: "squad_rank_too_low", need, low }), true;
+      return json(200, { ok: true, mode, token: "", xpPerCat: 0, state: buildStatePayload(acc, liveOps, now) }), true;
+    }
+
+    let kind;
+    if (mode === "pve") {
+      const ch = parseMythmirChapter(body.stageId);
+      if (!ch) return json(400, { ok: false, error: "bad_stage" }), true;
+      if (!pass && passOnlyChapters(liveOps).includes(ch)) {
+        return json(403, { ok: false, error: "pass_required", chapter: ch }), true;
       }
-      acc.profile.bowls -= 1;
-      if (isQaLogin(acc.login) && acc.profile.bowls < 1) acc.profile.bowls = caps.pve;
-      advanceQuests(acc, liveOps, "pve_battle", 1);
-      awardPassXp(acc.profile, 150, 0);
+      kind = "pve";
+    } else if (mode === "pvp" || mode === "pvp_ranked" || mode === "pvp_casual") {
+      kind = "pvp";
+    } else if (mode === "pvp_friendly" || mode === "practice") {
+      const sp = spendEnergy(acc, liveOps, mode);
       saveAccountsStore();
-      return json(200, {
-        ok: true,
-        kind,
-        spent: 1,
-        bowls: acc.profile.bowls,
-        bowlsCap: caps.pve,
-        state: buildStatePayload(acc, liveOps),
-      }), true;
+      return json(200, { ok: true, mode, token: "", xpPerCat: 0, ...sp.body, state: buildStatePayload(acc, liveOps, now) }), true;
+    } else {
+      return json(400, { ok: false, error: "unknown_battle_mode" }), true;
     }
 
-    if (kind === "pvp_ranked" || kind === "pvp") {
-      if ((acc.profile.pvpTickets || 0) < 1) {
-        if (isQaLogin(acc.login)) acc.profile.pvpTickets = caps.pvp;
-        else return json(429, { ok: false, error: "no_pvp_tickets", pvpTickets: 0, pvpTicketsCap: caps.pvp }), true;
-      }
-      acc.profile.pvpTickets -= 1;
-      if (isQaLogin(acc.login) && acc.profile.pvpTickets < 1) acc.profile.pvpTickets = caps.pvp;
-      advanceQuests(acc, liveOps, "pvp_battle", 1);
-      awardPassXp(acc.profile, 200, 0);
-      saveAccountsStore();
-      return json(200, {
-        ok: true,
-        kind: "pvp_ranked",
-        spent: 1,
-        pvpTickets: acc.profile.pvpTickets,
-        pvpTicketsCap: caps.pvp,
-        state: buildStatePayload(acc, liveOps),
-      }), true;
-    }
+    const squad = ownedSquad(p, body.catIds);
+    if (!squad) return json(400, { ok: false, error: "squad_need_3_owned_cats" }), true;
+    const sp = spendEnergy(acc, liveOps, kind);
+    if (!sp.ok) return json(sp.status, { ok: false, ...sp.body }), true;
+    pruneBattleTokens(p, now);
+    const token = crypto.randomBytes(12).toString("hex");
+    const xpPerCat = catXpPerBattle(p, liveOps, now);
+    p.battleTokens[token] = {
+      mode: kind,
+      stageId: String(body.stageId || ""),
+      catIds: squad.map((c) => c.catId),
+      xpPerCat,
+      createdAt: now,
+    };
+    saveAccountsStore();
+    return json(200, { ok: true, mode: kind, token, xpPerCat, ...sp.body, state: buildStatePayload(acc, liveOps, now) }), true;
+  }
 
-    if (kind === "pvp_unranked" || kind === "pvp_friendly" || kind === "practice") {
-      advanceQuests(acc, liveOps, kind === "practice" ? "any_battle" : "pvp_battle", 1);
-      awardPassXp(acc.profile, 100, 0);
-      saveAccountsStore();
-      return json(200, {
-        ok: true,
-        kind,
-        spent: 0,
-        bowls: acc.profile.bowls,
-        pvpTickets: acc.profile.pvpTickets,
-        state: buildStatePayload(acc, liveOps),
-      }), true;
-    }
-
-    return json(400, { ok: false, error: "unknown_limit_kind" }), true;
+  // --- Battle finish (D-173): win or loss, same XP to the 3 squad cats; token burns once ---
+  if (u.pathname === "/api/dev/battle/finish" && req.method === "POST") {
+    const body = await readBody(req);
+    const acc = getAccountById(body.userId);
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    const p = acc.profile;
+    pruneBattleTokens(p);
+    const token = String(body.token || "");
+    const entry = token ? p.battleTokens[token] : null;
+    if (!entry) return json(409, { ok: false, error: "battle_token_unknown_or_used" }), true;
+    delete p.battleTokens[token];
+    const xp = awardCatsXp(p, entry.catIds, entry.xpPerCat, liveOps);
+    saveAccountsStore();
+    return json(200, {
+      ok: true,
+      mode: entry.mode,
+      result: String(body.result || ""),
+      catXp: xp,
+      state: buildStatePayload(acc, liveOps),
+    }), true;
   }
 
   // --- Shop: Block shop-gacha / gacha_jar in MVP Beta (D-066) ---
@@ -649,7 +777,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     }), true;
   }
 
-  // --- PvP Match Report (MMR only on ranked; saves replay ≤ 10; awards cat rank XP) ---
+  // --- PvP Match Report (MMR only on ranked; saves replay ≤ 10; cat XP is /api/dev/battle/finish) ---
   if (u.pathname === "/api/dev/pvp/report" && req.method === "POST") {
     const body = await readBody(req);
     const acc = getAccountById(body.userId);
@@ -684,8 +812,6 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     };
     const filtered = (acc.profile.replays || []).filter((r) => r.battleId !== battleId);
     acc.profile.replays = [replayEntry, ...filtered].slice(0, REPLAYS_MAX);
-
-    const xpRes = awardCatsXp(acc.profile, body.catIds, won ? 45 : 20);
     saveAccountsStore();
     return json(200, {
       ok: true,
@@ -695,7 +821,6 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
       mmrDelta,
       replaysCount: acc.profile.replays.length,
       replaysMax: REPLAYS_MAX,
-      catXp: xpRes,
       state: buildStatePayload(acc, liveOps),
     }), true;
   }

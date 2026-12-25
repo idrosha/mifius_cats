@@ -20499,6 +20499,14 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   border-style: dashed;
 }
 
+.mf-ox-chapter.is-locked {
+  filter: saturate(0.45);
+}
+
+.mf-ox-chapter.is-locked:not(.is-on) {
+  opacity: 0.72;
+}
+
 /* shell PvP lobby */
 .mf-ox-world--pvp {
   display: grid !important;

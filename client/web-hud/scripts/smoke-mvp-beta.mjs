@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_HUD_DIR = path.resolve(__dirname, "..");
-const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "qa-accounts.json");
+const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "data", "qa-accounts.json");
 const PORT = Number(process.env.SMOKE_PORT || 18099);
 const BASE = `http://127.0.0.1:${PORT}`;
 
@@ -70,11 +70,14 @@ async function run() {
     assert.equal(lo.json.feature_flags.mvp_beta, true, "feature_flags.mvp_beta must be true");
     assert.equal(lo.json.limits.ads_enabled, false, "ads_enabled must be false");
     assert.equal(lo.json.limits.shop_gacha_enabled, false, "shop_gacha_enabled must be false");
-    assert.equal(lo.json.limits.pve_per_day_free, 6);
-    assert.equal(lo.json.limits.pvp_per_day_free, 6);
-    assert.equal(lo.json.limits.pve_per_day_pass_mvp, 10);
+    assert.equal(lo.json.limits.pve_per_day_free, 3);
+    assert.equal(lo.json.limits.pvp_per_day_free, 5);
+    assert.equal(lo.json.limits.pve_per_day_pass_mvp, 5);
     assert.equal(lo.json.limits.pvp_per_day_pass_mvp, 10);
-    assert.equal(lo.json.limits.pass_cat_xp_multiplier, 2);
+    assert.equal(lo.json.limits.cat_xp_per_battle_free, 15);
+    assert.equal(lo.json.limits.cat_xp_per_battle_pass, 16);
+    assert.equal(lo.json.limits.cat_rank_xp_curve.reduce((a, b) => a + b, 0), 3600, "D-173 R1→R8 = 3600 XP");
+    assert.deepEqual(lo.json.limits.pass_only_chapters, [4, 5, 9, 10, 14, 15]);
     assert.equal(lo.json.limits.replays_max, 10);
     assert.equal(lo.json.season.prizes.length, 5);
     assert.equal(lo.json.daily_quests.length, 3);
@@ -178,14 +181,19 @@ async function run() {
     assert.equal(pve4Free.status, 429, "4th PvE free must return 429");
     assert.equal(pve4Free.json.error, "no_bowls");
     console.log("  [7/19] PvE Free cap 3/day server-enforced (4th = 429) OK");
+    assert.equal(
+      (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json.limits.pvpTicketsCap,
+      5,
+      "Free PvP cap must be 5",
+    );
 
-    // 8. PvP unranked: 0 tickets, MMR unchanged
+    // 8. PvP unranked: 1 ticket (§4.3), MMR unchanged
     const unrankedSpend = await req("/api/dev/limits/spend", {
       method: "POST",
       body: JSON.stringify({ userId: uid, kind: "pvp_unranked" }),
     });
     assert.equal(unrankedSpend.status, 200);
-    assert.equal(unrankedSpend.json.pvpTickets, 5);
+    assert.equal(unrankedSpend.json.pvpTickets, 4);
     const unrankedRep = await req("/api/dev/pvp/report", {
       method: "POST",
       body: JSON.stringify({ userId: uid, mode: "unranked", won: true, opponent: "SparCat" }),
@@ -193,7 +201,7 @@ async function run() {
     assert.equal(unrankedRep.status, 200);
     assert.equal(unrankedRep.json.mmrDelta, 0);
     assert.equal(unrankedRep.json.mmr, 1200);
-    console.log("  [8/19] PvP Unranked (0 ticket, 0 MMR delta) OK");
+    console.log("  [8/19] PvP Unranked (1 ticket, 0 MMR delta) OK");
 
     // 9. PvP ranked + cross-play single pool (telegram + ios)
     const mm1 = await req("/api/dev/pvp/mm/enqueue", {
@@ -215,7 +223,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, kind: "pvp_ranked" }),
     });
     assert.equal(rankedSpend.status, 200);
-    assert.equal(rankedSpend.json.pvpTickets, 4);
+    assert.equal(rankedSpend.json.pvpTickets, 3);
     const rankedRep = await req("/api/dev/pvp/report", {
       method: "POST",
       body: JSON.stringify({ userId: uid, mode: "ranked", won: true, opponent: "iOS_Peer", platform: "telegram" }),
@@ -274,31 +282,77 @@ async function run() {
     assert.equal(catBuy.json.cat.templateId, "shop_mage_fire");
     console.log("  [13/19] Shop direct cat purchase OK");
 
-    // 14. Buy Battle Pass -> limits upgrade to 4 PvE / 10 PvP + 2× cat XP (capped R8)
+    // 14. Battle Pass (D-173): 5 PvE / 10 PvP, chapters 4–5 open, 16 XP per battle, XP only via battle token
+    const ch4Free = await req("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "pve", stageId: "mythmir_4_f1", catIds: starterCatIds }),
+    });
+    assert.equal(ch4Free.status, 403, "Chapter 4 without pass must be 403");
+    assert.equal(ch4Free.json.error, "pass_required");
+    const dungFree = await req("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "dungeon", catIds: starterCatIds }),
+    });
+    assert.equal(dungFree.status, 403, "Dungeon without pass must be 403");
+
     const passBuy = await req("/api/dev/shop/buy-pass", {
       method: "POST",
       body: JSON.stringify({ userId: uid }),
     });
     assert.equal(passBuy.status, 200);
-    assert.equal(passBuy.json.limits.bowlsCap, 4, "Pass ACTIVE PvE cap must be 4");
+    assert.equal(passBuy.json.limits.bowlsCap, 5, "Pass ACTIVE PvE cap must be 5");
     assert.equal(passBuy.json.limits.pvpTicketsCap, 10, "Pass ACTIVE PvP cap must be 10");
-    assert.equal(passBuy.json.limits.bowls, 1, "Top-up gives 4th PvE bowl");
-    assert.equal(passBuy.json.limits.pvpTickets, 9, "Top-up adds +5 PvP tickets (4 -> 9)");
+    assert.equal(passBuy.json.limits.bowls, 2, "Top-up adds +2 PvE bowls (0 -> 2)");
+    assert.equal(passBuy.json.limits.pvpTickets, 8, "Top-up adds +5 PvP tickets (3 -> 8)");
+    assert.equal(passBuy.json.state.catXp.perBattle, 16);
 
-    // 4th PvE succeeds, 5th returns 429
-    const pve4Pass = await req("/api/dev/limits/spend", {
+    const ch4Pass = await req("/api/dev/battle/start", {
       method: "POST",
-      body: JSON.stringify({ userId: uid, kind: "pve" }),
+      body: JSON.stringify({ userId: uid, mode: "pve", stageId: "mythmir_4_f1", catIds: starterCatIds }),
     });
-    assert.equal(pve4Pass.status, 200);
+    assert.equal(ch4Pass.status, 200, "Chapter 4 with pass must start");
+    assert.ok(ch4Pass.json.token);
+    assert.equal(ch4Pass.json.bowls, 1);
+    const fin1 = await req("/api/dev/battle/finish", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, token: ch4Pass.json.token, result: "p2_win" }),
+    });
+    assert.equal(fin1.status, 200);
+    assert.equal(fin1.json.catXp.gainedPerCat, 16, "Loss still gives XP");
+    assert.equal(fin1.json.catXp.updated.length, 3, "All 3 squad cats get XP");
+    const fin2 = await req("/api/dev/battle/finish", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, token: ch4Pass.json.token, result: "p1_win" }),
+    });
+    assert.equal(fin2.status, 409, "Battle token burns once");
+
+    const dungLow = await req("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "raid", catIds: starterCatIds }),
+    });
+    assert.equal(dungLow.status, 403, "Raid with pass but squad below R8 must be 403");
+    assert.equal(dungLow.json.error, "squad_rank_too_low");
+
+    const xpHack = await req("/api/dev/account/cat-xp", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, catIds: [starterCatIds[0]], baseXp: 5000 }),
+    });
+    assert.equal(xpHack.status, 403, "Players cannot grant cat XP directly");
+
+    // 5th PvE succeeds, 6th returns 429
     const pve5Pass = await req("/api/dev/limits/spend", {
       method: "POST",
       body: JSON.stringify({ userId: uid, kind: "pve" }),
     });
-    assert.equal(pve5Pass.status, 429, "5th PvE with Pass ACTIVE must return 429");
+    assert.equal(pve5Pass.status, 200);
+    const pve6Pass = await req("/api/dev/limits/spend", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, kind: "pve" }),
+    });
+    assert.equal(pve6Pass.status, 429, "6th PvE with Pass ACTIVE must return 429");
 
-    // Spend remaining 9 PvP tickets -> 10th total succeeds, 11th returns 429
-    for (let i = 0; i < 9; i++) {
+    // Spend remaining 8 PvP tickets -> 10th total succeeds, 11th returns 429
+    for (let i = 0; i < 8; i++) {
       const r = await req("/api/dev/limits/spend", {
         method: "POST",
         body: JSON.stringify({ userId: uid, kind: "pvp_ranked" }),
@@ -310,17 +364,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, kind: "pvp_ranked" }),
     });
     assert.equal(pvp11.status, 429, "11th PvP with Pass ACTIVE must return 429");
-
-    // Cat rank XP ×2 with Pass ACTIVE + cap at R8
-    const xpRes = await req("/api/dev/account/cat-xp", {
-      method: "POST",
-      body: JSON.stringify({ userId: uid, catIds: [starterCatIds[0]], baseXp: 5000 }),
-    });
-    assert.equal(xpRes.status, 200);
-    assert.equal(xpRes.json.multiplier, 2, "Pass ACTIVE cat XP multiplier must be 2×");
-    assert.equal(xpRes.json.gainedPerCat, 10000);
-    assert.equal(xpRes.json.updated[0].rank, 8, "Cat rank must cap at R8");
-    console.log("  [14/19] Battle Pass 4/10 caps + 2× Cat Rank XP (cap R8) OK");
+    console.log("  [14/19] Battle Pass 5/10 caps + pass chapters + battle-token cat XP OK");
 
     // 15. Pass complete -> 1 random cat (server RNG, not shop gacha) + idempotency
     const prog = await req("/api/dev/pass/progress", {
