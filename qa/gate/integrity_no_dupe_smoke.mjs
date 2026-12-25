@@ -32,10 +32,29 @@ function stubbed(m) {
   console.log(`STUB  ${m}`);
 }
 
+/** userId → session token from /api/dev/login; attached to requests acting as that user. */
+const TOKENS = new Map();
+
+function actingUserId(urlPath, body) {
+  try {
+    const fromBody = body ? JSON.parse(body).userId : "";
+    if (fromBody) return String(fromBody);
+  } catch {
+    /* non-JSON body */
+  }
+  return new URL(urlPath, "http://x").searchParams.get("userId") || "";
+}
+
 async function req(urlPath, opts = {}) {
+  const { noAuth, ...fetchOpts } = opts;
+  const token = noAuth ? "" : TOKENS.get(actingUserId(urlPath, opts.body));
   const res = await fetch(`${BASE}${urlPath}`, {
-    ...opts,
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    ...fetchOpts,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(opts.headers || {}),
+    },
   });
   const text = await res.text();
   let json = null;
@@ -44,6 +63,7 @@ async function req(urlPath, opts = {}) {
   } catch {
     json = null;
   }
+  if (urlPath === "/api/dev/login" && json?.session?.token) TOKENS.set(json.session.userId, json.session.token);
   return { status: res.status, json, text };
 }
 

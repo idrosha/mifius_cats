@@ -366,6 +366,8 @@ function friendRowsFor(login) {
     return {
       login: fid,
       userId: f?.userId || fid,
+      nickname: f?.profile?.nickname || "",
+      avatarIdx: f?.profile?.avatarIdx ?? 0,
       online: true,
       cats: (f?.profile?.cats || []).length,
     };
@@ -676,6 +678,7 @@ export async function handleAccountsDevApi(req, res, send) {
     const msg = {
       id: `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       from: login,
+      fromName: me.profile?.nickname || login,
       text,
       ts: Date.now(),
     };

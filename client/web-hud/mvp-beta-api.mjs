@@ -19,12 +19,18 @@ import {
   buildMvpStarterProfile,
   ensureMvpFields,
   findAccountByEmail,
+  accountForRequest,
   getAccountById,
   listAllAccounts,
   saveAccountsStore,
 } from "./accounts-dev-api.mjs";
 
 const QA_LOGINS = ["login1", "login2", "login3", "login4"];
+/** Letters, digits, space, `_ . -`; no markup. */
+const NICK_RE = /^[\p{L}\p{N}_. -]{3,20}$/u;
+const RESERVED_NICKS = new Set(["хранитель", "keeper", "admin", "system"]);
+/** Must match SETTINGS_AVATARS length in public/app.js. */
+const AVATAR_COUNT = 6;
 function isQaLogin(login) {
   return QA_LOGINS.includes(String(login || ""));
 }
@@ -408,8 +414,23 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   const u = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   if (!u.pathname.startsWith("/api/dev/")) return false;
 
-  const json = (code, body) =>
-    send(res, code, body, { "Content-Type": "application/json; charset=utf-8" });
+  const me = accountForRequest(req);
+  let denied = false;
+  const ownAccount = (id) => {
+    const acc = getAccountById(id);
+    if (acc && (!me || acc.userId !== me.userId)) {
+      denied = true;
+      return null;
+    }
+    return acc;
+  };
+  const json = (code, body) => {
+    if (denied && code === 404) {
+      code = me ? 403 : 401;
+      body = { ok: false, error: me ? "forbidden" : "auth_required" };
+    }
+    return send(res, code, body, { "Content-Type": "application/json; charset=utf-8" });
+  };
 
   const liveOps = loadLiveOps(repoRoot);
   const mvpBeta = !!liveOps?.feature_flags?.mvp_beta;
@@ -417,7 +438,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- MVP State Snapshot ---
   if (u.pathname === "/api/dev/mvp/state" && req.method === "GET") {
     const userId = u.searchParams.get("userId") || "";
-    const acc = getAccountById(userId);
+    const acc = ownAccount(userId);
     if (!acc) {
       if (userId === "local_smoke" || userId === "guest_smoke") {
         const guest = { userId, login: userId, profile: buildMvpStarterProfile(userId, userId) };
@@ -430,12 +451,43 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     return json(200, buildStatePayload(acc, liveOps)), true;
   }
 
+  // --- Public profile: nickname + avatar (seen by friends / chat) ---
+  if (u.pathname === "/api/dev/account/profile" && req.method === "POST") {
+    const body = await readBody(req);
+    const acc = ownAccount(String(body.userId || "").trim());
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (body.nickname !== undefined) {
+      const nick = String(body.nickname || "").trim();
+      if (!NICK_RE.test(nick)) return json(400, { ok: false, error: "bad_nick" }), true;
+      const low = nick.toLowerCase();
+      if (RESERVED_NICKS.has(low)) return json(409, { ok: false, error: "nick_taken" }), true;
+      const clash = listAllAccounts().some(
+        (o) =>
+          o.userId !== acc.userId &&
+          (String(o.login || "").toLowerCase() === low ||
+            String(o.userId || "").toLowerCase() === low ||
+            String(o.profile?.nickname || "").toLowerCase() === low),
+      );
+      if (clash) return json(409, { ok: false, error: "nick_taken" }), true;
+      acc.profile.nickname = nick;
+    }
+    if (body.avatarIdx !== undefined) {
+      const idx = Number(body.avatarIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= AVATAR_COUNT) {
+        return json(400, { ok: false, error: "bad_avatar" }), true;
+      }
+      acc.profile.avatarIdx = idx;
+    }
+    saveAccountsStore();
+    return json(200, { ok: true, nickname: acc.profile.nickname || "", avatarIdx: acc.profile.avatarIdx ?? 0 }), true;
+  }
+
   // --- Email Link (cross-client sync: TG / Web / Android / iOS) ---
   if (u.pathname === "/api/dev/account/email" && req.method === "POST") {
     const body = await readBody(req);
     const userId = String(body.userId || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
-    const acc = getAccountById(userId);
+    const acc = ownAccount(userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return json(400, { ok: false, error: "invalid_email" }), true;
@@ -461,7 +513,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     const login = String(body.login || "").trim();
     const currentPassword = String(body.currentPassword ?? "");
     const newPassword = String(body.newPassword ?? "");
-    const acc = getAccountById(userId) || (login ? getAccountById(login) : null);
+    const acc = ownAccount(userId) || (login ? ownAccount(login) : null);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     if (newPassword.length < 4) return json(400, { ok: false, error: "weak_password" }), true;
     if (String(acc.password) !== currentPassword) {
@@ -475,7 +527,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Tutorial Complete (§5.1 reward: +50 MIFOUS + 1 potion_life; no jar key in MVP Beta) ---
   if (u.pathname === "/api/dev/account/tutorial/complete" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
     const already = !!acc.profile.tutorialDone;
@@ -499,7 +551,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Save 3v3 Team Preset ---
   if (u.pathname === "/api/dev/account/preset" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     const idx = Math.max(0, Math.min(4, Number(body.index || 0) | 0));
     const name = String(body.name || `Отряд ${idx + 1}`).slice(0, 32);
@@ -519,7 +571,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- QA only: grant cat rank XP by hand (players earn XP via /api/dev/battle/finish) ---
   if (u.pathname === "/api/dev/account/cat-xp" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     if (!isQaLogin(acc.login)) return json(403, { ok: false, error: "qa_only" }), true;
     ensureDailyReset(acc, liveOps);
@@ -531,7 +583,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Server-Side Daily Limits Spend (D-173: 3/5 Free · 5/10 Pass ACTIVE) ---
   if (u.pathname === "/api/dev/limits/spend" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
     const sp = spendEnergy(acc, liveOps, String(body.kind || "pve").toLowerCase());
@@ -543,7 +595,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Battle start (D-173): gates + energy spend + one-time XP token ---
   if (u.pathname === "/api/dev/battle/start" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
     const p = acc.profile;
@@ -600,7 +652,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Battle finish (D-173): win or loss, same XP to the 3 squad cats; token burns once ---
   if (u.pathname === "/api/dev/battle/finish" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     const p = acc.profile;
     pruneBattleTokens(p);
@@ -630,7 +682,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Shop: Direct Cat Purchase ---
   if (u.pathname === "/api/dev/shop/buy-cat" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
 
@@ -676,7 +728,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Shop: Buy / Activate Battle Pass (Pack C: 4 PvE / 10 PvP + ×2 Cat XP + Finale Cat) ---
   if (u.pathname === "/api/dev/shop/buy-pass" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
 
@@ -707,7 +759,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Battle Pass Progress ---
   if (u.pathname === "/api/dev/pass/progress" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     if (!isQaLogin(acc.login) && !DEV_TOOLS) return json(403, { ok: false, error: "qa_only" }), true;
     ensureDailyReset(acc, liveOps);
@@ -719,7 +771,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- Battle Pass Completion -> 1 Random Cat (Server RNG, NOT shop gacha_jar, D-066) ---
   if (u.pathname === "/api/dev/pass/complete" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
 
@@ -764,7 +816,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
   // --- Daily Quests (separate from bowls/tickets) ---
   if (u.pathname === "/api/dev/quests" && req.method === "GET") {
-    const acc = getAccountById(u.searchParams.get("userId") || "");
+    const acc = ownAccount(u.searchParams.get("userId") || "");
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     if (ensureDailyReset(acc, liveOps)) saveAccountsStore();
     return json(200, {
@@ -776,7 +828,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/quests/claim" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
     const questId = String(body.questId || "").trim();
@@ -803,7 +855,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
   // --- PvP Match Report (MMR only on ranked; saves replay ≤ 10; cat XP is /api/dev/battle/finish) ---
   if (u.pathname === "/api/dev/pvp/report" && req.method === "POST") {
     const body = await readBody(req);
-    const acc = getAccountById(body.userId);
+    const acc = ownAccount(body.userId);
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     ensureDailyReset(acc, liveOps);
 
@@ -871,14 +923,14 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
   // --- Replays List & Detail (≤ 10 newest) ---
   if (u.pathname === "/api/dev/replays" && req.method === "GET") {
-    const acc = getAccountById(u.searchParams.get("userId") || "");
+    const acc = ownAccount(u.searchParams.get("userId") || "");
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     const list = (acc.profile.replays || []).slice(0, REPLAYS_MAX).map(({ frames, ...meta }) => meta);
     return json(200, { ok: true, max: REPLAYS_MAX, replays: list }), true;
   }
 
   if (u.pathname === "/api/dev/replays/get" && req.method === "GET") {
-    const acc = getAccountById(u.searchParams.get("userId") || "");
+    const acc = ownAccount(u.searchParams.get("userId") || "");
     const battleId = String(u.searchParams.get("battleId") || "").trim();
     if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
     const item = (acc.profile.replays || []).find((r) => r.battleId === battleId);

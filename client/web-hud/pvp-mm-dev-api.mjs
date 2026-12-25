@@ -4,6 +4,7 @@
  * Modes: ranked | unranked | friendly (invite/link, 0 tickets, 0 MMR change).
  */
 import crypto from "node:crypto";
+import { accountForRequest, getAccountById } from "./accounts-dev-api.mjs";
 
 /** @type {Map<string, { userId: string, name: string, team: string[], mode: string, platform: string, enqueuedAt: number }>} */
 const waiting = new Map();
@@ -123,10 +124,21 @@ export async function handlePvpMmDevApi(req, res, send) {
   const json = (code, body) =>
     send(res, code, body, { "Content-Type": "application/json; charset=utf-8" });
 
+  const me = accountForRequest(req);
+  /** Real accounts need their own session token; guest ids keep the in-memory pool. */
+  const denyFor = (id) => {
+    const acc = getAccountById(id);
+    if (!acc) return null;
+    if (!me) return [401, "auth_required"];
+    return me.userId === acc.userId ? null : [403, "forbidden"];
+  };
+
   // --- Friendly Duel by invite/link (D-066) ---
   if (u.pathname === "/api/dev/pvp/friendly/create" && req.method === "POST") {
     const body = await readBody(req);
     const userId = String(body.userId || "").trim();
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { ok: false, error: deny[1] }), true;
     const team = normalizeTeam(body.team);
     const name = String(body.name || userId || "Игрок").slice(0, 48);
     const platform = normalizePlatform(body.platform);
@@ -159,6 +171,8 @@ export async function handlePvpMmDevApi(req, res, send) {
     const body = await readBody(req);
     const code = String(body.inviteCode || body.code || "").trim().toUpperCase();
     const userId = String(body.userId || "").trim();
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { ok: false, error: deny[1] }), true;
     const team = normalizeTeam(body.team);
     const name = String(body.name || userId || "Игрок").slice(0, 48);
     const platform = normalizePlatform(body.platform);
@@ -221,6 +235,8 @@ export async function handlePvpMmDevApi(req, res, send) {
   // --- Common Cross-Play MM Queue (ranked | unranked) ---
   if (u.pathname === "/api/dev/pvp/mm" && req.method === "GET") {
     const userId = u.searchParams.get("userId") || "";
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { ok: false, error: deny[1] }), true;
     if (!userId) {
       json(400, { error: "userId_required" });
       return true;
@@ -232,6 +248,8 @@ export async function handlePvpMmDevApi(req, res, send) {
   if (u.pathname === "/api/dev/pvp/mm/enqueue" && req.method === "POST") {
     const body = await readBody(req);
     const userId = String(body.userId || "");
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { ok: false, error: deny[1] }), true;
     const team = normalizeTeam(body.team);
     const name = String(body.name || userId || "Игрок").slice(0, 48);
     const mode = normalizeMode(body.mode);
@@ -305,6 +323,8 @@ export async function handlePvpMmDevApi(req, res, send) {
   if (u.pathname === "/api/dev/pvp/mm/leave" && req.method === "POST") {
     const body = await readBody(req);
     const userId = String(body.userId || "");
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { ok: false, error: deny[1] }), true;
     if (!userId) {
       json(400, { error: "userId_required" });
       return true;

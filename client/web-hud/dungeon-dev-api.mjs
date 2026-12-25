@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { getAccountById, saveAccountsStore } from "./accounts-dev-api.mjs";
+import { accountForRequest, getAccountById, saveAccountsStore } from "./accounts-dev-api.mjs";
 
 const KEY_COST = { scarlet: 80, howl: 90, whisper: 110 };
 const STARTER_KEYS = { scarlet: 3, howl: 2, whisper: 2 };
@@ -100,6 +100,15 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
   const json = (code, body) =>
     send(res, code, body, { "Content-Type": "application/json; charset=utf-8" });
 
+  const me = accountForRequest(req);
+  /** Real accounts need their own session token; guest ids keep the in-memory pool. */
+  const denyFor = (id) => {
+    const acc = getAccountById(id);
+    if (!acc) return null;
+    if (!me) return [401, "auth_required"];
+    return me.userId === acc.userId ? null : [403, "forbidden"];
+  };
+
   if (u.pathname === "/api/dev/dungeon/catalog" && req.method === "GET") {
     try {
       json(200, loadCatalog(repoRoot));
@@ -111,6 +120,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/state" && req.method === "GET") {
     const userId = u.searchParams.get("userId") || "local_smoke";
+    const deny = denyFor(userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(userId);
     json(200, {
       stub: true,
@@ -130,6 +141,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/keys/buy" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const dungeonId = String(body.dungeonId || "");
     const cost = KEY_COST[dungeonId];
@@ -150,6 +163,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/keys/spend" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const dungeonId = String(body.dungeonId || "");
     if (!(dungeonId in KEY_COST)) {
@@ -168,6 +183,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/clear" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const dungeonId = String(body.dungeonId || "");
     const rareId = body.rareId ? String(body.rareId) : null;
@@ -194,6 +211,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/party/create" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const code = `D${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     const party = {
@@ -212,6 +231,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/party/join" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const code = String(body.code || "").toUpperCase();
     const party = parties.get(code);
@@ -238,6 +259,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/party/ready" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     const code = p.partyCode || String(body.code || "").toUpperCase();
     const party = parties.get(code);
@@ -260,6 +283,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
 
   if (u.pathname === "/api/dev/dungeon/party/fill-bots" && req.method === "POST") {
     const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     let code = p.partyCode;
     if (!code || !parties.has(code)) {

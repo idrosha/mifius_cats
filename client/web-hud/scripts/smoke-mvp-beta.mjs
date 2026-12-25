@@ -17,11 +17,27 @@ const BASE = `http://127.0.0.1:${PORT}`;
 
 const origAccountsBuf = fs.existsSync(ACCOUNTS_PATH) ? fs.readFileSync(ACCOUNTS_PATH) : null;
 
+/** userId → session token from /api/dev/login; attached to requests acting as that user. */
+const TOKENS = new Map();
+
+function actingUserId(urlPath, body) {
+  try {
+    const fromBody = body ? JSON.parse(body).userId : "";
+    if (fromBody) return String(fromBody);
+  } catch {
+    /* non-JSON body */
+  }
+  return new URL(urlPath, "http://x").searchParams.get("userId") || "";
+}
+
 async function req(urlPath, opts = {}) {
+  const { noAuth, ...fetchOpts } = opts;
+  const token = noAuth ? "" : TOKENS.get(actingUserId(urlPath, opts.body));
   const res = await fetch(`${BASE}${urlPath}`, {
-    ...opts,
+    ...fetchOpts,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(opts.headers || {}),
     },
   });
@@ -32,6 +48,7 @@ async function req(urlPath, opts = {}) {
   } catch {
     json = null;
   }
+  if (urlPath === "/api/dev/login" && json?.session?.token) TOKENS.set(json.session.userId, json.session.token);
   return { status: res.status, json, text };
 }
 
@@ -432,6 +449,7 @@ async function run() {
     // 18. Global chat
     const chatAnon = await req("/api/dev/chat", {
       method: "POST",
+      noAuth: true,
       body: JSON.stringify({ channel: "global", userId: uid, text: "spoof" }),
     });
     assert.equal(chatAnon.status, 401, "chat post without session token must be rejected");
@@ -450,6 +468,14 @@ async function run() {
     assert.equal(chatSend.status, 200);
     const dmPeek = await req(`/api/dev/chat?login=login1&peer=login2`, { headers: auth });
     assert.equal(dmPeek.status, 403, "reading someone else's DMs must be rejected");
+    const buySpoof = await req("/api/dev/shop/buy-cat", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ userId: "login1", templateId: "shop_mage_fire" }),
+    });
+    assert.equal(buySpoof.status, 403, "spending another user's wallet must be rejected");
+    const stateAnon = await req("/api/dev/mvp/state?userId=login1", { noAuth: true });
+    assert.equal(stateAnon.status, 401, "private state without a token must be rejected");
     const chatList = await req("/api/dev/chat?channel=global");
     assert.equal(chatList.status, 200);
     assert.ok(JSON.stringify(chatList.json).includes("Hello MVP Beta!"));

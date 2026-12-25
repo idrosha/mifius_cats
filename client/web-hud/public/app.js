@@ -2581,6 +2581,11 @@ function applyMvpState(data) {
     const keepCats = state.profile?.cats;
     const keepAutopicked = state._colAutopicked;
     state.profile = { ...(state.profile || {}), ...data.profile };
+    if (typeof loadSettingsState === "function" && state.session?.token) {
+      const s = loadSettingsState();
+      if (typeof data.profile.nickname === "string") s.nickname = data.profile.nickname;
+      if (Number.isInteger(data.profile.avatarIdx)) s.avatarIdx = data.profile.avatarIdx;
+    }
     if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
     if (
       Array.isArray(keepCats) &&
@@ -14039,12 +14044,23 @@ function syncMythfelTopbar() {
   const energy = $("mfShellEnergy");
   const gold = $("mfShellGold");
   const count = (state.profile?.cats || []).length;
+  const settings = typeof loadSettingsState === "function" ? loadSettingsState() : null;
+  const guest = !state.session?.userId || state.session.userId === "local_smoke";
   const nick =
-    (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+    settings?.nickname ||
+    state.profile?.nickname ||
     state.profile?.name ||
-    state.login ||
+    (guest ? "" : state.session.userId) ||
     loc("Хранитель", "Keeper");
   if (ign) ign.textContent = nick || loc("Хранитель", "Keeper");
+  const ava = document.querySelector("#mfShellTop .mf-shell-top__avatar");
+  if (ava && settings && !guest) {
+    const src = SETTINGS_AVATARS[(settings.avatarIdx | 0) % SETTINGS_AVATARS.length];
+    if (ava.dataset.src !== src) {
+      ava.dataset.src = src;
+      ava.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />`;
+    }
+  }
   if (lvl) {
     const lv = state.profile?.level || 1;
     lvl.textContent = loc(`Ур. ${lv} · ${count} кот`, `Lv. ${lv} · ${count} cats`);
@@ -33001,7 +33017,7 @@ function normalizeFriends(list) {
         login,
         userId: f.userId || login,
         online: f.online !== false,
-        cats: f.cats != null && Number.isFinite(Number(f.cats)) ? Number(f.cats) : null,
+        nickname: String(f.nickname || ""),
       };
     })
     .filter(Boolean);
@@ -33108,14 +33124,14 @@ function paintChatStream() {
         return `<div class="flex items-start gap-2 flex-row-reverse">
 <span class="relative shrink-0"><span class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span></span>
 <div class="min-w-0 flex-1 flex flex-col items-end">
-<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">${loc("Вы", "You")}</span><b class="text-[11px]">${escapeHtml(me)}</b></div>
+<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">${loc("Вы", "You")}</span><b class="text-[11px]">${escapeHtml(m.fromName || me)}</b></div>
 <div class="rounded-xl rounded-tr-sm bg-primary-container text-on-primary-container px-2.5 py-2 text-[11px] font-semibold leading-snug max-w-[90%]">${escapeHtml(m.text)}</div>
 </div></div>`;
       }
       return `<div class="flex items-start gap-2">
 <span class="relative shrink-0"><span class="w-9 h-9 rounded-xl bg-[#2e2926] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[20px]">cruelty_free</span></span></span>
 <div class="min-w-0 flex-1">
-<div class="flex items-center gap-1.5 mb-0.5 flex-wrap"><b class="text-[11px] text-primary">${escapeHtml(m.from)}</b><span class="text-[9px] text-outline">${time}</span></div>
+<div class="flex items-center gap-1.5 mb-0.5 flex-wrap"><b class="text-[11px] text-primary">${escapeHtml(m.fromName || m.from)}</b><span class="text-[9px] text-outline">${time}</span></div>
 <div class="rounded-xl rounded-tl-sm bg-[#1a1613] border border-outline-variant/25 px-2.5 py-2 text-[11px] text-on-surface leading-snug">${escapeHtml(m.text)}</div>
 </div></div>`;
     })
@@ -33154,7 +33170,7 @@ function paintDmPeerList() {
       return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg ${on ? "bg-[#2e2926] border border-primary/45" : "hover:bg-[#1a1613] border border-transparent"} cursor-pointer text-left w-full">
 <div class="flex items-center gap-2 min-w-0">
 <span class="relative shrink-0"><span class="w-7 h-7 rounded-full bg-[#393430] flex items-center justify-center text-[10px] text-primary font-bold">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
-<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><span class="text-[9px] text-outline truncate block">ЛС</span></div>
+<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">ЛС</span></div>
 </div>
 </button>`;
     })
@@ -33206,7 +33222,7 @@ function clearLoungeJunk() {
       : "",
     ...friends.map((f) => {
       const id = friendLogin(f);
-      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><span class="text-[9px] text-outline truncate block">друг · онлайн</span></div></div></button>`;
+      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">друг · онлайн</span></div></div></button>`;
     }),
   ].join("");
   lounge.querySelectorAll("[data-dm-peer]").forEach((btn) => {
@@ -33368,7 +33384,7 @@ async function renderFriendsSocial() {
           return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="friend-card grid grid-cols-12 items-center px-2 py-1.5 rounded-lg bg-[#1a1613] border border-outline-variant/25 hover:border-primary/40 text-left w-full">
 <div class="col-span-6 flex items-center gap-1.5 min-w-0">
 <span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
-<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
+<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
 </div>
 <div class="col-span-3 text-right"><b class="text-[11px]">—</b></div>
 <div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">${loc("Онлайн", "Online")}</span></div>
@@ -33475,7 +33491,9 @@ async function restoreAuthSession(saved) {
     return false;
   }
   try {
-    const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`);
+    const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`, {
+      headers: { Authorization: `Bearer ${saved.token}` },
+    });
     if (!data?.ok || !data.profile) return false;
     state.session = { userId: saved.userId, token: saved.token || "" };
     reloadAccountLocalState();
@@ -33745,7 +33763,32 @@ function setSettingsNickTip(msg, kind = "") {
   tip.classList.toggle("is-ok", kind === "ok");
 }
 
-function trySaveSettingsNickname() {
+const PROFILE_ERROR_RU = {
+  bad_nick: "Ник: 3–20 символов — буквы, цифры, пробел, _ . -",
+  nick_taken: "Этот ник уже занят",
+  bad_avatar: "Неизвестный аватар",
+  auth_required: "Войдите в аккаунт",
+};
+
+/** Persist nickname/avatar for signed-in players; guests keep them on this device only. */
+async function saveProfileOnServer(patch) {
+  if (!state.session?.token) return { ok: true, local: true };
+  try {
+    const { data } = await api("/api/dev/account/profile", {
+      method: "POST",
+      body: JSON.stringify({ userId: state.session.userId, ...patch }),
+    });
+    if (state.profile) {
+      state.profile.nickname = data.nickname;
+      state.profile.avatarIdx = data.avatarIdx;
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, code: err?.data?.error || "" };
+  }
+}
+
+async function trySaveSettingsNickname() {
   const nick = ($("mfOxSetNickInput")?.value || "").trim();
   if (!nick) {
     setSettingsNickTip(loc("Введите ник", "Enter a nick"), "err");
@@ -33758,6 +33801,13 @@ function trySaveSettingsNickname() {
       "err",
     );
     toast(state.locale === "ru" ? "Этот ник уже занят" : "Nickname already taken");
+    return false;
+  }
+  const saved = await saveProfileOnServer({ nickname: nick });
+  if (!saved.ok) {
+    const msg = state.locale === "ru" ? PROFILE_ERROR_RU[saved.code] || "Не удалось сохранить ник" : saved.code || "save failed";
+    setSettingsNickTip(msg, "err");
+    toast(msg);
     return false;
   }
   const s = loadSettingsState();
@@ -33928,10 +33978,18 @@ function wireSettings() {
 
     if (e.target.closest("#mfOxSetAvatar")) {
       const s = loadSettingsState();
-      s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
-      saveSettingsState();
-      renderSettings();
-      toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
+      const next = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
+      void saveProfileOnServer({ avatarIdx: next }).then((saved) => {
+        if (!saved.ok) {
+          toast(state.locale === "ru" ? PROFILE_ERROR_RU[saved.code] || "Не удалось сменить аватар" : saved.code || "failed");
+          return;
+        }
+        s.avatarIdx = next;
+        saveSettingsState();
+        renderSettings();
+        syncMythfelTopbar();
+        toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
+      });
       return;
     }
     const lang = e.target.closest("[data-ox-set-lang]")?.getAttribute("data-ox-set-lang");
