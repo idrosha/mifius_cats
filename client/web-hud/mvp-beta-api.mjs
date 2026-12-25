@@ -1030,6 +1030,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
       .map((a) => ({
         userId: a.userId,
         login: a.login,
+        name: a.profile?.nickname || a.login,
         mmr: Number(a.profile?.mmr || baseline),
         wins: Number(a.profile?.rankedWins || 0),
         losses: Number(a.profile?.rankedLosses || 0),

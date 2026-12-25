@@ -19248,106 +19248,92 @@ function originRatingMeName() {
   return state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
 }
 
-/** Stub board: top-N without me + my row (may be outside N). */
-function originRatingBoard(kind) {
-  const me = originRatingMeName();
-  const names = [
-    "Мяусер", "Тень", "Игниус", "Аурелия", "Рыжик", "Gale", "Vortex", "Lynx", "Ember", "Titan",
-    "Frostia", "Bagheera", "Venom", "Squall", "Storm", "Barsik", "Grom", "Leo", "Murka", "Shadow",
-    "Nova", "Cinder", "Purrlox", "Mistral",
-  ];
-  const guilds = [
-    "Лапка Очага", "Теневой Хвост", "Искрящий Клан", "Мурр-Оплот", "Прилив Лап",
-    "Пепельный Круг", "Звёздный Ус", "Бурелап", "Оскал Зари", "Туманный Двор",
-    "Коготь Севера", "Янтарный Ход", "Сияние Руин", "Пылающий Орден", "Лунная Стая",
-    "Каменный Рык", "Шёпот Ветра", "Искры Очага", "Чёрный Шрам", "Золотой Ус",
-    "Алый Хвост", "Серебряный Клык", "Ночной Дозор", "Рассвет Лап",
-  ];
+const RATING_REFRESH_MS = 20000;
 
+/** Fetch one board from the server; rows are { rank, name, score, meta, userId? }. */
+async function loadRatingBoard(kind) {
+  const uid = state.session?.userId || "";
   if (kind === "rating_guilds") {
-    const myGuild = state.clan?.name || loc("Лапка Очага", "Hearth Paw");
-    const pool = guilds.filter((g) => g !== myGuild);
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      top.push({
-        rank: i + 1,
-        name: pool[i] || `Order ${i + 1}`,
-        score: 5200 - i * 55,
-        meta: `${Math.max(12, 30 - (i % 10))}/30`,
-      });
-    }
-    return {
-      top,
-      me: { rank: 24, name: myGuild, score: 4010, meta: "22/30", me: true },
-    };
+    if (!state.session?.token) return { top: [], me: null, note: loc("Войдите, чтобы видеть гильдии", "Sign in to see guilds") };
+    const { data } = await api("/api/dev/guilds");
+    const guilds = data?.guilds || [];
+    const rows = guilds.map((g) => ({
+      rank: g.rank,
+      name: g.name,
+      score: g.score,
+      meta: `${g.members}/${g.cap || GUILD_MEMBER_CAP}`,
+      mine: !!g.mine,
+    }));
+    const mine = rows.find((r) => r.mine);
+    return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
   }
-
   if (kind === "rating_dungeon") {
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      const mins = 11 + Math.floor(i / 3);
-      const secs = String((i * 7) % 60).padStart(2, "0");
-      top.push({
-        rank: i + 1,
-        name: names[i],
-        score: `${mins}:${secs}`,
-        meta: `F${12 - Math.floor(i / 5)}`,
-      });
-    }
-    return {
-      top,
-      me: { rank: 31, name: me, score: "14:52", meta: "F10", me: true },
-    };
+    const { data } = await api("/api/dev/dungeon/leaderboard");
+    const rows = (data?.leaderboard || []).map((r) => ({
+      rank: r.rank,
+      userId: r.userId,
+      name: r.name,
+      score: r.runs,
+      meta: `${r.firstClears}/${data.dungeons || 3}`,
+    }));
+    const mine = rows.find((r) => r.userId === uid);
+    return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
   }
-
   if (kind === "rating_raid") {
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      const dmg = (9.5 - i * 0.18).toFixed(1);
-      top.push({
-        rank: i + 1,
-        name: names[i],
-        score: `${dmg}M`,
-        meta: loc("Босс", "Boss"),
-      });
-    }
-    return {
-      top,
-      me: { rank: 27, name: me, score: "5.1M", meta: loc("Босс", "Boss"), me: true },
-    };
+    return { top: [], me: null, note: loc("Рейдовый рейтинг откроется с первыми победами над боссом", "Raid ranking opens with the first boss kills") };
   }
+  const { data } = await api(`/api/dev/season?userId=${encodeURIComponent(uid)}`);
+  const rows = (data?.leaderboard || []).map((r) => ({
+    rank: r.rank,
+    userId: r.userId,
+    name: r.name || r.login,
+    score: r.mmr,
+    meta: `${r.winRate}%`,
+  }));
+  const mine = rows.find((r) => r.userId === uid);
+  return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
+}
 
-  // ПВП (rating_players)
-  const top = [];
-  for (let i = 0; i < RATING_LIST_SIZE; i++) {
-    const mmr = 5400 - i * 35;
-    const wr = 94 - i;
-    top.push({
-      rank: i + 1,
-      name: names[i],
-      score: mmr,
-      meta: `${wr}%`,
-    });
+function ensureRatingBoard(kind) {
+  state.ratingBoards = state.ratingBoards || {};
+  const cached = state.ratingBoards[kind];
+  const fresh = cached && Date.now() - cached.at < RATING_REFRESH_MS;
+  if (!fresh && !cached?.loading) {
+    state.ratingBoards[kind] = { ...(cached || {}), loading: true, at: cached?.at || 0 };
+    void loadRatingBoard(kind)
+      .then((board) => {
+        state.ratingBoards[kind] = { ...board, at: Date.now() };
+      })
+      .catch(() => {
+        state.ratingBoards[kind] = { top: [], me: null, note: loc("Рейтинг недоступен", "Ratings unavailable"), at: Date.now() };
+      })
+      .finally(() => {
+        if (state.tab === kind) syncMythfelRatingsShell();
+      });
   }
+  return state.ratingBoards[kind];
+}
+
+/** Server board: top-N + my row (may be outside N). */
+function originRatingBoard(kind) {
+  const board = ensureRatingBoard(kind);
   return {
-    top,
-    me: { rank: 48, name: me, score: 4850, meta: "83%", me: true },
+    top: board?.top || [],
+    me: board?.me || null,
+    note: board?.note || (board?.loading && !board?.top ? loc("Загрузка…", "Loading…") : ""),
   };
 }
 
 /** Build visible rows: top 20, append my row at bottom if not in that top. */
 function originRatingVisibleRows(kind) {
   const board = originRatingBoard(kind);
-  const meName = String(board.me?.name || "");
-  const inTop = board.top.some((r) => String(r.name) === meName);
-  const rows = board.top.map((r) => ({
-    ...r,
-    me: String(r.name) === meName,
-  }));
+  const isMe = (r) => !!board.me && r.rank === board.me.rank && r.name === board.me.name;
+  const rows = board.top.map((r) => ({ ...r, me: isMe(r) }));
+  const inTop = rows.some((r) => r.me);
   if (!inTop && board.me) {
     rows.push({ ...board.me, me: true, appended: true });
   }
-  return { rows, me: board.me, inTop };
+  return { rows, me: board.me, inTop, note: board.note };
 }
 
 function ensureMythfelRatingsShell() {
@@ -19433,16 +19419,16 @@ function syncMythfelRatingsShell() {
   }
   const leads = {
     rating_players: loc("ПВП · MMR · винрейт · топ-20", "PvP · MMR · winrate · top-20"),
-    rating_dungeon: loc("Данжи · скорость этажа · топ-20", "Dungeons · floor clear · top-20"),
+    rating_dungeon: loc("Данжи · пройдено походов · первые прохождения · топ-20", "Dungeons · runs cleared · first clears · top-20"),
     rating_raid: loc("Рейды · урон по боссу · топ-20", "Raids · boss damage · top-20"),
     rating_guilds: loc("Гильдии · рейтинг орденов · топ-20", "Guilds · order ranks · top-20"),
   };
   const lead = $("mfOxRatingLead");
   if (lead) lead.textContent = leads[tab] || leads.rating_players;
-  const { rows, me: meRow, inTop } = originRatingVisibleRows(tab);
+  const { rows, me: meRow, inTop, note } = originRatingVisibleRows(tab);
   const season = $("mfOxRatingSeason");
-  if (season && meRow) {
-    season.textContent = loc(`Вы #${meRow.rank}`, `You #${meRow.rank}`);
+  if (season) {
+    season.textContent = meRow ? loc(`Вы #${meRow.rank}`, `You #${meRow.rank}`) : loc("Вне рейтинга", "Unranked");
   }
   // No pinned duplicate at top — if outside top-20, row is appended at list bottom.
   const you = $("mfOxRatingYou");
@@ -19452,14 +19438,16 @@ function syncMythfelRatingsShell() {
   }
   const list = $("mfOxRatingList");
   if (list) {
-    list.innerHTML = rows
-      .map(
-        (r) =>
-          `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}${r.appended ? " is-appended" : ""}" role="listitem">
-            <b>#${r.rank}</b><span>${r.name}</span><em>${r.score}</em><i>${r.meta}</i>
+    list.innerHTML =
+      rows
+        .map(
+          (r) =>
+            `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}${r.appended ? " is-appended" : ""}" role="listitem">
+            <b>#${r.rank}</b><span>${escapeHtml(r.name)}</span><em>${escapeHtml(r.score)}</em><i>${escapeHtml(r.meta)}</i>
           </div>`,
-      )
-      .join("");
+        )
+        .join("") ||
+      `<p class="mf-shell-guild-pane__note">${escapeHtml(note || loc("Пока никого — станьте первым", "Nobody yet — be the first"))}</p>`;
     list.dataset.inTop = inTop ? "1" : "0";
   }
   if (tab === "rating_players" && typeof renderMvpSeasonRatings === "function") {

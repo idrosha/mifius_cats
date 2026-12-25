@@ -210,6 +210,23 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     return true;
   }
 
+  if (u.pathname === "/api/dev/dungeon/leaderboard" && req.method === "GET") {
+    const rows = [...players.values()]
+      .map((p) => ({ p, acc: getAccountById(p.userId) }))
+      .filter(({ p, acc }) => acc && p.runs > 0)
+      .map(({ p, acc }) => ({
+        userId: acc.userId,
+        name: acc.profile?.nickname || acc.login,
+        runs: p.runs,
+        firstClears: Object.values(p.firstClear).filter(Boolean).length,
+      }))
+      .sort((a, b) => b.runs - a.runs || b.firstClears - a.firstClears || a.name.localeCompare(b.name))
+      .slice(0, 100)
+      .map((r, i) => ({ rank: i + 1, ...r }));
+    json(200, { ok: true, leaderboard: rows, dungeons: Object.keys(KEY_COST).length });
+    return true;
+  }
+
   if (u.pathname === "/api/dev/dungeon/state" && req.method === "GET") {
     const userId = u.searchParams.get("userId") || "local_smoke";
     const deny = denyFor(userId);
