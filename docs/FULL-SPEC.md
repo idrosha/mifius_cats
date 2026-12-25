@@ -154,7 +154,7 @@
 | `scrap` | Craft |
 | `medal` / `battle_coin` | Season / PvE·PvP spend в Shop на gear |
 | `ingredient` | Farm/PvE (post-SL основной) |
-| `armor` | Экип по rarity unlock rank R1–R8 (§5) |
+| `armor` | 4 сета по рангу: общий R1–R7, свои R8 / R9 / R10 (§5, `D-172`) |
 | `tavern_milk` | Restore / PvE·dungeon pre-buff (не ranked PvP) |
 
 ---
@@ -341,12 +341,12 @@ Server validates all purchases.
 Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn` IAP). Тикер `$MIFOUS` — reserve only (`D-066`). Soft-launch Shop prices (`D-089`): commons **100 золота**; potion packs ×10 **100 золота**; pass / `breed_token` / gold sack **1000 рыбок**.
 
 **Каналы торговли (не смешивать):**
-- **Shop** — IAP/donate (рыбки), pass, gold packs (рыбки→золото), breeding ingredients (**`breed_token`** на Origin SL, `D-082`/`D-089`), **18** common cats (6×3 element, `D-059`), common (grey R1) starter armor; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
+- **Shop** — IAP/donate (рыбки), pass, gold packs (рыбки→золото), breeding ingredients (**`breed_token`** на Origin SL, `D-082`/`D-089`), **18** common cats (6×3 element, `D-059`), стартовый сет R1–R7; `battle_coin`/medals с PvE/PvP → полезный gear при здоровом онлайне.
 - **Tavern** — молоко на льду = post-fight HP restore; **другие молока** = pre-fight баффы **только PvE + данжи** (не ranked PvP/арена). Зелья крафтеров — не здесь.
 - **Market** — семена, расходные tools (shovel/axe/pick), sell crafted resources, **quick sell** лута по серверной цене без аукциона.
 - **Auction** — player-listed cats / weapons·armor / ingredients **по своей цене** (soft currency only; без денег/крипты).
 
-**Броня ↔ unlock rank:** grey R1 → green R2 → blue R3 → gold R4 → purple R5 → epic R6 → legendary R7 → mythic R8. Темп: high ranks ≈ **1 год с пассом**; без пасса ≈ **2× медленнее**. Нельзя купить skip ранга. Детали балансных рычагов — LiveOps (soft-cap rarity в ranked, XP curve, box weights).
+**Броня ↔ unlock rank (`D-172`):** всего **4** сета. R1–R7 — общий сет; на каждом ранге потолок заточки **+1** (R1 +1 … R7 +7). R8, R9 и R10 — свой сет, заточка **до +10**. На рангах 8–10 цвет сета меняется новой руной (не руна заточки). Темп: high ranks ≈ **1 год с пассом**; без пасса ≈ **2× медленнее**. Нельзя купить skip ранга. Детали балансных рычагов — LiveOps (soft-cap в ranked, XP curve, box weights).
 
 **Анти-P2W арены:** нельзя купить победу; potions capped; tavern milk buffs banned in ranked; power farmable; pass = pace not ceiling.
 
@@ -387,7 +387,7 @@ Soft display: **золото** (`fish`). Premium display: **рыбки** (`yarn`
 6. `Collection` (cats, presets×5, pendants/bows) — на SL = HUD stub (`D-031`, `D-054`, `D-056`): ростер из профиля + **4 именованных отряда** 3v3 local — PvE · PvP · Данж · Рейд (cap presets[5]); сборка как practice: сначала активная команда справа, затем тап ростера слева; без client SoT урона/БМ/резонанса; серверный SavePreset — later; live данж/рейд-бой — не из этого экрана  
 6b. `Склад` (`gear`) — амбар игрока: grid / фильтры / inspect / надеть; на SL = HUD stub (`D-028`); не «склад алхимика» (§4.4). Клиентский экип не SoT боя (§7.1 pendant/bow).
 6c. `Скрещивание` (`breeding`) — питомник / алтарь; на SL = HUD stub (`D-030`, §4.4.1): form + tip, без live breed; Phase 6 = server SoT.
-7. `Shop` (yarn/IAP, jars, pass, fish packs, breeding ingredients, **common_cat** ×2×6 = 12 SKU, grey R1 armor; battle_coin gear)
+7. `Shop` (yarn/IAP, jars, pass, fish packs, breeding ingredients, **common_cat** ×2×6 = 12 SKU, стартовый сет R1–R7; battle_coin gear)
 7b. `Tavern` — молоко на льду (post-fight HP) + PvE/dungeon milk buffs; зелья крафтеров → market/auction  
 7c. `Market` — seeds, tools, craft sell, **quick sell**  
 7d. `Auction` — player listings (cats, gear, ingredients) at own price  

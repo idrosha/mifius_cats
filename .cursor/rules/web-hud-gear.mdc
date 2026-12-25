@@ -12,7 +12,8 @@ alwaysApply: false
 
 1. **Имя:** route `gear` / UI «Склад» = амбар игрока. Не путать со «склад алхимика» (FULL-SPEC §4.4, Phase 6).
 2. **SoT:** `gearCatalog` / `barn*` в HUD = stub. Не экономика и не источник урона в бою.
-3. **§5.1:** не auto-grant pendant/bow на старте. Grey R1 — Shop/stub shop.
+2a. **4 сета (`D-172`):** R1–7 общий · R8 / R9 / R10 свои. Заточка R1–7 = ранг; R8–10 до +10. Цвет 8–10 — новая руна. Правило: `armor-four-sets.mdc`. Старый канон 8 цветных сетов не использовать.
+3. **§5.1:** не auto-grant pendant/bow на старте. Стартовый сет R1–R7 — Shop/stub shop.
 4. **Три экрана:**
    - `home` — кот + слоты на нём
    - `gear` — склад (grid / фильтры / inspect / надеть)

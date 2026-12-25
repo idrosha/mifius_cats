@@ -1,6 +1,6 @@
 /**
- * Gear catalog seed — R1–R8 armor + stitch class weapons (PvP base; HUD clones PvE via seedGearLanes).
- * Canon: docs/stitch-prompts-pve-pvp-gear-sets.md · gear-sets/README.md
+ * Gear catalog seed — HUD stub. Canon sets: 4 (D-172) · gear-sets/README.md
+ * Old color folders are leftover stub, not SSOT.
  * HUD smoke stocks ×GEAR_HERO_STOCK so stitch sets show on склад; live economy grants still stack here.
  */
 export const GEAR_STUB_VERSION = 10;

@@ -445,7 +445,7 @@ Playable SoT = content (`D-035`); арт может показывать ста�
 2. **Внешние культуры** (сад/поле вне укрытия) — могут быть **убиты** ивентом/погодой (LiveOps); не оставлять без сбора.
 3. **Порча** — несобранный урожай портится за **~2 дня**.
 4. Зоны: грядки · сад · рыбная заводя · лесопилка · рудник · карьер · кузня · склад алхимика (FULL-SPEC §4.4).
-5. Pass ACTIVE → autofarm toggles (семена/bait/tools с Рынка) — `docs/armor-ranks-pass.md` §5.
+5. Pass ACTIVE → autofarm toggles (семена/bait/tools с Рынка) — FULL-SPEC §5.
 6. Soft launch: HUD stub / tip; live loop = Phase 6. Каталог иконок сырья/tools на Складе: `client/web-hud/design/stitch-ref/home-keeper/sklad/DESIGN.md` (MF-153) — арт OK, live farm UI нет.
 
 ---
@@ -545,9 +545,9 @@ Playable SoT = content (`D-035`); арт может показывать ста�
 | Экип | Ожидание |
 |---|---|
 | Без экипа / почти голый | Очень тяжело; Мифмир питбоссы — только тактикой |
-| **Серый сет R1 (PvE)** | Данж **проходим**, но с трудом (мало DEF/HP, слабое оружие) |
-| Green → turquoise → yellow | Заметно проще: больше DEF (меньше входящий), больше HP, выше weapon ATK |
-| Purple / red (высокий ранг) | Комфортный clear; ошибки прощаются чаще |
+| **Общий сет R1–R7 (PvE)** | Данж **проходим**, но с трудом (мало DEF/HP, слабое оружие) |
+| Сет ранга 8 | Заметно проще: больше DEF (меньше входящий), больше HP, выше weapon ATK |
+| Сет ранга 9–10 | Комфортный clear; ошибки прощаются чаще |
 
 Формула в бою (battle-core):
 
@@ -564,8 +564,7 @@ Playable SoT = content (`D-035`); арт может показывать ста�
 
 Нельзя купить PvE-броню в магазине. Нельзя надеть PvP-сет в данж (и наоборот) — в Доме Хранителя переключатель ленты **PvE | PvP**.
 
-Данж-дроп сетов (ориентир SL): scarlet → grey · howl → green · whisper → turquoise.  
-Рейд: myaurra → yellow · talass → purple · vulcan → red.  
+Данж-дроп и рейд-дроп сетов (ориентир SL): части сета текущего ранга (`D-172`).  
 Редметы боссов (`dungeon_rares.json`) всегда `lane: pve`.
 
 **Колода атак:** несыгранные карты в конце хода уходят в сброс; на старте хода — добор из колоды; пустая колода → сброс тасуется обратно (Keep удерживает карту в руке на свой следующий ход). Одинаково во всех режимах. FULL-SPEC §3.3.
@@ -621,7 +620,7 @@ Stage ids: `mythmir_{глава}_f{1..3}`. Сложность растёт от 
 
 | Событие | Эффект |
 |---|---|
-| Каждый **ранг** брони / player rank (R1→R8) | **+10** ко **всем** статам (`hp` scale, `atk`, `skill`, `charm`). Шанс пассивки растёт отдельно, по кривой ранга в §4 |
+| Каждый **ранг** брони / player rank (R1→R10) | **+10** ко **всем** статам (`hp` scale, `atk`, `skill`, `charm`). Шанс пассивки растёт отдельно, по кривой ранга в §4 |
 | Ранг кота (`D-136`) | Обычный до **8**, мифик до **9**, смесь двух мификов до **10**. Свободные очки в слот пассивки шанс боя не меняют |
 | Тот же ранг | **+20** к **primary** статам класса |
 
@@ -636,7 +635,7 @@ Primary по классу:
 | mage | Skill, ATK |
 | support | Skill, charm |
 
-Уровень кота (cat level) и rank unlock — раздельные оси: экип rarity по **рангу игрока** (grey→mythic), не по уровню кота (`docs/armor-ranks-pass.md`).
+Уровень кота (cat level) и rank unlock — раздельные оси: сет брони по **рангу игрока** (`D-172`: общий R1–R7, свои R8 / R9 / R10), не по уровню кота.
 
 ---
 
@@ -739,26 +738,26 @@ Quick sell = те же ставки, без аукциона.
 | SKU | fish / yarn | Источник |
 |---|---|---|
 | 12 common cats | 800–950 fish | `shop-common-cats.md` |
-| **PvP** Grey armor R1 | 150–250 fish / slot | только PvP-лента; для Колизея |
-| **PvP** Green+ (SL stub) | fish / battle_coin | power band ≤ blue |
+| **PvP** стартовый сет R1–R7 | 150–250 fish / slot | только PvP-лента; для Колизея |
+| **PvP** сет текущего ранга | fish / battle_coin | общий R1–R7 на SL |
 | Breeding mats | 60–120 fish | shop |
 | `talisman_mythic_luck` | **yarn** IAP pack | +20% breed |
 | Pass season | yarn IAP | ×2 XP + autofarm |
 | Fish packs | yarn → fish | shop |
 
 **PvE-броня и оружие в магазине не продаются** — только дроп данжей/рейдов (вики §4.3).  
-Battle_coin gear: **PvP**-лента, power band ≤ blue на SL (`armor-ranks-pass.md`).
+Battle_coin gear: **PvP**-лента, power band стартового сета на SL (`D-172`).
 
-### 8.5 Броня R1–R8 (unlock)
+### 8.5 Броня: 4 сета (`D-172`)
 
-| Rank | Rarity | Гарантия пасса / сезон (`D-123`) |
-|---|---|---|
-| 1 | grey | полный сет 8 слотов |
-| 2 | green | полный сет 8 слотов |
-| 3 | blue | полный сет 8 слотов |
-| 4–8 | gold→mythic | полный сет 8 слотов текущего ранга |
+| Ранг | Сет | Заточка | Цвет |
+|---|---|---|---|
+| 1–7 | общий | +1 за каждый ранг (R1 +1 … R7 +7) | без смены |
+| 8 | свой | до +10 | руна смены цвета |
+| 9 | свой | до +10 | руна смены цвета |
+| 10 | свой | до +10 | руна смены цвета |
 
-Темп: ~1 год до high ranks **с** пассом; без ≈2× медленнее.
+Пасс / сезон: полный сет текущего ранга. Темп: ~1 год до high ranks **с** пассом; без ≈2× медленнее.
 
 ### 8.6 Скрещивание — costs
 
@@ -794,10 +793,10 @@ Pass: ×2 bowls/tickets и ×2 rank XP.
 | ММ | Баланс по **рейтингу текущего armor rank** + soft MMR; кросс-плей mobile/web/Steam |
 | Победа | **+10** rating |
 | Поражение | **−3** rating |
-| Рейтинг | **Отдельный** на каждый из **8** armor ranks (R1…R8) |
+| Рейтинг | **Отдельный** на каждый armor rank (R1…R10, `D-172`) |
 | Бафф-молоко | Запрещено |
 | Life drain в бою | Запрещён (§4) |
-| Анти-P2W | soft-cap rarity, pass=pace, potions cap — `armor-ranks-pass.md` |
+| Анти-P2W | soft-cap сета, pass=pace, potions cap — FULL-SPEC §5 · `D-172` |
 
 Сезон арены ~28 дней (FULL-SPEC §4.3); ladder decay soft между сезонами.
 
@@ -821,7 +820,7 @@ Pass: ×2 bowls/tickets и ×2 rank XP.
 ### 10.2 Spend (sinks)
 
 1. Рынок: семена, tools, bait  
-2. Магазин: common cats, grey armor, breeding mats  
+2. Магазин: common cats, стартовый сет R1–R7, breeding mats  
 3. Listing fee аукциона  
 4. Repair tools  
 5. Попытки скрещивания (часть mats в soft)  
@@ -848,7 +847,7 @@ Premium **yarn** остаётся IAP; «Мифиус» не покупаетс�
 3. Строй критичен (танк→боец→стрелок→саппорт); обычные удары — фронт; часть карт бьёт в тыл — **вытянуть карту и навести на героя** (§4.1).  
 4. Таверна = молоко; зелья у крафтеров.  
 5. Каналы: Магазин / Таверна / Рынок / Аукцион — без пересечения.  
-6. Броня R1–R8; пасс ×2 XP; гарантии боксов.  
+6. Броня: 4 сета (`D-172`, R1–R7 общий, R8 / R9 / R10 свои); пасс ×2 XP; гарантии боксов.  
 7. Кроссплатформа: общий ММ.  
 8. Навигация: Двор (route `farm`); PvE map = Мифмир (`yard`); База знаний ← сеты/карточки/кодексы.  
 9. Стартовый набор equal decks.  
@@ -874,7 +873,7 @@ Premium **yarn** остаётся IAP; «Мифиус» не покупаетс�
 | Эта вики (репо) | `docs/game-wiki.md` |
 | Class variants | store `docs/class-variants-balance.md` |
 | Shops | store `docs/shops-channels.md` |
-| Armor / pass | store `docs/armor-ranks-pass.md` |
+| Armor / pass | FULL-SPEC §5 · `D-172` |
 | Breeding | FULL-SPEC §4.4.1 · SL stub `D-030` |
 | Formation | store `docs/formation-targeting.md` |
 | Starter | store `docs/starter-pack.md` |

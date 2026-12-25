@@ -1327,7 +1327,7 @@ const state = {
     autofarm_fish: false,
   },
   /**
-   * Local HUD gear catalog — R1–R8 armor (PvP+PvE) + class weapons.
+   * Local HUD gear catalog stub. Canon: 4 armor sets (D-172) + class weapons.
    * Armor/trinket: all roles. Weapons/offhand: `roles` gate.
    * Identical pieces stack via `qty` (GEAR_HERO_STOCK = 18).
    */

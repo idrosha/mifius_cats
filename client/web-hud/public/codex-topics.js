@@ -1,6 +1,6 @@
 /**
  * Soft-launch База знаний — data-driven Codex list + detail sheets.
- * Sources: docs/game-wiki.md, FULL-SPEC §4 modes, shops-channels, armor-ranks-pass,
+ * Sources: docs/game-wiki.md, FULL-SPEC §4 modes, shops-channels, D-172 armor sets,
  * formation-targeting, mythic-breeding, starter-pack, class-variants-balance, nav-ia.
  * Media = stitch-ref / barn-icons / cat-heroes. go[] → navigate() into live HUD.
  */
@@ -34,14 +34,14 @@ window.CODEX_TOPICS = [
     filter: "gear",
     icon: "workspace_premium",
     tag: "Броня",
-    title: "Броня R1–R8 (unlock)",
-    blurb: "Ранг · отдельно PvE и PvP ленты",
+    title: "Броня: 4 сета",
+    blurb: "R1–7 общий · R8 / R9 / R10 свои",
     mode: "article",
-    headline: "Ранги брони R1–R8",
-    lead: "Редкость экипа привязана к рангу игрока (R1–R8), а не к уровню кота. Магазин продаёт только PvP-ленту. PvE-сеты — дроп данжей/рейдов. Чем выше ранг брони и оружия в PvE, тем проще данж при том же HP босса.",
+    headline: "Четыре сета брони",
+    lead: "Сет брони привязан к рангу игрока, а не к уровню кота. R1–R7 — общий сет. На 8, 9 и 10 — свой сет. Магазин продаёт только PvP-ленту. PvE-сеты — дроп данжей/рейдов. Чем выше сет в PvE, тем проще данж при том же HP босса.",
     detail:
-      "Каждый новый ранг поднимает все статы на +10 и primary класса на +20. С пассом high ranks ~1 год; без пасса примерно вдвое дольше. Yarn не покупает ранг — пасс даёт темп и pity, но не прыжок сразу в mythic.",
-    source: "wiki §8.5 · §4.3 · armor-ranks-pass.md",
+      "На рангах 1–7 заточка +1 за каждый ранг. На 8–10 заточка до +10, цвет меняется новой руной. С пассом high ranks ~1 год; без пасса примерно вдвое дольше. Yarn не покупает ранг.",
+    source: "wiki §8.5 · §4.3 · D-172",
     go: [
       { tab: "gear", label: "Экипировка героя", icon: "checkroom", primary: "character" },
       { tab: "pass", label: "К пассу и боксам", icon: "card_membership", primary: "pass" },
@@ -60,12 +60,12 @@ window.CODEX_TOPICS = [
       {
         type: "table",
         title: "Что открывается",
-        headers: ["Ранг", "Редкость", "Гарантия пасса / сезон"],
+        headers: ["Ранг", "Сет", "Заточка"],
         rows: [
-          ["R1", "grey (серая)", "×6"],
-          ["R2", "green", "×3"],
-          ["R3", "blue", "×3"],
-          ["R4–R8", "gold → mythic", "×1 на каждый unlocked"],
+          ["R1–R7", "общий", "+1 за каждый ранг"],
+          ["R8", "свой", "до +10"],
+          ["R9", "свой", "до +10"],
+          ["R10", "свой", "до +10"],
         ],
       },
       {
@@ -73,8 +73,8 @@ window.CODEX_TOPICS = [
         title: "Как понять прогресс",
         items: [
           "С пассом high ranks ~1 год; без пасса ≈ в 2 раза медленнее.",
-          "Yarn не покупает ранг — пасс даёт темп и pity, не прыжок в mythic.",
-          "На soft-launch gear за battle_coin ограничен до blue.",
+          "Yarn не покупает ранг — пасс даёт темп, не прыжок сразу на 8–10.",
+          "На рангах 8–10 цвет сета меняется новой руной.",
           "PRIMARY: танк HP/charm · боец/ассасин/стрелок ATK/SPD · маг Skill/ATK · саппорт Skill/charm.",
         ],
       },
@@ -115,7 +115,7 @@ window.CODEX_TOPICS = [
     lead: "Пасс ускоряет сезон: ×2 rank XP, ×2 миски и билеты, автосбор на Дворе. Это удобство и темп — не мгновенный мифик-ранг и не P2W-сила в ranked.",
     detail:
       "ACTIVE открывает гарантии боксов по unlocked rarity и autofarm семян/bait/tools. Анти-P2W: soft-cap rarity, зелья ≤1/id, молоко запрещено в ranked Колизее.",
-    source: "armor-ranks-pass.md · wiki §8.5",
+    source: "wiki §8.5 · D-172",
     go: [
       { tab: "pass", label: "Открыть боевой пасс", icon: "card_membership", primary: "pass" },
       { tab: "shop", label: "Купить сезон / fish packs", icon: "shopping_bag", primary: "trade" },
@@ -326,7 +326,7 @@ window.CODEX_TOPICS = [
     blurb: "Уровень кота ≠ ранг экипа",
     mode: "article",
     headline: "Уровень кота ≠ ранг экипа",
-    lead: "Уровень кота качается отдельно (опыт боёв). Редкость брони и оружия привязана к рангу игрока R1–R8 — это другой трек прогресса.",
+    lead: "Уровень кота качается отдельно (опыт боёв). Сет брони и оружия привязан к рангу игрока: общий R1–R7, свои R8 / R9 / R10 — это другой трек прогресса.",
     detail:
       "За каждый ранг: +10 к силе, здоровью и защите и +20 к primary класса. Шанс пассивки берётся из ранга: 5% на 1, +1% до 9, 15% на 10. Обычный кот до 8 ранга, мифик до 9, смесь мификов до 10.",
     source: "wiki §5",
@@ -363,7 +363,7 @@ window.CODEX_TOPICS = [
         ],
       },
     ],
-    side: [{ type: "note", text: "Unlock rarity grey→mythic — docs/armor-ranks-pass.md." }],
+    side: [{ type: "note", text: "4 сета брони — wiki §8.5 · D-172." }],
   },
   {
     id: "elements",
@@ -767,7 +767,7 @@ window.CODEX_TOPICS = [
     blurb: "Unranked дуэль + ranked арена",
     mode: "article",
     headline: "PvP 3v3",
-    lead: "Два слоя одного 3v3: быстрая дуэль без сезонного рейтинга и Колизей (Арена) с отдельным rating на каждый ранг брони R1–R8.",
+    lead: "Два слоя одного 3v3: быстрая дуэль без сезонного рейтинга и Колизей (Арена) с отдельным rating на каждый ранг брони R1–R10.",
     detail:
       "Unlock после 3 побед в Мифмире или тренировке. 1 билет за бой. В ranked запрещены бафф-молоко и life drain. Победа +10 / поражение −3 rating. Кросс-плей: mobile / web / Steam — общий пул.",
     source: "FULL-SPEC §4.2–§4.3 · wiki §9 · §8.7",
@@ -816,7 +816,7 @@ window.CODEX_TOPICS = [
         items: [
           "Бафф-молоко запрещено (сервер отклонит loadout).",
           "Life drain в бою запрещён.",
-          "Рейтинг отдельный на каждый из 8 armor ranks.",
+          "Рейтинг отдельный на каждый armor rank R1–R10.",
         ],
       },
     ],
@@ -883,9 +883,9 @@ window.CODEX_TOPICS = [
         title: "PvE-сет с босса (SL)",
         headers: ["Данж", "Сет"],
         rows: [
-          ["Алое Кольцо (scarlet)", "grey R1"],
-          ["Вой (howl)", "green R2"],
-          ["Шёпот (whisper)", "blue R3"],
+          ["Алое Кольцо (scarlet)", "сет текущего ранга"],
+          ["Вой (howl)", "сет текущего ранга"],
+          ["Шёпот (whisper)", "сет текущего ранга"],
         ],
       },
       {
@@ -1044,7 +1044,7 @@ window.CODEX_TOPICS = [
     blurb: "Игроки · данжи · рейд · гильдии",
     mode: "article",
     headline: "Рейтинговые доски",
-    lead: "Четыре доски сезона: Колизей (MMR), данжи (скорость/★), рейд (урон/вклад) и гильдии (слава/осады). PvP ladder разделён по armor rank R1–R8.",
+    lead: "Четыре доски сезона: Колизей (MMR), данжи (скорость/★), рейд (урон/вклад) и гильдии (слава/осады). PvP ladder разделён по armor rank R1–R10.",
     detail:
       "Сезон арены ~28 дней; между сезонами действует soft decay. Смотри доски во вкладке «Рейтинги» верхнего меню.",
     source: "wiki §9 · prefs nav",
@@ -1323,7 +1323,7 @@ window.CODEX_TOPICS = [
     lead: "В кузне Дома Хранителя чинят tools, куют mats и (позже) точат экип. Крафт даёт craft_xp. Гарантии силы — через ранг и пасс-боксы, не через yarn-skip.",
     detail:
       "Ремонт tools: kit с Рынка (40 fish) или железо+дерево. Износ полного tool ~7 дней активного сбора. Нельзя купить mythic-ранг за yarn.",
-    source: "wiki §6 · armor-ranks-pass",
+    source: "wiki §6 · D-172",
     go: [
       { tab: "craft", label: "Открыть кузню / крафт", icon: "hardware", primary: "character" },
       { tab: "gear", label: "Экипировка", icon: "checkroom", primary: "character" },
@@ -1605,7 +1605,7 @@ window.CODEX_TOPICS = [
         title: "Кто что продаёт",
         headers: ["Канал", "Ассортимент", "Не продаёт"],
         rows: [
-          ["Магазин", "IAP, пасс, fish packs, 12 cats, grey R1, breeding mats, battle_coin gear", "Семена / tools"],
+          ["Магазин", "IAP, пасс, fish packs, 12 cats, стартовый сет R1–R7, breeding mats, battle_coin gear", "Семена / tools"],
           ["Таверна", "Только молоко (HP + PvE buffs)", "Зелья крафтеров"],
           ["Рынок", "Семена, tools, bait, craft sell, quick sell, рецепты", "Player lots"],
           ["Аукцион", "Лоты игроков по своей цене", "NPC fixed prices"],
@@ -1636,7 +1636,7 @@ window.CODEX_TOPICS = [
     headline: "Официальная витрина",
     lead: "IAP и soft-SKU. Броня в магазине — только PvP-лента (Колизей/дуэли). PvE-доспехи и оружие покупать нельзя — их выбивают в данжах и рейдах.",
     detail:
-      "12 ordinary котов 800–950 fish, PvP grey R1 150–250 fish/slot, breeding mats, пасс и fish packs за yarn. Battle_coin → PvP gear ≤ blue на SL.",
+      "12 ordinary котов 800–950 fish, PvP стартовый сет R1–R7, breeding mats, пасс и fish packs за yarn. Battle_coin → PvP gear стартового сета на SL.",
     source: "shops-channels §1 · wiki §8.4 · §4.3",
     go: [
       { tab: "shop", label: "Открыть магазин", icon: "shopping_bag", primary: "trade" },
@@ -1927,7 +1927,7 @@ window.CODEX_TOPICS = [
         title: "Куда тратить",
         items: [
           "Рынок: семена, tools, bait",
-          "Магазин: common cats, grey R1, breeding mats",
+          "Магазин: common cats, стартовый сет R1–R7, breeding mats",
           "Listing fee аукциона · repair · часть breeding mats",
         ],
       },
@@ -2168,9 +2168,9 @@ window.CODEX_TOPICS = [
         headers: ["Экип", "Ощущение"],
         rows: [
           ["Голый / почти без экипа", "Очень тяжело"],
-          ["PvE grey R1", "Проходим с трудом"],
-          ["green–yellow", "Стабильнее"],
-          ["purple–red", "Комфортный clear"],
+          ["PvE общий сет R1–R7", "Проходим с трудом"],
+          ["сет ранга 8", "Стабильнее"],
+          ["сет ранга 9–10", "Комфортный clear"],
         ],
       },
       {
@@ -2249,7 +2249,7 @@ window.CODEX_TOPICS = [
     headline: "Игровая вики Мифиус",
     lead: "Единый свод чисел и петель для игрока. SSOT боя и скоупа: docs/FULL-SPEC.md. Крипта и NFT запрещены. Эта База знаний — игровая выжимка вики.",
     detail:
-      "Ниже — оглавление wiki §1–§10. Связанные доки: shops-channels, armor-ranks-pass, formation-targeting, mythic-breeding, starter-pack, class-variants-balance, pve-gear-power.",
+      "Ниже — оглавление wiki §1–§10. Связанные доки: shops-channels, formation-targeting, mythic-breeding, starter-pack, class-variants-balance, pve-gear-power. Броня: D-172.",
     source: "docs/game-wiki.md",
     go: [
       { tab: "codex", label: "Остаться в Кодексе", icon: "menu_book", primary: "knowledge" },
@@ -2288,7 +2288,7 @@ window.CODEX_TOPICS = [
         type: "rules",
         title: "Связанные доки",
         items: [
-          "shops-channels.md · armor-ranks-pass.md · formation-targeting.md",
+          "shops-channels.md · FULL-SPEC §5 · formation-targeting.md",
           "mythic-breeding.md · starter-pack.md · pve-gear-power.md",
         ],
       },
