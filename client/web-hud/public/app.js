@@ -27758,6 +27758,7 @@ async function applyDiff(diff, note = "") {
         state.tutorial.complete = true;
         state.tutorial.step = "victory";
         log(`tutorial_step=victory (${Math.round(elapsed / 1000)}s)`);
+        void completeTutorialOnServer();
       }
     }
   }
@@ -28087,6 +28088,66 @@ async function startPractice(autoPlay = false) {
     await startYard(autoPlay);
   } finally {
     showPracticeLoad(false);
+  }
+}
+
+function offerTutorial() {
+  $("mfTutorialOffer")?.remove();
+  const box = document.createElement("div");
+  box.id = "mfTutorialOffer";
+  box.setAttribute("role", "dialog");
+  box.style.cssText =
+    "position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)";
+  box.innerHTML = `<div class="mf-ox-panel" style="max-width:340px;padding:18px;text-align:center;background:#1f1a16;border:1px solid rgba(253,186,69,.4);border-radius:14px">
+    <p style="font-weight:700;margin-bottom:6px">${loc("Добро пожаловать в Мифмир!", "Welcome to Mythmir!")}</p>
+    <p style="font-size:12px;opacity:.8;margin-bottom:14px">${loc("Пройдите обучающий бой: +50 рыбок и зелье жизни.", "Play the tutorial battle: +50 fish and a life potion.")}</p>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-tut-offer="start">${loc("Начать", "Start")}</button>
+      <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-tut-offer="later">${loc("Позже", "Later")}</button>
+    </div>
+  </div>`;
+  box.addEventListener("click", (ev) => {
+    const act = ev.target.closest("[data-tut-offer]")?.dataset.tutOffer;
+    if (!act && ev.target !== box) return;
+    box.remove();
+    if (act === "start") startTutorialPve();
+  });
+  document.body.appendChild(box);
+}
+
+/** Tutorial = chapter 1 entrance fight; victory within budget calls tutorial/complete. */
+function startTutorialPve() {
+  state.tutorial = {
+    startedAt: Date.now(),
+    step: "yard_battle",
+    complete: false,
+    failed: false,
+    battleId: null,
+  };
+  log("tutorial_step=yard_battle");
+  state.battleMode = "pve";
+  state.pveChapter = 1;
+  state.pveStage = "entrance";
+  state.selectedStageId = pveStageId(1, "entrance");
+  syncPveFromStageId(state.selectedStageId);
+  openPveLoad();
+}
+
+async function completeTutorialOnServer() {
+  const userId = state.session?.userId;
+  if (!userId || state.mvpState?.tutorialDone) return;
+  try {
+    const { data } = await api("/api/dev/account/tutorial/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    await syncMvpStateFromServer();
+    if (data?.ok && !data.alreadyCompleted) {
+      toast(loc("Обучение пройдено: +50 рыбок, зелье жизни", "Tutorial complete: +50 fish, life potion"));
+    }
+  } catch (err) {
+    log(`tutorial complete failed: ${err?.message || err}`);
   }
 }
 
@@ -33440,6 +33501,7 @@ async function stubLogin({ login = "", password = "", register = false, email = 
       return true;
     }
     navigate(bootTabAfterLogin());
+    if (register && state.mvpState && !state.mvpState.tutorialDone) offerTutorial();
     return true;
   } catch (err) {
     if (err.status >= 400 && err.status < 500) {
