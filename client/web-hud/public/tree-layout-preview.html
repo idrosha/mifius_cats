@@ -111,7 +111,8 @@
   .c-hero{display:flex;gap:8px;align-items:baseline}
   .c-hero h4{margin:0;font-family:Cinzel,serif;font-size:13.5px;font-weight:900;white-space:nowrap}
   .c-hero p{margin:0;font-size:10.5px;font-style:italic;color:#5a4038;line-height:1.3}
-  .c-track{position:relative;background:linear-gradient(180deg,#fff9f0,#f3e4d2);border:1.5px solid #e1c9ae;border-radius:10px;padding:4px 6px 4px}
+  .c-track{position:relative;background:linear-gradient(180deg,#fff9f0,#f3e4d2);border:1.5px solid #e1c9ae;border-radius:10px;padding:6px 6px 3px}
+  .c-line{align-items:center;min-height:30px}
   .c-line{display:grid;grid-template-columns:repeat(10,1fr);position:relative}
   .c-line::before{content:"";position:absolute;left:5%;right:5%;top:50%;height:4px;margin-top:-2px;background:#e0cbb4;border-radius:2px}
   .c-line .fill{position:absolute;left:5%;top:50%;height:4px;margin-top:-2px;background:var(--gold);border-radius:2px}
@@ -120,11 +121,13 @@
   .c-d.cur{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 0 0 3px #5c3b2e33}
   .c-d.cap{opacity:.4;border-style:dashed}
   .c-med{display:grid;grid-template-columns:repeat(10,1fr);margin-bottom:2px}
-  .c-m{justify-self:center;width:30px;height:30px;border-radius:9px;border:2px solid var(--border);background:#efe4d8;display:grid;place-items:center;font-size:15px;cursor:help;position:relative}
-  .c-m.on{border-color:var(--gold);background:#fff4d6;box-shadow:0 0 8px #f3cf7a}
+  .c-m{position:relative;justify-self:center;width:26px;height:26px;border-radius:8px;transform:rotate(45deg);border:2px solid var(--border);background:#efe4d8;display:grid;place-items:center;font-size:12px;cursor:help;z-index:1}
+  .c-m .ic{transform:rotate(-45deg);line-height:1}
+  .c-m.on{border-color:var(--gold);background:#fff4d6;box-shadow:0 0 7px #f3cf7a}
   .c-m.nx{border-style:dashed;border-color:var(--cta)}
-  .c-m.lk{filter:grayscale(1);opacity:.6}
-  .c-m em{position:absolute;bottom:-5px;right:-6px;font-style:normal;font-size:8px;background:#fff;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;border:1px solid #d9c2a8}
+  .c-m.lk{filter:grayscale(1);opacity:.65}
+  .c-m.cur{box-shadow:0 0 0 3px #5c3b2e33,0 0 7px #f3cf7a}
+  .c-m em{position:absolute;bottom:-6px;right:-6px;transform:rotate(-45deg);font-style:normal;font-size:8px;font-weight:900;color:var(--cta);background:#fff;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;border:1px solid #d9c2a8}
   .c-cap{display:grid;grid-template-columns:repeat(10,1fr);font-size:8.5px;font-weight:800;color:var(--muted);text-align:center;margin-top:2px}
   .c-cap span{white-space:nowrap}
   .c-desc{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;line-height:1.25}
@@ -133,7 +136,7 @@
   .c-desc div.nx{border-style:dashed;border-color:var(--cta)}
   .c-desc b{flex:none;font-size:8.5px;font-weight:900;color:#a8741a;text-transform:uppercase}
   .c-desc .lk b{color:var(--muted)} .c-desc .lk span{color:var(--muted)}
-  .c-desc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-desc span{min-width:0}
   .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:auto}
   .c-st{border:2px solid var(--border);border-radius:9px;background:var(--thumb);padding:3px 5px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:1px 4px;align-items:center}
   .c-st .n{font-weight:800;font-size:11.5px}
@@ -162,7 +165,7 @@
 <div class="screen" data-v="B"></div></section>
 
 <section><div class="vh"><h2>C · Путь рангов</h2><span class="tag">как боевой пропуск</span></div>
-<p class="why">Главное — дорожка рангов 1–10. Над рангами 1 / 8 / 9 / 10 висят медальоны пассивок, под дорожкой их текст в две колонки. Внизу три плитки статов и строка правил. Сразу видно, сколько идти до следующей пассивки.</p>
+<p class="why">Главное — дорожка рангов 1–10. Пассивки 1 / 8 / 9 / 10 стоят прямо на дорожке ромбами, под ней их текст в две колонки. Внизу три плитки статов и строка правил. Сразу видно, сколько идти до следующей пассивки.</p>
 <div class="screen" data-v="C"></div></section>
 
 <div class="tip" id="tip"></div>
@@ -253,14 +256,16 @@ B(s){
 C(s){
   const pi = pinfo(s), byR = Object.fromEntries(pi.map(p=>[p.rank,p]));
   const fillW = Math.min(90, (s.rank-1)/9*90);
-  const med = Array.from({length:10},(_,i)=>{const p=byR[i+1]; return p?`<span class="c-m ${p.open?"on":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}">${p.ic}<em>${p.open?"✓":"🔒"}</em></span>`:`<span></span>`;}).join("");
-  const dots = Array.from({length:10},(_,i)=>{const r=i+1; return `<span class="c-d ${r<s.rank?"past":""} ${r===s.rank?"cur":""} ${r>s.cap?"cap":""}">${r}</span>`;}).join("");
+  const dots = Array.from({length:10},(_,i)=>{
+    const r=i+1, p=byR[r], cls=[r<s.rank?"past":"", r===s.rank?"cur":"", r>s.cap?"cap":""].join(" ");
+    if (p) return `<span class="c-m ${p.open?"on":"lk"} ${p.nx?"nx":""} ${r===s.rank?"cur":""}" data-tip="${p.tip}"><span class="ic">${p.ic}</span><em>${r}</em></span>`;
+    return `<span class="c-d ${cls}">${r}</span>`;
+  }).join("");
   const nx = pi.find(p=>p.nx);
   const desc = pi.map(p=>`<div class="${p.open?"":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}"><b>${p.rank} р.</b><span>${p.t} · ${p.open?"✓":p.sub}</span></div>`).join("");
   return head(s) + `
   <div class="c-hero"><h4>${NAME}</h4><p>🔥 Огонь · Боец. ${LORE}</p></div>
   <div class="c-track">
-    <div class="c-med">${med}</div>
     <div class="c-line"><span class="fill" style="width:${fillW}%"></span>${dots}</div>
     <div class="c-cap" style="margin-top:3px"><span style="grid-column:1/11;text-align:left;padding-left:2px">${nx?`До «${nx.t}» — ещё ${nx.rank-s.rank} ${word(nx.rank-s.rank)}`:s.myth?"Все доступные пассивки открыты":"Пассивки 8–10 ранга откроются у мифика"} · каждый ранг: +10 ко всем статам и 10 очков</span></div>
   </div>
