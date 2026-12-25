@@ -3201,8 +3201,14 @@ const ROLE_CAT_BASE = {
 };
 
 const CAT_MAX_RANK = 10;
-const CAT_RANK_AUTO_BONUS = 10;
-const CAT_RANK_FREE_POINTS = 10;
+/** Each rank above 1: +10% of the class base HP (rounded) and 1 free point. ATK/DEF grow only from points. */
+const CAT_RANK_HP_PCT = 0.1;
+const CAT_RANK_FREE_POINTS = 1;
+/** One point buys: ATK +1 to every attack card hit, HP +5, DEF +1 (armor cuts DEF/2 per physical hit). */
+const CAT_POINT_VALUE = { atk: 1, hp: 5, def: 1, spd: 1 };
+/** Sheet ATK starts at 1 = cards hit for their printed value; only ATK above 1 is added to hits. */
+const CAT_BASE_ATK = 1;
+const CAT_PROG_VERSION = 2;
 const CAT_RANK_RESET_GOLD = 500;
 const CAT_STAT_KEYS = ["atk", "hp", "def", "spd"];
 const CAT_STAT_LABELS_RU = {
@@ -3286,6 +3292,7 @@ function loadCatProgression() {
     }
   } catch (_) {}
   if (!state.catProgression) state.catProgression = {};
+  migrateCatProgPoints(state.catProgression);
   if (!state.breedingState) {
     state.breedingState = {
       slots: [
@@ -3296,6 +3303,18 @@ function loadCatProgression() {
       ],
       bredCats: [],
     };
+  }
+}
+
+/** v1 paid 10 points per rank in raw stat units; v2 refunds them as 1 point per earned rank. */
+function migrateCatProgPoints(progById) {
+  for (const [catId, prog] of Object.entries(progById || {})) {
+    if (!prog || prog.pointsV === CAT_PROG_VERSION) continue;
+    const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
+    const floor = Math.max(1, Number(cat?.rank) || 1);
+    prog.unspentPoints = Math.max(0, (Number(prog.rank) || 1) - floor) * CAT_RANK_FREE_POINTS;
+    prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
+    prog.pointsV = CAT_PROG_VERSION;
   }
 }
 
@@ -3402,6 +3421,7 @@ function getCatProg(catOrId) {
       generation: Math.max(1, Number(cat?.generation) || 1),
       mythic: Boolean(cat?.mythic),
       mythicMix: Boolean(cat?.mythicMix),
+      pointsV: CAT_PROG_VERSION,
     };
   }
   return state.catProgression[catId];
@@ -3428,7 +3448,7 @@ function catGeneInfo(catOrId) {
   const maxShare = top.val / total;
   let penalty = 0;
   if (maxShare > 0.35) {
-    const ramp = Math.min(1, total / 20);
+    const ramp = Math.min(1, total / 4);
     penalty = Math.round(((maxShare - 0.35) / 0.65) * 65 * ramp);
   }
   const quality = Math.max(25, Math.min(100, 100 - penalty));
@@ -3480,9 +3500,7 @@ function rankUpCat(catId, spendGold = true) {
   prog.rank += 1;
   prog.unspentPoints += CAT_RANK_FREE_POINTS;
   persistCatProgression();
-  toast(
-    `Ранг ${prog.rank}! Все статы +${CAT_RANK_AUTO_BONUS} и +${CAT_RANK_FREE_POINTS} своб. очков`,
-  );
+  toast(`Ранг ${prog.rank}! Здоровье +${catRankHpStep(cat)} и +${CAT_RANK_FREE_POINTS} своб. очко`);
   syncMythfelTopbar();
   renderBreeding();
   renderHome();
@@ -3546,19 +3564,40 @@ function allocateCatStat(catId, statKey, amount = 1) {
   return true;
 }
 
-function baseStatsForCat(cat) {
+function catRawBase(cat) {
   const tid = cat?.templateId;
-  const raw = (tid && CONTENT_CAT_BASE[tid]) || ROLE_CAT_BASE[cat?.role] || ROLE_CAT_BASE.fighter;
+  return (tid && CONTENT_CAT_BASE[tid]) || ROLE_CAT_BASE[cat?.role] || ROLE_CAT_BASE.fighter;
+}
+
+function catRankHpStep(cat) {
+  return Math.max(1, Math.round(catRawBase(cat).hp * CAT_RANK_HP_PCT));
+}
+
+/** Stat units gained from rank + spent points (before mythic). Battle adds these on top of the template. */
+function catRankStatGain(cat) {
   const prog = cat?.catId ? getCatProg(cat) : null;
-  const rankBonus = prog ? Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS : 0;
-  const alloc = prog?.allocated || { atk: 0, hp: 0, def: 0, spd: 0 };
-  const mythicMul = prog?.mythic || cat?.mythic ? 1.15 : 1;
-  const inheritBonus = cat?.inheritBonus || 0;
+  const alloc = prog?.allocated || {};
+  const ranks = prog ? Math.max(0, prog.rank - 1) : 0;
+  const inherit = cat?.inheritBonus || 0;
   return {
-    atk: Math.round((raw.atk + rankBonus + (alloc.atk || 0) + inheritBonus) * mythicMul),
-    hp: Math.round((raw.hp + rankBonus + (alloc.hp || 0) + inheritBonus) * mythicMul),
-    def: Math.round((0 + rankBonus + (alloc.def || 0) + inheritBonus) * mythicMul),
-    spd: Math.round((raw.spd + rankBonus + (alloc.spd || 0) + inheritBonus) * mythicMul),
+    atk: (alloc.atk || 0) * CAT_POINT_VALUE.atk + inherit,
+    hp: ranks * catRankHpStep(cat) + (alloc.hp || 0) * CAT_POINT_VALUE.hp + inherit,
+    def: (alloc.def || 0) * CAT_POINT_VALUE.def + inherit,
+    spd: (alloc.spd || 0) * CAT_POINT_VALUE.spd,
+  };
+}
+
+/** Mythic ×1.15 applies to HP only — on ATK/DEF single points it would round away. */
+function baseStatsForCat(cat) {
+  const raw = catRawBase(cat);
+  const prog = cat?.catId ? getCatProg(cat) : null;
+  const gain = catRankStatGain(cat);
+  const mythicMul = prog?.mythic || cat?.mythic ? 1.15 : 1;
+  return {
+    atk: CAT_BASE_ATK + gain.atk,
+    hp: Math.round((raw.hp + gain.hp) * mythicMul),
+    def: gain.def,
+    spd: raw.spd + gain.spd,
     skill: raw.skill,
     charm: raw.charm,
   };
@@ -4237,10 +4276,12 @@ function teamGearForTemplates(templateIds, lane = "pve") {
     const cat = cats.find((c) => c.templateId === tid && !used.has(c.catId));
     if (cat) used.add(cat.catId);
     const bonus = cat ? gearBonusForCat(cat.catId, lane) : { atk: 0, hp: 0, def: 0, spd: 0 };
+    const sheet = cat ? baseStatsForCat(cat) : null;
+    const rankHp = sheet ? Math.max(0, sheet.hp - catRawBase(cat).hp) : 0;
     out.push({
-      hp: bonus.hp || 0,
-      atk: bonus.atk || 0,
-      def: bonus.def || 0,
+      hp: (bonus.hp || 0) + rankHp,
+      atk: (bonus.atk || 0) + (sheet ? sheet.atk - CAT_BASE_ATK : 0),
+      def: (bonus.def || 0) + (sheet ? sheet.def : 0),
       spd: bonus.spd || 0,
       crit: bonus.crit || 0,
       rank: cat ? Math.max(1, Number(getCatProg(cat).rank) || 1) : 1,
@@ -14009,9 +14050,9 @@ function treeFreePoints(catId) {
 }
 
 
-function stageTreeAlloc(catId, statKey, amount = 5) {
+function stageTreeAlloc(catId, statKey, amount = 1) {
   if (statKey !== "atk" && statKey !== "hp" && statKey !== "def") return false;
-  const n = Math.max(1, Number(amount) || 5);
+  const n = Math.max(1, Number(amount) || 1);
   if (treeFreePoints(catId) < n) {
     toast("Нет свободных очков характеристик");
     return false;
@@ -14024,10 +14065,10 @@ function stageTreeAlloc(catId, statKey, amount = 5) {
   return true;
 }
 
-function unstageTreeAlloc(catId, statKey, amount = 5) {
+function unstageTreeAlloc(catId, statKey, amount = 1) {
   const d = state.treeAllocDraft?.[catId];
   if (!d || !(Number(d[statKey]) > 0)) return false;
-  d[statKey] = Math.max(0, d[statKey] - Math.max(1, Number(amount) || 5));
+  d[statKey] = Math.max(0, d[statKey] - Math.max(1, Number(amount) || 1));
   if (!treeDraftSpent(catId)) delete state.treeAllocDraft[catId];
   renderHome();
   return true;
@@ -14052,21 +14093,23 @@ function saveTreeAlloc(catId) {
   return true;
 }
 
-/** Totals live on the sheet badges; the tile shows only where the bonus comes from. «−» exists only while +5 is staged. */
+/** Totals live on the sheet badges; the tile shows only where the bonus comes from. «−» exists only while a point is staged. */
 function homeTreeStatHtml(cat, key) {
   const prog = getCatProg(cat);
   const label = catStatLabel(cat, key);
-  const fromRank = Math.max(0, prog.rank - 1) * CAT_RANK_AUTO_BONUS;
-  const own = Math.max(0, Number(prog.allocated?.[key]) || 0);
-  const draft = Math.max(0, Number(state.treeAllocDraft?.[cat.catId]?.[key]) || 0);
-  const dis5 = treeFreePoints(cat.catId) < 5 ? "disabled" : "";
+  const per = CAT_POINT_VALUE[key] || 1;
+  const fromRank = key === "hp" ? Math.max(0, prog.rank - 1) * catRankHpStep(cat) : 0;
+  const own = Math.max(0, Number(prog.allocated?.[key]) || 0) * per;
+  const draft = Math.max(0, Number(state.treeAllocDraft?.[cat.catId]?.[key]) || 0) * per;
+  const dis = treeFreePoints(cat.catId) < 1 ? "disabled" : "";
+  const tip = loc(`1 очко = ${label} +${per}`, `1 point = ${label} +${per}`);
   const minus = draft
-    ? `<button type="button" data-cat-unalloc="${key}" aria-label="${label} −5" title="${loc("Отменить +5", "Undo +5")}">−</button>`
+    ? `<button type="button" data-cat-unalloc="${key}" aria-label="${label} −${per}" title="${loc("Отменить", "Undo")} +${per}">−</button>`
     : "";
   return `<div class="mf-shell-home__tree-tile mf-shell-home__tree-tile--${key}">
     <span class="mf-shell-home__tree-tile-top">
       ${homeTreeIcon(key)}<em>${label}</em>
-      <span class="mf-shell-home__tree-alloc">${minus}<button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="5" aria-label="${label} +5" ${dis5}>+5</button></span>
+      <span class="mf-shell-home__tree-alloc">${minus}<button type="button" data-cat-alloc="${key}" data-cat-alloc-amt="1" aria-label="${label} +${per}" title="${tip}" ${dis}>+${per}</button></span>
     </span>
     <span class="mf-shell-home__tree-row-src">${loc("ранг", "rank")} <b>+${fromRank}</b> · ${loc("очки", "points")} <b>+${own}</b>${
       draft ? ` <b class="is-draft">+${draft}</b>` : ""
@@ -14209,7 +14252,7 @@ function homeTreeTrackHtml(cat) {
   const fill = Math.min(90, (Math.max(1, prog.rank) - 1) * 10);
   return `<div class="mf-shell-home__tree-track">
     <div class="mf-shell-home__tree-line"><span class="mf-shell-home__tree-line-fill" style="width:${fill}%"></span>${dots}</div>
-    <p class="mf-shell-home__tree-track-note">${lead} · ${loc("каждый ранг: +10 ко всем статам и 10 очков", "each rank: +10 to all stats and 10 points")}</p>
+    <p class="mf-shell-home__tree-track-note">${lead} · ${loc(`каждый ранг: здоровье +${catRankHpStep(cat)} и 1 очко`, `each rank: HP +${catRankHpStep(cat)} and 1 point`)}</p>
   </div>`;
 }
 
@@ -14330,7 +14373,7 @@ function renderMythfelHomeTree(cat) {
   });
   root.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      stageTreeAlloc(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 5);
+      stageTreeAlloc(cat.catId, btn.getAttribute("data-cat-alloc"), Number(btn.getAttribute("data-cat-alloc-amt")) || 1);
     });
   });
   root.querySelectorAll("[data-cat-unalloc]").forEach((btn) => {
@@ -19769,7 +19812,7 @@ function renderHomeRankGenetics(root, cat) {
         <span class="font-bold ${gene.tone}">Гены: ${gene.quality}% (${gene.status})</span>
       </div>
       <button type="button" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""} class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-primary text-on-primary hover:brightness-110 disabled:opacity-40 transition-all">
-        ${maxRank ? "МАКС. РАНГ" : `Повысить ранг (+10 ко всем +10 очк.) · ${cost} 🐟`}
+        ${maxRank ? "МАКС. РАНГ" : `Повысить ранг (HP +${catRankHpStep(cat)}, +1 очко) · ${cost} 🐟`}
       </button>
     </div>
     <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
@@ -22643,7 +22686,7 @@ function renderBreeding() {
   if (inheritBox) {
     inheritBox.innerHTML = ev.canBreed
       ? `Шанс удачного скрещивания: <span class="text-primary font-bold">${ev.successChance}%</span> (средняя чистота генов ${ev.avgGene}%). Шанс мифика: <span class="text-secondary font-bold">${ev.mythicChance}%</span>.`
-      : `<span class="text-error font-bold">${ev.reason}</span>. Повышай ранг в карточке котика (+10 ко всем статам и +10 свободных очков каждый ранг).`;
+      : `<span class="text-error font-bold">${ev.reason}</span>. Повышай ранг в карточке котика (каждый ранг: +10% здоровья класса и 1 свободное очко).`;
   }
 
   const altarArt = host.querySelector("#breeding-altar-art");
