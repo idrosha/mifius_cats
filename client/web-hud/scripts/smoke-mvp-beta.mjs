@@ -16,6 +16,8 @@ const PORT = Number(process.env.SMOKE_PORT || 18099);
 const BASE = `http://127.0.0.1:${PORT}`;
 
 const origAccountsBuf = fs.existsSync(ACCOUNTS_PATH) ? fs.readFileSync(ACCOUNTS_PATH) : null;
+const GUILDS_PATH = path.join(WEB_HUD_DIR, "data", "guilds.json");
+const origGuildsBuf = fs.existsSync(GUILDS_PATH) ? fs.readFileSync(GUILDS_PATH) : null;
 
 /** userId → session token from /api/dev/login; attached to requests acting as that user. */
 const TOKENS = new Map();
@@ -98,7 +100,7 @@ async function run() {
     assert.equal(lo.json.limits.replays_max, 10);
     assert.equal(lo.json.season.prizes.length, 5);
     assert.equal(lo.json.daily_quests.length, 3);
-    console.log("  [1/19] LiveOps mvp_beta flags & limits OK");
+    console.log("  [1/20] LiveOps mvp_beta flags & limits OK");
 
     // 2. Register fresh account -> §5.1 starter grant
     const loginName = `smoke_mvp_${Date.now()}`;
@@ -123,7 +125,7 @@ async function run() {
       reg.json.profile.potions.map((p) => `${p.potionId}:${p.count}`),
       ["potion_heal:1", "potion_energy:1", "potion_cleanse:1"],
     );
-    console.log("  [2/19] Register + §5.1 starter grant OK");
+    console.log("  [2/20] Register + §5.1 starter grant OK");
 
     // 3. Email link + login by linked email -> same userId
     const linkedEmail = `${loginName}@mythfel.test`;
@@ -139,7 +141,7 @@ async function run() {
     });
     assert.equal(emailLogin.status, 200);
     assert.equal(emailLogin.json.session?.userId || emailLogin.json.userId, uid, "login by linked email must resolve same account");
-    console.log("  [3/19] Email link + cross-client email login OK");
+    console.log("  [3/20] Email link + cross-client email login OK");
 
     // 4. Tutorial complete
     const tut = await req("/api/dev/account/tutorial/complete", {
@@ -154,7 +156,7 @@ async function run() {
       body: JSON.stringify({ userId: uid }),
     });
     assert.equal(tut2.json.alreadyCompleted, true);
-    console.log("  [4/19] Tutorial complete + idempotency OK");
+    console.log("  [4/20] Tutorial complete + idempotency OK");
 
     // 5. Save team preset 3v3
     const starterCatIds = reg.json.profile.cats.map((c) => c.catId);
@@ -169,7 +171,7 @@ async function run() {
     });
     assert.equal(presetRes.status, 200);
     assert.ok(presetRes.json.presets.length >= 1);
-    console.log("  [5/19] Team preset 3v3 saved OK");
+    console.log("  [5/20] Team preset 3v3 saved OK");
 
     // 6. Practice battle spend -> 0 bowls/tickets consumed
     const prac = await req("/api/dev/limits/spend", {
@@ -180,7 +182,7 @@ async function run() {
     assert.equal(prac.json.spent, 0);
     assert.equal(prac.json.bowls, 3);
     assert.equal(prac.json.pvpTickets, 5);
-    console.log("  [6/19] Practice spend (0 cost) + quest advance OK");
+    console.log("  [6/20] Practice spend (0 cost) + quest advance OK");
 
     // 7. PvE bowls: 3 free bowls -> 4th blocked with 429
     for (let i = 1; i <= 3; i++) {
@@ -197,7 +199,7 @@ async function run() {
     });
     assert.equal(pve4Free.status, 429, "4th PvE free must return 429");
     assert.equal(pve4Free.json.error, "no_bowls");
-    console.log("  [7/19] PvE Free cap 3/day server-enforced (4th = 429) OK");
+    console.log("  [7/20] PvE Free cap 3/day server-enforced (4th = 429) OK");
     assert.equal(
       (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json.limits.pvpTicketsCap,
       5,
@@ -218,7 +220,7 @@ async function run() {
     assert.equal(unrankedRep.status, 200);
     assert.equal(unrankedRep.json.mmrDelta, 0);
     assert.equal(unrankedRep.json.mmr, 1200);
-    console.log("  [8/19] PvP Unranked (1 ticket, 0 MMR delta) OK");
+    console.log("  [8/20] PvP Unranked (1 ticket, 0 MMR delta) OK");
 
     // 9. PvP ranked + cross-play single pool (telegram + ios)
     const mm1 = await req("/api/dev/pvp/mm/enqueue", {
@@ -258,7 +260,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, mode: "ranked", won: true }),
     });
     assert.equal(rankedNoId.status, 400, "ranked report without battleId must be 400");
-    console.log("  [9/19] PvP Ranked + cross-play single pool (telegram <-> ios) OK");
+    console.log("  [9/20] PvP Ranked + cross-play single pool (telegram <-> ios) OK");
 
     // 10. Friendly duel create + join (0 ticket, 0 MMR)
     const frCreate = await req("/api/dev/pvp/friendly/create", {
@@ -276,7 +278,7 @@ async function run() {
     assert.equal(frJoin.json.status, "matched");
     assert.equal(frJoin.json.mode, "friendly");
     assert.equal(frJoin.json.crossplay, true);
-    console.log("  [10/19] Friendly duel create + join (android <-> web) OK");
+    console.log("  [10/20] Friendly duel create + join (android <-> web) OK");
 
     // 11. Daily quest claim + duplicate rejected (409)
     const qClaim = await req("/api/dev/quests/claim", {
@@ -290,7 +292,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, questId: "dq_pve_1" }),
     });
     assert.equal(qClaimDup.status, 409);
-    console.log("  [11/19] Daily quest claim + idempotency OK");
+    console.log("  [11/20] Daily quest claim + idempotency OK");
 
     // 12. Shop gacha jar blocked (403)
     const jarRes = await req("/api/dev/shop/open-jar", {
@@ -299,7 +301,7 @@ async function run() {
     });
     assert.equal(jarRes.status, 403);
     assert.equal(jarRes.json.error, "shop_gacha_disabled_in_mvp_beta");
-    console.log("  [12/19] Shop gacha jar blocked (403) OK");
+    console.log("  [12/20] Shop gacha jar blocked (403) OK");
 
     // 13. Direct shop cat purchase
     const catBuy = await req("/api/dev/shop/buy-cat", {
@@ -313,7 +315,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, templateId: "shop_mage_fire", currency: "fish", priceFish: 1 }),
     });
     assert.equal(catBuyDup.status, 409, "second copy of the same shop cat must be 409");
-    console.log("  [13/19] Shop direct cat purchase OK");
+    console.log("  [13/20] Shop direct cat purchase OK");
 
     // 14. Battle Pass (D-173): 5 PvE / 10 PvP, chapters 4–5 open, 16 XP per battle, XP only via battle token
     const ch4Free = await req("/api/dev/battle/start", {
@@ -397,7 +399,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, kind: "pvp_ranked" }),
     });
     assert.equal(pvp11.status, 429, "11th PvP with Pass ACTIVE must return 429");
-    console.log("  [14/19] Battle Pass 5/10 caps + pass chapters + battle-token cat XP OK");
+    console.log("  [14/20] Battle Pass 5/10 caps + pass chapters + battle-token cat XP OK");
 
     // 15. Pass complete -> 1 random cat (server RNG, not shop gacha) + idempotency
     const prog = await req("/api/dev/pass/progress", {
@@ -419,7 +421,7 @@ async function run() {
       body: JSON.stringify({ userId: uid }),
     });
     assert.equal(finDup.status, 409);
-    console.log("  [15/19] Pass Finale server-RNG random cat + idempotency OK");
+    console.log("  [15/20] Pass Finale server-RNG random cat + idempotency OK");
 
     // 16. Ratings / Season 28d + prizes + soft decay MMR
     const seas = await req(`/api/dev/season?userId=${encodeURIComponent(uid)}`);
@@ -429,7 +431,7 @@ async function run() {
     assert.equal(seas.json.season.prizes.length, 5);
     assert.ok(seas.json.leaderboard.length >= 1);
     assert.ok(typeof seas.json.me.nextSeasonMmrPreview === "number");
-    console.log("  [16/19] Ratings / 28d Season + 5 prize tiers + soft decay MMR OK");
+    console.log("  [16/20] Ratings / 28d Season + 5 prize tiers + soft decay MMR OK");
 
     // 17. Replays cap <= 10
     for (let i = 0; i < 12; i++) {
@@ -444,7 +446,7 @@ async function run() {
     const repGet = await req(`/api/dev/replays/get?userId=${encodeURIComponent(uid)}&battleId=${encodeURIComponent(reps.json.replays[0].battleId)}`);
     assert.equal(repGet.status, 200);
     assert.ok(Array.isArray(repGet.json.replay.frames));
-    console.log("  [17/19] Replays capped at 10 + playback payload OK");
+    console.log("  [17/20] Replays capped at 10 + playback payload OK");
 
     // 18. Global chat
     const chatAnon = await req("/api/dev/chat", {
@@ -479,7 +481,7 @@ async function run() {
     const chatList = await req("/api/dev/chat?channel=global");
     assert.equal(chatList.status, 200);
     assert.ok(JSON.stringify(chatList.json).includes("Hello MVP Beta!"));
-    console.log("  [18/19] Global chat send & read OK");
+    console.log("  [18/20] Global chat send & read OK");
 
     // 19. SPA routes + RU/EN i18n
     for (const p of ["/news", "/settings", "/pass", "/pve", "/codex"]) {
@@ -492,15 +494,60 @@ async function run() {
     assert.equal(loc.status, 200);
     assert.ok(loc.json["nav.primary.news"]?.ru && loc.json["nav.primary.news"]?.en);
     assert.ok(loc.json["stage.mythmir_10_f3"]?.ru && loc.json["stage.mythmir_10_f3"]?.en);
-    console.log("  [19/19] SPA routes (/news, /settings, /pass, /pve, /codex) + RU/EN loc OK");
+    console.log("  [19/20] SPA routes (/news, /settings, /pass, /pve, /codex) + RU/EN loc OK");
 
-    console.log("\nALL 19 MVP BETA DOD SMOKE CHECKS PASSED!");
+    // 20. Server guilds: create → apply → review → chat → leave
+    const gAnon = await req("/api/dev/guilds", { noAuth: true });
+    assert.equal(gAnon.status, 401, "guild list requires a session");
+    const regB = await req("/api/dev/login", {
+      method: "POST",
+      body: JSON.stringify({ login: `${loginName}_g`, password: "secret", register: true }),
+    });
+    assert.equal(regB.status, 200);
+    const authB = { Authorization: `Bearer ${regB.json.session.token}` };
+    const uidB = regB.json.session.userId;
+    const gName = `Smoke ${Date.now().toString(36).slice(-6)}`;
+    const gBad = await req("/api/dev/guild/create", { method: "POST", headers: auth, body: JSON.stringify({ name: "<b>" }) });
+    assert.equal(gBad.json?.error, "bad_name");
+    const gCreate = await req("/api/dev/guild/create", { method: "POST", headers: auth, body: JSON.stringify({ name: gName }) });
+    assert.equal(gCreate.status, 200, `guild create: ${gCreate.text}`);
+    const gid = gCreate.json.guild.id;
+    const gDup = await req("/api/dev/guild/create", { method: "POST", headers: authB, body: JSON.stringify({ name: gName.toLowerCase() }) });
+    assert.equal(gDup.json?.error, "name_taken");
+    const chatOutsider = await req("/api/dev/guild/chat", { headers: authB });
+    assert.equal(chatOutsider.status, 403, "guild chat is members-only");
+    const gApply = await req("/api/dev/guild/apply", { method: "POST", headers: authB, body: JSON.stringify({ guildId: gid }) });
+    assert.equal(gApply.status, 200, `guild apply: ${gApply.text}`);
+    const gReviewSpoof = await req("/api/dev/guild/review", {
+      method: "POST",
+      headers: authB,
+      body: JSON.stringify({ target: uidB, accept: true }),
+    });
+    assert.ok(gReviewSpoof.status >= 400, "non-leader cannot accept applications");
+    const gAccept = await req("/api/dev/guild/review", { method: "POST", headers: auth, body: JSON.stringify({ target: uidB, accept: true }) });
+    assert.equal(gAccept.status, 200, `guild review: ${gAccept.text}`);
+    const mineB = await req("/api/dev/guild/mine", { headers: authB });
+    assert.equal(mineB.json?.guild?.id, gid);
+    assert.equal(mineB.json.guild.members.length, 2);
+    const gMsg = await req("/api/dev/guild/chat", { method: "POST", headers: authB, body: JSON.stringify({ text: "мяу ордену" }) });
+    assert.equal(gMsg.status, 200);
+    const gRead = await req("/api/dev/guild/chat", { headers: auth });
+    assert.ok(gRead.json.messages.some((m) => m.text === "мяу ордену" && m.fromId === uidB));
+    const gLeave = await req("/api/dev/guild/leave", { method: "POST", headers: authB, body: "{}" });
+    assert.equal(gLeave.status, 200);
+    const mineAfter = await req("/api/dev/guild/mine", { headers: authB });
+    assert.equal(mineAfter.json?.guild, null);
+    console.log("  [20/20] Server guilds create/apply/review/chat/leave OK");
+
+    console.log("\nALL 20 MVP BETA DOD SMOKE CHECKS PASSED!");
   } finally {
     child.kill();
     await new Promise((r) => setTimeout(r, 250));
     if (origAccountsBuf !== null) {
       fs.writeFileSync(ACCOUNTS_PATH, origAccountsBuf);
     }
+    if (origGuildsBuf !== null) fs.writeFileSync(GUILDS_PATH, origGuildsBuf);
+    else fs.rmSync(GUILDS_PATH, { force: true });
     if (stderr.trim()) {
       console.error("[server stderr]", stderr.trim());
     }

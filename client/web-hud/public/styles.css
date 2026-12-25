@@ -15871,6 +15871,59 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-empty__copy {
   font-weight: 800;
   margin-bottom: 0.45rem;
 }
+.mf-shell-guild-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 0;
+}
+.mf-shell-guild-chat__stream {
+  flex: 1;
+  min-height: 8rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.mf-shell-guild-chat__msg {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(138, 106, 98, 0.08);
+  font-size: 0.75rem;
+}
+.mf-shell-guild-chat__msg.is-mine {
+  background: rgba(232, 160, 80, 0.16);
+}
+.mf-shell-guild-chat__msg b {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.mf-shell-guild-chat__msg span {
+  overflow-wrap: anywhere;
+}
+.mf-shell-guild-chat__msg time {
+  font-size: 0.65rem;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-shell-guild-chat__form {
+  display: flex;
+  gap: 0.5rem;
+}
+.mf-shell-guild-chat__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(138, 106, 98, 0.45);
+  background: #fffaf4;
+  color: inherit;
+  font-size: 0.8rem;
+}
 .mf-shell-guild-pane__note,
 .mf-shell-guild-pane__hall p {
   margin: 0;
