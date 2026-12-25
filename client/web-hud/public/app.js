@@ -6175,7 +6175,7 @@ function spendTicketStub() {
       if (isQaProfileLogin()) {
         state.profile.pvpTickets = cap;
       } else {
-        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась (stub)"));
+        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась"));
         return false;
       }
     }
@@ -16765,6 +16765,13 @@ function syncMythfelPohodyShell() {
   if (!shell) return;
   seedDungeonKeysIfNeeded();
   const raid = isRaidLobby();
+  const catalogMissing = raid ? !state.raidsCatalog : !state.dungeonCoop;
+  if (catalogMissing && !state._campaignLoading) {
+    state._campaignLoading = true;
+    void loadCampaign().finally(() => {
+      state._campaignLoading = false;
+    });
+  }
   const title = shell.querySelector("#mfOxPohodyTitle");
   if (title) title.textContent = raid ? loc("Рейды", "Raids") : loc("Данжи", "Dungeons");
   const lead = shell.querySelector("#mfOxPohodyLead");
@@ -16795,7 +16802,11 @@ function syncMythfelPohodyShell() {
         </button>`;
       })
       .join("");
-    list.innerHTML = dungRows + raidRows || `<p class="mf-ox-pohody__empty">${loc("Каталог грузится…", "Loading catalog…")}</p>`;
+    list.innerHTML =
+      dungRows + raidRows ||
+      `<p class="mf-ox-pohody__empty">${
+        state._campaignLoading ? loc("Каталог грузится…", "Loading catalog…") : loc("Каталог недоступен", "Catalog unavailable")
+      }</p>`;
   }
   const placeHost = shell.querySelector("#mfOxPohodyPlace");
   if (placeHost) placeHost.innerHTML = originPohodyPlaceHtml();
@@ -17132,6 +17143,10 @@ function originGvgSize() {
 }
 
 function openOriginGvgModes() {
+  if (!state.clan) {
+    toast(loc("Война гильдий — только для участников гильдии", "Guild war is for guild members only"));
+    return;
+  }
   state.oxGvgLobby = true;
   state.oxGvgFightLobby = false;
   state.oxGvgSheetOpen = false;
@@ -32821,17 +32836,24 @@ function normalizeFriends(list) {
   if (!Array.isArray(list)) return [];
   return list
     .map((f) => {
-      if (typeof f === "string") return { login: f, userId: f, online: true, cats: 18 };
+      if (typeof f === "string") return { login: f, userId: f, online: true, cats: null };
       const login = f?.login || f?.userId || "";
       if (!login) return null;
       return {
         login,
         userId: f.userId || login,
         online: f.online !== false,
-        cats: Number(f.cats) || 18,
+        cats: f.cats != null && Number.isFinite(Number(f.cats)) ? Number(f.cats) : null,
       };
     })
     .filter(Boolean);
+}
+
+function friendDossierLine(peer) {
+  const f = (state.friends || []).find((x) => friendLogin(x) === peer);
+  const cats = f?.cats;
+  if (typeof cats !== "number") return state.locale === "ru" ? "Хранитель" : "Keeper";
+  return state.locale === "ru" ? `Котов: ${cats}` : `Cats: ${cats}`;
 }
 
 function friendLogin(f) {
@@ -32887,6 +32909,8 @@ async function loadChatMessages({ peer = state.chatPeer, channel = state.chatCha
   }
 }
 
+const CHAT_MAX_LEN = 500;
+
 async function sendChatMessage(text) {
   const login = qaSessionLogin();
   const body = String(text || "").trim();
@@ -32902,7 +32926,9 @@ async function sendChatMessage(text) {
     paintChatStream();
     return true;
   } catch (err) {
-    toast(state.locale === "ru" ? `Чат: ${err.message || "ошибка"}` : `Chat: ${err.message}`);
+    const code = err?.data?.error || "";
+    const ru = { too_long: `Сообщение длиннее ${CHAT_MAX_LEN} символов`, empty_text: "Пустое сообщение" };
+    toast(state.locale === "ru" ? ru[code] || "Сообщение не отправлено" : code || "Message not sent");
     return false;
   }
 }
@@ -33063,7 +33089,7 @@ function scrubFriendsChrome() {
     dossier.innerHTML = `<div class="flex items-center justify-between flex-shrink-0 px-0.5 mb-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">badge</span><span class="font-bold text-[12px]">Досье друга</span></div><span class="text-[9px] px-1.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 font-bold">Онлайн</span></div>
 <div class="flex gap-2 bg-[#161310] rounded-xl border border-outline-variant/40 p-2 flex-shrink-0">
 <span class="w-16 h-16 rounded-xl bg-primary/20 border-2 border-primary/50 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[28px]">cruelty_free</span></span>
-<div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">QA аккаунт · 18 котов · полный кит</p></div>
+<div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>
 <button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">Написать ЛС</button>`;
     dossier.querySelector("[data-dm-peer]")?.addEventListener("click", () => {
@@ -33134,7 +33160,7 @@ async function renderFriendsSocial() {
           return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="friend-card grid grid-cols-12 items-center px-2 py-1.5 rounded-lg bg-[#1a1613] border border-outline-variant/25 hover:border-primary/40 text-left w-full">
 <div class="col-span-6 flex items-center gap-1.5 min-w-0">
 <span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
-<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><p class="text-[9px] text-on-surface-variant truncate">QA · ${Number(f.cats) || 18} котов</p></div>
+<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
 </div>
 <div class="col-span-3 text-right"><b class="text-[11px]">—</b></div>
 <div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">Онлайн</span></div>
@@ -33394,7 +33420,7 @@ function stubLogout() {
   state.primary = "combat";
   document.body.classList.add("mythfel-login");
   navigate("login");
-  toast(t("auth.logout", "Вы вышли (stub)"));
+  toast(t("auth.logout", "Вы вышли"));
 }
 
 const SETTINGS_STORAGE_KEY = "mythfel_settings_v1";
@@ -34032,6 +34058,8 @@ async function loadCampaign() {
     console.warn("raids catalog", err);
     state.raidsCatalog = null;
   }
+  // The Pohody lobby may have painted before the catalogs arrived.
+  if ($("mfShellPohody") && typeof syncMythfelPohodyShell === "function") syncMythfelPohodyShell();
 }
 
 function bootTabAfterLogin() {
