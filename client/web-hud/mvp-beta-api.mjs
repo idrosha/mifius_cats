@@ -223,6 +223,30 @@ function awardPassXp(profile, addXp = 0, addLevels = 0) {
   }
 }
 
+/** Gold the server credits on claim; other pass rewards are inventory items applied by the client. */
+function passFishFor(track, day) {
+  if (track === "elite" && (day === 10 || day === 20)) return 1500;
+  if (track === "free" && day === PASS_MAX_LEVEL) return 3000;
+  return 0;
+}
+
+function passClaimLedger(p, seasonId) {
+  if (!p.passClaimed || p.passClaimed.season !== seasonId) {
+    p.passClaimed = { season: seasonId, free: {}, elite: {} };
+  }
+  if (!p.passClaimed.free) p.passClaimed.free = {};
+  if (!p.passClaimed.elite) p.passClaimed.elite = {};
+  return p.passClaimed;
+}
+
+function passClaimedDays(p, seasonId) {
+  const l = p.passClaimed?.season === seasonId ? p.passClaimed : null;
+  return {
+    free: Object.keys(l?.free || {}).map(Number).sort((a, b) => a - b),
+    elite: Object.keys(l?.elite || {}).map(Number).sort((a, b) => a - b),
+  };
+}
+
 function rankCurve(liveOps) {
   const c = liveOps?.limits?.cat_rank_xp_curve;
   return Array.isArray(c) && c.length && c.every((n) => Number.isFinite(n) && n > 0) ? c : CAT_RANK_XP_CURVE;
@@ -399,6 +423,7 @@ function buildStatePayload(acc, liveOps, now = Date.now()) {
       xpPerLevel: PASS_XP_PER_LEVEL,
       finaleReady: (p.passLevel || 1) >= PASS_MAX_LEVEL && p.passFinaleClaimedSeason !== seasonId,
       finaleClaimed: p.passFinaleClaimedSeason === seasonId,
+      claimed: passClaimedDays(p, seasonId),
     },
     quests: questSnapshots(acc, liveOps),
     replaysCount: (p.replays || []).length,
@@ -449,6 +474,63 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     }
     if (ensureDailyReset(acc, liveOps)) saveAccountsStore();
     return json(200, buildStatePayload(acc, liveOps)), true;
+  }
+
+  // --- Battle Pass day rewards: one claim per (season, track, day) across all clients ---
+  if (u.pathname === "/api/dev/pass/claim" && req.method === "POST") {
+    const body = await readBody(req);
+    const acc = ownAccount(String(body.userId || "").trim());
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    const p = acc.profile;
+    const now = Date.now();
+    ensureDailyReset(acc, liveOps);
+    const seasonId = liveOps?.season?.id || "mvp_beta_s1";
+    const ledger = passClaimLedger(p, seasonId);
+    const active = isPassActive(p, now);
+    const level = Math.max(1, Number(p.passLevel) || 1);
+    const list = (Array.isArray(body.claims) ? body.claims : [{ track: body.track, day: body.day }])
+      .slice(0, PASS_MAX_LEVEL * 2)
+      .map((c) => ({ track: c?.track === "elite" ? "elite" : c?.track === "free" ? "free" : "", day: Number(c?.day) }))
+      .sort((a, b) => a.day - b.day);
+    const accepted = [];
+    const rejected = [];
+    let fishCredited = 0;
+    for (const c of list) {
+      let reason = "";
+      if (!c.track || !Number.isInteger(c.day) || c.day < 1 || c.day > PASS_MAX_LEVEL) reason = "bad_claim";
+      else if (ledger[c.track][c.day]) reason = "already_claimed";
+      else if (c.track === "elite" && !active) reason = "pass_inactive";
+      else if (c.track === "free" && c.day > level) reason = "level_locked";
+      else if (c.track === "free" && c.day === PASS_MAX_LEVEL) {
+        for (let d = 1; d < PASS_MAX_LEVEL; d++) {
+          if (!ledger.free[d]) {
+            reason = "finale_locked";
+            break;
+          }
+        }
+      }
+      if (reason) {
+        rejected.push({ ...c, reason });
+        continue;
+      }
+      ledger[c.track][c.day] = now;
+      const fish = passFishFor(c.track, c.day);
+      fishCredited += fish;
+      accepted.push({ ...c, fish });
+    }
+    if (fishCredited) p.fish = (p.fish || 0) + fishCredited;
+    if (accepted.length) saveAccountsStore();
+    return (
+      json(200, {
+        ok: true,
+        accepted,
+        rejected,
+        fishCredited,
+        fish: p.fish || 0,
+        claimed: passClaimedDays(p, seasonId),
+      }),
+      true
+    );
   }
 
   // --- Public profile: nickname + avatar (seen by friends / chat) ---

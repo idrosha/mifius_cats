@@ -2606,6 +2606,7 @@ function applyMvpState(data) {
       state.passLevel = Number(data.pass?.level || state.passLevel || 1);
       state.passXp = Number(data.pass?.xp || 0);
     }
+    if (state.session?.token && data.pass?.claimed) passSyncClaimedFromServer(data.pass.claimed);
     if (data.linkedEmail) {
       const s = loadSettingsState();
       s.email = data.linkedEmail;
@@ -21707,19 +21708,81 @@ function passClaimReward(track, day, { silent = false } = {}) {
     if (!silent) toast("Уже получено");
     return false;
   }
+  if (state.session?.token) {
+    void passClaimOnServer([{ track, day }], { silent });
+    return true;
+  }
+  passApplyClaim(track, day);
+  persistPassStub();
+  if (!silent) toastPassClaim(track, day);
+  return true;
+}
+
+function toastPassClaim(track, day) {
+  const row = PASS_SEASON_TRACK.find((r) => r.day === day);
+  const reward = track === "free" ? row?.free : row?.elite;
+  if (!reward) return;
+  const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
+  toast(
+    track === "elite"
+      ? `Элита · день ${day}: ${reward.name}${where}`
+      : `Обычный · день ${day}: ${reward.name}${where}`,
+  );
+}
+
+/** Mark a day claimed and grant its item; gold comes from the server wallet when `serverFish`. */
+function passApplyClaim(track, day, { serverFish = false } = {}) {
+  ensurePassClaimState();
+  const row = PASS_SEASON_TRACK.find((r) => r.day === day);
+  if (!row) return;
   state.passClaimed[track][day] = true;
   const reward = track === "free" ? row.free : row.elite;
+  if (serverFish && reward.grant?.type === "fish") return;
   applyPassGrant(reward.grant);
-  persistPassStub();
-  if (!silent) {
-    const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
-    toast(
-      track === "elite"
-        ? `Элита · день ${day}: ${reward.name}${where}`
-        : `Обычный · день ${day}: ${reward.name}${where}`,
-    );
+}
+
+function passSyncClaimedFromServer(claimed) {
+  if (!claimed) return;
+  ensurePassClaimState();
+  for (const track of ["free", "elite"]) {
+    const days = Array.isArray(claimed[track]) ? claimed[track] : [];
+    state.passClaimed[track] = Object.fromEntries(days.map((d) => [d, true]));
   }
-  return true;
+}
+
+const PASS_CLAIM_ERROR_RU = {
+  already_claimed: "Уже получено (на другом устройстве)",
+  pass_inactive: "Пасс не активен",
+  level_locked: "День ещё закрыт",
+  finale_locked: "Сначала заберите бесплатные награды за дни 1–29",
+};
+
+async function passClaimOnServer(list, { silent = false, summary = false } = {}) {
+  try {
+    const { data } = await api("/api/dev/pass/claim", {
+      method: "POST",
+      body: JSON.stringify({ userId: state.session.userId, claims: list }),
+    });
+    const accepted = data.accepted || [];
+    for (const c of accepted) passApplyClaim(c.track, c.day, { serverFish: true });
+    passSyncClaimedFromServer(data.claimed);
+    if (Number.isFinite(data.fish) && state.profile) {
+      state.profile.fish = data.fish;
+      state.wallet.gold = data.fish;
+      renderCurrency();
+    }
+    persistPassStub();
+    if (summary) {
+      toast(accepted.length ? `Получено наград: ${accepted.length}` : "Нет доступных наград");
+    } else if (!silent) {
+      if (accepted.length) toastPassClaim(accepted[0].track, accepted[0].day);
+      else toast(PASS_CLAIM_ERROR_RU[data.rejected?.[0]?.reason] || "Не удалось получить награду");
+    }
+  } catch (err) {
+    toast(state.locale === "ru" ? "Не удалось получить награду" : err?.data?.error || "claim failed");
+  }
+  renderPass();
+  syncMythfelTopbar();
 }
 
 function passClaimableCount() {
@@ -21733,6 +21796,19 @@ function passClaimableCount() {
 }
 
 function passClaimAllAvailable() {
+  if (state.session?.token) {
+    const list = [];
+    for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
+      if (passCanClaim("free", row.day)) list.push({ track: "free", day: row.day });
+      if (passCanClaim("elite", row.day)) list.push({ track: "elite", day: row.day });
+    }
+    if (!list.length) {
+      toast(passActive() ? "Нет доступных наград" : "Сначала активируйте пасс · элита откроет связки зелий");
+      return;
+    }
+    void passClaimOnServer(list, { summary: true });
+    return;
+  }
   let n = 0;
   for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
     if (passCanClaim("free", row.day) && passClaimReward("free", row.day, { silent: true })) n += 1;

@@ -313,6 +313,21 @@ async function run() {
       bad(`pass rebuy bowls ${bowls1}→${bowls2} tickets ${tickets1}→${tickets2} status ${pass2.status}`);
     }
 
+    const claimBody = JSON.stringify({ userId: uid, claims: [{ track: "elite", day: 10 }, { track: "free", day: 29 }] });
+    const claim1 = await req("/api/dev/pass/claim", { method: "POST", body: claimBody });
+    const claim2 = await req("/api/dev/pass/claim", { method: "POST", body: claimBody });
+    const lockedFree = (claim1.json?.rejected || []).find((r) => r.track === "free")?.reason;
+    if (
+      claim1.json?.fishCredited === 1500 &&
+      lockedFree === "level_locked" &&
+      claim2.json?.fishCredited === 0 &&
+      (claim2.json?.rejected || []).some((r) => r.track === "elite" && r.reason === "already_claimed")
+    ) {
+      ok("pass day reward claims once per season (server ledger) + free days gated by level");
+    } else {
+      bad(`pass claim dupe: first=${claim1.text} second=${claim2.text}`);
+    }
+
     const progEarly = await req("/api/dev/pass/complete", {
       method: "POST",
       body: JSON.stringify({ userId: uid }),
