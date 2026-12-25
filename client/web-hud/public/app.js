@@ -16453,12 +16453,151 @@ function originPohodyLegion() {
 }
 
 function clearOriginPohodyReady() {
+  const me = state.oxParty?.members?.find((m) => m.userId === pohodyUserId());
+  if (me?.ready) {
+    me.ready = false;
+    void pohodyPartyCall("ready", { ready: false });
+  }
   clearTimeout(state.oxPohodyReadyTimer);
   clearInterval(state.oxPohodyCountTimer);
   state.oxPohodyReadyTimer = null;
   state.oxPohodyCountTimer = null;
   state.oxPohodyReady = false;
   state.oxPohodyCount = 0;
+}
+
+const POHODY_SEATS = 3;
+const POHODY_PARTY_ERROR_RU = {
+  party_not_found: "Лобби с таким кодом не найдено",
+  party_full: "В лобби нет свободных мест",
+  host_only: "Это решает хост лобби",
+  seat_taken: "Место уже занято игроком",
+  auth_required: "Войдите в аккаунт",
+  forbidden: "Нет доступа",
+};
+
+function pohodyUserId() {
+  return state.session?.userId || "";
+}
+
+function pohodyParty() {
+  return state.oxParty || null;
+}
+
+function pohodyIsHost() {
+  const party = pohodyParty();
+  return !party || party.hostId === pohodyUserId();
+}
+
+function pohodyPartyMember(slot) {
+  return pohodyParty()?.members?.find((m) => m.slot === slot) || null;
+}
+
+function pohodyMySeat() {
+  const me = pohodyParty()?.members?.find((m) => m.userId === pohodyUserId());
+  return me ? me.slot : 0;
+}
+
+function pohodyPartyConfig() {
+  return {
+    kind: isRaidLobby() ? "raid" : "dungeon",
+    dungeonId: state.selectedDungeonId,
+    raidId: state.raidId,
+  };
+}
+
+async function pohodyPartyCall(pathName, body = {}) {
+  if (!state.session?.token) {
+    toast(loc("Войдите в аккаунт, чтобы играть с друзьями", "Sign in to play with friends"));
+    return null;
+  }
+  try {
+    const { data } = await api(`/api/dev/dungeon/party/${pathName}`, {
+      method: "POST",
+      body: JSON.stringify({ userId: pohodyUserId(), ...body }),
+    });
+    if (pathName === "leave") applyPohodyParty(null);
+    else if (data?.party) applyPohodyParty(data.party);
+    return data;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    toast(state.locale === "ru" ? POHODY_PARTY_ERROR_RU[code] || "Лобби недоступно" : code || "Lobby unavailable");
+    return null;
+  }
+}
+
+function applyPohodyParty(snap) {
+  const prev = state.oxParty;
+  state.oxParty = snap || null;
+  if (!snap) {
+    stopPohodyPartyPoll();
+    if (prev) clearOriginPohodyReady();
+    if (state.tab === "boss_dungeon") syncMythfelPohodyShell();
+    return;
+  }
+  if (snap.hostId !== pohodyUserId()) {
+    if (snap.kind === "raid") {
+      state.dungeonLobbyKind = "raid";
+      if (snap.raidId) state.raidId = snap.raidId;
+    } else {
+      state.dungeonLobbyKind = "dungeon";
+      if (snap.dungeonId) state.selectedDungeonId = snap.dungeonId;
+    }
+  }
+  const me = snap.members.find((m) => m.userId === pohodyUserId());
+  const launch = snap.launch;
+  if (prev?.code !== snap.code) state.oxPartyLaunchSeq = launch?.seq || 0;
+  if (launch && launch.seq > state.oxPartyLaunchSeq && launch.inMs > 0) {
+    state.oxPartyLaunchSeq = launch.seq;
+    state.oxPohodyReady = true;
+    armOriginPohodyCountdown(Math.max(1, Math.ceil(launch.inMs / 1000)));
+  } else if (!state.oxPohodyCountTimer) {
+    state.oxPohodyReady = !!me?.ready;
+  }
+  startPohodyPartyPoll();
+  if (state.tab === "boss_dungeon") syncMythfelPohodyShell();
+}
+
+function stopPohodyPartyPoll() {
+  clearInterval(state.oxPartyTimer);
+  state.oxPartyTimer = null;
+}
+
+function startPohodyPartyPoll() {
+  if (state.oxPartyTimer || !state.oxParty) return;
+  state.oxPartyTimer = setInterval(async () => {
+    const code = state.oxParty?.code;
+    if (!code || state.tab !== "boss_dungeon") {
+      stopPohodyPartyPoll();
+      return;
+    }
+    try {
+      const { data } = await api(`/api/dev/dungeon/party?code=${encodeURIComponent(code)}`);
+      if (data?.party?.members?.some((m) => m.userId === pohodyUserId())) applyPohodyParty(data.party);
+      else applyPohodyParty(null);
+    } catch (err) {
+      if (err?.status === 404) {
+        toast(loc("Лобби закрыто", "Lobby closed"));
+        applyPohodyParty(null);
+      }
+    }
+  }, 2000);
+}
+
+function originPohodyPartyHtml() {
+  const party = pohodyParty();
+  if (!party) {
+    return `<div class="mf-ox-pohody-party">
+      <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="create">${loc("Позвать друзей", "Invite friends")}</button>
+      <input type="text" id="mfOxPartyCode" maxlength="8" autocomplete="off" placeholder="${escAttr(loc("Код лобби", "Lobby code"))}" />
+      <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="join">${loc("Войти", "Join")}</button>
+    </div>`;
+  }
+  return `<div class="mf-ox-pohody-party">
+    <span class="mf-ox-pohody-party__code">${loc("Код", "Code")}: <b>${escapeHtml(party.code)}</b></span>
+    <em>${pohodyIsHost() ? loc("вы хост", "you host") : loc("выбирает хост", "host picks")}</em>
+    <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="leave">${loc("Выйти", "Leave")}</button>
+  </div>`;
 }
 
 function originPohodyLocalTids() {
@@ -16471,13 +16610,22 @@ function originPohodyAllyBots() {
   return state.oxPohodyAllyBots;
 }
 
+/** Seat i: party slot when in a shared lobby, else 0 = you and 1–2 = bot toggles. */
+function originPohodySeatBot(i) {
+  const party = pohodyParty();
+  if (party) return !pohodyPartyMember(i) && !!party.bots?.[i];
+  return i > 0 && !!originPohodyAllyBots()[i - 1];
+}
+
 function originPohodySeatOn(i) {
-  if (i === 0) return originPohodyLocalTids().filter(Boolean).length === 3;
-  return !!originPohodyAllyBots()[i - 1];
+  const mine = pohodyMySeat();
+  if (i === mine) return originPohodyLocalTids().filter(Boolean).length === 3;
+  if (pohodyParty() && pohodyPartyMember(i)) return true;
+  return originPohodySeatBot(i);
 }
 
 function originPohodySeated() {
-  return originPohodySeatOn(0) && originPohodySeatOn(1) && originPohodySeatOn(2);
+  return [0, 1, 2].every((i) => originPohodySeatOn(i));
 }
 
 function originPohodyBotTeams() {
@@ -16486,8 +16634,17 @@ function originPohodyBotTeams() {
   const usedTids = new Set(human.filter(Boolean));
   const sources = typeof originGvgSquadSources === "function" ? originGvgSquadSources() : [];
   const teams = [];
-  for (let seat = 1; seat < 3; seat++) {
-    if (!originPohodyAllyBots()[seat - 1]) continue;
+  const mySeat = pohodyMySeat();
+  for (let seat = 0; seat < POHODY_SEATS; seat++) {
+    if (seat === mySeat) continue;
+    const peer = pohodyParty() ? pohodyPartyMember(seat) : null;
+    if (peer) {
+      const tids = (peer.tids || []).filter(Boolean);
+      tids.forEach((tid) => usedTids.add(tid));
+      teams.push({ id: `peer:${seat}`, name: peer.name, tids, peer: true });
+      continue;
+    }
+    if (!originPohodySeatBot(seat)) continue;
     const preset = sources.find((m) => m.count === 3 && !usedIds.has(String(m.id)));
     let tids;
     if (preset) {
@@ -16592,13 +16749,28 @@ function originPohodyPickHtml() {
 }
 
 function originPohodyTabsHtml() {
-  const ready = !!state.oxPohodyReady;
-  return `<div class="mf-ox-gvg-players">${[0, 1, 2]
+  const party = pohodyParty();
+  const mySeat = pohodyMySeat();
+  return `${originPohodyPartyHtml()}<div class="mf-ox-gvg-players">${[0, 1, 2]
     .map((i) => {
       const on = originPohodySeatOn(i);
-      const bot = i > 0 && originPohodyAllyBots()[i - 1];
-      const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${bot ? loc("бот", "bot") : loc("подключился", "connected")}` : ""}</span>`;
-      if (i === 0) return tab;
+      const bot = originPohodySeatBot(i);
+      const peer = party ? pohodyPartyMember(i) : null;
+      const ready = i === mySeat ? !!state.oxPohodyReady : !!peer?.ready || (bot && !!state.oxPohodyReady);
+      const label = peer && i !== mySeat ? escapeHtml(peer.name) : loc(`Игрок ${i + 1}`, `Player ${i + 1}`);
+      const status = !on
+        ? ""
+        : bot
+          ? loc("бот", "bot")
+          : i === mySeat
+            ? party
+              ? loc("вы", "you")
+              : loc("подключился", "connected")
+            : peer?.ready
+              ? loc("готов", "ready")
+              : loc("в лобби", "in lobby");
+      const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${label}${status ? ` ${status}` : ""}</span>`;
+      if (i === mySeat || peer || (party && !pohodyIsHost())) return tab;
       return `<span class="mf-ox-gvg-seat">${tab}<button type="button" class="mf-ox-gvg-bot${bot ? " is-on" : ""}" data-ox-pohody-bot="${i}" role="switch" aria-checked="${bot ? "true" : "false"}" aria-label="${loc(`Бот игрока ${i + 1}`, `Bot for player ${i + 1}`)}"><span>${loc("Бот", "Bot")}</span><i></i></button></span>`;
     })
     .join("")}</div>`;
@@ -16638,9 +16810,9 @@ function startOriginPohodyRun() {
   else startDungeonRun();
 }
 
-function armOriginPohodyCountdown() {
+function armOriginPohodyCountdown(seconds = 3) {
   if (!state.oxPohodyReady || state.oxPohodyCountTimer) return;
-  state.oxPohodyCount = 3;
+  state.oxPohodyCount = seconds;
   state.oxPohodyCountTimer = setInterval(() => {
     if (state.tab !== "boss_dungeon") {
       clearOriginPohodyReady();
@@ -16660,6 +16832,10 @@ function armOriginPohodyCountdown() {
 }
 
 function toggleOriginPohodyReady() {
+  if (pohodyParty() && state.oxPohodyCount > 0) {
+    toast(loc("Поход уже начинается", "The run is starting"));
+    return;
+  }
   if (state.oxPohodyReady || state.oxPohodyCount > 0) {
     clearOriginPohodyReady();
     syncMythfelPohodyShell();
@@ -16683,6 +16859,14 @@ function toggleOriginPohodyReady() {
     return;
   }
   if (!pohodyGateOk()) return;
+  if (pohodyParty()) {
+    void pohodyPartyCall("ready", { ready: true, tids: originPohodyLocalTids(), ...(pohodyIsHost() ? pohodyPartyConfig() : {}) }).then(
+      (data) => {
+        if (data?.party && !data.party.launch?.inMs) toast(loc("Готов ✓ · ждём остальных", "Ready ✓ · waiting for others"));
+      },
+    );
+    return;
+  }
   state.oxPohodyReady = true;
   armOriginPohodyCountdown();
 }
@@ -16757,12 +16941,40 @@ function ensureMythfelPohodyShell() {
         navigate("battle_hub", { primary: "combat" });
         return;
       }
+      const partyBtn = ev.target.closest("[data-ox-party]");
+      if (partyBtn) {
+        const act = partyBtn.getAttribute("data-ox-party");
+        if (act === "create") {
+          void pohodyPartyCall("create", { seats: POHODY_SEATS, tids: originPohodyLocalTids(), ...pohodyPartyConfig() }).then(
+            (data) => data?.party && toast(loc(`Лобби создано · код ${data.party.code}`, `Lobby created · code ${data.party.code}`)),
+          );
+        } else if (act === "join") {
+          const code = String(shell.querySelector("#mfOxPartyCode")?.value || "").trim().toUpperCase();
+          if (!code) {
+            toast(loc("Введите код лобби", "Enter a lobby code"));
+            return;
+          }
+          clearOriginPohodyReady();
+          void pohodyPartyCall("join", { code, tids: originPohodyLocalTids() }).then(
+            (data) => data?.party && toast(loc(`Вы в лобби ${data.party.code}`, `Joined lobby ${data.party.code}`)),
+          );
+        } else if (act === "leave") {
+          void pohodyPartyCall("leave");
+        }
+        return;
+      }
+      const pickTarget = ev.target.closest("[data-ox-dungeon], [data-ox-raid]");
+      if (pickTarget && pohodyParty() && !pohodyIsHost()) {
+        toast(loc("Поход выбирает хост лобби", "The lobby host picks the run"));
+        return;
+      }
       const dung = ev.target.closest("[data-ox-dungeon]");
       if (dung && !dung.classList.contains("is-locked")) {
         state.dungeonLobbyKind = "dungeon";
         state.raidDeployOpen = false;
         if (state.dungeonCatalogFilter === "raid") state.dungeonCatalogFilter = "dungeon";
         selectDungeon(dung.getAttribute("data-ox-dungeon"), state.dungeonPath);
+        if (pohodyParty()) void pohodyPartyCall("update", pohodyPartyConfig());
         return;
       }
       const raid = ev.target.closest("[data-ox-raid]");
@@ -16774,9 +16986,16 @@ function ensureMythfelPohodyShell() {
         state.dungeonDeployOpen = false;
         resetRaidPathVote();
         renderDungeonLobby();
+        if (pohodyParty()) void pohodyPartyCall("update", pohodyPartyConfig());
         return;
       }
       const botBtn = ev.target.closest("[data-ox-pohody-bot]");
+      if (botBtn && pohodyParty()) {
+        const seat = Number(botBtn.getAttribute("data-ox-pohody-bot"));
+        state.oxPohodyPickCell = null;
+        void pohodyPartyCall("bots", { slot: seat, on: !originPohodySeatBot(seat) });
+        return;
+      }
       if (botBtn) {
         const seat = Number(botBtn.getAttribute("data-ox-pohody-bot"));
         if (seat === 1 || seat === 2) {
@@ -16796,7 +17015,11 @@ function ensureMythfelPohodyShell() {
         const place = ensureOriginPohodyPlace();
         const occupant = originPohodyRoster().find((c) => c.key === place[cell]);
         if (occupant?.bot) {
-          toast(loc("Бот ставит своих котиков", "The bot places its own cats"));
+          toast(
+            String(occupant.key).startsWith("peer:")
+              ? loc("Котиков союзника ставит он сам", "Your ally places their own cats")
+              : loc("Бот ставит своих котиков", "The bot places its own cats"),
+          );
           syncMythfelPohodyShell();
           return;
         }
@@ -16842,6 +17065,7 @@ function ensureMythfelPohodyShell() {
           state.oxPohodyPlace = [];
           state.oxPohodyPickCell = null;
           clearOriginPohodyReady();
+          if (pohodyParty()) void pohodyPartyCall("ready", { ready: false, tids: originPohodyLocalTids() });
           toast(`${state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || loc("Отряд", "Squad")} выбран`);
         }
         state.oxPohodySheetOpen = false;
@@ -16849,6 +17073,12 @@ function ensureMythfelPohodyShell() {
         return;
       }
       if (act === "start") toggleOriginPohodyReady();
+    });
+    shell.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && ev.target?.id === "mfOxPartyCode") {
+        ev.preventDefault();
+        shell.querySelector("[data-ox-party='join']")?.click();
+      }
     });
   }
   return shell;
@@ -16950,7 +17180,16 @@ function syncMythfelPohodyShell() {
   const pickHost = shell.querySelector("#mfOxPohodyPick");
   if (pickHost) pickHost.innerHTML = originPohodyPickHtml();
   const tabs = shell.querySelector("#mfOxPohodyTabs");
-  if (tabs) tabs.innerHTML = originPohodyTabsHtml();
+  if (tabs) {
+    const codeInput = tabs.querySelector("#mfOxPartyCode");
+    const typed = codeInput?.value || "";
+    const hadFocus = codeInput && document.activeElement === codeInput;
+    tabs.innerHTML = originPohodyTabsHtml();
+    const nextInput = tabs.querySelector("#mfOxPartyCode");
+    if (nextInput && typed) nextInput.value = typed;
+    if (nextInput && hadFocus) nextInput.focus();
+  }
+  if (pohodyParty()) startPohodyPartyPoll();
   const count = shell.querySelector("#mfOxPohodyCount");
   const line = originPohodyLineTids();
   if (count) count.textContent = `${line.filter(Boolean).length} / 9`;

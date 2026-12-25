@@ -56,20 +56,112 @@ function ensurePlayer(userId) {
   return players.get(id);
 }
 
+/** Origin «Походы» lobby: 3 seats × 3 cats; legacy boss lobby keeps 4 seats. */
+const POHODY_SEATS = 3;
+const LEGACY_SEATS = 4;
+/** Shared countdown so every member's client starts the run together. */
+const POHODY_LAUNCH_MS = 4000;
+
+function partyCanStart(p) {
+  const humans = p.members.filter((m) => !m.bot);
+  if (!humans.length || !humans.every((m) => m.ready)) return false;
+  if (p.seats !== POHODY_SEATS) return true;
+  return Array.from({ length: p.seats }, (_, slot) => slot).every(
+    (slot) => p.members.some((m) => m.slot === slot) || !!p.bots[slot],
+  );
+}
+
 function partySnapshot(code) {
   const p = parties.get(code);
   if (!p) return null;
   return {
     code: p.code,
+    kind: p.kind,
     dungeonId: p.dungeonId,
+    raidId: p.raidId,
     path: p.path,
     fork: p.fork,
     hostId: p.hostId,
-    members: p.members.map((m) => ({ ...m })),
+    seats: p.seats,
+    bots: p.bots.slice(),
+    members: p.members.map((m) => ({ ...m, tids: m.tids ? m.tids.slice() : undefined })),
     readyCount: p.members.filter((m) => m.ready).length,
     size: p.members.length,
-    canStart: p.members.length >= 1 && p.members.every((m) => m.ready),
+    canStart: partyCanStart(p),
+    launch: p.launch ? { seq: p.launch.seq, inMs: Math.max(0, p.launch.at - Date.now()) } : null,
   };
+}
+
+function cleanTids(raw) {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.slice(0, 3).map((t) => String(t || "").slice(0, 64));
+}
+
+function memberName(userId, fallback) {
+  const acc = getAccountById(userId);
+  if (acc) return String(acc.profile?.nickname || acc.login || userId);
+  return String(fallback || "").slice(0, 24) || "Игрок";
+}
+
+function newPartyCode() {
+  let code;
+  do code = `D${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  while (parties.has(code));
+  return code;
+}
+
+function leaveParty(p) {
+  const party = p.partyCode && parties.get(p.partyCode);
+  p.partyCode = null;
+  if (!party) return;
+  party.members = party.members.filter((m) => m.userId !== p.userId);
+  const humans = party.members.filter((m) => !m.bot);
+  if (!humans.length) {
+    parties.delete(party.code);
+    return;
+  }
+  if (party.hostId === p.userId) party.hostId = humans[0].userId;
+  if (party.seats === POHODY_SEATS) for (const m of humans) m.ready = false;
+}
+
+function createParty(p, body, seats) {
+  const code = newPartyCode();
+  const party = {
+    code,
+    hostId: p.userId,
+    kind: "dungeon",
+    dungeonId: "scarlet",
+    raidId: "",
+    path: "short",
+    fork: "left",
+    seats,
+    bots: Array.from({ length: seats }, () => false),
+    members: [
+      {
+        userId: p.userId,
+        name: memberName(p.userId, body.name || "Хост"),
+        ready: seats !== POHODY_SEATS,
+        slot: 0,
+        tids: cleanTids(body.tids),
+      },
+    ],
+  };
+  applyPartyConfig(party, body);
+  parties.set(code, party);
+  p.partyCode = code;
+  return code;
+}
+
+function resetPohodyReady(party) {
+  if (party.seats === POHODY_SEATS) for (const m of party.members) m.ready = false;
+}
+
+function applyPartyConfig(party, body) {
+  if (body.kind === "raid" || body.kind === "dungeon") party.kind = body.kind;
+  if (body.dungeonId) party.dungeonId = String(body.dungeonId).slice(0, 40);
+  if (body.raidId) party.raidId = String(body.raidId).slice(0, 40);
+  if (body.path) party.path = body.path === "long" ? "long" : "short";
+  if (body.fork) party.fork = body.fork === "right" ? "right" : "left";
 }
 
 function readBody(req) {
@@ -214,17 +306,8 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     const deny = denyFor(body.userId);
     if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
-    const code = `D${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const party = {
-      code,
-      hostId: p.userId,
-      dungeonId: String(body.dungeonId || "scarlet"),
-      path: body.path === "long" ? "long" : "short",
-      fork: body.fork === "right" ? "right" : "left",
-      members: [{ userId: p.userId, name: body.name || "Хост", ready: true, slot: 0 }],
-    };
-    parties.set(code, party);
-    p.partyCode = code;
+    leaveParty(p);
+    const code = createParty(p, body, Number(body.seats) === POHODY_SEATS ? POHODY_SEATS : LEGACY_SEATS);
     json(200, { ok: true, party: partySnapshot(code) });
     return true;
   }
@@ -234,26 +317,65 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     const deny = denyFor(body.userId);
     if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
-    const code = String(body.code || "").toUpperCase();
+    const code = String(body.code || "").trim().toUpperCase();
     const party = parties.get(code);
     if (!party) {
       json(404, { error: "party_not_found" });
       return true;
     }
-    if (party.members.length >= 4) {
-      json(400, { error: "party_full" });
-      return true;
-    }
     if (!party.members.some((m) => m.userId === p.userId)) {
+      const taken = new Set(party.members.map((m) => m.slot));
+      const slot = Array.from({ length: party.seats }, (_, i) => i).find((i) => !taken.has(i));
+      if (slot == null) {
+        json(400, { error: "party_full" });
+        return true;
+      }
+      leaveParty(p);
+      party.bots[slot] = false;
       party.members.push({
         userId: p.userId,
-        name: body.name || `Игрок ${party.members.length + 1}`,
+        name: memberName(p.userId, body.name || `Игрок ${slot + 1}`),
         ready: false,
-        slot: party.members.length,
+        slot,
+        tids: cleanTids(body.tids),
       });
+      resetPohodyReady(party);
     }
     p.partyCode = code;
     json(200, { ok: true, party: partySnapshot(code) });
+    return true;
+  }
+
+  if (u.pathname === "/api/dev/dungeon/party/leave" && req.method === "POST") {
+    const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
+    leaveParty(ensurePlayer(body.userId));
+    json(200, { ok: true });
+    return true;
+  }
+
+  if (
+    (u.pathname === "/api/dev/dungeon/party/update" || u.pathname === "/api/dev/dungeon/party/bots") &&
+    req.method === "POST"
+  ) {
+    const body = await readBody(req);
+    const deny = denyFor(body.userId);
+    if (deny) return json(deny[0], { error: deny[1] }), true;
+    const p = ensurePlayer(body.userId);
+    const party = p.partyCode && parties.get(p.partyCode);
+    if (!party) return json(404, { error: "party_not_found" }), true;
+    if (party.hostId !== p.userId) return json(403, { error: "host_only" }), true;
+    if (u.pathname.endsWith("/bots")) {
+      const slot = Number(body.slot);
+      if (!(slot >= 0 && slot < party.seats)) return json(400, { error: "bad_slot" }), true;
+      if (party.members.some((m) => m.slot === slot)) return json(409, { error: "seat_taken" }), true;
+      party.bots[slot] = body.on !== false;
+    } else {
+      applyPartyConfig(party, body);
+    }
+    resetPohodyReady(party);
+    json(200, { ok: true, party: partySnapshot(party.code) });
     return true;
   }
 
@@ -274,9 +396,13 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
       return true;
     }
     m.ready = body.ready !== false;
-    if (body.dungeonId) party.dungeonId = String(body.dungeonId);
-    if (body.path) party.path = body.path === "long" ? "long" : "short";
-    if (body.fork) party.fork = body.fork === "right" ? "right" : "left";
+    const tids = cleanTids(body.tids);
+    if (tids) m.tids = tids;
+    if (party.hostId === p.userId) applyPartyConfig(party, body);
+    if (party.seats === POHODY_SEATS && partyCanStart(party)) {
+      party.launch = { seq: (party.launch?.seq || 0) + 1, at: Date.now() + POHODY_LAUNCH_MS };
+      resetPohodyReady(party);
+    }
     json(200, { ok: true, party: partySnapshot(code) });
     return true;
   }
@@ -287,18 +413,7 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     if (deny) return json(deny[0], { error: deny[1] }), true;
     const p = ensurePlayer(body.userId);
     let code = p.partyCode;
-    if (!code || !parties.has(code)) {
-      code = `D${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-      parties.set(code, {
-        code,
-        hostId: p.userId,
-        dungeonId: String(body.dungeonId || "scarlet"),
-        path: body.path === "long" ? "long" : "short",
-        fork: body.fork === "right" ? "right" : "left",
-        members: [{ userId: p.userId, name: body.name || "Вы", ready: true, slot: 0 }],
-      });
-      p.partyCode = code;
-    }
+    if (!code || !parties.has(code)) code = createParty(p, { ...body, name: body.name || "Вы" }, LEGACY_SEATS);
     const party = parties.get(code);
     const bots = ["Бот·Танк", "Бот·DPS", "Бот·Хил"];
     while (party.members.length < 4) {
