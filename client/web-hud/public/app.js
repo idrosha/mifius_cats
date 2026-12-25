@@ -2032,10 +2032,41 @@ function seedDungeonKeysIfNeeded() {
   persistProgress();
 }
 
+/** Per-account localStorage key; guests keep the legacy shared key. */
+function accountStorageKey(base) {
+  const uid = state.session?.userId || "";
+  return uid && uid !== "local_smoke" && uid !== "guest_smoke" ? `${base}_${uid}` : base;
+}
+
+const PROGRESS_DEFAULTS = JSON.parse(JSON.stringify(state.progress));
+const PASS_STUB_DEFAULTS = {
+  passOwned: false,
+  passSetGranted: false,
+  passKitCatId: "",
+  passKitSlots: {},
+  passActiveStub: false,
+  passLevel: 1,
+  passXp: 0,
+  passClaimed: { free: {}, elite: {} },
+};
+
+/** Account switch: drop the previous player's local stubs, then load this account's own. */
+function reloadAccountLocalState() {
+  state.progress = JSON.parse(JSON.stringify(PROGRESS_DEFAULTS));
+  Object.assign(state, JSON.parse(JSON.stringify(PASS_STUB_DEFAULTS)));
+  state.colPresetIndex = 0;
+  state._colAutopicked = null;
+  state.settings = null;
+  state.catProgression = null;
+  state.breedingState = null;
+  loadProgress();
+  loadPassStub();
+}
+
 function persistProgress() {
   try {
     ensureDungeonProgress();
-    localStorage.setItem("mythfel_sl_progress", JSON.stringify(state.progress));
+    localStorage.setItem(accountStorageKey("mythfel_sl_progress"), JSON.stringify(state.progress));
   } catch (_) {}
 }
 
@@ -2065,7 +2096,7 @@ function persistGearStub() {
 
 function loadProgress() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_progress");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_progress"));
     if (raw) {
       const parsed = JSON.parse(raw);
       state.progress = {
@@ -4101,7 +4132,7 @@ async function buyBattlePass() {
 function persistPassStub() {
   try {
     localStorage.setItem(
-      "mythfel_sl_pass",
+      accountStorageKey("mythfel_sl_pass"),
       JSON.stringify({
         passOwned: !!state.passOwned,
         passSetGranted: !!state.passSetGranted,
@@ -4119,7 +4150,7 @@ function persistPassStub() {
 
 function loadPassStub() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_pass");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_pass"));
     if (!raw) return;
     const p = JSON.parse(raw);
     if (typeof p.passOwned === "boolean") state.passOwned = p.passOwned;
@@ -29987,7 +30018,7 @@ function persistCollectionStub() {
       // v1 = slots are visual тыл·центр·авангард (D-034); migrates legacy sim seed once.
       visualOrderV: 1,
     };
-    localStorage.setItem("mythfel_sl_collection", JSON.stringify(payload));
+    localStorage.setItem(accountStorageKey("mythfel_sl_collection"), JSON.stringify(payload));
   } catch {
     /* ignore */
   }
@@ -30000,7 +30031,7 @@ function collectionMarkAutopicked(pi) {
 
 function loadCollectionPresetsLocal() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_collection");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_collection"));
     if (!raw) return;
     const data = JSON.parse(raw);
     if (typeof data.activePresetIndex === "number") {
@@ -33193,6 +33224,7 @@ async function restoreAuthSession(saved) {
     const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`);
     if (!data?.ok || !data.profile) return false;
     state.session = { userId: saved.userId, token: saved.token || "" };
+    reloadAccountLocalState();
     applyStarterGrant({ ...data.profile, userId: data.profile.userId || saved.userId });
     if (data.profile.qaFullKit) applyQaFullKit(data.profile);
     else loadGearStub();
@@ -33229,6 +33261,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
         });
     state.session = data?.session || { userId: data?.profile?.userId || "guest_smoke" };
     saveAuthSession();
+    reloadAccountLocalState();
     state.friends = normalizeFriends(data?.friends);
     state.chatPeer = friendLogin(state.friends[0]) || null;
     state.chatChannel = "dm";
@@ -33386,8 +33419,16 @@ function loadSettingsState() {
   if (state.settings) return state.settings;
   let saved = {};
   try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    const key = accountStorageKey(SETTINGS_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) saved = JSON.parse(raw) || {};
+    else if (key !== SETTINGS_STORAGE_KEY) {
+      // New account on this device: carry device prefs over, never the previous player's name/avatar/email.
+      const device = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "null") || {};
+      for (const k of ["locale", "soundOn", "battleAnim"]) {
+        if (device[k] != null) saved[k] = device[k];
+      }
+    }
   } catch {
     saved = {};
   }
@@ -33400,7 +33441,7 @@ function loadSettingsState() {
 function saveSettingsState() {
   const s = loadSettingsState();
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(s));
+    localStorage.setItem(accountStorageKey(SETTINGS_STORAGE_KEY), JSON.stringify(s));
   } catch {
     /* ignore storage quota */
   }
