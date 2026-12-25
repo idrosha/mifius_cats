@@ -12,6 +12,9 @@ const DATA_DIR = path.join(__dirname, "data");
 const STORE_PATH = path.join(DATA_DIR, "qa-accounts.json");
 
 const QA_LOGINS = ["login1", "login2", "login3", "login4"];
+const LOGIN_RE = /^[\p{L}\p{N}_.@-]{3,32}$/u;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MIN_PASSWORD = 4;
 
 /** Elven-18 shop commons — user kit = exactly these 18 combat cats. */
 export const SHOP_COMMON_COMBAT = [
@@ -476,26 +479,35 @@ export async function handleAccountsDevApi(req, res, send) {
     let acc = s.accounts[login] || (!register && login.includes("@") ? findAccountByEmail(login) : null);
     if (register) {
       if (acc) return json(409, { ok: false, error: "already_exists" }), true;
+      if (!LOGIN_RE.test(login)) return json(400, { ok: false, error: "bad_login" }), true;
+      if (password.length < MIN_PASSWORD) return json(400, { ok: false, error: "weak_password" }), true;
+      const email = String(body?.email || "").trim().toLowerCase();
+      if (email && !EMAIL_RE.test(email)) return json(400, { ok: false, error: "bad_email" }), true;
+      if (email && findAccountByEmail(email)) return json(409, { ok: false, error: "email_taken" }), true;
       const safeId = login.replace(/[^\w.-]+/g, "_").slice(0, 48) || `user_${Date.now().toString(36)}`;
+      if (Object.values(s.accounts).some((a) => a.userId === safeId)) {
+        return json(409, { ok: false, error: "already_exists" }), true;
+      }
       const useMvpStarter = body?.starterMode === "mvp" || (process.env.MVP_BETA !== "0" && !QA_LOGINS.includes(login));
       acc = {
         login,
-        password: password || login,
+        password,
         userId: safeId,
         profile: useMvpStarter ? buildMvpStarterProfile(safeId, login) : buildQaProfile(safeId),
         friends: [],
         createdAt: Date.now(),
       };
-      if (login.includes("@")) {
-        acc.linkedEmail = login.toLowerCase();
-        acc.profile.linkedEmail = login.toLowerCase();
+      const linked = email || (login.includes("@") ? login.toLowerCase() : "");
+      if (linked) {
+        acc.linkedEmail = linked;
+        acc.profile.linkedEmail = linked;
       }
       s.accounts[login] = acc;
       saveStore();
     } else if (acc) {
       ensureMvpFields(acc);
       if (QA_LOGINS.includes(login)) refreshQaKitIfNeeded(acc);
-      if (String(acc.password) !== password && !(login.includes("@") && body?.viaEmailLink)) {
+      if (String(acc.password) !== password) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
     } else if (QA_LOGINS.includes(login)) {
@@ -507,23 +519,10 @@ export async function handleAccountsDevApi(req, res, send) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
     } else {
-      // In MVP Beta, persist new guest/player accounts so limits/pass/email/replays stay server-authoritative.
       const userId = login.replace(/[^\w.-]+/g, "_").slice(0, 48) || "guest_smoke";
       if (process.env.MVP_BETA !== "0") {
-        acc = {
-          login,
-          password: password || login,
-          userId,
-          profile: buildMvpStarterProfile(userId, login),
-          friends: [],
-          createdAt: Date.now(),
-        };
-        if (login.includes("@")) {
-          acc.linkedEmail = login.toLowerCase();
-          acc.profile.linkedEmail = login.toLowerCase();
-        }
-        s.accounts[login] = acc;
-        saveStore();
+        // Sign-in never creates accounts; new players go through register.
+        return json(404, { ok: false, error: "unknown_login" }), true;
       } else {
         const kit = buildQaProfile(userId);
         return (

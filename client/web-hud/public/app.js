@@ -33242,7 +33242,18 @@ async function restoreAuthSession(saved) {
   }
 }
 
-async function stubLogin({ login = "", password = "", register = false, tgInitData = "" } = {}) {
+const AUTH_ERROR_RU = {
+  bad_password: "Неверный пароль",
+  already_exists: "Такой хранитель уже есть",
+  unknown_login: "Аккаунт не найден — зарегистрируйтесь",
+  bad_login: "Имя: 3–32 символа, буквы, цифры, _ . -",
+  weak_password: "Пароль — минимум 4 символа",
+  bad_email: "Проверьте e-mail",
+  email_taken: "Этот e-mail уже привязан к другому аккаунту",
+  login_required: "Введите имя",
+};
+
+async function stubLogin({ login = "", password = "", register = false, email = "", tgInitData = "" } = {}) {
   const btn = $("submitBtn");
   const originalHtml = btn?.innerHTML;
   if (btn) {
@@ -33257,7 +33268,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
         })
       : await api("/api/dev/login", {
           method: "POST",
-          body: JSON.stringify({ login, password, register: !!register }),
+          body: JSON.stringify({ login, password, register: !!register, ...(email ? { email } : {}) }),
         });
     state.session = data?.session || { userId: data?.profile?.userId || "guest_smoke" };
     saveAuthSession();
@@ -33305,14 +33316,9 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
     navigate(bootTabAfterLogin());
     return true;
   } catch (err) {
-    if (err.status === 401 || err.status === 409) {
-      toast(
-        state.locale === "ru"
-          ? err.status === 409
-            ? "Аккаунт уже есть"
-            : "Неверный пароль"
-          : err.message || "auth failed",
-      );
+    if (err.status >= 400 && err.status < 500) {
+      const code = err?.data?.error || "";
+      toast(state.locale === "ru" ? AUTH_ERROR_RU[code] || "Не удалось войти" : code || "auth failed");
       return false;
     }
     if (tgInitData) {
@@ -33336,13 +33342,14 @@ function wireLoginForm() {
   window.mythfelStubLogin = (e) => {
     e?.preventDefault?.();
     const register = $("viewLogin")?.dataset.auth === "register";
-    const login = register
-      ? $("registerNameInput")?.value || $("registerEmailInput")?.value || ""
-      : $("loginUserInput")?.value || "";
+    const login = String(
+      register ? $("registerNameInput")?.value || "" : $("loginUserInput")?.value || "",
+    ).trim();
+    const email = register ? String($("registerEmailInput")?.value || "").trim() : "";
     const password = register
       ? $("registerPasswordInput")?.value || ""
       : $("passwordInput")?.value || "";
-    stubLogin({ login, password, register });
+    stubLogin({ login, password, register, email });
   };
   window.switchTab = (mode) => {
     const loginTab = $("tabLogin");
@@ -33811,7 +33818,7 @@ function wireButtons() {
   wireSettings();
   $("btnLoginEnter")?.addEventListener("click", () => {
     stubLogin({
-      login: $("loginUserInput")?.value || "wire_dock",
+      login: String($("loginUserInput")?.value || "").trim(),
       password: $("passwordInput")?.value || "",
     });
   });
