@@ -2619,6 +2619,7 @@ function applyMvpState(data) {
     if (typeof p.yarn === "number") state.wallet.gems = p.yarn;
     if (typeof p.bowls === "number") state.wallet.milk = p.bowls;
     if (typeof p.pvpTickets === "number") state.wallet.energy = `${p.pvpTickets}/${dailyEnergyCap()}`;
+    applyShopPurchases(p.shopItems);
   }
   renderCurrency();
   if (typeof syncMythfelTopbar === "function") syncMythfelTopbar();
@@ -9451,9 +9452,85 @@ async function buyShopHeroOnServer(userId, templateId, cost) {
   }
 }
 
+const SERVER_SHOP_SKUS = new Set([
+  "breed_token",
+  "fish_pack_m",
+  "potion_heal_pack",
+  "potion_cleanse_pack",
+  "potion_energy_pack",
+  "key_dungeon_pack",
+  "key_raid_pack",
+  "rune_shard_pack",
+  "pack_breed_rune_knot",
+  "pack_breed_rune_bond",
+]);
+const _shopSkuBuying = new Set();
+
+/** Barn qty is at least the starter seed plus everything the server sold this account. */
+function applyShopPurchases(items) {
+  if (!items || typeof items !== "object") return;
+  ensureBarnMats();
+  for (const [matId, extra] of Object.entries(items)) {
+    const add = Math.max(0, Number(extra) || 0);
+    if (!add) continue;
+    const seed = BARN_MATS_SEED.find((m) => m.id === matId);
+    let mat = barnMatGet(matId);
+    if (!mat && seed) {
+      mat = JSON.parse(JSON.stringify(seed));
+      mat.qty = 0;
+      state.barnMats.push(mat);
+    }
+    if (!mat) continue;
+    const want = Number(seed?.qty || 0) + add;
+    if ((mat.qty || 0) < want) mat.qty = want;
+  }
+  persistGearStub();
+}
+
+async function buyShopSkuOnServer(sku) {
+  if (_shopSkuBuying.has(sku)) return;
+  _shopSkuBuying.add(sku);
+  try {
+    const { data } = await api("/api/dev/shop/buy", {
+      method: "POST",
+      body: JSON.stringify({ userId: serverUserId(), sku }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const offer =
+      [...ORIGIN_POTION_OFFERS, ...ORIGIN_ITEM_OFFERS, ...ORIGIN_PREMIUM_OFFERS].find((p) => p.id === sku) || null;
+    const mat = offer?.matId ? barnMatGet(offer.matId) : null;
+    SoundFX.playConfirm();
+    if (sku === "fish_pack_m") {
+      toast(state.locale === "ru" ? "+2 000 золота" : "+2000 gold");
+    } else if (offer) {
+      toast(
+        state.locale === "ru"
+          ? `Куплено: ${offer.name}${mat ? ` · на складе ${mat.qty}` : ""}`
+          : `Bought: ${offer.nameEn || offer.name}`,
+      );
+    }
+    syncMythfelShopShell();
+    syncMythfelTopbar();
+  } catch (err) {
+    const code = err?.data?.error || "";
+    const ru = {
+      insufficient_fish: "Недостаточно золота",
+      insufficient_yarn: "Недостаточно рыбок",
+      unknown_sku: "Этого товара нет в лавке",
+    };
+    toast(state.locale === "ru" ? ru[code] || "Покупка не прошла" : code || "Purchase failed");
+  } finally {
+    _shopSkuBuying.delete(sku);
+  }
+}
+
 function purchaseShopSku(sku, price, card) {
   const id = String(sku || "");
   const cost = shopParsePrice(card) || Number(price) || 0;
+  if (SERVER_SHOP_SKUS.has(id) && isMvpBeta() && state.session?.token && serverUserId()) {
+    void buyShopSkuOnServer(id);
+    return true;
+  }
 
   if (id === "pass_buy") {
     if (state.passOwned && passActive()) {

@@ -50,7 +50,7 @@ if (app.includes("function syncMythfelPohodyShell") && app.includes('data-gvg-st
 } else bad("missing Origin lobby / GvG CTA");
 
 if (
-  app.includes('data-ox-pohody="bots"') &&
+  app.includes("data-ox-pohody-bot") &&
   app.includes('data-ox-pohody="start"') &&
   app.includes('data-ox-pohody="squad"') &&
   app.includes("mfOxPohodySquadSheet") &&

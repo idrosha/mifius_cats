@@ -133,6 +133,7 @@ export function ensureMvpFields(acc) {
   if (!p.dailyQuests || typeof p.dailyQuests !== "object") p.dailyQuests = {};
   if (typeof p.dailyQuestDay !== "string") p.dailyQuestDay = utcDayString();
   if (!Array.isArray(p.replays)) p.replays = [];
+  if (!p.shopItems || typeof p.shopItems !== "object" || Array.isArray(p.shopItems)) p.shopItems = {};
   if (typeof p.lastRefillUtcDate !== "string") p.lastRefillUtcDate = utcDayString();
   for (const c of p.cats || []) {
     if (!Number.isFinite(c.level) || c.level < 1) c.level = 1;

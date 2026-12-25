@@ -53,6 +53,19 @@ const PASS_DURATION_MS = 28 * 24 * 60 * 60 * 1000;
 /** Direct cat prices (D-089: commons 100 gold). Server-side only; the client price is ignored. */
 const DIRECT_CAT_PRICE_FISH = 100;
 const DIRECT_CAT_PRICE_YARN = 100;
+/** Origin shop SKUs. Price and grant are server-side; the client price is ignored. */
+const SHOP_SKU = {
+  breed_token: { currency: "yarn", price: 1000, mat: "breed_token", qty: 1 },
+  fish_pack_m: { currency: "yarn", price: 1000, fish: 2000 },
+  potion_heal_pack: { currency: "fish", price: 100, mat: "potion_heal", qty: 10 },
+  potion_cleanse_pack: { currency: "fish", price: 100, mat: "potion_cleanse", qty: 10 },
+  potion_energy_pack: { currency: "fish", price: 100, mat: "potion_energy", qty: 10 },
+  key_dungeon_pack: { currency: "fish", price: 200, mat: "key_dungeon", qty: 3 },
+  key_raid_pack: { currency: "fish", price: 400, mat: "key_raid", qty: 3 },
+  rune_shard_pack: { currency: "fish", price: 250, mat: "rune_shard", qty: 3 },
+  pack_breed_rune_knot: { currency: "fish", price: 300, mat: "breed_rune_knot", qty: 1 },
+  pack_breed_rune_bond: { currency: "fish", price: 500, mat: "breed_rune_bond", qty: 1 },
+};
 const REPORTED_BATTLES_MAX = 200;
 const PASS_PRICE_YARN = 0; // Beta / IAP sandbox ack (no store SDK in SSOT)
 const FREE_BATTLE_REWARDS_PER_DAY = 5;
@@ -808,6 +821,30 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     acc.profile.cats.push(cat);
     saveAccountsStore();
     return json(200, { ok: true, cat, state: buildStatePayload(acc, liveOps) }), true;
+  }
+
+  // --- Shop: potions, keys, runes, breed token, gold pack ---
+  if (u.pathname === "/api/dev/shop/buy" && req.method === "POST") {
+    const body = await readBody(req);
+    const acc = ownAccount(body.userId);
+    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
+    ensureDailyReset(acc, liveOps);
+    ensureMvpFields(acc);
+    const sku = String(body.sku || "").trim();
+    const offer = SHOP_SKU[sku];
+    if (!offer) return json(400, { ok: false, error: "unknown_sku" }), true;
+    const bag = offer.currency === "yarn" ? "yarn" : "fish";
+    const have = Number(acc.profile[bag] || 0);
+    if (have < offer.price) {
+      return json(400, { ok: false, error: bag === "yarn" ? "insufficient_yarn" : "insufficient_fish", need: offer.price, have }), true;
+    }
+    acc.profile[bag] = have - offer.price;
+    if (offer.fish) acc.profile.fish = Number(acc.profile.fish || 0) + offer.fish;
+    if (offer.mat) {
+      acc.profile.shopItems[offer.mat] = Number(acc.profile.shopItems[offer.mat] || 0) + offer.qty;
+    }
+    saveAccountsStore();
+    return json(200, { ok: true, sku, state: buildStatePayload(acc, liveOps) }), true;
   }
 
   // --- Shop: Buy / Activate Battle Pass (Pack C: 4 PvE / 10 PvP + ×2 Cat XP + Finale Cat) ---
