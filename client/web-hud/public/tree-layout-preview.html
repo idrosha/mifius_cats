@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Древо — 3 варианта компоновки с текстом</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2c1c22; --muted:#8a6a62; --border:#9a6a58; --thumb:#f4e6d6; --cta:#5c3b2e; --cta-hi:#8a5a42;
+    --paper:#fbf3e8; --atk:#e67e22; --hp:#5ec28a; --def:#9a6a58; --gold:#d9a536; --epic:#8e5cc7; --ok:#2e8a55; --team:#5b7fb0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2e4d3;font-family:Rubik,sans-serif;color:var(--ink)}
+  h1{font-family:Cinzel,serif;margin:20px 28px 4px;font-size:22px}
+  .lead{margin:0 28px 10px;color:var(--muted);max-width:980px;font-size:13px;line-height:1.45}
+  .demo{margin:0 28px 14px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+  section{margin:0 28px 30px}
+  .vh{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}
+  .vh h2{margin:0;font-size:18px;font-family:Cinzel,serif}
+  .tag{font-size:11px;color:#fff;background:var(--cta-hi);padding:2px 8px;border-radius:20px}
+  .why{margin:0 0 8px;color:var(--muted);font-size:13px;max-width:980px;line-height:1.45}
+
+  .screen{display:grid;grid-template-columns:430px 480px;gap:8px;align-items:stretch}
+  .left{height:300px;border:2px solid var(--border);border-radius:12px;background:radial-gradient(circle at 50% 45%,#fff8ee,#f1e0cc);display:grid;grid-template-columns:52px 1fr 52px;padding:6px;position:relative}
+  .left h3{position:absolute;top:6px;left:0;right:0;text-align:center;margin:0;font-size:13px;font-weight:800}
+  .slots{display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .slot{height:42px;border:2px solid var(--border);border-radius:8px;background:#e7d6c3;font-size:8px;color:var(--muted);display:grid;place-items:end center;padding-bottom:2px;font-weight:700}
+  .slot.e{border-style:dashed;background:transparent;place-items:center;font-size:16px}
+  .lc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px}
+  .lc img{height:200px;filter:drop-shadow(0 6px 6px #0002)}
+  .badges{display:flex;gap:4px}
+  .badges div{border:2px solid var(--border);border-radius:7px;background:#fff;font-size:8px;text-align:center;padding:1px 5px;color:var(--muted);font-weight:700}
+  .badges div:nth-child(1){border-color:var(--atk)} .badges div:nth-child(2){border-color:var(--hp)} .badges div:nth-child(5){border-color:#a878d8}
+  .badges b{display:block;font-size:12px;color:var(--ink)}
+
+  .right{height:300px;border:2px solid var(--border);border-radius:12px;background:var(--paper);padding:7px 8px;display:flex;flex-direction:column;gap:5px;overflow:hidden;position:relative}
+
+  /* shared atoms */
+  .hd{display:flex;align-items:center;gap:6px}
+  .rk{font-weight:800;font-size:13px;white-space:nowrap}
+  .rk small{font-size:10px;color:var(--muted);font-weight:700}
+  .pts{border:1.5px solid var(--gold);background:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+  .pts b{color:#b9781a}
+  .pts.z{border-color:#d9c6b2;color:var(--muted)} .pts.z b{color:var(--muted)}
+  .sp{flex:1}
+  .b{border:2px solid #fff;background:linear-gradient(180deg,var(--cta-hi),var(--cta));color:#fff;border-radius:7px;font:800 10.5px Rubik,sans-serif;padding:4px 8px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 #0002}
+  .b.l{background:var(--thumb);color:var(--cta);border-color:var(--border)}
+  .b:disabled{opacity:.4;cursor:default}
+  .ico{width:15px;height:15px;object-fit:contain;flex:none}
+  .src{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .src b{color:var(--ink);font-weight:800}
+  .src .d{color:var(--ok);font-weight:800}
+  .pm{display:flex;gap:3px}
+  .pm button{min-width:24px;height:22px;border-radius:6px;border:2px solid #fff;background:linear-gradient(180deg,var(--cta-hi),var(--cta));color:#fff;font:800 11px Rubik;cursor:pointer;padding:0 5px}
+  .pm button.m{background:#fff8f0;color:var(--cta);border-color:var(--border)}
+  .pm button:disabled{opacity:.35;cursor:default}
+  .cap{font-size:9px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--cta)}
+  .tip{position:fixed;pointer-events:none;background:#2c1c22;color:#fff;font-size:11.5px;padding:6px 9px;border-radius:7px;max-width:280px;display:none;z-index:30;line-height:1.4}
+
+  /* ===== A: Паспорт героя ===== */
+  .a-hero{display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:linear-gradient(180deg,#fff9f0,#f6e8d7);border:1.5px solid #e1c9ae;border-radius:9px;padding:5px 8px}
+  .a-hero h4{margin:0;font-family:Cinzel,serif;font-size:14px;font-weight:900;letter-spacing:.02em}
+  .chips{display:flex;gap:3px;align-items:center}
+  .chip{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:10px;background:#fff;border:1.5px solid var(--border);color:var(--cta)}
+  .chip.fire{border-color:#e67e22;color:#c4601a}
+  .a-hero p{grid-column:1/-1;margin:0;font-size:10.5px;line-height:1.3;font-style:italic;color:#5a4038}
+  .a-rules{display:flex;gap:4px}
+  .rule{flex:1;display:flex;gap:4px;align-items:flex-start;font-size:9.5px;line-height:1.25;color:#5a4038;background:#fff;border:1.5px solid #ead7c2;border-radius:7px;padding:3px 5px;cursor:help}
+  .rule i{font-style:normal;font-size:11px;line-height:1}
+  .rule b{color:var(--ink)}
+  .a-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .a-st{border:2px solid var(--border);border-radius:9px;background:var(--thumb);padding:3px 5px;display:flex;flex-direction:column;gap:2px}
+  .a-st .t{display:flex;align-items:center;gap:4px;font-weight:800;font-size:11.5px}
+  .a-st .t .pm{margin-left:auto}
+  .a-st.atk{border-color:var(--atk)} .a-st.hp{border-color:var(--hp)}
+  .pas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:1;min-height:0}
+  .pc{border:2px solid var(--border);border-radius:8px;background:#efe4d8;padding:3px 5px;display:flex;flex-direction:column;min-width:0;overflow:hidden;color:var(--muted);cursor:help}
+  .pc .r{display:flex;justify-content:space-between;font-size:8.5px;font-weight:900;text-transform:uppercase}
+  .pc .x{flex:1;font-size:10px;font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin-top:1px}
+  .pc .s{font-size:8.5px;font-weight:800;color:var(--epic);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc.on{border-color:var(--gold);background:#fff7e6;color:var(--ink)} .pc.on .r{color:#a8741a} .pc.on .s{color:var(--ok)}
+  .pc.nx{border-style:dashed;border-color:var(--cta)}
+  .pc.tm{border-color:#8fb0d4;background:#f2f6fb;color:var(--ink)} .pc.tm .s{color:var(--team)}
+  .pc.soon .x{font-style:italic;font-weight:600}
+
+  /* ===== B: Разворот книги ===== */
+  .b-book{flex:1;display:grid;grid-template-columns:46% 54%;min-height:0;border:1.5px solid #e1c9ae;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,#fffaf2 0,#fffaf2 45.5%,#e6d3bd 46%,#fff6ea 47%)}
+  .b-page{padding:6px 8px;display:flex;flex-direction:column;gap:4px;min-height:0}
+  .b-page h4{margin:0;font-family:Cinzel,serif;font-size:14px;font-weight:900}
+  .b-page .sub{font-size:10px;font-weight:700;color:#c4601a}
+  .b-lore{margin:0;font-size:10.5px;line-height:1.35;font-style:italic;color:#5a4038;border-left:3px solid #e8c9a4;padding-left:6px}
+  .b-rule{font-size:9.8px;line-height:1.3;color:#5a4038;display:grid;grid-template-columns:14px 1fr;gap:3px}
+  .b-rule b{color:var(--ink)}
+  .b-gene{margin-top:auto;font-size:9.5px;font-weight:800;color:var(--muted)}
+  .b-st{display:grid;grid-template-columns:1fr auto;gap:0 5px;align-items:center;border:2px solid var(--border);border-radius:8px;background:var(--thumb);padding:2px 4px 2px 5px;height:32px}
+  .b-st .n{display:flex;gap:4px;align-items:center;font-weight:800;font-size:11px;line-height:1}
+  .b-st .src{grid-column:1;font-size:9.5px;line-height:1.1}
+  .b-st .pm{grid-row:1/3;grid-column:2}
+  .b-st.atk{border-color:var(--atk)} .b-st.hp{border-color:var(--hp)}
+  .b-tl{display:flex;flex-direction:column;gap:2px;position:relative;flex:1;min-height:0}
+  .b-tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:#dcc5ad}
+  .b-p{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:5px;align-items:center;font-size:10px;cursor:help;min-height:19px}
+  .b-p .dot{width:22px;height:19px;border-radius:6px;border:2px solid var(--border);background:#efe4d8;display:grid;place-items:center;font-size:9.5px;font-weight:900;color:var(--muted);z-index:1}
+  .b-p .x{font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-p .s{font-size:8.5px;font-weight:800;color:var(--epic);white-space:nowrap}
+  .b-p.on .dot{background:var(--gold);border-color:#b8861d;color:#fff} .b-p.on .x{color:var(--ink)} .b-p.on .s{color:var(--ok)}
+  .b-p.nx .dot{border-style:dashed;border-color:var(--cta)}
+  .b-p.tm .dot{background:#dbe6f3;border-color:#8fb0d4;color:var(--team)} .b-p.tm .x{color:var(--ink)} .b-p.tm .s{color:var(--team)}
+
+  /* ===== C: Трек рангов ===== */
+  .c-hero{display:flex;gap:8px;align-items:baseline}
+  .c-hero h4{margin:0;font-family:Cinzel,serif;font-size:13.5px;font-weight:900;white-space:nowrap}
+  .c-hero p{margin:0;font-size:10.5px;font-style:italic;color:#5a4038;line-height:1.3}
+  .c-track{position:relative;background:linear-gradient(180deg,#fff9f0,#f3e4d2);border:1.5px solid #e1c9ae;border-radius:10px;padding:4px 6px 4px}
+  .c-line{display:grid;grid-template-columns:repeat(10,1fr);position:relative}
+  .c-line::before{content:"";position:absolute;left:5%;right:5%;top:50%;height:4px;margin-top:-2px;background:#e0cbb4;border-radius:2px}
+  .c-line .fill{position:absolute;left:5%;top:50%;height:4px;margin-top:-2px;background:var(--gold);border-radius:2px}
+  .c-d{position:relative;justify-self:center;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #cdb196;display:grid;place-items:center;font-size:9.5px;font-weight:900;color:var(--muted)}
+  .c-d.past{background:var(--gold);border-color:#b8861d;color:#fff}
+  .c-d.cur{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 0 0 3px #5c3b2e33}
+  .c-d.cap{opacity:.4;border-style:dashed}
+  .c-med{display:grid;grid-template-columns:repeat(10,1fr);margin-bottom:2px}
+  .c-m{justify-self:center;width:30px;height:30px;border-radius:9px;border:2px solid var(--border);background:#efe4d8;display:grid;place-items:center;font-size:15px;cursor:help;position:relative}
+  .c-m.on{border-color:var(--gold);background:#fff4d6;box-shadow:0 0 8px #f3cf7a}
+  .c-m.nx{border-style:dashed;border-color:var(--cta)}
+  .c-m.lk{filter:grayscale(1);opacity:.6}
+  .c-m em{position:absolute;bottom:-5px;right:-6px;font-style:normal;font-size:8px;background:#fff;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;border:1px solid #d9c2a8}
+  .c-cap{display:grid;grid-template-columns:repeat(10,1fr);font-size:8.5px;font-weight:800;color:var(--muted);text-align:center;margin-top:2px}
+  .c-cap span{white-space:nowrap}
+  .c-desc{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;line-height:1.25}
+  .c-desc div{display:flex;gap:5px;align-items:baseline;min-width:0;background:#fff7e6;border:1.5px solid #ecd29a;border-radius:7px;padding:4px 6px;cursor:help}
+  .c-desc div.lk{background:#f1e8de;border-color:#e0cfbd}
+  .c-desc div.nx{border-style:dashed;border-color:var(--cta)}
+  .c-desc b{flex:none;font-size:8.5px;font-weight:900;color:#a8741a;text-transform:uppercase}
+  .c-desc .lk b{color:var(--muted)} .c-desc .lk span{color:var(--muted)}
+  .c-desc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:auto}
+  .c-st{border:2px solid var(--border);border-radius:9px;background:var(--thumb);padding:3px 5px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:1px 4px;align-items:center}
+  .c-st .n{font-weight:800;font-size:11.5px}
+  .c-st .pm{grid-row:1;grid-column:3}
+  .c-st .src{grid-column:1/4}
+  .c-st.atk{border-color:var(--atk)} .c-st.hp{border-color:var(--hp)}
+  .c-foot{font-size:9.5px;color:var(--muted);line-height:1.25;border-top:1px dashed #dcc5ad;padding-top:3px}
+  .c-foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>Древо — 3 варианта, текст на виду</h1>
+<p class="lead">Размер как в игре: левая часть 430×300 без изменений, правая 480×300. Итоговые АТК / HP / ЗАЩ / КРИТ не дублируются. Пассивки 1 · 8 · 9 · 10 ранга видны заранее и открываются сами. Описание героя, мифика и стихий видно сразу, а полный текст — при наведении.</p>
+<div class="demo">Состояние:
+  <button class="b l" data-demo="3">Ранг 3, 10 очков</button>
+  <button class="b l" data-demo="8">Ранг 8, мифик</button>
+  <button class="b l" data-demo="9">Ранг 9, смесь мификов</button>
+</div>
+
+<section><div class="vh"><h2>A · Паспорт героя</h2><span class="tag">сверху история, снизу прокачка</span></div>
+<p class="why">Сверху карточка героя: имя шрифтом Cinzel, теги стихии и роли, курсивом короткая история. Под ней две плашки правил (мифик, стихия). Ниже три плитки статов в ряд и лента пассивок на всю ширину. Читается сверху вниз, как карточка в гача-играх.</p>
+<div class="screen" data-v="A"></div></section>
+
+<section><div class="vh"><h2>B · Разворот книги</h2><span class="tag">текст слева, прокачка справа</span></div>
+<p class="why">Правая часть — раскрытая книга. На левой странице имя, история, правила мифика и стихии, генотип. На правой три строки статов и пассивки вертикальной цепочкой по рангам. Больше всего места под текст, ничего не обрезано.</p>
+<div class="screen" data-v="B"></div></section>
+
+<section><div class="vh"><h2>C · Путь рангов</h2><span class="tag">как боевой пропуск</span></div>
+<p class="why">Главное — дорожка рангов 1–10. Над рангами 1 / 8 / 9 / 10 висят медальоны пассивок, под дорожкой их текст в две колонки. Внизу три плитки статов и строка правил. Сразу видно, сколько идти до следующей пассивки.</p>
+<div class="screen" data-v="C"></div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const IC = k => `/stitch-assets/hero-icons/stat_${k}.webp`;
+const CAT = "/stitch-assets/cat-heroes/fighter-fire.png";
+const ST = {atk:"Сила", hp:"Здоровье", def:"Защита"};
+const K = ["atk","hp","def"];
+const PAS = [
+  {rank:1, t:"Крит ×1.5", ic:"✦"},
+  {rank:8, t:"Кровотечение 1 на 2 хода", ic:"🩸"},
+  {rank:9, t:"Лечит 50% HP этого удара", ic:"❤"},
+  {rank:10, t:"Скоро", ic:"⚔", soon:true},
+];
+const TEAM = {t:"3 одной стихии → урон +10%", ic:"✧"};
+const NAME = "Парные когти", LORE = "Боец передней линии. Рубит двумя когтями там, где строй Мифмира нужно пробить сразу.";
+const MYTH_S = "Мифик: ранг до 9, колода из 6 лучших карт родителей. Смесь двух мификов — до 10.";
+const ELEM_S = "Стихия: своя карта +10%, против слабой +15%, против сильной −15%.";
+const MYTH_F = "Когда станет мификом: усиленные статы, колода из 6 сильнейших карт родителей, ранг до 9. Смесь двух мификов — до 10. Следующий ранг даёт пассивке +1%.";
+const ELEM_F = "Стихия в бою: карта своей стихии даёт коту +10% к атаке или щиту этой карты. Против слабой стихии цели карта бьёт на +15%, против сильной — на −15%. Три кота одной стихии дают стороне +10% урона карт до конца боя.";
+
+let S = {};
+function demo(r){
+  const myth=r>=8, mix=r>=9;
+  const base = {rank:r, cap: mix?10:myth?9:8, myth, mix, free: r===3?10:0, own:{atk:10,hp:5,def:0}, draft:{atk:0,hp:0,def:0}};
+  for (const v of "ABC") S[v] = JSON.parse(JSON.stringify(base));
+}
+demo(3);
+const spent = s => K.reduce((a,k)=>a+s.draft[k],0);
+const free = s => s.free - spent(s);
+const fromRank = s => (s.rank-1)*10;
+const word = n => {const a=n%100,b=n%10; return a>10&&a<20?"рангов":b===1?"ранг":b>=2&&b<=4?"ранга":"рангов";};
+function pst(s,p){
+  const gate = p.rank<8 ? true : p.rank>=10 ? s.mix : s.myth;
+  return {open: gate && s.rank>=p.rank, reach: gate && p.rank<=s.cap};
+}
+function pinfo(s){
+  let marked=false;
+  return PAS.map(p=>{
+    const st=pst(s,p), nx=!st.open&&st.reach&&!marked; if(nx) marked=true;
+    const left=p.rank-s.rank;
+    const sub = st.open ? "работает" : st.reach ? `ещё ${left} ${word(left)}` : p.rank>=10 ? "нужна смесь" : "нужен мифик";
+    const tip = `${p.rank} ранг: ${p.t}. ${st.open?"Работает.":"Откроется сама, очки не тратятся."}`;
+    return {...p, ...st, nx, sub, tip};
+  });
+}
+const src = (s,k) => `<span class="src">ранг <b>+${fromRank(s)}</b> · очки <b>+${s.own[k]}</b>${s.draft[k]?` · <span class="d">+${s.draft[k]}</span>`:""}</span>`;
+const pm = (s,k) => `<span class="pm"><button class="m" data-k="${k}" data-n="-1" ${s.draft[k]?"":"disabled"}>−</button><button data-k="${k}" data-n="1" ${free(s)>=5?"":"disabled"}>+5</button></span>`;
+const ico = k => `<img class="ico" src="${IC(k)}" alt="">`;
+function head(s){
+  const f=free(s), mx=s.rank>=s.cap;
+  return `<div class="hd"><span class="rk">Ранг ${s.rank}<small> / ${s.cap}${s.mix?" · смесь":s.myth?" · мифик":""}</small></span>
+    <span class="pts ${f?"":"z"}">Очки <b>${f}</b></span><span class="sp"></span>
+    <button class="b l" data-act="rank" ${mx?"disabled":""}>${mx?"Макс. ранг":"Повысить ранг"}</button>
+    <button class="b" data-act="save" ${spent(s)?"":"disabled"}>Сохранить</button>
+    <button class="b l" data-act="reset" ${s.rank>1?"":"disabled"} data-tip="Сбросить ранг до 1">Сброс · 500</button></div>`;
+}
+function cells(s){
+  return pinfo(s).map(p=>`<div class="pc ${p.open?"on":""} ${p.nx?"nx":""} ${p.soon?"soon":""}" data-tip="${p.tip}">
+      <span class="r"><span>${p.rank} ранг</span><span>${p.open?"✓":"🔒"}</span></span><span class="x">${p.t}</span><span class="s">${p.sub}</span></div>`).join("")
+    + `<div class="pc tm" data-tip="Командный бонус стихии в бою"><span class="r"><span>Команда</span><span>✧</span></span><span class="x">${TEAM.t}</span><span class="s">в бою</span></div>`;
+}
+
+const V = {
+A(s){
+  return head(s) + `
+  <div class="a-hero"><h4>${NAME}</h4><span class="chips"><span class="chip fire">🔥 Огонь</span><span class="chip">⚔ Боец</span></span><p>${LORE}</p></div>
+  <div class="a-rules"><div class="rule" data-tip="${MYTH_F}"><i>💎</i><span><b>Мифик:</b> ранг до 9, колода из 6 лучших карт родителей</span></div>
+    <div class="rule" data-tip="${ELEM_F}"><i>🔥</i><span><b>Стихия:</b> своя карта +10%, против слабой ±15%</span></div></div>
+  <div class="a-stats">${K.map(k=>`<div class="a-st ${k}"><span class="t">${ico(k)}${ST[k]}${pm(s,k)}</span>${src(s,k)}</div>`).join("")}</div>
+  <div class="pas">${cells(s)}</div>`;
+},
+B(s){
+  const tl = pinfo(s).map(p=>`<div class="b-p ${p.open?"on":""} ${p.nx?"nx":""}" data-tip="${p.tip}"><span class="dot">${p.rank}</span><span class="x">${p.t}</span><span class="s">${p.open?"✓":p.sub}</span></div>`).join("")
+    + `<div class="b-p tm" data-tip="Командный бонус стихии в бою"><span class="dot">✧</span><span class="x">${TEAM.t}</span><span class="s">в бою</span></div>`;
+  return head(s) + `<div class="b-book">
+    <div class="b-page"><h4>${NAME}</h4><span class="chips"><span class="chip fire">🔥 Огонь</span><span class="chip">⚔ Боец</span></span>
+      <p class="b-lore">${LORE}</p>
+      <div class="b-rule" data-tip="${MYTH_F}"><span>💎</span><span><b>Мифик</b> — ранг до 9, колода из 6 лучших карт родителей. Смесь двух мификов — до 10.</span></div>
+      <div class="b-rule" data-tip="${ELEM_F}"><span>🔥</span><span><b>Стихия</b> — своя карта +10%, против слабой +15%, против сильной −15%. Три кота одной стихии: +10% урона.</span></div>
+      <div class="b-gene">🧬 Генотип 100% · Чистые гены</div></div>
+    <div class="b-page"><span class="cap">Очки · +5 за клик</span>
+      ${K.map(k=>`<div class="b-st ${k}"><span class="n">${ico(k)}${ST[k]}</span>${src(s,k)}${pm(s,k)}</div>`).join("")}
+      <span class="cap" style="margin-top:2px">Пассивки · сами с рангом</span>
+      <div class="b-tl">${tl}</div></div>
+  </div>`;
+},
+C(s){
+  const pi = pinfo(s), byR = Object.fromEntries(pi.map(p=>[p.rank,p]));
+  const fillW = Math.min(90, (s.rank-1)/9*90);
+  const med = Array.from({length:10},(_,i)=>{const p=byR[i+1]; return p?`<span class="c-m ${p.open?"on":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}">${p.ic}<em>${p.open?"✓":"🔒"}</em></span>`:`<span></span>`;}).join("");
+  const dots = Array.from({length:10},(_,i)=>{const r=i+1; return `<span class="c-d ${r<s.rank?"past":""} ${r===s.rank?"cur":""} ${r>s.cap?"cap":""}">${r}</span>`;}).join("");
+  const nx = pi.find(p=>p.nx);
+  const desc = pi.map(p=>`<div class="${p.open?"":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}"><b>${p.rank} р.</b><span>${p.t} · ${p.open?"✓":p.sub}</span></div>`).join("");
+  return head(s) + `
+  <div class="c-hero"><h4>${NAME}</h4><p>🔥 Огонь · Боец. ${LORE}</p></div>
+  <div class="c-track">
+    <div class="c-med">${med}</div>
+    <div class="c-line"><span class="fill" style="width:${fillW}%"></span>${dots}</div>
+    <div class="c-cap" style="margin-top:3px"><span style="grid-column:1/11;text-align:left;padding-left:2px">${nx?`До «${nx.t}» — ещё ${nx.rank-s.rank} ${word(nx.rank-s.rank)}`:s.myth?"Все доступные пассивки открыты":"Пассивки 8–10 ранга откроются у мифика"} · каждый ранг: +10 ко всем статам и 10 очков</span></div>
+  </div>
+  <div class="c-desc">${desc}</div>
+  <div class="c-stats">${K.map(k=>`<div class="c-st ${k}">${ico(k)}<span class="n">${ST[k]}</span>${pm(s,k)}${src(s,k)}</div>`).join("")}</div>
+  <div class="c-foot" data-tip="${MYTH_F} ${ELEM_F}">💎 <b>Мифик</b> — ранг до 9, смесь — до 10 · 🔥 <b>Стихия</b> — своя карта +10%, ±15% против · ${TEAM.ic} <b>Команда</b> — ${TEAM.t}</div>`;
+},
+};
+
+function left(){
+  return `<div class="left"><h3>${NAME} — Огонь • Боец</h3>
+    <div class="slots"><div class="slot">ШЛЕМ</div><div class="slot">ДОСПЕХ</div><div class="slot">ПЕРЧАТКИ</div><div class="slot">САПОГИ</div></div>
+    <div class="lc"><img src="${CAT}"><div class="badges"><div>АТК<b>78</b></div><div>HP<b>122</b></div><div>ЗАЩ<b>78</b></div><div>КРИТ<b>12%</b></div><div>Генотип<b>100%</b></div></div></div>
+    <div class="slots"><div class="slot e">+</div><div class="slot e">+</div><div class="slot">ПОЯС</div><div class="slot">КОЛЬЦО</div></div></div>`;
+}
+function render(v){
+  const s=S[v], root=document.querySelector(`.screen[data-v="${v}"]`);
+  root.innerHTML = left() + `<div class="right">${V[v](s)}</div>`;
+  root.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=+b.dataset.n; if(n>0&&free(s)<5)return; s.draft[k]=Math.max(0,s.draft[k]+n*5); render(v);});
+  root.querySelector('[data-act="save"]').onclick=()=>{const sp=spent(s); K.forEach(k=>{s.own[k]+=s.draft[k]; s.draft[k]=0;}); s.free-=sp; render(v);};
+  root.querySelector('[data-act="rank"]').onclick=()=>{if(spent(s))return; if(s.rank<s.cap){s.rank++; s.free+=10;} render(v);};
+  root.querySelector('[data-act="reset"]').onclick=()=>{s.rank=1; s.free=0; s.own={atk:0,hp:0,def:0}; s.draft={atk:0,hp:0,def:0}; render(v);};
+}
+const all=()=>"ABC".split("").forEach(render);
+document.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{demo(+b.dataset.demo); all();});
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]"); if(!t){tip.style.display="none";return;}
+  tip.textContent=t.dataset.tip; tip.style.display="block"; tip.style.left=Math.min(e.clientX+14,innerWidth-300)+"px"; tip.style.top=(e.clientY+14)+"px";});
+all();
+</script>
+</body>
+</html>
