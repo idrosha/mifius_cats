@@ -2319,6 +2319,7 @@ async function api(path, opts = {}) {
       headers: {
         Accept: "application/json",
         ...(opts.body ? { "Content-Type": "application/json" } : {}),
+        ...(state.session?.token ? { Authorization: `Bearer ${state.session.token}` } : {}),
         ...(opts.headers || {}),
       },
     });
@@ -33248,11 +33249,29 @@ function scrubFriendsChrome() {
 <span class="w-16 h-16 rounded-xl bg-primary/20 border-2 border-primary/50 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[28px]">cruelty_free</span></span>
 <div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>
-<button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">Написать ЛС</button>`;
+<button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">${loc("Написать ЛС", "Send DM")}</button>
+${peer !== "—" ? `<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-error/40 text-error text-[11px] font-bold" data-friend-remove="${escapeHtml(peer)}">${loc("Удалить из друзей", "Remove friend")}</button>` : ""}`;
     dossier.querySelector("[data-dm-peer]")?.addEventListener("click", () => {
       state.chatPeer = peer;
       state.chatChannel = "dm";
       navigate("chat_global");
+    });
+    dossier.querySelector("[data-friend-remove]")?.addEventListener("click", () => {
+      void changeFriend("remove", peer);
+    });
+  }
+  const addInput = root.querySelector('input[type="search"]');
+  if (addInput && addInput.dataset.friendAdd !== "1") {
+    addInput.dataset.friendAdd = "1";
+    addInput.placeholder = loc("Имя хранителя… (Enter — добавить)", "Keeper name… (Enter to add)");
+    addInput.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      const name = String(addInput.value || "").trim();
+      if (!name) return;
+      void changeFriend("add", name).then((ok) => {
+        if (ok) addInput.value = "";
+      });
     });
   }
   const headerOnline = root.querySelector("nav .hidden.md\\:flex");
@@ -33300,6 +33319,38 @@ function scrubChatChrome() {
   if (headerOnline) {
     const n = (state.friends || []).length + 1;
     headerOnline.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-on-surface font-bold">QA</span><span class="text-outline">·</span><span class="text-secondary font-bold">${n} ${loc("в круге", "in circle")}</span>`;
+  }
+}
+
+const FRIEND_ERROR_RU = {
+  unknown_user: "Такого хранителя нет",
+  self_friend: "Нельзя добавить себя",
+  already_friends: "Уже в друзьях",
+  auth_required: "Войдите в аккаунт",
+};
+
+async function changeFriend(action, friend) {
+  if (!state.session?.token) {
+    toast(loc("Войдите в аккаунт", "Sign in first"));
+    return false;
+  }
+  try {
+    await api(`/api/dev/friends/${action}`, {
+      method: "POST",
+      body: JSON.stringify({ login: state.session.userId, friend }),
+    });
+    if (action === "remove" && state.chatPeer === friend) state.chatPeer = null;
+    toast(
+      action === "add"
+        ? loc(`${friend} — теперь в друзьях`, `${friend} added`)
+        : loc(`${friend} удалён из друзей`, `${friend} removed`),
+    );
+    await renderFriendsSocial();
+    return true;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    toast(state.locale === "ru" ? FRIEND_ERROR_RU[code] || "Не удалось" : code || "failed");
+    return false;
   }
 }
 
@@ -33407,6 +33458,22 @@ function clearAuthSession() {
 
 /** F5 / direct URL: resume the signed-in account instead of the guest roster. */
 async function restoreAuthSession(saved) {
+  if (!saved?.token) {
+    clearAuthSession();
+    return false;
+  }
+  try {
+    const { data: who } = await api("/api/dev/session", {
+      headers: { Authorization: `Bearer ${saved.token}` },
+    });
+    if (!who?.ok || who.userId !== saved.userId) {
+      clearAuthSession();
+      return false;
+    }
+  } catch (err) {
+    if (err?.status === 401 || err?.status === 404) clearAuthSession();
+    return false;
+  }
   try {
     const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`);
     if (!data?.ok || !data.profile) return false;
@@ -33572,6 +33639,7 @@ function wireLoginForm() {
 }
 
 function stubLogout() {
+  if (state.session?.token) void api("/api/dev/session/logout", { method: "POST", body: "{}" }).catch(() => {});
   clearAuthSession();
   state.session = null;
   state.loggedIn = false;

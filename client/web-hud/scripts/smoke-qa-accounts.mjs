@@ -64,9 +64,12 @@ async function main() {
   }
   assert(bad, "bad password → 401");
 
+  const as = (i) => ({ Authorization: `Bearer ${accounts[i].session.token}` });
+
   // Clean DM: seed wiped threads; send login1 → login2 and back
   const ping = await j("/api/dev/chat", {
     method: "POST",
+    headers: as(0),
     body: JSON.stringify({
       login: "login1",
       peer: "login2",
@@ -77,6 +80,7 @@ async function main() {
 
   const pong = await j("/api/dev/chat", {
     method: "POST",
+    headers: as(1),
     body: JSON.stringify({
       login: "login2",
       peer: "login1",
@@ -85,7 +89,7 @@ async function main() {
   });
   assert(pong.ok, "dm reply");
 
-  const thread = await j("/api/dev/chat?login=login1&peer=login2");
+  const thread = await j("/api/dev/chat?login=login1&peer=login2", { headers: as(0) });
   assert(thread.messages?.length === 2, `dm len=2 got ${thread.messages?.length}`);
   assert(
     thread.messages.every((m) => !/Мурр-Оплот|Рыжехвост|Барсик-Громовержец/.test(m.text)),
@@ -100,6 +104,7 @@ async function main() {
   try {
     await j("/api/dev/chat", {
       method: "POST",
+      headers: as(0),
       body: JSON.stringify({ login: "login1", peer: "nobody", text: "x" }),
     });
   } catch (e) {

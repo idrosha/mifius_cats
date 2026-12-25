@@ -172,6 +172,37 @@ export function saveAccountsStore() {
   saveStore();
 }
 
+const MAX_SESSION_TOKENS = 8;
+
+function issueSessionToken(acc) {
+  const token = crypto.randomBytes(24).toString("hex");
+  acc.sessionTokens = [token, ...(acc.sessionTokens || [])].slice(0, MAX_SESSION_TOKENS);
+  saveStore();
+  return token;
+}
+
+export function bearerToken(req) {
+  const h = String(req.headers?.authorization || "");
+  if (/^bearer\s+/i.test(h)) return h.replace(/^bearer\s+/i, "").trim();
+  return String(req.headers?.["x-mythfel-token"] || "").trim();
+}
+
+/** Account owning the request's session token, or null. */
+export function accountForRequest(req) {
+  const token = bearerToken(req);
+  if (!token) return null;
+  const s = loadStore();
+  for (const acc of Object.values(s.accounts)) {
+    if ((acc?.sessionTokens || []).includes(token)) return ensureMvpFields(acc);
+  }
+  return null;
+}
+
+function isSameAccount(acc, claimed) {
+  const id = String(claimed || "").trim();
+  return !!acc && !!id && (acc.login === id || acc.userId === id);
+}
+
 const BATTLE_POTIONS = [
   { potionId: "potion_heal", count: 999 },
   { potionId: "potion_energy", count: 999 },
@@ -397,7 +428,7 @@ export function loginTelegramAccount({ tgId, firstName = "" }) {
     message: "telegram account",
     login,
     passwordAccepted: true,
-    session: { userId: acc.userId, token: `tg_${acc.userId}` },
+    session: { userId: acc.userId, token: issueSessionToken(acc) },
     profile: acc.profile,
     friends: friendRowsFor(login),
   };
@@ -551,7 +582,7 @@ export async function handleAccountsDevApi(req, res, send) {
         message: "qa account",
         login: acc.login,
         passwordAccepted: true,
-        session: { userId: acc.userId, token: `stub_${acc.userId}` },
+        session: { userId: acc.userId, token: issueSessionToken(acc) },
         profile: acc.profile,
         friends: friendRowsFor(acc.login),
       }),
@@ -559,37 +590,71 @@ export async function handleAccountsDevApi(req, res, send) {
     );
   }
 
-  if (u.pathname === "/api/dev/friends" && req.method === "GET") {
-    const login = String(u.searchParams.get("userId") || u.searchParams.get("login") || "").trim();
-    const s = loadStore();
-    const acc = s.accounts[login];
-    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
-    return json(200, { ok: true, login, friends: friendRowsFor(login) }), true;
+  if (u.pathname === "/api/dev/session" && req.method === "GET") {
+    const acc = accountForRequest(req);
+    if (!acc) return json(401, { ok: false, error: "auth_required" }), true;
+    return json(200, { ok: true, userId: acc.userId, login: acc.login }), true;
   }
 
-  if (u.pathname === "/api/dev/friends/add" && req.method === "POST") {
+  if (u.pathname === "/api/dev/session/logout" && req.method === "POST") {
+    const acc = accountForRequest(req);
+    if (acc) {
+      const token = bearerToken(req);
+      acc.sessionTokens = (acc.sessionTokens || []).filter((t) => t !== token);
+      saveStore();
+    }
+    return json(200, { ok: true }), true;
+  }
+
+  if (u.pathname === "/api/dev/friends" && req.method === "GET") {
+    const me = accountForRequest(req);
+    const claimed = String(u.searchParams.get("userId") || u.searchParams.get("login") || me?.login || "").trim();
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    return json(200, { ok: true, login: me.login, friends: friendRowsFor(me.login) }), true;
+  }
+
+  if ((u.pathname === "/api/dev/friends/add" || u.pathname === "/api/dev/friends/remove") && req.method === "POST") {
     const body = await readBody(req);
-    const login = String(body?.login || body?.userId || "").trim();
+    const a = accountForRequest(req);
+    if (!a) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(body?.login || body?.userId || a.login).trim();
+    if (!isSameAccount(a, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
     const friend = String(body?.friend || body?.target || "").trim();
     const s = loadStore();
-    const a = s.accounts[login];
-    const b = s.accounts[friend];
-    if (!a || !b) return json(404, { ok: false, error: "unknown_user" }), true;
-    if (!a.friends.includes(friend)) a.friends.push(friend);
-    if (!b.friends.includes(login)) b.friends.push(login);
+    const b = s.accounts[friend] || Object.values(s.accounts).find((x) => x.userId === friend);
+    if (!b) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (b.login === a.login) return json(400, { ok: false, error: "self_friend" }), true;
+    if (!Array.isArray(a.friends)) a.friends = [];
+    if (!Array.isArray(b.friends)) b.friends = [];
+    if (u.pathname.endsWith("/remove")) {
+      a.friends = a.friends.filter((f) => f !== b.login);
+      b.friends = b.friends.filter((f) => f !== a.login);
+      saveStore();
+      return json(200, { ok: true, removed: b.login, friends: friendRowsFor(a.login) }), true;
+    }
+    if (a.friends.includes(b.login)) {
+      return json(409, { ok: false, error: "already_friends", friends: friendRowsFor(a.login) }), true;
+    }
+    a.friends.push(b.login);
+    if (!b.friends.includes(a.login)) b.friends.push(a.login);
     saveStore();
-    return json(200, { ok: true, friends: a.friends }), true;
+    return json(200, { ok: true, added: b.login, friends: friendRowsFor(a.login) }), true;
   }
 
   if (u.pathname === "/api/dev/chat" && req.method === "GET") {
-    const login = String(u.searchParams.get("userId") || u.searchParams.get("login") || "").trim();
     const peer = String(u.searchParams.get("peer") || "").trim();
     const channel = String(u.searchParams.get("channel") || (peer ? "dm" : "global"));
     const s = loadStore();
     if (channel === "global") {
       return json(200, { ok: true, channel: "global", messages: s.global.slice(-200) }), true;
     }
-    if (!login || !peer) return json(400, { ok: false, error: "login_and_peer_required" }), true;
+    const me = accountForRequest(req);
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(u.searchParams.get("userId") || u.searchParams.get("login") || me.login).trim();
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    const login = me.login;
+    if (!peer) return json(400, { ok: false, error: "login_and_peer_required" }), true;
     const key = dmKey(login, peer);
     const messages = s.dms[key] || [];
     return json(200, { ok: true, channel: "dm", peer, key, messages }), true;
@@ -597,16 +662,17 @@ export async function handleAccountsDevApi(req, res, send) {
 
   if (u.pathname === "/api/dev/chat" && req.method === "POST") {
     const body = await readBody(req);
-    const login = String(body?.login || body?.userId || "").trim();
+    const me = accountForRequest(req);
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(body?.login || body?.userId || me.login).trim();
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    const login = me.login;
     const peer = String(body?.peer || "").trim();
     const text = String(body?.text || body?.message || "").trim();
     const channel = String(body?.channel || (peer ? "dm" : "global"));
-    if (!login || !text) return json(400, { ok: false, error: "login_and_text_required" }), true;
+    if (!text) return json(400, { ok: false, error: "login_and_text_required" }), true;
     if (text.length > 500) return json(400, { ok: false, error: "too_long" }), true;
     const s = loadStore();
-    if (!s.accounts[login] && !QA_LOGINS.includes(login)) {
-      // allow ephemeral smoke ids into global only
-    }
     const msg = {
       id: `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       from: login,

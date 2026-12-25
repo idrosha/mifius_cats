@@ -430,11 +430,26 @@ async function run() {
     console.log("  [17/19] Replays capped at 10 + playback payload OK");
 
     // 18. Global chat
+    const chatAnon = await req("/api/dev/chat", {
+      method: "POST",
+      body: JSON.stringify({ channel: "global", userId: uid, text: "spoof" }),
+    });
+    assert.equal(chatAnon.status, 401, "chat post without session token must be rejected");
+    const auth = { Authorization: `Bearer ${reg.json.session.token}` };
+    const chatSpoof = await req("/api/dev/chat", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ channel: "global", userId: "login1", text: "spoof" }),
+    });
+    assert.equal(chatSpoof.status, 403, "chat post as another user must be rejected");
     const chatSend = await req("/api/dev/chat", {
       method: "POST",
+      headers: auth,
       body: JSON.stringify({ channel: "global", userId: uid, sender: loginName, text: "Hello MVP Beta!" }),
     });
     assert.equal(chatSend.status, 200);
+    const dmPeek = await req(`/api/dev/chat?login=login1&peer=login2`, { headers: auth });
+    assert.equal(dmPeek.status, 403, "reading someone else's DMs must be rejected");
     const chatList = await req("/api/dev/chat?channel=global");
     assert.equal(chatList.status, 200);
     assert.ok(JSON.stringify(chatList.json).includes("Hello MVP Beta!"));
