@@ -9430,6 +9430,7 @@ async function buyShopHeroOnServer(userId, templateId, cost) {
       if (!mapPve[cat.catId]) mapPve[cat.catId] = emptyEquipSlots();
       if (!mapPvp[cat.catId]) mapPvp[cat.catId] = emptyEquipSlots();
       syncEquippedAlias();
+      SoundFX.playConfirm();
       toast(state.locale === "ru" ? `Куплено: ${catSheetName(cat)}` : `Bought: ${catSheetName(cat)}`);
     }
   } catch (err) {
@@ -16804,6 +16805,7 @@ function startOriginPohodyRun() {
   state.raidLegionCount = state.raidLegion.filter((s) => s.filled).length;
   state.oxPohodyLaunched = true;
   clearOriginPohodyReady();
+  SoundFX.playBattleStart();
   state.dungeonDeployConfirmed = true;
   state.raidDeployConfirmed = true;
   if (isRaidLobby()) viewRaidFight({ autoPlay: false });
@@ -21289,6 +21291,7 @@ function openOriginGvgLoad() {
   rollOriginGvgFoes();
   clearInterval(state.pvpLoadTimer);
   state.pvpLoadTimer = null;
+  SoundFX.playBattleStart();
   navigate("pvp_load", { primary: "combat" });
 }
 
@@ -22177,6 +22180,7 @@ function toastPassClaim(track, day) {
   const reward = track === "free" ? row?.free : row?.elite;
   if (!reward) return;
   const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
+  SoundFX.playReward();
   toast(
     track === "elite"
       ? `Элита · день ${day}: ${reward.name}${where}`
@@ -22676,6 +22680,7 @@ function renderMvpPassPanel() {
           });
           if (data?.ok) {
             await syncMvpStateFromServer();
+            SoundFX.playReward();
             toast(`+${data.reward?.fish || 0} MIFOUS · +${data.reward?.passXp || 0} Pass XP`);
             renderPass();
           }
@@ -29944,6 +29949,7 @@ function openPvpLoad() {
     state.pvpOpponentName = pickRandomItem(PVP_FOE_NAMES) || "Свора Гладиаторов";
   }
   state.pvpStarting = false;
+  SoundFX.playBattleStart();
   navigate("pvp_load", { primary: "combat" });
 }
 
@@ -34340,7 +34346,23 @@ function saveSettingsState() {
 /** Push sound / battle-FX prefs into battle-fx runtime. */
 function applySettingsRuntime(s = loadSettingsState()) {
   SoundFX.setEnabled(!!s.soundOn);
+  SoundFX.setVolume(Number(s.sfxVol ?? 90) / 100);
   setCombatFxEnabled(!!s.battleAnim);
+}
+
+/** Soft UI tick on any enabled button / nav link; heavier cues are played by the actions themselves. */
+function wireUiSounds() {
+  if (window.__mfUiSoundsBound) return;
+  window.__mfUiSoundsBound = true;
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const el = ev.target?.closest?.("button, [role='button'], a[data-path], [data-hub-go]");
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      SoundFX.playClick();
+    },
+    true,
+  );
 }
 
 const ORIGIN_SETTINGS_V = "13";
@@ -34464,8 +34486,8 @@ function ensureMythfelSettingsShell() {
           <div class="mf-ox-settings__rows">
             <label class="mf-ox-settings__row">
               <span>${loc("Музыка", "Music")}</span>
-              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
-              <em id="mfOxSetMusicVal">65%</em>
+              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" disabled title="${loc("Музыка появится позже", "Music is coming later")}" />
+              <em id="mfOxSetMusicVal">${loc("скоро", "soon")}</em>
             </label>
             <label class="mf-ox-settings__row">
               <span>${loc("Звуки", "Sounds")}</span>
@@ -34561,7 +34583,7 @@ function renderSettings() {
   if (sfxEl) sfxEl.value = String(s.sfxVol);
   const musicVal = $("mfOxSetMusicVal");
   const sfxVal = $("mfOxSetSfxVal");
-  if (musicVal) musicVal.textContent = `${s.musicVol}%`;
+  if (musicVal) musicVal.textContent = loc("скоро", "soon");
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
 
   shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
@@ -34755,6 +34777,7 @@ function wireSettings() {
       s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
       saveSettingsState();
+      applySettingsRuntime(s);
       renderSettings();
     }
   });
@@ -35154,6 +35177,7 @@ async function main() {
   } catch {
     /* settings may be unavailable */
   }
+  wireUiSounds();
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {

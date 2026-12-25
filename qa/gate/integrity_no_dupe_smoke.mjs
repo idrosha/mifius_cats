@@ -449,9 +449,13 @@ async function run() {
     });
     const uidB = regB.json.session?.userId || regB.json.userId;
     const email = `${loginName}@mythfel.test`;
-    const linkA = await req("/api/dev/account/email", {
+    const sentA = await req("/api/dev/email/send-code", {
       method: "POST",
       body: JSON.stringify({ userId: uid, email }),
+    });
+    const linkA = await req("/api/dev/account/email", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, email, code: sentA.json?.devCode }),
     });
     const linkB = await req("/api/dev/account/email", {
       method: "POST",
