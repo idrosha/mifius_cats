@@ -16,14 +16,14 @@
 - `ranger-fire` — львиная грива, прежнее милое лицо (источник `sources/fire/base-ranger-fire-mane2.jpg`).
 - `ranger-wind` — голова «Леопольд»: доброе лицо, пучок + длинные волосы сзади, ровный мех без полос (источник `sources/wind/base-ranger-wind-leopold2.jpg`, хвост дочищен от зелёного).
 - `tank-wind` — лицо «Серохвост» со шрамами, серебристая грива «Лайон-О», зачёсанная назад (источник `sources/wind/base-tank-wind-liono2.jpg`).
-- `assassin-water` — голова «Каджит»: пучок + косички с бусинами, чистое лицо без полос (источник `sources/water/base-assassin-water-khajiit3.jpg`).
+- `assassin-water` — начальная голова (как в `heroes-base-v1`, источник `sources/water/base-assassin-water-v2.jpg`); вариант «Каджит» отклонён.
 - Варианты голов серого стрелка — `heads/ranger-wind/preview.html`.
 
 ## Файлы (sha256, первые 12)
 | Файл | Хеш |
 |---|---|
 | `assassin-fire.webp` | `212967af0d28` |
-| `assassin-water.webp` | `99d2d8937be5` |
+| `assassin-water.webp` | `ddee2739cbef` |
 | `assassin-wind.webp` | `0476b9d6d662` |
 | `fighter-fire.webp` | `0471b68a5b7f` |
 | `fighter-water.webp` | `aece3c2d0942` |
