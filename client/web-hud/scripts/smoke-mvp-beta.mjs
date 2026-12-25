@@ -102,7 +102,7 @@ async function run() {
     assert.equal(lo.json.limits.replays_max, 10);
     assert.equal(lo.json.season.prizes.length, 5);
     assert.equal(lo.json.daily_quests.length, 3);
-    console.log("  [1/22] LiveOps mvp_beta flags & limits OK");
+    console.log("  [1/23] LiveOps mvp_beta flags & limits OK");
 
     // 2. Register fresh account -> §5.1 starter grant
     const loginName = `smoke_mvp_${Date.now()}`;
@@ -127,7 +127,7 @@ async function run() {
       reg.json.profile.potions.map((p) => `${p.potionId}:${p.count}`),
       ["potion_heal:1", "potion_energy:1", "potion_cleanse:1"],
     );
-    console.log("  [2/22] Register + §5.1 starter grant OK");
+    console.log("  [2/23] Register + §5.1 starter grant OK");
 
     // 3. Email link + login by linked email -> same userId
     const linkedEmail = `${loginName}@mythfel.test`;
@@ -167,7 +167,7 @@ async function run() {
     });
     assert.equal(emailLogin.status, 200);
     assert.equal(emailLogin.json.session?.userId || emailLogin.json.userId, uid, "login by linked email must resolve same account");
-    console.log("  [3/22] Email link + cross-client email login OK");
+    console.log("  [3/23] Email link + cross-client email login OK");
 
     // 4. Tutorial complete
     const tut = await req("/api/dev/account/tutorial/complete", {
@@ -182,7 +182,7 @@ async function run() {
       body: JSON.stringify({ userId: uid }),
     });
     assert.equal(tut2.json.alreadyCompleted, true);
-    console.log("  [4/22] Tutorial complete + idempotency OK");
+    console.log("  [4/23] Tutorial complete + idempotency OK");
 
     // 5. Save team preset 3v3
     const starterCatIds = reg.json.profile.cats.map((c) => c.catId);
@@ -197,7 +197,7 @@ async function run() {
     });
     assert.equal(presetRes.status, 200);
     assert.ok(presetRes.json.presets.length >= 1);
-    console.log("  [5/22] Team preset 3v3 saved OK");
+    console.log("  [5/23] Team preset 3v3 saved OK");
 
     // 6. Practice battle spend -> 0 bowls/tickets consumed
     const prac = await req("/api/dev/limits/spend", {
@@ -208,7 +208,7 @@ async function run() {
     assert.equal(prac.json.spent, 0);
     assert.equal(prac.json.bowls, 3);
     assert.equal(prac.json.pvpTickets, 5);
-    console.log("  [6/22] Practice spend (0 cost) + quest advance OK");
+    console.log("  [6/23] Practice spend (0 cost) + quest advance OK");
 
     // 7. PvE bowls: 3 free bowls -> 4th blocked with 429
     for (let i = 1; i <= 3; i++) {
@@ -225,7 +225,7 @@ async function run() {
     });
     assert.equal(pve4Free.status, 429, "4th PvE free must return 429");
     assert.equal(pve4Free.json.error, "no_bowls");
-    console.log("  [7/22] PvE Free cap 3/day server-enforced (4th = 429) OK");
+    console.log("  [7/23] PvE Free cap 3/day server-enforced (4th = 429) OK");
     assert.equal(
       (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json.limits.pvpTicketsCap,
       5,
@@ -246,7 +246,7 @@ async function run() {
     assert.equal(unrankedRep.status, 200);
     assert.equal(unrankedRep.json.mmrDelta, 0);
     assert.equal(unrankedRep.json.mmr, 1200);
-    console.log("  [8/22] PvP Unranked (1 ticket, 0 MMR delta) OK");
+    console.log("  [8/23] PvP Unranked (1 ticket, 0 MMR delta) OK");
 
     // 9. PvP ranked + cross-play single pool (telegram + ios)
     const mm1 = await req("/api/dev/pvp/mm/enqueue", {
@@ -286,7 +286,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, mode: "ranked", won: true }),
     });
     assert.equal(rankedNoId.status, 400, "ranked report without battleId must be 400");
-    console.log("  [9/22] PvP Ranked + cross-play single pool (telegram <-> ios) OK");
+    console.log("  [9/23] PvP Ranked + cross-play single pool (telegram <-> ios) OK");
 
     // 10. Friendly duel create + join (0 ticket, 0 MMR)
     const frCreate = await req("/api/dev/pvp/friendly/create", {
@@ -304,7 +304,7 @@ async function run() {
     assert.equal(frJoin.json.status, "matched");
     assert.equal(frJoin.json.mode, "friendly");
     assert.equal(frJoin.json.crossplay, true);
-    console.log("  [10/22] Friendly duel create + join (android <-> web) OK");
+    console.log("  [10/23] Friendly duel create + join (android <-> web) OK");
 
     // 11. Daily quest claim + duplicate rejected (409)
     const qClaim = await req("/api/dev/quests/claim", {
@@ -318,7 +318,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, questId: "dq_pve_1" }),
     });
     assert.equal(qClaimDup.status, 409);
-    console.log("  [11/22] Daily quest claim + idempotency OK");
+    console.log("  [11/23] Daily quest claim + idempotency OK");
 
     // 12. Shop gacha jar blocked (403)
     const jarRes = await req("/api/dev/shop/open-jar", {
@@ -327,7 +327,7 @@ async function run() {
     });
     assert.equal(jarRes.status, 403);
     assert.equal(jarRes.json.error, "shop_gacha_disabled_in_mvp_beta");
-    console.log("  [12/22] Shop gacha jar blocked (403) OK");
+    console.log("  [12/23] Shop gacha jar blocked (403) OK");
 
     // 13. Direct shop cat purchase
     const catBuy = await req("/api/dev/shop/buy-cat", {
@@ -341,7 +341,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, templateId: "shop_mage_fire", currency: "fish", priceFish: 1 }),
     });
     assert.equal(catBuyDup.status, 409, "second copy of the same shop cat must be 409");
-    console.log("  [13/22] Shop direct cat purchase OK");
+    console.log("  [13/23] Shop direct cat purchase OK");
 
     // 14. Battle Pass (D-173): 5 PvE / 10 PvP, chapters 4–5 open, 16 XP per battle, XP only via battle token
     const ch4Free = await req("/api/dev/battle/start", {
@@ -425,7 +425,7 @@ async function run() {
       body: JSON.stringify({ userId: uid, kind: "pvp_ranked" }),
     });
     assert.equal(pvp11.status, 429, "11th PvP with Pass ACTIVE must return 429");
-    console.log("  [14/22] Battle Pass 5/10 caps + pass chapters + battle-token cat XP OK");
+    console.log("  [14/23] Battle Pass 5/10 caps + pass chapters + battle-token cat XP OK");
 
     // 15. Pass complete -> 1 random cat (server RNG, not shop gacha) + idempotency
     const prog = await req("/api/dev/pass/progress", {
@@ -447,7 +447,7 @@ async function run() {
       body: JSON.stringify({ userId: uid }),
     });
     assert.equal(finDup.status, 409);
-    console.log("  [15/22] Pass Finale server-RNG random cat + idempotency OK");
+    console.log("  [15/23] Pass Finale server-RNG random cat + idempotency OK");
 
     // 16. Ratings / Season 28d + prizes + soft decay MMR
     const seas = await req(`/api/dev/season?userId=${encodeURIComponent(uid)}`);
@@ -457,7 +457,7 @@ async function run() {
     assert.equal(seas.json.season.prizes.length, 5);
     assert.ok(seas.json.leaderboard.length >= 1);
     assert.ok(typeof seas.json.me.nextSeasonMmrPreview === "number");
-    console.log("  [16/22] Ratings / 28d Season + 5 prize tiers + soft decay MMR OK");
+    console.log("  [16/23] Ratings / 28d Season + 5 prize tiers + soft decay MMR OK");
 
     // 17. Replays cap <= 10
     for (let i = 0; i < 12; i++) {
@@ -472,7 +472,7 @@ async function run() {
     const repGet = await req(`/api/dev/replays/get?userId=${encodeURIComponent(uid)}&battleId=${encodeURIComponent(reps.json.replays[0].battleId)}`);
     assert.equal(repGet.status, 200);
     assert.ok(Array.isArray(repGet.json.replay.frames));
-    console.log("  [17/22] Replays capped at 10 + playback payload OK");
+    console.log("  [17/23] Replays capped at 10 + playback payload OK");
 
     // 18. Global chat
     const chatAnon = await req("/api/dev/chat", {
@@ -507,7 +507,7 @@ async function run() {
     const chatList = await req("/api/dev/chat?channel=global");
     assert.equal(chatList.status, 200);
     assert.ok(JSON.stringify(chatList.json).includes("Hello MVP Beta!"));
-    console.log("  [18/22] Global chat send & read OK");
+    console.log("  [18/23] Global chat send & read OK");
 
     // 19. SPA routes + RU/EN i18n
     for (const p of ["/news", "/settings", "/pass", "/pve", "/codex"]) {
@@ -520,7 +520,7 @@ async function run() {
     assert.equal(loc.status, 200);
     assert.ok(loc.json["nav.primary.news"]?.ru && loc.json["nav.primary.news"]?.en);
     assert.ok(loc.json["stage.mythmir_10_f3"]?.ru && loc.json["stage.mythmir_10_f3"]?.en);
-    console.log("  [19/22] SPA routes (/news, /settings, /pass, /pve, /codex) + RU/EN loc OK");
+    console.log("  [19/23] SPA routes (/news, /settings, /pass, /pve, /codex) + RU/EN loc OK");
 
     // 20. Server guilds: create → apply → review → chat → leave
     const gAnon = await req("/api/dev/guilds", { noAuth: true });
@@ -563,7 +563,7 @@ async function run() {
     assert.equal(gLeave.status, 200);
     const mineAfter = await req("/api/dev/guild/mine", { headers: authB });
     assert.equal(mineAfter.json?.guild, null);
-    console.log("  [20/22] Server guilds create/apply/review/chat/leave OK");
+    console.log("  [20/23] Server guilds create/apply/review/chat/leave OK");
 
     // 21. Shared «Походы» lobby: invite code, seats, host-only bots, synced launch
     const party = (route, headers, body) =>
@@ -591,7 +591,7 @@ async function run() {
     assert.equal(pAfter.json.party.hostId, uidB, "host passes on when the host leaves");
     await party("leave", authB, { userId: uidB });
     assert.equal((await req(`/api/dev/dungeon/party?code=${pCode}`, { headers: authB })).status, 404);
-    console.log("  [21/22] Shared expedition lobby code/seats/bots/launch/leave OK");
+    console.log("  [21/23] Shared expedition lobby code/seats/bots/launch/leave OK");
 
     // 22. Password reset by e-mail code (fresh account: reset signs out every session)
     const resetLogin = `${loginName}_r`;
@@ -628,9 +628,65 @@ async function run() {
       body: JSON.stringify({ email: resetEmail, code: forgot.json.devCode, password: "again1" }),
     });
     assert.equal(reuse.json?.error, "bad_code", "a reset code works once");
-    console.log("  [22/22] Password reset by e-mail code OK");
+    console.log("  [22/23] Password reset by e-mail code OK");
 
-    console.log("\nALL 22 MVP BETA DOD SMOKE CHECKS PASSED!");
+    // 23. Friend invite + friends-only duel + real online flag
+    const invA = await req("/api/dev/login", {
+      method: "POST",
+      body: JSON.stringify({ login: `${loginName}_ia`, password: "secret", register: true }),
+    });
+    const invB = await req("/api/dev/login", {
+      method: "POST",
+      body: JSON.stringify({ login: `${loginName}_ib`, password: "secret", register: true }),
+    });
+    const invC = await req("/api/dev/login", {
+      method: "POST",
+      body: JSON.stringify({ login: `${loginName}_ic`, password: "secret", register: true }),
+    });
+    const invTokA = { Authorization: `Bearer ${invA.json.session.token}` };
+    const invTokB = { Authorization: `Bearer ${invB.json.session.token}` };
+    const invTokC = { Authorization: `Bearer ${invC.json.session.token}` };
+    const invUidA = invA.json.session.userId;
+    const invUidB = invB.json.session.userId;
+    const invUidC = invC.json.session.userId;
+    await req("/api/dev/friends/add", { method: "POST", headers: invTokA, body: JSON.stringify({ friend: invUidB }) });
+    const friendsA = await req(`/api/dev/friends?userId=${encodeURIComponent(invUidA)}`, { headers: invTokA });
+    assert.equal(friendsA.json.friends.find((f) => f.userId === invUidB || f.login === invB.json.session.login)?.online, true);
+    const strangerInvite = await req("/api/dev/invite", {
+      method: "POST",
+      headers: invTokA,
+      body: JSON.stringify({ kind: "duel", target: invUidC, code: "ABC123" }),
+    });
+    assert.equal(strangerInvite.status, 403, "cannot invite a stranger");
+    const duelRoom = await req("/api/dev/pvp/friendly/create", {
+      method: "POST",
+      headers: invTokA,
+      body: JSON.stringify({ userId: invUidA, name: "A", team: ["starter_tank", "starter_fighter", "starter_support"], platform: "web" }),
+    });
+    const sent = await req("/api/dev/invite", {
+      method: "POST",
+      headers: invTokA,
+      body: JSON.stringify({ kind: "duel", target: invUidB, code: duelRoom.json.inviteCode }),
+    });
+    assert.equal(sent.status, 200);
+    const inbox = await req("/api/dev/invites", { headers: invTokB });
+    assert.equal(inbox.json.invites[0]?.code, duelRoom.json.inviteCode);
+    const strangerJoin = await req("/api/dev/pvp/friendly/join", {
+      method: "POST",
+      headers: invTokC,
+      body: JSON.stringify({ inviteCode: duelRoom.json.inviteCode, userId: invUidC, name: "C", team: ["starter_tank", "starter_fighter", "starter_support"], platform: "web" }),
+    });
+    assert.equal(strangerJoin.status, 403, "a stranger cannot join a friends' duel");
+    const friendJoin = await req("/api/dev/pvp/friendly/join", {
+      method: "POST",
+      headers: invTokB,
+      body: JSON.stringify({ inviteCode: duelRoom.json.inviteCode, userId: invUidB, name: "B", team: ["starter_tank", "starter_fighter", "starter_support"], platform: "web" }),
+    });
+    assert.equal(friendJoin.status, 200);
+    assert.equal(friendJoin.json.status, "matched");
+    console.log("  [23/23] Friend invite, friends-only duel, online flag OK");
+
+    console.log("\nALL 23 MVP BETA DOD SMOKE CHECKS PASSED!");
   } finally {
     child.kill();
     await new Promise((r) => setTimeout(r, 250));

@@ -4,7 +4,7 @@
  * Modes: ranked | unranked | friendly (invite/link, 0 tickets, 0 MMR change).
  */
 import crypto from "node:crypto";
-import { accountForRequest, getAccountById } from "./accounts-dev-api.mjs";
+import { accountForRequest, areFriends, getAccountById } from "./accounts-dev-api.mjs";
 
 /** @type {Map<string, { userId: string, name: string, team: string[], mode: string, platform: string, enqueuedAt: number }>} */
 const waiting = new Map();
@@ -184,6 +184,11 @@ export async function handlePvpMmDevApi(req, res, send) {
     if (!inv) return json(404, { ok: false, error: "invite_not_found" }), true;
     if (inv.host.userId === userId) return json(400, { ok: false, error: "cannot_join_own_duel" }), true;
     if (inv.status === "matched") return json(409, { ok: false, error: "invite_already_used" }), true;
+    const hostAcc = getAccountById(inv.host.userId);
+    const joinAcc = getAccountById(userId);
+    if (hostAcc && joinAcc && !areFriends(hostAcc, joinAcc)) {
+      return json(403, { ok: false, error: "not_friends" }), true;
+    }
 
     const matchId = `duel_${code}_${Date.now().toString(36)}`;
     const team1 = [...inv.host.team];

@@ -2509,6 +2509,42 @@ html.mf-shell-mobile body.mythfel-login #app {
   opacity: 0.6;
   cursor: wait;
 }
+#mfInviteBanner {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  z-index: 80;
+}
+#mfInviteBanner[hidden] {
+  display: none;
+}
+.mf-invite-banner__card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.8rem;
+  background: #2a211c;
+  color: #fff6ea;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.mf-invite-banner__card button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.28rem 0.55rem;
+  font: inherit;
+  cursor: pointer;
+  background: #c9843a;
+  color: #1a120e;
+}
+.mf-invite-banner__card button[data-invite-act="decline"] {
+  background: transparent;
+  color: #fff6ea;
+  border: 1px solid rgba(255, 246, 234, 0.35);
+}
 .mf-login__link {
   align-self: center;
   border: 0;

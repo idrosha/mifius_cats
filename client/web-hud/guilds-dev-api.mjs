@@ -42,7 +42,13 @@ function saveStore() {
   fs.renameSync(tmp, STORE_PATH);
 }
 
-function guildOf(userId) {
+/** Set by server.mjs so a guild join can require a live invite without a circular import. */
+let guildInviteCheck = () => null;
+export function setGuildInviteCheck(fn) {
+  guildInviteCheck = typeof fn === "function" ? fn : () => null;
+}
+
+export function guildOf(userId) {
   for (const g of Object.values(loadStore().guilds)) {
     if (g.members.includes(userId)) return g;
   }
@@ -157,6 +163,19 @@ export async function handleGuildsDevApi(req, res, send) {
     dropApplications(me.userId);
     saveStore();
     return json(200, { ok: true, guild: guildDetail(s.guilds[id], me) }), true;
+  }
+
+  if (u.pathname === "/api/dev/guild/join-invite") {
+    if (mine) return json(409, { ok: false, error: "already_in_guild" }), true;
+    const g = s.guilds[String(body.guildId || "")];
+    if (!g) return json(404, { ok: false, error: "unknown_guild" }), true;
+    if (g.members.length >= GUILD_MEMBER_CAP) return json(409, { ok: false, error: "guild_full" }), true;
+    if (!guildInviteCheck(me.userId, g.id)) return json(403, { ok: false, error: "no_invite" }), true;
+    g.applications = g.applications.filter((id) => id !== me.userId);
+    g.members.push(me.userId);
+    dropApplications(me.userId);
+    saveStore();
+    return json(200, { ok: true, guild: guildDetail(g, me) }), true;
   }
 
   if (u.pathname === "/api/dev/guild/apply") {

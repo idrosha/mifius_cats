@@ -18233,6 +18233,8 @@ function originGuildWarRoster(size, seed, asWinner) {
 }
 
 function originGuildWarMatches() {
+  // Match history is not recorded yet. The old list was invented scores against invented guilds.
+  return [];
   const us = originGuildWarOurName();
   return [
     {
@@ -18400,12 +18402,14 @@ function originGuildWarMatches() {
 
 function originGuildWarStats() {
   const recent = originGuildWarMatches();
+  const wins = recent.filter((m) => m.result === "W").length;
+  const losses = recent.filter((m) => m.result === "L").length;
   return {
     season: loc("Сезон IV", "Season IV"),
-    wins: 12,
-    losses: 4,
-    sieges: 3,
-    rank: 12,
+    wins,
+    losses,
+    sieges: 0,
+    rank: "—",
     recent,
   };
 }
@@ -19157,7 +19161,7 @@ function syncMythfelGuildsShell() {
                 ${warStatsHtml}
               </div>
             </div>
-            <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
+            <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent.length ? war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
                 const size = originGuildWarSize(r.size);
@@ -19168,7 +19172,7 @@ function syncMythfelGuildsShell() {
                 <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
               </button>`;
               })
-              .join("")}</div>
+              .join("") : `<p class="mf-shell-guild-pane__note">${loc("Матчей пока нет — история появится после первых войн", "No matches yet — history appears after the first wars")}</p>`}</div>
             ${joinHint}
           </section>
         </div>`;
@@ -19212,6 +19216,15 @@ function syncMythfelGuildsShell() {
       }
       if (body) {
         body.innerHTML = `<button type="button" class="mf-shell-cta" data-guild-nav="guild_hub">${loc("К хабу гильдий", "Guilds hub")}</button>`;
+      }
+    } else if (tab === "guild_tech" || tab === "guild_treasury") {
+      const soon = tab === "guild_tech" ? loc("Технологии", "Tech") : loc("Казна", "Treasury");
+      if (titleEl) titleEl.textContent = soon;
+      if (leadEl) leadEl.textContent = loc("Скоро", "Soon");
+      if (badge) badge.hidden = true;
+      if (body) {
+        body.innerHTML = `<p class="mf-shell-guild-pane__note">${loc("Этот раздел ещё не открыт.", "This section is not open yet.")}</p>
+          <button type="button" class="mf-shell-cta" data-guild-nav="guild_hub">${loc("К хабу гильдий", "Guilds hub")}</button>`;
       }
     } else {
       // Legacy soft-nav tabs → bounce to hub modes.
@@ -33552,7 +33565,8 @@ function normalizeFriends(list) {
       return {
         login,
         userId: f.userId || login,
-        online: f.online !== false,
+        online: !!f.online,
+        cats: typeof f.cats === "number" ? f.cats : null,
         nickname: String(f.nickname || ""),
       };
     })
@@ -33562,8 +33576,9 @@ function normalizeFriends(list) {
 function friendDossierLine(peer) {
   const f = (state.friends || []).find((x) => friendLogin(x) === peer);
   const cats = f?.cats;
-  if (typeof cats !== "number") return state.locale === "ru" ? "Хранитель" : "Keeper";
-  return state.locale === "ru" ? `Котов: ${cats}` : `Cats: ${cats}`;
+  const presence = f?.online ? loc("в сети", "online") : loc("не в сети", "offline");
+  if (typeof cats !== "number") return presence;
+  return state.locale === "ru" ? `Котов: ${cats} · ${presence}` : `Cats: ${cats} · ${presence}`;
 }
 
 function friendLogin(f) {
@@ -33705,7 +33720,7 @@ function paintDmPeerList() {
       const on = state.chatPeer === id;
       return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg ${on ? "bg-[#2e2926] border border-primary/45" : "hover:bg-[#1a1613] border border-transparent"} cursor-pointer text-left w-full">
 <div class="flex items-center gap-2 min-w-0">
-<span class="relative shrink-0"><span class="w-7 h-7 rounded-full bg-[#393430] flex items-center justify-center text-[10px] text-primary font-bold">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
+<span class="relative shrink-0"><span class="w-7 h-7 rounded-full bg-[#393430] flex items-center justify-center text-[10px] text-primary font-bold">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${f.online ? "bg-secondary" : "bg-outline"} ring-1 ring-[#161310]"></i></span>
 <div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">ЛС</span></div>
 </div>
 </button>`;
@@ -33758,7 +33773,7 @@ function clearLoungeJunk() {
       : "",
     ...friends.map((f) => {
       const id = friendLogin(f);
-      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">друг · онлайн</span></div></div></button>`;
+      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">${f.online ? loc("друг · в сети", "friend · online") : loc("друг · не в сети", "friend · offline")}</span></div></div></button>`;
     }),
   ].join("");
   lounge.querySelectorAll("[data-dm-peer]").forEach((btn) => {
@@ -33783,9 +33798,10 @@ function scrubFriendsChrome() {
     else if (i === 1) el.textContent = String(n);
     else if (i === 2) el.textContent = "0";
   });
-  const filterBtns = root.querySelectorAll("aside .grid.grid-cols-2 button");
+  const filterBtns =   root.querySelectorAll("aside .grid.grid-cols-2 button");
+  const onlineN = (state.friends || []).filter((f) => f && f.online).length;
   if (filterBtns[0]) filterBtns[0].textContent = `${loc("Все", "All")} (${n})`;
-  if (filterBtns[1]) filterBtns[1].textContent = `${loc("Онлайн", "Online")} (${n})`;
+  if (filterBtns[1]) filterBtns[1].textContent = `${loc("Онлайн", "Online")} (${onlineN})`;
   if (filterBtns[2]) filterBtns[2].textContent = `${loc("В бою", "In battle")} (0)`;
   if (filterBtns[3]) filterBtns[3].textContent = `${loc("Заявки", "Requests")} (0)`;
   root.querySelectorAll("aside .mt-auto").forEach((box) => {
@@ -33796,13 +33812,16 @@ function scrubFriendsChrome() {
   });
   const dossier = root.querySelector(".mode-grid > aside.col-span-12.lg\\:col-span-4");
   if (dossier) {
-    dossier.innerHTML = `<div class="flex items-center justify-between flex-shrink-0 px-0.5 mb-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">badge</span><span class="font-bold text-[12px]">Досье друга</span></div><span class="text-[9px] px-1.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 font-bold">Онлайн</span></div>
+    dossier.innerHTML = `<div class="flex items-center justify-between flex-shrink-0 px-0.5 mb-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">badge</span><span class="font-bold text-[12px]">Досье друга</span></div><span class="text-[9px] px-1.5 py-0.5 rounded-full ${((state.friends || []).find((x) => friendLogin(x) === peer)?.online) ? "bg-secondary/15 text-secondary border border-secondary/30" : "bg-[#2e2926] text-outline border border-outline-variant/40"} font-bold">${((state.friends || []).find((x) => friendLogin(x) === peer)?.online) ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="flex gap-2 bg-[#161310] rounded-xl border border-outline-variant/40 p-2 flex-shrink-0">
 <span class="w-16 h-16 rounded-xl bg-primary/20 border-2 border-primary/50 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[28px]">cruelty_free</span></span>
 <div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>
 <button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">${loc("Написать ЛС", "Send DM")}</button>
-${peer !== "—" ? `<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-error/40 text-error text-[11px] font-bold" data-friend-remove="${escapeHtml(peer)}">${loc("Удалить из друзей", "Remove friend")}</button>` : ""}`;
+${peer !== "—" ? `<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-duel="${escapeHtml(peer)}">${loc("Вызвать на дуэль", "Challenge to a duel")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-party="${escapeHtml(peer)}">${loc("Позвать в поход", "Invite to an expedition")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-guild="${escapeHtml(peer)}">${loc("Позвать в гильдию", "Invite to the guild")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-error/40 text-error text-[11px] font-bold" data-friend-remove="${escapeHtml(peer)}">${loc("Удалить из друзей", "Remove friend")}</button>` : ""}`;
     dossier.querySelector("[data-dm-peer]")?.addEventListener("click", () => {
       state.chatPeer = peer;
       state.chatChannel = "dm";
@@ -33810,6 +33829,15 @@ ${peer !== "—" ? `<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl
     });
     dossier.querySelector("[data-friend-remove]")?.addEventListener("click", () => {
       void changeFriend("remove", peer);
+    });
+    dossier.querySelector("[data-friend-duel]")?.addEventListener("click", () => {
+      void inviteFriendToDuel(peer);
+    });
+    dossier.querySelector("[data-friend-party]")?.addEventListener("click", () => {
+      void inviteFriendToParty(peer);
+    });
+    dossier.querySelector("[data-friend-guild]")?.addEventListener("click", () => {
+      void inviteFriendToGuild(peer);
     });
   }
   const addInput = root.querySelector('input[type="search"]');
@@ -33855,7 +33883,8 @@ function scrubChatChrome() {
   const insp = $("inspectorPanel");
   if (insp) {
     const peer = state.chatPeer || "—";
-    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">${loc("Собеседник", "Contact")}</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-bold">${loc("Онлайн", "Online")}</span></div>
+    const peerOnline = !!(state.friends || []).find((x) => friendLogin(x) === peer)?.online;
+    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">${loc("Собеседник", "Contact")}</span><span class="text-[9px] px-1.5 py-0.5 rounded ${peerOnline ? "bg-secondary/15 text-secondary" : "bg-[#2e2926] text-outline"} font-bold">${peerOnline ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="flex items-center gap-2 mb-2">
 <span class="w-11 h-11 rounded-xl bg-[#2e2926] flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[24px]">cruelty_free</span></span>
 <div class="min-w-0"><b class="text-[12px] text-on-surface truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-primary font-bold">${escapeHtml(friendDossierLine(peer))}</p></div>
@@ -33906,6 +33935,172 @@ async function changeFriend(action, friend) {
   }
 }
 
+const INVITE_ERROR_RU = {
+  not_friends: "Приглашать можно только друзей",
+  unknown_user: "Игрок не найден",
+  leader_only: "Звать в гильдию может только лидер",
+  not_in_guild: "Сначала вступите в гильдию",
+  already_in_guild: "Игрок уже в гильдии",
+  guild_full: "В гильдии нет мест",
+  no_invite: "Приглашение устарело",
+  self_invite: "Нельзя пригласить себя",
+  code_required: "Сначала создайте комнату",
+};
+
+function toastInviteError(err) {
+  const code = err?.data?.error || "";
+  toast(state.locale === "ru" ? INVITE_ERROR_RU[code] || "Не удалось пригласить" : code || "Invite failed");
+}
+
+async function sendFriendInvite(kind, target, extra = {}) {
+  try {
+    await api("/api/dev/invite", { method: "POST", body: JSON.stringify({ kind, target, ...extra }) });
+    toast(loc("Приглашение отправлено", "Invite sent"));
+    return true;
+  } catch (err) {
+    toastInviteError(err);
+    return false;
+  }
+}
+
+async function inviteFriendToDuel(peer) {
+  const body = originFriendlyBody();
+  if ((body.team || []).filter(Boolean).length !== 3) {
+    toast(loc("Нужен отряд из трёх", "Need a squad of three"));
+    return;
+  }
+  try {
+    const { data } = await api("/api/dev/pvp/friendly/create", { method: "POST", body: JSON.stringify(body) });
+    if (!data?.inviteCode) return;
+    state.friendlyInviteCode = data.inviteCode;
+    state.friendlyInviteUrl = `${location.origin}${data.webPath || `/?duel=${data.inviteCode}`}`;
+    state.friendlyMatchSnap = null;
+    state.pvpArenaMode = "friendly";
+    watchOriginFriendlyHost();
+    await sendFriendInvite("duel", peer, { code: data.inviteCode });
+    navigate("pvp", { primary: "combat" });
+  } catch (err) {
+    toast(err?.data?.error === "team_need_3" ? loc("Нужен отряд из трёх", "Need a squad of three") : loc("Не удалось создать комнату", "Could not create the room"));
+  }
+}
+
+async function inviteFriendToParty(peer) {
+  if (!pohodyParty()) {
+    const created = await pohodyPartyCall("create", { seats: POHODY_SEATS, tids: originPohodyLocalTids(), ...pohodyPartyConfig() });
+    if (!created?.party?.code) return;
+  }
+  const code = pohodyParty()?.code;
+  if (!code) return;
+  await sendFriendInvite("party", peer, { code });
+}
+
+async function inviteFriendToGuild(peer) {
+  if (!state.clan?.server) {
+    toast(loc("Сначала вступите в гильдию", "Join a guild first"));
+    return;
+  }
+  if (!isOriginGuildLeader()) {
+    toast(loc("Звать в гильдию может только лидер", "Only the leader can invite to the guild"));
+    return;
+  }
+  await sendFriendInvite("guild", peer);
+}
+
+function ensureInviteBanner() {
+  let el = $("mfInviteBanner");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "mfInviteBanner";
+  el.hidden = true;
+  document.body.appendChild(el);
+  el.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-invite-act]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-invite-id");
+    const inv = (state.pendingInvites || []).find((x) => x.id === id);
+    if (!inv) return;
+    if (btn.getAttribute("data-invite-act") === "decline") {
+      void api("/api/dev/invite/dismiss", { method: "POST", body: JSON.stringify({ id }) }).catch(() => {});
+      state.pendingInvites = (state.pendingInvites || []).filter((x) => x.id !== id);
+      paintInviteBanner();
+      return;
+    }
+    void acceptFriendInvite(inv);
+  });
+  return el;
+}
+
+function paintInviteBanner() {
+  const el = ensureInviteBanner();
+  const inv = (state.pendingInvites || [])[0];
+  if (!inv) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const what =
+    inv.kind === "duel"
+      ? loc("на дуэль", "to a duel")
+      : inv.kind === "party"
+        ? loc("в поход", "to an expedition")
+        : loc(`в гильдию «${inv.guildName || ""}»`, `to the guild “${inv.guildName || ""}”`);
+  el.hidden = false;
+  el.innerHTML = `<div class="mf-invite-banner__card">
+    <span>${escapeHtml(inv.fromName || inv.from)} ${loc("зовёт", "invites you")} ${escapeHtml(what)}</span>
+    <button type="button" data-invite-act="accept" data-invite-id="${escAttr(inv.id)}">${loc("Принять", "Accept")}</button>
+    <button type="button" data-invite-act="decline" data-invite-id="${escAttr(inv.id)}">${loc("Отклонить", "Decline")}</button>
+  </div>`;
+}
+
+async function acceptFriendInvite(inv) {
+  try {
+    if (inv.kind === "duel") {
+      state.pvpArenaMode = "friendly";
+      navigate("pvp", { primary: "combat" });
+      const { data } = await api("/api/dev/pvp/friendly/join", {
+        method: "POST",
+        body: JSON.stringify({ ...originFriendlyBody(), inviteCode: inv.code }),
+      });
+      if (data?.status === "matched" && originFriendlyMatchReady(data)) {
+        state.friendlyInviteCode = inv.code;
+        state.friendlyMatchSnap = data;
+        syncMythfelPvpShell();
+      }
+    } else if (inv.kind === "party") {
+      navigate("boss_dungeon", { primary: "combat" });
+      await pohodyPartyCall("join", { code: inv.code, tids: originPohodyLocalTids() });
+    } else if (inv.kind === "guild") {
+      await api("/api/dev/guild/join-invite", { method: "POST", body: JSON.stringify({ guildId: inv.guildId }) });
+      await loadGuildsServer();
+      navigate("guild", { primary: "guilds" });
+      toast(loc("Вы вступили в гильдию", "You joined the guild"));
+    }
+    await api("/api/dev/invite/dismiss", { method: "POST", body: JSON.stringify({ id: inv.id }) }).catch(() => {});
+    state.pendingInvites = (state.pendingInvites || []).filter((x) => x.id !== inv.id);
+    paintInviteBanner();
+  } catch (err) {
+    toastInviteError(err);
+  }
+}
+
+function startInvitePoll() {
+  if (state._inviteTimer || !state.session?.token) return;
+  const tick = async () => {
+    if (!state.session?.token) return;
+    try {
+      const { data } = await api("/api/dev/invites");
+      const next = Array.isArray(data?.invites) ? data.invites : [];
+      const prev = (state.pendingInvites || []).map((x) => x.id).join(",");
+      state.pendingInvites = next;
+      if (next.map((x) => x.id).join(",") !== prev) paintInviteBanner();
+    } catch {
+      /* ignore */
+    }
+  };
+  state._inviteTimer = setInterval(tick, 4000);
+  void tick();
+}
+
 async function renderFriendsSocial() {
   await loadFriendsSocial();
   const list = $("friends-list");
@@ -33919,11 +34114,11 @@ async function renderFriendsSocial() {
           const id = friendLogin(f);
           return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="friend-card grid grid-cols-12 items-center px-2 py-1.5 rounded-lg bg-[#1a1613] border border-outline-variant/25 hover:border-primary/40 text-left w-full">
 <div class="col-span-6 flex items-center gap-1.5 min-w-0">
-<span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
+<span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${f.online ? "bg-secondary" : "bg-outline"} ring-1 ring-[#161310]"></i></span>
 <div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
 </div>
 <div class="col-span-3 text-right"><b class="text-[11px]">—</b></div>
-<div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">${loc("Онлайн", "Online")}</span></div>
+<div class="col-span-2 text-right"><span class="text-[9px] ${f.online ? "text-secondary" : "text-outline"} font-bold">${f.online ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="col-span-1 flex justify-center"><span class="material-symbols-outlined text-[14px] text-outline">mail</span></div>
 </button>`;
         })
@@ -33940,6 +34135,31 @@ async function renderFriendsSocial() {
   scrubFriendsChrome();
   wireChatComposer();
   applyStaticLocale($("viewChatFriends"));
+  startChatLivePoll();
+}
+
+function stopChatLivePoll() {
+  clearInterval(state._chatLiveTimer);
+  state._chatLiveTimer = null;
+}
+
+function startChatLivePoll() {
+  if (state._chatLiveTimer) return;
+  state._chatLiveTimer = setInterval(() => {
+    const tab = String(state.tab || "");
+    if (tab !== "chat_global" && tab !== "chat_friends") {
+      stopChatLivePoll();
+      return;
+    }
+    const peer = state.chatPeer;
+    const channel = peer ? "dm" : state.chatChannel || "global";
+    const before = (state.chatMessages || []).map((m) => m.id || `${m.ts}:${m.text}`).join("|");
+    void loadChatMessages({ peer, channel }).then(() => {
+      const after = (state.chatMessages || []).map((m) => m.id || `${m.ts}:${m.text}`).join("|");
+      if (after !== before) paintChatStream();
+    });
+    if (tab === "chat_friends") void loadFriendsSocial().then(() => scrubFriendsChrome());
+  }, 3000);
 }
 
 async function renderChatSocial() {
@@ -33956,6 +34176,7 @@ async function renderChatSocial() {
   updateChatHeader();
   applyStaticLocale($("viewChatGlobal"));
   wireChatComposer();
+  startChatLivePoll();
 }
 
 function wireChatComposer() {
@@ -34043,6 +34264,7 @@ async function restoreAuthSession(saved) {
     void loadFriendsSocial().then(() => {
       state.chatPeer = friendLogin(state.friends[0]) || null;
     });
+    startInvitePoll();
     return true;
   } catch (err) {
     if (err?.status === 404) clearAuthSession();
@@ -34080,6 +34302,7 @@ async function stubLogin({ login = "", password = "", register = false, email = 
         });
     state.session = data?.session || { userId: data?.profile?.userId || "guest_smoke" };
     saveAuthSession();
+    startInvitePoll();
     reloadAccountLocalState();
     state.friends = normalizeFriends(data?.friends);
     state.chatPeer = friendLogin(state.friends[0]) || null;
@@ -35178,6 +35401,7 @@ async function main() {
     /* settings may be unavailable */
   }
   wireUiSounds();
+  startInvitePoll();
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {

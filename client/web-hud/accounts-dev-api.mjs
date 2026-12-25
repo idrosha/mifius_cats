@@ -177,6 +177,7 @@ const MAX_SESSION_TOKENS = 8;
 function issueSessionToken(acc) {
   const token = crypto.randomBytes(24).toString("hex");
   acc.sessionTokens = [token, ...(acc.sessionTokens || [])].slice(0, MAX_SESSION_TOKENS);
+  LAST_SEEN.set(acc.userId, Date.now());
   saveStore();
   return token;
 }
@@ -187,13 +188,33 @@ export function bearerToken(req) {
   return String(req.headers?.["x-mythfel-token"] || "").trim();
 }
 
+/** userId → last authenticated request time. In-memory: a restart marks everyone offline until they return. */
+const LAST_SEEN = new Map();
+const ONLINE_WINDOW_MS = 90 * 1000;
+
+export function isAccountOnline(userId) {
+  const t = LAST_SEEN.get(String(userId || ""));
+  return !!t && Date.now() - t < ONLINE_WINDOW_MS;
+}
+
+export function areFriends(a, b) {
+  if (!a || !b) return false;
+  const left = typeof a === "string" ? getAccountById(a) : a;
+  const right = typeof b === "string" ? getAccountById(b) : b;
+  if (!left || !right) return false;
+  return (left.friends || []).includes(right.login) || (right.friends || []).includes(left.login);
+}
+
 /** Account owning the request's session token, or null. */
 export function accountForRequest(req) {
   const token = bearerToken(req);
   if (!token) return null;
   const s = loadStore();
   for (const acc of Object.values(s.accounts)) {
-    if ((acc?.sessionTokens || []).includes(token)) return ensureMvpFields(acc);
+    if ((acc?.sessionTokens || []).includes(token)) {
+      LAST_SEEN.set(acc.userId, Date.now());
+      return ensureMvpFields(acc);
+    }
   }
   return null;
 }
@@ -368,7 +389,7 @@ function friendRowsFor(login) {
       userId: f?.userId || fid,
       nickname: f?.profile?.nickname || "",
       avatarIdx: f?.profile?.avatarIdx ?? 0,
-      online: true,
+      online: isAccountOnline(f?.userId || fid),
       cats: (f?.profile?.cats || []).length,
     };
   });

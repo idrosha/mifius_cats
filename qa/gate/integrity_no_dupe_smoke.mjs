@@ -477,6 +477,10 @@ async function run() {
       }),
     });
     const code = fr.json?.inviteCode;
+    await req("/api/dev/friends/add", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, friend: uidB }),
+    });
     const join1 = await req("/api/dev/pvp/friendly/join", {
       method: "POST",
       body: JSON.stringify({
