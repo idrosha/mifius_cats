@@ -281,7 +281,7 @@ export function refreshQaKitIfNeeded(acc) {
   return ensureMvpFields(acc);
 }
 
-function ensureQaAccount(login) {
+function ensureQaAccount(login, { reset = false } = {}) {
   const s = loadStore();
   const id = String(login);
   if (!s.accounts[id]) {
@@ -293,10 +293,11 @@ function ensureQaAccount(login) {
       friends: [],
       createdAt: Date.now(),
     };
-  } else {
-    // Refresh kit fields if seed re-run (keep password/friends).
+  } else if (reset) {
     s.accounts[id].profile = buildQaProfile(id);
     s.accounts[id].password = id;
+  } else {
+    refreshQaKitIfNeeded(s.accounts[id]);
   }
   return s.accounts[id];
 }
@@ -337,19 +338,19 @@ function friendRowsFor(login) {
   });
 }
 
-/** Seed login1–4 equal kits + mutual friends; wipe DM junk. */
-export function seedQaAccounts() {
+/** Create missing login1–4 + mutual friends. `reset` = equal kits again + wipe QA DMs/global chat. */
+export function seedQaAccounts({ reset = false } = {}) {
   const s = loadStore();
-  for (const login of QA_LOGINS) ensureQaAccount(login);
+  for (const login of QA_LOGINS) ensureQaAccount(login, { reset });
   linkQaFriends();
-  // Drop any prior DM threads among QA logins (clean slate).
-  for (let i = 0; i < QA_LOGINS.length; i++) {
-    for (let j = i + 1; j < QA_LOGINS.length; j++) {
-      s.dms[dmKey(QA_LOGINS[i], QA_LOGINS[j])] = [];
+  if (reset) {
+    for (let i = 0; i < QA_LOGINS.length; i++) {
+      for (let j = i + 1; j < QA_LOGINS.length; j++) {
+        s.dms[dmKey(QA_LOGINS[i], QA_LOGINS[j])] = [];
+      }
     }
+    s.global = [];
   }
-  // Strip decorative global spam — keep empty.
-  s.global = [];
   saveStore();
   return {
     ok: true,
@@ -435,7 +436,7 @@ export async function handleAccountsDevApi(req, res, send) {
 
   // Seed / reset QA quartet
   if (u.pathname === "/api/dev/accounts/seed" && (req.method === "POST" || req.method === "GET")) {
-    return json(200, seedQaAccounts()), true;
+    return json(200, seedQaAccounts({ reset: true })), true;
   }
 
   // Link login1–4 as mutual friends without wiping chats
