@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Серый стрелок — 10 вариантов головы</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1d2421; color: #e8efe9; font-family: system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 20px; color: #9fb3a6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: #2a3530; border-radius: 12px; padding: 12px; text-align: center; }
+  .card.cur { outline: 2px solid #c98a3c; }
+  .card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: repeating-conic-gradient(#33403a 0 25%, #2c3833 0 50%) 0 0 / 24px 24px; border-radius: 8px; }
+  .n { font-weight: 700; margin-top: 8px; }
+  .s { font-size: 13px; color: #9fb3a6; }
+  body.light { background: #f1f1ec; color: #222; }
+  body.light .card { background: #fff; }
+  button { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<h1>Серый стрелок — варианты головы</h1>
+<p>По мотивам известных котов. Шерсть серо-голубая, медные глаза, взгляд вправо.</p>
+<button onclick="document.body.classList.toggle('light')">Светлый / тёмный фон</button>
+<div class="grid" id="g"></div>
+<script>
+const items = [
+  ["../../ranger-wind.webp", "Сейчас", "Кошачий Ведьмак", true],
+  ["01-puss.webp", "1. Кот в сапогах", "Шрек"],
+  ["02-tom.webp", "2. Том", "Том и Джерри"],
+  ["03-cheshire.webp", "3. Чеширский Кот", "Алиса в Стране чудес"],
+  ["04-khajiit.webp", "4. Каджит", "Skyrim"],
+  ["05-graystripe.webp", "5. Серохвост", "Коты-воители"],
+  ["06-matroskin.webp", "6. Матроскин", "Простоквашино"],
+  ["07-leopold.webp", "7. Леопольд", "Приключения кота Леопольда"],
+  ["08-liono.webp", "8. Лайон-О", "Громовые коты"],
+  ["09-garfield.webp", "9. Гарфилд", "Гарфилд"],
+  ["10-scar.webp", "10. Шрам", "Король Лев"],
+];
+document.getElementById("g").innerHTML = items.map(([src, n, s, cur]) =>
+  `<div class="card${cur ? " cur" : ""}"><img src="${src}?v=1" alt="${n}"><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
+</script>
+</body>
+</html>
