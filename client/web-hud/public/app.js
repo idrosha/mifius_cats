@@ -12438,6 +12438,101 @@ const HOME_SLOT_RU = {
   belt: "Пояс",
   ring: "Кольцо",
 };
+const HOME_SLOT_EN = {
+  helm: "Helm",
+  armor: "Armor",
+  gloves: "Gloves",
+  boots: "Boots",
+  weapon: "Weapon",
+  shield: "Shield",
+  belt: "Belt",
+  ring: "Ring",
+};
+
+const UI_WORD_EN = {
+  Данж: "Dungeon",
+  Рейд: "Raid",
+  Отряд: "Squad",
+  Тыл: "Rear",
+  Центр: "Mid",
+  Авангард: "Front",
+  Пусто: "Empty",
+  Слот: "Slot",
+  Танк: "Tank",
+  Боец: "Fighter",
+  Саппорт: "Support",
+  ТАНК: "TANK",
+  БОЕЦ: "FIGHTER",
+  АССАСИН: "ASSASSIN",
+  СТРЕЛОК: "RANGER",
+  МАГ: "MAGE",
+  САППОРТ: "SUPPORT",
+  ХИЛ: "HEAL",
+  ДПС: "DPS",
+};
+
+/** Default RU labels (preset names, lanes, roles) shown in EN when no override exists. */
+function uiWord(ru) {
+  if (state.locale !== "en" || !ru) return ru;
+  return UI_WORD_EN[ru] || ru;
+}
+
+const STATIC_UI_EN = {
+  Друзья: "Friends",
+  "Чаты таверны": "Tavern chats",
+  Очаг: "Hearth",
+  "Фильтр чатов": "Chat filter",
+  "Ратуша & сферы": "Town hall & spheres",
+  ЛС: "DMs",
+  "Личные сообщения": "Direct messages",
+  Линк: "Link",
+  Эмодзи: "Emoji",
+  Фразы: "Phrases",
+  Сказать: "Send",
+  Вы: "You",
+  "В таверне": "In the tavern",
+  "друг · онлайн": "friend · online",
+  Онлайн: "Online",
+  Входящие: "Incoming",
+  "Заявок нет": "No requests",
+  "Досье друга": "Friend dossier",
+  "QA друзья": "QA friends",
+};
+const _staticRuText = new WeakMap();
+
+/** Swap exact-match RU text nodes of legacy static HTML to EN (and back). */
+function applyStaticLocale(root) {
+  if (!root) return;
+  const en = state.locale === "en";
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const raw = node.nodeValue || "";
+    const key = raw.trim();
+    if (!key) continue;
+    const ru = _staticRuText.get(node);
+    if (en) {
+      if (STATIC_UI_EN[key]) {
+        _staticRuText.set(node, key);
+        node.nodeValue = raw.replace(key, STATIC_UI_EN[key]);
+      } else if (key.startsWith("ЛС · ")) {
+        _staticRuText.set(node, key);
+        node.nodeValue = raw.replace("ЛС · ", "DM · ");
+      }
+    } else if (ru) {
+      node.nodeValue = raw.replace(key, ru);
+      _staticRuText.delete(node);
+    }
+  }
+}
+
+function practiceHeroShort(h) {
+  if (state.locale === "en" && CAT_SHEET_NAMES_EN[h?.templateId]) return CAT_SHEET_NAMES_EN[h.templateId];
+  return h?.short || "";
+}
+
+function homeSlotLabel(slot) {
+  return (state.locale === "en" ? HOME_SLOT_EN[slot] : HOME_SLOT_RU[slot]) || slot;
+}
 const HOME_RARITY_RU = { mythic: "Миф", epic: "Эпик", rare: "Редк", common: "Обыч" };
 /** Color armor sets: piece totals + 3-piece set bonus (flat, combat scale). */
 const HOME_SET_RU = HOME_SET_RU_SEED;
@@ -13087,7 +13182,7 @@ function renderBarnInspector(focus) {
   const detail = isMat
     ? `<div class="text-[11px] text-on-surface-variant">${focus.desc || "Сырьё двора / крафт (HUD smoke)"}</div>
         <div class="text-[11px] text-on-surface-variant">На складе: <span class="text-primary font-bold">×${formatSheetNum(focus.qty || 0)}</span></div>`
-    : `<div class="text-[11px] text-on-surface-variant">${gear ? `Слот: ${HOME_SLOT_RU[gear.slot] || gear.slot}${gear.roles?.length ? ` · ${gear.roles.map((r) => CAT_ROLE_RU[r] || r).join("/")}` : " · все классы"}` : "Не экипируется"}</div>
+    : `<div class="text-[11px] text-on-surface-variant">${gear ? `Слот: ${homeSlotLabel(gear.slot)}${gear.roles?.length ? ` · ${gear.roles.map((r) => CAT_ROLE_RU[r] || r).join("/")}` : " · все классы"}` : "Не экипируется"}</div>
         <div class="text-[11px] text-on-surface-variant">Герой: <span class="text-primary font-bold">${catName}</span></div>
         <div class="text-[11px] text-on-surface-variant">Заточка: <span class="text-primary font-bold">+${gear?.enhance || 0}/${gear?.enhanceCap || "—"}</span> · фейл не сжигает шмотку</div>`;
   panel.innerHTML = `
@@ -13390,7 +13485,7 @@ function ensureHomeDom(root) {
       if (box) {
         box.classList.add("home-equip-ico");
         if (!box.querySelector("img.home-equip-img")) {
-          box.innerHTML = `<img class="home-equip-img w-full h-full object-contain rounded opacity-30" alt="${HOME_SLOT_RU[slot] || slot}"/><span class="home-equip-plus absolute top-0.5 right-0.5 px-0.5 rounded bg-primary text-on-primary font-stat-numeral text-[8px] hidden"></span><span class="home-equip-tag absolute bottom-0.5 left-0.5 px-0.5 rounded bg-surface-container-lowest font-label-sm text-[7px] text-primary uppercase hidden"></span><span class="home-equip-empty material-symbols-outlined text-outline-variant text-xl absolute inset-0 flex items-center justify-center">add</span>`;
+          box.innerHTML = `<img class="home-equip-img w-full h-full object-contain rounded opacity-30" alt="${homeSlotLabel(slot)}"/><span class="home-equip-plus absolute top-0.5 right-0.5 px-0.5 rounded bg-primary text-on-primary font-stat-numeral text-[8px] hidden"></span><span class="home-equip-tag absolute bottom-0.5 left-0.5 px-0.5 rounded bg-surface-container-lowest font-label-sm text-[7px] text-primary uppercase hidden"></span><span class="home-equip-empty material-symbols-outlined text-outline-variant text-xl absolute inset-0 flex items-center justify-center">add</span>`;
         }
       }
       ensureHomeSlotCaption(el, slot);
@@ -13473,7 +13568,7 @@ function ensureHomeSlotCaption(btn, slot) {
     cap.className = "home-equip-slot-name";
     btn.appendChild(cap);
   }
-  cap.textContent = HOME_SLOT_RU[slot] || slot;
+  cap.textContent = homeSlotLabel(slot);
 }
 
 function syncHomeEquipDom(catId) {
@@ -13493,7 +13588,7 @@ function syncHomeEquipDom(catId) {
     if (!itemId) {
       btn.classList.add("is-empty");
       btn.removeAttribute("data-item-id");
-      btn.title = `${HOME_SLOT_RU[slot] || slot}: пусто`;
+      btn.title = `${homeSlotLabel(slot)}: ${loc("пусто", "empty")}`;
       if (img) {
         img.removeAttribute("src");
         img.classList.add("opacity-30", "hidden");
@@ -13648,7 +13743,7 @@ function bindHomeEquipClicks() {
       const slot = slotBtn.getAttribute("data-home-slot");
       const wornId = state.equippedByCat[cat.catId]?.[slot];
       if (!wornId) {
-        toast(`${HOME_SLOT_RU[slot] || slot}: пусто`);
+        toast(`${homeSlotLabel(slot)}: ${loc("пусто", "empty")}`);
         return;
       }
       unequipSlot(cat.catId, slot);
@@ -13947,7 +14042,7 @@ function syncMythfelTopbar() {
     (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
     state.profile?.name ||
     state.login ||
-    "Хранитель";
+    loc("Хранитель", "Keeper");
   if (ign) ign.textContent = nick || loc("Хранитель", "Keeper");
   if (lvl) {
     const lv = state.profile?.level || 1;
@@ -14031,7 +14126,7 @@ function homeInvMatchesFilter(mat, filter) {
 }
 
 function mfHomeEquipSlotHtml(slot) {
-  const label = HOME_SLOT_RU[slot] || slot;
+  const label = homeSlotLabel(slot);
   return `<button type="button" class="home-equip-slot mf-shell-home__slot is-empty" data-home-slot="${slot}" title="${label}">
     <span class="home-equip-ico mf-shell-home__slot-ico">
       <img class="home-equip-img hidden opacity-30" alt="${label}"/>
@@ -14144,10 +14239,10 @@ function syncMythfelHomeShell(cat) {
   const statsEl = $("mfShellHomeStats");
   if (statsEl) {
     statsEl.innerHTML = [
-      ["АТК", formatSheetNum(s.atk), "atk"],
+      [loc("АТК", "ATK"), formatSheetNum(s.atk), "atk"],
       ["HP", formatSheetNum(s.hp), "hp"],
-      ["ЗАЩ", formatSheetNum(s.def), "def"],
-      [catPassiveOf(cat).short, formatPassivePct(catPassiveChance(getCatProg(cat).rank)), "spd"],
+      [loc("ЗАЩ", "DEF"), formatSheetNum(s.def), "def"],
+      [loc(catPassiveOf(cat).short, catPassiveOf(cat).enShort || catPassiveOf(cat).short), formatPassivePct(catPassiveChance(getCatProg(cat).rank)), "spd"],
       [loc("Генотип", "Genotype"), `${Math.round(Number(gene.quality) || 0)}%`, "gene"],
     ]
       .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${v}</b></span>`)
@@ -14471,7 +14566,7 @@ function syncMythfelHomeGearFilters() {
     { id: "all", label: loc("Все", "All") },
     ...HOME_SLOT_ORDER.map((slot) => ({
       id: slot,
-      label: loc(HOME_SLOT_RU[slot] || slot, slot),
+      label: homeSlotLabel(slot),
     })),
   ];
   if (!bar.dataset.ready) {
@@ -14878,7 +14973,7 @@ function syncMythfelTeamShell() {
       const p = state.profile?.presets?.[i] || { name: COL_SQUAD_NAMES[i], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
       const on = pi === i;
-      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${p.name || COL_SQUAD_NAMES[i]} · ${n}/3</button>`;
+      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${uiWord(p.name || COL_SQUAD_NAMES[i])} · ${n}/3</button>`;
     }).join("");
   }
   const fill = $("mfOxTeamFill");
@@ -14890,7 +14985,7 @@ function syncMythfelTeamShell() {
         const id = slots[i];
         const cat = collectionCatById(id);
         if (!cat) {
-          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
+          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>${uiWord("Слот")}</em></button>`;
         }
         const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
         // Slot strip: list thumbs (full battle art only on live board / home hero).
@@ -14898,7 +14993,7 @@ function syncMythfelTeamShell() {
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
         const role = catRoleLabel(cat.role || m.role);
-        const lane = COL_LANE_LABEL[i] || "";
+        const lane = uiWord(COL_LANE_LABEL[i] || "");
         return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="${loc("Убрать", "Remove")}">
           ${art ? mfImgHtml(art, { lazy: false }) : `<span>🐾</span>`}
           <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
@@ -15088,17 +15183,18 @@ function syncMythfelPracticeShell() {
     allies.innerHTML = PRACTICE_VISUAL_LANES.map((laneIdx) => {
       const h = heroes[laneIdx];
       if (!h) {
-        return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
+        return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${uiWord(PRACTICE_LANE_LABEL[laneIdx] || "Пусто")}</em></button>`;
       }
       const art = catHeroListArt(h.templateId);
-      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${h.short}</em><small>${h.roleRu.charAt(0)}${h.roleRu.slice(1).toLowerCase()}</small></button>`;
+      const roleTxt = uiWord(h.roleRu);
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="${loc("Убрать", "Remove")}">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${practiceHeroShort(h)}</em><small>${roleTxt.charAt(0)}${roleTxt.slice(1).toLowerCase()}</small></button>`;
     }).join("");
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
     foes.innerHTML = SHELL_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
-      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role}</small></div>`;
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${state.locale === "en" ? catNameByTid(d.tid) : d.name}</em><small>${uiWord(d.role)}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
@@ -15110,7 +15206,7 @@ function syncMythfelPracticeShell() {
       // Roster strip: thumbs only (fight board still uses battle cutouts).
       const art = catHeroListArt(h.templateId);
       return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
-        ${art ? mfImgHtml(art) : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+        ${art ? mfImgHtml(art) : ""}<em>${practiceHeroShort(h)}</em><small>${uiWord(h.roleRu)}</small>
       </button>`;
     }).join("");
   }
@@ -16752,7 +16848,7 @@ function fillOriginPohodySquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pohody-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -16858,7 +16954,7 @@ function syncMythfelPohodyShell() {
     const pi = dungeonPresetIndex();
     const p = state.profile?.presets?.[pi];
     const n = (p?.catIds || []).filter(Boolean).length;
-    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж")} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж"))} (${n}/3)`;
   }
   const startBtn = shell.querySelector("[data-ox-pohody='start']");
   if (startBtn) {
@@ -19126,7 +19222,7 @@ function fillOriginPveSquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pve-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -19230,7 +19326,7 @@ function syncMythfelPveShell() {
     const pi = state.colPresetIndex || 0;
     const p = state.profile?.presets?.[pi];
     const n = (p?.catIds || []).filter(Boolean).length;
-    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || "PvE")} (${n}/3)`;
   }
   syncMythfelDockActive();
   syncMythfelTopbar();
@@ -19288,7 +19384,7 @@ function syncOriginPvpSearchCta() {
     return;
   }
   searchBtn.disabled = false;
-  searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  searchBtn.textContent = state.pvpSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match");
 }
 
 function originFriendlyBody() {
@@ -19484,7 +19580,7 @@ function fillOriginPvpSquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pvp-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -19519,7 +19615,7 @@ function syncMythfelPvpSearchPane() {
     } else if (mode === "friendly" && state.friendlyInviteCode) {
       badge.textContent = loc("создана", "created");
     } else {
-      badge.textContent = mode === "friendly" ? "комната" : "ожидание";
+      badge.textContent = mode === "friendly" ? loc("комната", "room") : loc("ожидание", "waiting");
     }
   }
   if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
@@ -19582,7 +19678,7 @@ function syncMythfelPvpShell() {
   const squadBtn = $("mfOxPvpSquad");
   if (squadBtn) {
     const p = preset;
-    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || "PvP")} (${n}/3)`;
   }
   syncOriginPvpSearchCta();
   syncMythfelPvpSearchPane();
@@ -32939,7 +33035,7 @@ function paintChatStream() {
   const me = qaSessionLogin();
   const msgs = state.chatMessages || [];
   if (!msgs.length) {
-    stream.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">Нет сообщений — напишите другу</div>`;
+    stream.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">${loc("Нет сообщений — напишите другу", "No messages yet — say hi")}</div>`;
     return;
   }
   stream.innerHTML = msgs
@@ -32950,7 +33046,7 @@ function paintChatStream() {
         return `<div class="flex items-start gap-2 flex-row-reverse">
 <span class="relative shrink-0"><span class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span></span>
 <div class="min-w-0 flex-1 flex flex-col items-end">
-<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">Вы</span><b class="text-[11px]">${escapeHtml(me)}</b></div>
+<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">${loc("Вы", "You")}</span><b class="text-[11px]">${escapeHtml(me)}</b></div>
 <div class="rounded-xl rounded-tr-sm bg-primary-container text-on-primary-container px-2.5 py-2 text-[11px] font-semibold leading-snug max-w-[90%]">${escapeHtml(m.text)}</div>
 </div></div>`;
       }
@@ -33044,7 +33140,7 @@ function clearLoungeJunk() {
   const me = qaSessionLogin();
   lounge.innerHTML = [
     me
-      ? `<div class="flex items-center justify-between p-1.5 rounded-lg bg-[#2e2926]/60 border border-primary/20"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span><div class="min-w-0"><b class="text-[11px] text-primary truncate block">${escapeHtml(me)} <span class="text-[8px] px-1 rounded bg-secondary/20 text-secondary">Вы</span></b><span class="text-[9px] text-secondary truncate block">В таверне</span></div></div></div>`
+      ? `<div class="flex items-center justify-between p-1.5 rounded-lg bg-[#2e2926]/60 border border-primary/20"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span><div class="min-w-0"><b class="text-[11px] text-primary truncate block">${escapeHtml(me)} <span class="text-[8px] px-1 rounded bg-secondary/20 text-secondary">Вы</span></b><span class="text-[9px] text-secondary truncate block">${loc("В таверне", "In the tavern")}</span></div></div></div>`
       : "",
     ...friends.map((f) => {
       const id = friendLogin(f);
@@ -33074,10 +33170,10 @@ function scrubFriendsChrome() {
     else if (i === 2) el.textContent = "0";
   });
   const filterBtns = root.querySelectorAll("aside .grid.grid-cols-2 button");
-  if (filterBtns[0]) filterBtns[0].textContent = `Все (${n})`;
-  if (filterBtns[1]) filterBtns[1].textContent = `Онлайн (${n})`;
-  if (filterBtns[2]) filterBtns[2].textContent = "В бою (0)";
-  if (filterBtns[3]) filterBtns[3].textContent = "Заявки (0)";
+  if (filterBtns[0]) filterBtns[0].textContent = `${loc("Все", "All")} (${n})`;
+  if (filterBtns[1]) filterBtns[1].textContent = `${loc("Онлайн", "Online")} (${n})`;
+  if (filterBtns[2]) filterBtns[2].textContent = `${loc("В бою", "In battle")} (0)`;
+  if (filterBtns[3]) filterBtns[3].textContent = `${loc("Заявки", "Requests")} (0)`;
   root.querySelectorAll("aside .mt-auto").forEach((box) => {
     box.innerHTML = `<div class="flex items-center justify-between"><span class="text-[11px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-tertiary text-[16px]">person_add</span>Входящие</span><span class="text-[9px] px-1.5 py-0.5 rounded-full bg-tertiary/30 text-tertiary font-bold">0</span></div><p class="text-[10px] text-outline">Заявок нет</p>`;
   });
@@ -33127,22 +33223,22 @@ function scrubChatChrome() {
   const insp = $("inspectorPanel");
   if (insp) {
     const peer = state.chatPeer || "—";
-    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">Собеседник</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-bold">Онлайн</span></div>
+    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">${loc("Собеседник", "Contact")}</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-bold">${loc("Онлайн", "Online")}</span></div>
 <div class="flex items-center gap-2 mb-2">
 <span class="w-11 h-11 rounded-xl bg-[#2e2926] flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[24px]">cruelty_free</span></span>
-<div class="min-w-0"><b class="text-[12px] text-on-surface truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-primary font-bold">QA · 18 котов</p></div>
+<div class="min-w-0"><b class="text-[12px] text-on-surface truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-primary font-bold">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>`;
   }
   root.querySelectorAll("aside .flex.items-center.justify-between.pb-1\\.5").forEach((el) => {
     if (/очаге/i.test(el.textContent || "")) {
       const n = (state.friends || []).length + 1;
-      el.querySelector("span") && (el.querySelector("span").textContent = `В круге (${n})`);
+      el.querySelector("span") && (el.querySelector("span").textContent = `${loc("В круге", "In circle")} (${n})`);
     }
   });
   const headerOnline = root.querySelector("nav .hidden.md\\:flex");
   if (headerOnline) {
     const n = (state.friends || []).length + 1;
-    headerOnline.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-on-surface font-bold">QA</span><span class="text-outline">·</span><span class="text-secondary font-bold">${n} в круге</span>`;
+    headerOnline.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-on-surface font-bold">QA</span><span class="text-outline">·</span><span class="text-secondary font-bold">${n} ${loc("в круге", "in circle")}</span>`;
   }
 }
 
@@ -33152,7 +33248,7 @@ async function renderFriendsSocial() {
   if (list) {
     const friends = state.friends || [];
     if (!friends.length) {
-      list.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">Нет друзей — войдите как login1…login4</div>`;
+      list.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">${loc("Нет друзей — войдите как login1…login4", "No friends — sign in as login1…login4")}</div>`;
     } else {
       list.innerHTML = friends
         .map((f) => {
@@ -33163,7 +33259,7 @@ async function renderFriendsSocial() {
 <div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
 </div>
 <div class="col-span-3 text-right"><b class="text-[11px]">—</b></div>
-<div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">Онлайн</span></div>
+<div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">${loc("Онлайн", "Online")}</span></div>
 <div class="col-span-1 flex justify-center"><span class="material-symbols-outlined text-[14px] text-outline">mail</span></div>
 </button>`;
         })
@@ -33179,6 +33275,7 @@ async function renderFriendsSocial() {
   }
   scrubFriendsChrome();
   wireChatComposer();
+  applyStaticLocale($("viewChatFriends"));
 }
 
 async function renderChatSocial() {
@@ -33193,6 +33290,7 @@ async function renderChatSocial() {
   clearLoungeJunk();
   paintChatStream();
   updateChatHeader();
+  applyStaticLocale($("viewChatGlobal"));
   wireChatComposer();
 }
 
@@ -34231,7 +34329,7 @@ async function main() {
   wireButtons();
   try {
     const s = loadSettingsState();
-    const saved = s.locale || localStorage.getItem("mf_locale");
+    const saved = localStorage.getItem("mf_locale") || s.locale;
     if (saved === "en" || saved === "ru") state.locale = saved;
     applySettingsRuntime(s);
   } catch {

@@ -4684,9 +4684,9 @@ button.mythfel-hub-brand {
   background: #231f1c center / cover no-repeat;
   border: 1px solid rgba(253, 186, 69, 0.28);
 }
-.mythfel-perk-loot li:nth-child(1)::after { background-image: url("/stitch-assets/520c5d948660.jpg"); }
-.mythfel-perk-loot li:nth-child(2)::after { background-image: url("/stitch-assets/a0a1cde41302.jpg"); }
-.mythfel-perk-loot li:nth-child(3)::after { background-image: url("/stitch-assets/a79555b727ea.jpg"); }
+.mythfel-perk-loot li:nth-child(1)::after { background-image: url("/stitch-assets/520c5d948660.webp"); }
+.mythfel-perk-loot li:nth-child(2)::after { background-image: url("/stitch-assets/a0a1cde41302.webp"); }
+.mythfel-perk-loot li:nth-child(3)::after { background-image: url("/stitch-assets/a79555b727ea.webp"); }
 .mythfel-perk-loot strong { font-size: 12px; }
 .mythfel-perk-loot span, .mythfel-portal-body li, .mythfel-portal-body small, .mythfel-squad span, .mythfel-portals-head span {
   color: #d5c4af;
