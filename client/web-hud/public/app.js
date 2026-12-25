@@ -34141,6 +34141,70 @@ async function stubLogin({ login = "", password = "", register = false, email = 
   }
 }
 
+const EMAIL_CODE_ERROR_RU = {
+  invalid_email: "Укажите корректный e-mail",
+  too_soon: "Код уже отправлен — подождите полминуты",
+  code_required: "Введите код из письма",
+  bad_code: "Неверный код",
+  code_expired: "Код устарел — запросите новый",
+  too_many_tries: "Слишком много попыток — запросите новый код",
+  weak_password: "Пароль: минимум 4 символа",
+  email_already_linked: "Этот email уже привязан к другому аккаунту",
+  auth_required: "Войдите в аккаунт",
+};
+
+function toastEmailCodeError(err, fallbackRu, fallbackEn) {
+  const code = err?.data?.error || "";
+  toast(state.locale === "ru" ? EMAIL_CODE_ERROR_RU[code] || fallbackRu : code || fallbackEn);
+}
+
+/** Dev outbox: the server echoes the code only with MVP_DEV_TOOLS so QA can finish the flow. */
+function toastCodeSent(email, devCode) {
+  const dev = devCode ? ` · dev: ${devCode}` : "";
+  toast(loc(`Код отправлен на ${email}${dev}`, `Code sent to ${email}${dev}`));
+}
+
+async function submitPasswordRecovery() {
+  const email = String($("recoverEmailInput")?.value || "").trim().toLowerCase();
+  const step2 = $("recoverStep2");
+  const btn = $("recoverSubmit");
+  if (!step2 || !btn) return;
+  if (step2.hidden) {
+    try {
+      btn.disabled = true;
+      const { data } = await api("/api/dev/password/forgot", { method: "POST", body: JSON.stringify({ email }) });
+      step2.hidden = false;
+      btn.textContent = "Сменить пароль";
+      toastCodeSent(email, data?.devCode);
+      $("recoverCodeInput")?.focus();
+    } catch (err) {
+      toastEmailCodeError(err, "Не удалось отправить код", "Could not send the code");
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+  const code = String($("recoverCodeInput")?.value || "").trim();
+  const password = String($("recoverPasswordInput")?.value || "");
+  try {
+    btn.disabled = true;
+    await api("/api/dev/password/reset", { method: "POST", body: JSON.stringify({ email, code, password }) });
+    step2.hidden = true;
+    btn.textContent = "Отправить код";
+    $("recoverCodeInput").value = "";
+    $("recoverPasswordInput").value = "";
+    const loginInp = $("loginUserInput");
+    if (loginInp) loginInp.value = email;
+    window.switchTab("login");
+    toast(loc("Пароль изменён — войдите с новым паролем", "Password changed — sign in with the new one"));
+    $("passwordInput")?.focus();
+  } catch (err) {
+    toastEmailCodeError(err, "Пароль не изменён", "Password not changed");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function wireLoginForm() {
   window.mythfelStubLogin = (e) => {
     e?.preventDefault?.();
@@ -34160,15 +34224,30 @@ function wireLoginForm() {
     const view = $("viewLogin");
     const loginForm = $("loginForm");
     const registerForm = $("registerForm");
+    const recoverForm = $("recoverForm");
     const isReg = mode === "register";
+    const isRecover = mode === "recover";
     loginTab?.classList.toggle("is-on", !isReg);
     registerTab?.classList.toggle("is-on", isReg);
     if (view) {
-      if (isReg) view.dataset.auth = "register";
+      if (isReg || isRecover) view.dataset.auth = mode;
       else delete view.dataset.auth;
     }
-    if (loginForm) loginForm.hidden = isReg;
+    if (loginForm) loginForm.hidden = isReg || isRecover;
     if (registerForm) registerForm.hidden = !isReg;
+    if (recoverForm) {
+      recoverForm.hidden = !isRecover;
+      if (isRecover) {
+        const typed = String($("loginUserInput")?.value || "").trim();
+        const emailInp = $("recoverEmailInput");
+        if (emailInp && !emailInp.value && typed.includes("@")) emailInp.value = typed;
+      }
+    }
+  };
+  window.mythfelRecover = (e) => {
+    e?.preventDefault?.();
+    void submitPasswordRecovery();
+    return false;
   };
   if (new URLSearchParams(location.search).get("auth") === "register") {
     window.switchTab("register");
@@ -34417,6 +34496,7 @@ function ensureMythfelSettingsShell() {
             <div class="mf-ox-settings__email-edit">
               <input id="mfOxSetEmailCurrent" type="email" placeholder="${loc("текущий", "current")}" autocomplete="email" />
               <input id="mfOxSetEmailNew" type="email" placeholder="${loc("новый", "new")}" autocomplete="email" />
+              <input id="mfOxSetEmailCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${loc("код из письма", "code")}" hidden />
               <button type="button" class="mf-ox-settings__field-btn" id="mfOxSetEmailSave">${loc("Сменить", "Change")}</button>
             </div>
             <div class="mf-ox-settings__email mf-ox-settings__pass-head">
@@ -34563,10 +34643,18 @@ function wireSettings() {
           return;
         }
       }
+      const codeInp = $("mfOxSetEmailCode");
+      const saveBtn = $("mfOxSetEmailSave");
       const finishEmail = (saved) => {
         if (state.profile) state.profile.linkedEmail = saved;
         s.email = saved;
         saveSettingsState();
+        state._emailCodeFor = null;
+        if (codeInp) {
+          codeInp.hidden = true;
+          codeInp.value = "";
+        }
+        if (saveBtn) saveBtn.textContent = loc("Сменить", "Change");
         if (curInp) curInp.value = "";
         if (newInp) newInp.value = "";
         renderSettings();
@@ -34577,19 +34665,32 @@ function wireSettings() {
         finishEmail(email);
         return;
       }
+      if (state._emailCodeFor !== email) {
+        api("/api/dev/email/send-code", { method: "POST", body: JSON.stringify({ email }) })
+          .then(({ data }) => {
+            state._emailCodeFor = email;
+            if (codeInp) {
+              codeInp.hidden = false;
+              codeInp.value = "";
+              codeInp.focus();
+            }
+            if (saveBtn) saveBtn.textContent = loc("Подтвердить", "Confirm");
+            toastCodeSent(email, data?.devCode);
+          })
+          .catch((err) => toastEmailCodeError(err, "Код не отправлен", "Code not sent"));
+        return;
+      }
       api("/api/dev/account/email", {
         method: "POST",
-        body: JSON.stringify({ userId: uid, email, currentEmail: cur }),
+        body: JSON.stringify({ userId: uid, email, currentEmail: cur, code: String(codeInp?.value || "").trim() }),
       })
         .then(({ data }) => finishEmail(data?.linkedEmail || email))
         .catch((err) => {
-          const ru = {
-            email_already_linked: "Этот email уже привязан к другому аккаунту",
-            invalid_email: "Укажите корректный новый email",
-            wrong_current_email: "Неверный текущий email",
-          };
-          const code = err?.data?.error || "";
-          toast(state.locale === "ru" ? ru[code] || "Email не сохранён" : code || "Email not saved");
+          if (err?.data?.error === "wrong_current_email") {
+            toast(loc("Неверный текущий email", "Wrong current email"));
+            return;
+          }
+          toastEmailCodeError(err, "Email не сохранён", "Email not saved");
         });
       return;
     }

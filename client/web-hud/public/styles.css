@@ -2509,6 +2509,25 @@ html.mf-shell-mobile body.mythfel-login #app {
   opacity: 0.6;
   cursor: wait;
 }
+.mf-login__link {
+  align-self: center;
+  border: 0;
+  background: none;
+  padding: 0.15rem 0.3rem;
+  color: #8a5a42;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mf-login__recover-step {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.mf-login__recover-step[hidden] {
+  display: none;
+}
 .mf-login__hint {
   display: none !important;
 }
@@ -22061,6 +22080,12 @@ html.mf-shell-mobile .stitch-view .mf-ox-settings__field-btn {
   grid-template-columns: 1fr 1fr auto;
   gap: 0.22rem;
   align-items: center;
+}
+.mf-ox-settings__email-edit:has(#mfOxSetEmailCode:not([hidden])) {
+  grid-template-columns: 1fr 1fr 4.6rem auto;
+}
+#mfOxSetEmailCode[hidden] {
+  display: none;
 }
 .mf-ox-settings__pass-head {
   margin-top: 0.06rem;

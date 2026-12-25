@@ -343,6 +343,25 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
         <button class="mf-login__submit" id="submitBtn" type="submit">
           <span id="btnText">Войти</span>
         </button>
+        <button type="button" class="mf-login__link" data-auth-tab="recover">Забыли пароль?</button>
+      </form>
+      <form class="mf-login__form" id="recoverForm" data-auth-form="recover" hidden onsubmit="return window.mythfelRecover?.(event)">
+        <label class="mf-login__field">
+          <span>Email аккаунта</span>
+          <input id="recoverEmailInput" type="email" autocomplete="email" placeholder="you@mail.com" required/>
+        </label>
+        <div class="mf-login__recover-step" id="recoverStep2" hidden>
+          <label class="mf-login__field">
+            <span>Код из письма</span>
+            <input id="recoverCodeInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"/>
+          </label>
+          <label class="mf-login__field">
+            <span>Новый пароль</span>
+            <input id="recoverPasswordInput" type="password" autocomplete="new-password" placeholder="••••••••"/>
+          </label>
+        </div>
+        <button class="mf-login__submit" id="recoverSubmit" type="submit">Отправить код</button>
+        <button type="button" class="mf-login__link" data-auth-tab="login">Назад ко входу</button>
       </form>
       <form class="mf-login__form" id="registerForm" data-auth-form="register" hidden onsubmit="return window.mythfelStubLogin?.(event)">
         <label class="mf-login__field">

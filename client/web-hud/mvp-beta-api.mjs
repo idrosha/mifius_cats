@@ -24,6 +24,7 @@ import {
   listAllAccounts,
   saveAccountsStore,
 } from "./accounts-dev-api.mjs";
+import { consumeEmailCode } from "./email-dev-api.mjs";
 
 const QA_LOGINS = ["login1", "login2", "login3", "login4"];
 /** Letters, digits, space, `_ . -`; no markup. */
@@ -582,6 +583,8 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     if (current && String(body.currentEmail || "").trim().toLowerCase() !== current) {
       return json(400, { ok: false, error: "wrong_current_email" }), true;
     }
+    const codeErr = consumeEmailCode("verify", email, acc.userId, body.code);
+    if (codeErr) return json(400, { ok: false, error: codeErr }), true;
     acc.linkedEmail = email;
     acc.profile.linkedEmail = email;
     saveAccountsStore();

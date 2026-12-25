@@ -11,6 +11,7 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { handleDungeonDevApi } from "./dungeon-dev-api.mjs";
 import { handleAccountsDevApi } from "./accounts-dev-api.mjs";
+import { handleEmailDevApi } from "./email-dev-api.mjs";
 import { handleGuildsDevApi } from "./guilds-dev-api.mjs";
 import { handleMvpBetaApi } from "./mvp-beta-api.mjs";
 import { handlePvpMmDevApi } from "./pvp-mm-dev-api.mjs";
@@ -498,6 +499,9 @@ const server = http.createServer(async (req, res) => {
 
   /** Guilds: list / membership / applications / guild chat. */
   if (await handleGuildsDevApi(req, res, send)) {
+    return;
+  }
+  if (await handleEmailDevApi(req, res, send)) {
     return;
   }
 
