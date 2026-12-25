@@ -226,10 +226,21 @@ async function run() {
     assert.equal(rankedSpend.json.pvpTickets, 3);
     const rankedRep = await req("/api/dev/pvp/report", {
       method: "POST",
-      body: JSON.stringify({ userId: uid, mode: "ranked", won: true, opponent: "iOS_Peer", platform: "telegram" }),
+      body: JSON.stringify({ userId: uid, battleId: `smoke_ranked_${loginName}`, mode: "ranked", won: true, opponent: "iOS_Peer", platform: "telegram" }),
     });
     assert.equal(rankedRep.status, 200);
     assert.ok(rankedRep.json.mmr > 1200, "ranked win must raise MMR");
+    const rankedDup = await req("/api/dev/pvp/report", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, battleId: `smoke_ranked_${loginName}`, mode: "ranked", won: true, opponent: "iOS_Peer" }),
+    });
+    assert.equal(rankedDup.json.alreadyReported, true, "same battleId must not count twice");
+    assert.equal(rankedDup.json.mmr, rankedRep.json.mmr);
+    const rankedNoId = await req("/api/dev/pvp/report", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "ranked", won: true }),
+    });
+    assert.equal(rankedNoId.status, 400, "ranked report without battleId must be 400");
     console.log("  [9/19] PvP Ranked + cross-play single pool (telegram <-> ios) OK");
 
     // 10. Friendly duel create + join (0 ticket, 0 MMR)
@@ -280,6 +291,11 @@ async function run() {
     });
     assert.equal(catBuy.status, 200);
     assert.equal(catBuy.json.cat.templateId, "shop_mage_fire");
+    const catBuyDup = await req("/api/dev/shop/buy-cat", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, templateId: "shop_mage_fire", currency: "fish", priceFish: 1 }),
+    });
+    assert.equal(catBuyDup.status, 409, "second copy of the same shop cat must be 409");
     console.log("  [13/19] Shop direct cat purchase OK");
 
     // 14. Battle Pass (D-173): 5 PvE / 10 PvP, chapters 4–5 open, 16 XP per battle, XP only via battle token

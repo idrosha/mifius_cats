@@ -2554,7 +2554,11 @@ function applyMvpState(data) {
       Array.isArray(keepCats) &&
       keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
     ) {
-      state.profile.cats = keepCats;
+      const localIds = new Set(keepCats.map((c) => c.catId));
+      const serverShop = (state.profile.cats || []).filter(
+        (c) => c.origin === "shop" && !localIds.has(c.catId),
+      );
+      state.profile.cats = [...keepCats, ...serverShop];
     }
     if (keepAutopicked) state._colAutopicked = keepAutopicked;
     // D-081: local Activate stub stays if mvp/state still has an inactive pass.
@@ -9355,6 +9359,51 @@ function grantShopMatBySku(sku, qty = 1) {
   return true;
 }
 
+const _shopHeroBuying = new Set();
+
+function refreshShopAfterHeroBuy() {
+  if (typeof syncMythfelShopShell === "function") syncMythfelShopShell();
+  syncMythfelTopbar();
+  if (typeof syncMythfelTeamShell === "function") syncMythfelTeamShell();
+  if (typeof renderHome === "function") renderHome();
+}
+
+/** Shop hero on a server account: the server charges and owns the cat; no local copy on refusal. */
+async function buyShopHeroOnServer(userId, templateId, cost) {
+  _shopHeroBuying.add(templateId);
+  try {
+    const { data } = await api("/api/dev/shop/buy-cat", {
+      method: "POST",
+      body: JSON.stringify({ userId, templateId, currency: "fish" }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const cat = (state.profile?.cats || []).find((c) => c.catId === data?.cat?.catId) || data?.cat;
+    if (cat) {
+      const mapPve = equipMapForLane("pve");
+      const mapPvp = equipMapForLane("pvp");
+      if (!mapPve[cat.catId]) mapPve[cat.catId] = emptyEquipSlots();
+      if (!mapPvp[cat.catId]) mapPvp[cat.catId] = emptyEquipSlots();
+      syncEquippedAlias();
+      toast(state.locale === "ru" ? `Куплено: ${catSheetName(cat)}` : `Bought: ${catSheetName(cat)}`);
+    }
+  } catch (err) {
+    if (!err?.status || err.status === 404) {
+      if (spendFish(cost)) grantShopHero(templateId);
+    } else {
+      const code = err?.data?.error || "";
+      const ru = {
+        cat_already_owned: "Герой уже куплен",
+        insufficient_fish: "Не хватает монет",
+        unknown_cat_template: "Этого героя нет в лавке",
+      };
+      toast(state.locale === "ru" ? ru[code] || "Покупка не прошла" : code || "Purchase failed");
+    }
+  } finally {
+    _shopHeroBuying.delete(templateId);
+    refreshShopAfterHeroBuy();
+  }
+}
+
 function purchaseShopSku(sku, price, card) {
   const id = String(sku || "");
   const cost = shopParsePrice(card) || Number(price) || 0;
@@ -9380,16 +9429,13 @@ function purchaseShopSku(sku, price, card) {
       toast(state.locale === "ru" ? "Герой уже куплен" : "Already owned");
       return false;
     }
-    if (!spendFish(cost)) return false;
-    const uid = state.session?.userId || state.profile?.userId;
+    const uid = serverUserId();
     if (isMvpBeta() && uid) {
-      api("/api/dev/shop/buy-cat", {
-        method: "POST",
-        body: JSON.stringify({ userId: uid, templateId: id, currency: "yarn", price: cost || 299 }),
-      })
-        .then(() => syncMvpStateFromServer())
-        .catch(() => {});
+      if (_shopHeroBuying.has(id)) return false;
+      void buyShopHeroOnServer(uid, id, cost);
+      return true;
     }
+    if (!spendFish(cost)) return false;
     return grantShopHero(id);
   }
   if (isMvpBeta() && (id.startsWith("chest_") || id === "gacha_jar")) {

@@ -43,9 +43,10 @@ const PASS_XP_PER_LEVEL = 1000;
 const REPLAYS_MAX = 10;
 const PASS_DURATION_MS = 28 * 24 * 60 * 60 * 1000;
 
-/** Direct cat catalog prices in MIFOUS (fish) or yarn for MVP Beta direct shop. */
-const DIRECT_CAT_PRICE_FISH = 150;
+/** Direct cat prices (D-089: commons 100 gold). Server-side only; the client price is ignored. */
+const DIRECT_CAT_PRICE_FISH = 100;
 const DIRECT_CAT_PRICE_YARN = 100;
+const REPORTED_BATTLES_MAX = 200;
 const PASS_PRICE_YARN = 0; // Beta / IAP sandbox ack (no store SDK in SSOT)
 
 function readBody(req) {
@@ -383,7 +384,7 @@ function buildStatePayload(acc, liveOps, now = Date.now()) {
     quests: questSnapshots(acc, liveOps),
     replaysCount: (p.replays || []).length,
     replaysMax: REPLAYS_MAX,
-    profile: { ...p, battleTokens: undefined },
+    profile: { ...p, battleTokens: undefined, reportedBattleIds: undefined },
   };
 }
 
@@ -487,6 +488,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     const name = String(body.name || `Отряд ${idx + 1}`).slice(0, 32);
     const catIds = Array.isArray(body.catIds) ? body.catIds.map(String).filter(Boolean).slice(0, 3) : [];
     if (catIds.length !== 3) return json(400, { ok: false, error: "preset_need_3_cats" }), true;
+    if (new Set(catIds).size !== 3) return json(400, { ok: false, error: "preset_duplicate_cat" }), true;
     const owned = new Set((acc.profile.cats || []).map((c) => c.catId));
     if (!catIds.every((id) => owned.has(id))) {
       return json(400, { ok: false, error: "preset_cat_not_owned" }), true;
@@ -618,16 +620,19 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     const templateId = String(body.templateId || "shop_mage_fire").trim();
     const spec = SHOP_COMMON_COMBAT.find((c) => c.templateId === templateId);
     if (!spec) return json(400, { ok: false, error: "unknown_cat_template" }), true;
+    if ((acc.profile.cats || []).some((c) => c.templateId === templateId && !c.isBred)) {
+      return json(409, { ok: false, error: "cat_already_owned", templateId }), true;
+    }
 
     const currency = String(body.currency || "fish").toLowerCase();
     if (currency === "yarn") {
-      const price = Number(body.priceYarn || DIRECT_CAT_PRICE_YARN);
+      const price = DIRECT_CAT_PRICE_YARN;
       if ((acc.profile.yarn || 0) < price) {
         return json(400, { ok: false, error: "insufficient_yarn", need: price, have: acc.profile.yarn || 0 }), true;
       }
       acc.profile.yarn -= price;
     } else {
-      const price = Number(body.priceFish || DIRECT_CAT_PRICE_FISH);
+      const price = DIRECT_CAT_PRICE_FISH;
       if ((acc.profile.fish || 0) < price) {
         return json(400, { ok: false, error: "insufficient_fish", need: price, have: acc.profile.fish || 0 }), true;
       }
@@ -786,6 +791,27 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
 
     const mode = String(body.mode || "ranked").toLowerCase();
     const won = !!body.won;
+    const reportedId = String(body.battleId || "").trim();
+    if (mode === "ranked" && !reportedId) {
+      return json(400, { ok: false, error: "battle_id_required" }), true;
+    }
+    if (!Array.isArray(acc.profile.reportedBattleIds)) acc.profile.reportedBattleIds = [];
+    if (reportedId && acc.profile.reportedBattleIds.includes(reportedId)) {
+      return json(200, {
+        ok: true,
+        mode,
+        won,
+        alreadyReported: true,
+        mmr: acc.profile.mmr,
+        mmrDelta: 0,
+        replaysCount: (acc.profile.replays || []).length,
+        replaysMax: REPLAYS_MAX,
+        state: buildStatePayload(acc, liveOps),
+      }), true;
+    }
+    if (reportedId) {
+      acc.profile.reportedBattleIds = [reportedId, ...acc.profile.reportedBattleIds].slice(0, REPORTED_BATTLES_MAX);
+    }
     let mmrDelta = 0;
     if (mode === "ranked") {
       mmrDelta = won ? 25 : -18;
@@ -798,7 +824,7 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
       }
     }
 
-    const battleId = String(body.battleId || `b_${mode}_${Date.now().toString(36)}`);
+    const battleId = reportedId || `b_${mode}_${Date.now().toString(36)}`;
     const replayEntry = {
       battleId,
       matchId: String(body.matchId || ""),
