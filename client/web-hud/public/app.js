@@ -33719,23 +33719,34 @@ function wireSettings() {
           return;
         }
       }
-      const uid = state.session?.userId || state.profile?.userId;
-      if (uid) {
-        api("/api/dev/account/email", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, email }),
-        })
-          .then(({ data }) => {
-            if (data?.ok && state.profile) state.profile.linkedEmail = data.linkedEmail;
-          })
-          .catch(() => {});
+      const finishEmail = (saved) => {
+        if (state.profile) state.profile.linkedEmail = saved;
+        s.email = saved;
+        saveSettingsState();
+        if (curInp) curInp.value = "";
+        if (newInp) newInp.value = "";
+        renderSettings();
+        toast(state.locale === "ru" ? `Email ${saved} привязан` : `Email ${saved} linked`);
+      };
+      const uid = serverUserId();
+      if (!uid || uid === "local_smoke" || uid === "guest_smoke") {
+        finishEmail(email);
+        return;
       }
-      s.email = email;
-      saveSettingsState();
-      if (curInp) curInp.value = "";
-      if (newInp) newInp.value = "";
-      renderSettings();
-      toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
+      api("/api/dev/account/email", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, email, currentEmail: cur }),
+      })
+        .then(({ data }) => finishEmail(data?.linkedEmail || email))
+        .catch((err) => {
+          const ru = {
+            email_already_linked: "Этот email уже привязан к другому аккаунту",
+            invalid_email: "Укажите корректный новый email",
+            wrong_current_email: "Неверный текущий email",
+          };
+          const code = err?.data?.error || "";
+          toast(state.locale === "ru" ? ru[code] || "Email не сохранён" : code || "Email not saved");
+        });
       return;
     }
     if (e.target.closest("#mfOxSetPassSave")) {
@@ -33764,27 +33775,20 @@ function wireSettings() {
         if (hint) hint.textContent = state.locale === "ru" ? "обновлён" : "updated";
         toast(state.locale === "ru" ? "Пароль изменён" : "Password changed");
       };
-      if (uid) {
-        api("/api/dev/account/password", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
-        })
-          .then(({ data, status }) => {
-            if (data?.ok) {
-              finishOk();
-              return;
-            }
-            if (status === 401 || data?.error === "bad_password") {
-              toast(state.locale === "ru" ? "Неверный текущий пароль" : "Wrong current password");
-              return;
-            }
-            // Local stub fallback when API missing.
-            finishOk();
-          })
-          .catch(() => finishOk());
-      } else {
-        finishOk();
+      if (!uid || uid === "local_smoke" || uid === "guest_smoke") {
+        toast(state.locale === "ru" ? "Войдите в аккаунт, чтобы сменить пароль" : "Sign in to change the password");
+        return;
       }
+      api("/api/dev/account/password", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
+      })
+        .then(() => finishOk())
+        .catch((err) => {
+          const code = err?.data?.error || "";
+          const ru = { bad_password: "Неверный текущий пароль", weak_password: "Новый пароль: минимум 4 символа" };
+          toast(state.locale === "ru" ? ru[code] || "Пароль не изменён" : code || "Password not changed");
+        });
       return;
     }
     if (e.target.closest("#mfOxSetNickSave")) {

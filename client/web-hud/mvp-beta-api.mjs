@@ -431,6 +431,10 @@ export async function handleMvpBetaApi(req, res, send, repoRoot) {
     if (existing && existing.userId !== acc.userId) {
       return json(409, { ok: false, error: "email_already_linked" }), true;
     }
+    const current = String(acc.linkedEmail || "").toLowerCase();
+    if (current && String(body.currentEmail || "").trim().toLowerCase() !== current) {
+      return json(400, { ok: false, error: "wrong_current_email" }), true;
+    }
     acc.linkedEmail = email;
     acc.profile.linkedEmail = email;
     saveAccountsStore();
