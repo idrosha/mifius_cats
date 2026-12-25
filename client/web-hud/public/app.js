@@ -2575,6 +2575,12 @@ function applyMvpState(data) {
       saveSettingsState();
     }
     applyServerCatRanks(data.profile.cats);
+    const p = data.profile;
+    state.wallet = state.wallet || {};
+    if (typeof p.fish === "number") state.wallet.gold = p.fish;
+    if (typeof p.yarn === "number") state.wallet.gems = p.yarn;
+    if (typeof p.bowls === "number") state.wallet.milk = p.bowls;
+    if (typeof p.pvpTickets === "number") state.wallet.energy = `${p.pvpTickets}/${dailyEnergyCap()}`;
   }
   renderCurrency();
   if (typeof syncMythfelTopbar === "function") syncMythfelTopbar();
@@ -4804,7 +4810,9 @@ function grantDungeonBossLoot() {
       mats,
       fish: bossTable.fish || 80,
     }),
-  }).catch(() => {});
+  })
+    .then(() => (isMvpBeta() ? syncMvpStateFromServer() : null))
+    .catch(() => {});
   renderDungeonLobby();
 }
 
@@ -33150,6 +33158,58 @@ function telegramInitData() {
 }
 
 /** Soft-launch auth — QA accounts validate password; others free smoke. Telegram: signed initData. */
+const AUTH_SESSION_KEY = "mythfel_session_v1";
+
+function saveAuthSession() {
+  const s = state.session;
+  if (!s?.userId || s.userId === "local_smoke" || s.userId === "guest_smoke") return;
+  try {
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId: s.userId, token: s.token || "" }));
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+function loadAuthSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+    return s?.userId ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearAuthSession() {
+  try {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+/** F5 / direct URL: resume the signed-in account instead of the guest roster. */
+async function restoreAuthSession(saved) {
+  try {
+    const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`);
+    if (!data?.ok || !data.profile) return false;
+    state.session = { userId: saved.userId, token: saved.token || "" };
+    applyStarterGrant({ ...data.profile, userId: data.profile.userId || saved.userId });
+    if (data.profile.qaFullKit) applyQaFullKit(data.profile);
+    else loadGearStub();
+    applyMvpState(data);
+    ensureMythfelElvenRosterOwned();
+    if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+    if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
+    void loadFriendsSocial().then(() => {
+      state.chatPeer = friendLogin(state.friends[0]) || null;
+    });
+    return true;
+  } catch (err) {
+    if (err?.status === 404) clearAuthSession();
+    return false;
+  }
+}
+
 async function stubLogin({ login = "", password = "", register = false, tgInitData = "" } = {}) {
   const btn = $("submitBtn");
   const originalHtml = btn?.innerHTML;
@@ -33168,6 +33228,7 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
           body: JSON.stringify({ login, password, register: !!register }),
         });
     state.session = data?.session || { userId: data?.profile?.userId || "guest_smoke" };
+    saveAuthSession();
     state.friends = normalizeFriends(data?.friends);
     state.chatPeer = friendLogin(state.friends[0]) || null;
     state.chatChannel = "dm";
@@ -33283,6 +33344,8 @@ function wireLoginForm() {
 }
 
 function stubLogout() {
+  clearAuthSession();
+  state.session = null;
   state.loggedIn = false;
   state.battle = null;
   state.tab = "login";
@@ -34151,6 +34214,8 @@ async function main() {
       dismissBootSplash();
       return;
     }
+    const savedSession = loadAuthSession();
+    if (savedSession) await restoreAuthSession(savedSession);
     state.loggedIn = true;
     if (!state.session) state.session = { userId: "local_smoke" };
     document.body.classList.remove("mythfel-login");

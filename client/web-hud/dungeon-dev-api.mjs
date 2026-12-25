@@ -4,9 +4,28 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { getAccountById, saveAccountsStore } from "./accounts-dev-api.mjs";
 
 const KEY_COST = { scarlet: 80, howl: 90, whisper: 110 };
 const STARTER_KEYS = { scarlet: 3, howl: 2, whisper: 2 };
+/** bossLoot.long.fish in dungeon_rewards_v1.json — most a single clear may credit. */
+const CLEAR_FISH_MAX = 140;
+
+/** Accounts share one gold wallet with the shop/pass; the local pool is for guests only. */
+function walletFish(p) {
+  const acc = getAccountById(p.userId);
+  return acc ? Number(acc.profile?.fish || 0) : p.fish;
+}
+
+function setWalletFish(p, fish) {
+  const acc = getAccountById(p.userId);
+  if (acc) {
+    acc.profile.fish = fish;
+    saveAccountsStore();
+  } else {
+    p.fish = fish;
+  }
+}
 
 /** @type {Map<string, any>} */
 const players = new Map();
@@ -29,6 +48,7 @@ function ensurePlayer(userId) {
       rares: [],
       mats: {},
       runs: 0,
+      pendingRuns: {},
       seeded: true,
       partyCode: null,
     });
@@ -95,7 +115,7 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     json(200, {
       stub: true,
       userId: p.userId,
-      fish: p.fish,
+      fish: walletFish(p),
       keys: p.keys,
       firstClear: p.firstClear,
       rares: p.rares,
@@ -117,13 +137,14 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
       json(400, { error: "unknown_dungeon" });
       return true;
     }
-    if (p.fish < cost) {
-      json(400, { error: "insufficient_fish", need: cost, fish: p.fish });
+    const fish = walletFish(p);
+    if (fish < cost) {
+      json(400, { error: "insufficient_fish", need: cost, fish });
       return true;
     }
-    p.fish -= cost;
+    setWalletFish(p, fish - cost);
     p.keys[dungeonId] = Number(p.keys[dungeonId] || 0) + 1;
-    json(200, { ok: true, keys: p.keys, fish: p.fish });
+    json(200, { ok: true, keys: p.keys, fish: fish - cost });
     return true;
   }
 
@@ -140,6 +161,7 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
       return true;
     }
     p.keys[dungeonId] -= 1;
+    p.pendingRuns[dungeonId] = Number(p.pendingRuns[dungeonId] || 0) + 1;
     json(200, { ok: true, keys: p.keys });
     return true;
   }
@@ -149,6 +171,13 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     const p = ensurePlayer(body.userId);
     const dungeonId = String(body.dungeonId || "");
     const rareId = body.rareId ? String(body.rareId) : null;
+    if (getAccountById(p.userId)) {
+      if (Number(p.pendingRuns[dungeonId] || 0) < 1) {
+        json(409, { error: "no_active_run" });
+        return true;
+      }
+      p.pendingRuns[dungeonId] -= 1;
+    }
     const first = !p.firstClear[dungeonId];
     if (first) p.firstClear[dungeonId] = true;
     p.runs += 1;
@@ -156,8 +185,10 @@ export async function handleDungeonDevApi(req, res, send, repoRoot) {
     if (Array.isArray(body.mats)) {
       for (const m of body.mats) p.mats[m] = Number(p.mats[m] || 0) + 1;
     }
-    if (typeof body.fish === "number" && body.fish > 0) p.fish += body.fish;
-    json(200, { ok: true, firstClear: first, state: { keys: p.keys, rares: p.rares, runs: p.runs, fish: p.fish, firstClear: p.firstClear } });
+    if (typeof body.fish === "number" && body.fish > 0) {
+      setWalletFish(p, walletFish(p) + Math.min(body.fish, CLEAR_FISH_MAX));
+    }
+    json(200, { ok: true, firstClear: first, state: { keys: p.keys, rares: p.rares, runs: p.runs, fish: walletFish(p), firstClear: p.firstClear } });
     return true;
   }
 
