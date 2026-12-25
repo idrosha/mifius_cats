@@ -219,7 +219,7 @@ function pinfo(s){
   });
 }
 const src = (s,k) => `<span class="src">ранг <b>+${fromRank(s)}</b> · очки <b>+${s.own[k]}</b>${s.draft[k]?` · <span class="d">+${s.draft[k]}</span>`:""}</span>`;
-const pm = (s,k) => `<span class="pm"><button class="m" data-k="${k}" data-n="-1" ${s.draft[k]?"":"disabled"}>−</button><button data-k="${k}" data-n="1" ${free(s)>=5?"":"disabled"}>+5</button></span>`;
+const pm = (s,k) => `<span class="pm">${s.draft[k]?`<button class="m" data-k="${k}" data-n="-1" data-tip="Отменить +5">−</button>`:""}<button data-k="${k}" data-n="1" ${free(s)>=5?"":"disabled"}>+5</button></span>`;
 const ico = k => `<img class="ico" src="${IC(k)}" alt="">`;
 function head(s){
   const f=free(s), mx=s.rank>=s.cap;
