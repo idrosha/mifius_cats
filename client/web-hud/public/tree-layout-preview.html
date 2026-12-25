@@ -131,12 +131,18 @@
   .c-cap{display:grid;grid-template-columns:repeat(10,1fr);font-size:8.5px;font-weight:800;color:var(--muted);text-align:center;margin-top:2px}
   .c-cap span{white-space:nowrap}
   .c-desc{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;line-height:1.25}
-  .c-desc div{display:flex;gap:5px;align-items:baseline;min-width:0;background:#fff7e6;border:1.5px solid #ecd29a;border-radius:7px;padding:4px 6px;cursor:help}
-  .c-desc div.lk{background:#f1e8de;border-color:#e0cfbd}
-  .c-desc div.nx{border-style:dashed;border-color:var(--cta)}
-  .c-desc b{flex:none;font-size:8.5px;font-weight:900;color:#a8741a;text-transform:uppercase}
-  .c-desc .lk b{color:var(--muted)} .c-desc .lk span{color:var(--muted)}
-  .c-desc span{min-width:0}
+  .c-desc > div{display:flex;gap:6px;align-items:center;min-width:0;background:#fff7e6;border:1.5px solid #ecd29a;border-radius:7px;padding:3px 6px 3px 4px;cursor:help}
+  .c-desc > div.lk{background:#f1e8de;border-color:#e0cfbd}
+  .c-desc > div.nx{border-style:dashed;border-color:var(--cta)}
+  .c-desc .pi{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:13px;background:#fff4d6;border:2px solid var(--gold);box-shadow:0 0 5px #f3cf7a}
+  .c-desc .lk .pi{background:#efe4d8;border-color:var(--border);box-shadow:none;filter:grayscale(1);opacity:.7}
+  .c-desc .tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+  .c-desc .nm{font-weight:800;font-size:10.5px;color:var(--ink)}
+  .c-desc .lk .nm{color:#6f5850;font-weight:700}
+  .c-desc .st{font-size:8.8px;font-weight:700;color:var(--ok)}
+  .c-desc .lk .st{color:var(--epic)}
+  .c-desc .st b{font-weight:900;color:#a8741a;text-transform:uppercase;font-size:8.3px}
+  .c-desc .lk .st b{color:var(--muted)}
   .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   .c-st{border:2px solid var(--border);border-radius:9px;background:var(--thumb);padding:3px 5px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:1px 4px;align-items:center}
   .c-st .n{font-weight:800;font-size:11.5px}
@@ -262,7 +268,7 @@ C(s){
     return `<span class="c-d ${cls}">${r}</span>`;
   }).join("");
   const nx = pi.find(p=>p.nx);
-  const desc = pi.map(p=>`<div class="${p.open?"":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}"><b>${p.rank} р.</b><span>${p.t} · ${p.open?"✓":p.sub}</span></div>`).join("");
+  const desc = pi.map(p=>`<div class="${p.open?"":"lk"} ${p.nx?"nx":""}" data-tip="${p.tip}"><i class="pi">${p.ic}</i><span class="tx"><span class="nm">${p.t}</span><span class="st"><b>${p.rank} ранг</b> · ${p.open?"✓ работает":p.sub}</span></span></div>`).join("");
   return head(s) + `
   <div class="c-hero"><h4>${NAME}</h4><p>🔥 Огонь · Боец. ${LORE}</p></div>
   <div class="c-track">
