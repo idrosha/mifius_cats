@@ -27999,7 +27999,8 @@ function renderPvpFight() {
     autoBtn.hidden = true;
     autoBtn.disabled = true;
   }
-  if (state.pvpAutoBattle) setPvpAutoBattle(false, { silent: true });
+  // submitAction repaints this HUD in every mode; only PvP itself forbids auto-battle.
+  if (state.pvpAutoBattle && state.battleMode === "pvp") setPvpAutoBattle(false, { silent: true });
   renderPvpFightPots(mine && !state.pvpAutoBattle);
   syncLiveFightTrayLocale();
   if (
@@ -28574,6 +28575,8 @@ async function applyDiff(diff, note = "") {
       log(`unlock wins=${totalUnlockWins()}/${unlockN()} mode=${state.battleMode}`);
     }
   }
+  // A wave clear ends this battleId, but auto-battle should carry into the next wave.
+  const keepAuto = midChapterPveWin && !!state.pvpAutoBattle;
   const fxKey = `${diff.battleId || ""}:${diff.seq ?? ""}`;
   const fxEvents = fxKey !== state.lastBattleFxKey ? combatFxEventsFor(diff) : [];
   const shouldFx = fxEvents.length > 0 && isCombatFxEnabled();
@@ -28601,6 +28604,7 @@ async function applyDiff(diff, note = "") {
     }
     state.pveAdvancingWave = true;
     const ok = await advancePveWaveAfterWin();
+    if (ok && keepAuto && state.battle && !state.battle.result) setPvpAutoBattle(true, { silent: true });
     // If advance failed, still never treat f1/f2 win as chapter victory.
     if (!ok && diff?.result === "p1_win" && pveFightNum(state.selectedStageId) < 3) {
       state.lastResult = null;
