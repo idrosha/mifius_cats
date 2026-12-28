@@ -4007,20 +4007,33 @@ body:has(#viewCodex:not(.hidden)) #app {
   overflow: auto !important;
 }
 /* Mannequin: fill leftover center height; show class set head-to-toe */
-#viewCodex #codexDetailHost > section > .relative.w-full.flex-1,
-#viewCodex #codexDetailHost > section .min-h-\[560px\],
-#viewCodex #codexDetailHost > section [class*="min-h-[560px]"] {
-  min-height: 0 !important;
-  flex: 1 1 auto !important;
-  height: auto !important;
-  max-height: none !important;
+.mf-arsenal__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.4rem;
 }
-#viewCodex #mannequin-armor-img {
-  object-fit: contain !important;
-  object-position: center center !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-height: 100% !important;
+.mf-arsenal__cell {
+  margin: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+}
+.mf-arsenal__cell img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: transparent;
+}
+.mf-arsenal__cell figcaption {
+  padding: 0.15rem 0.25rem 0.3rem;
+  font-size: 0.62rem;
+  color: var(--md-sys-color-on-surface, #e8dccb);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* Heroes atlas embedded in KB detail (left topic list stays) */
 #viewCodex #codexHeroesMount {
@@ -13374,7 +13387,7 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
   opacity: 1 !important;
   padding: 0.12rem;
   box-sizing: border-box;
-  background: #c2b3a3 !important;
+  background: transparent !important;
 }
 .mf-shell-home__slot .home-equip-tag,
 .mf-shell-home__slot .home-equip-plus {
@@ -13923,6 +13936,25 @@ html.mf-shell-mobile #viewHome:not(.hidden) #mfShellHome {
 .mf-shell-home__gear-filters--inv {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
+.mf-shell-home__gear-sets {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0 0 0.28rem;
+}
+.mf-shell-home__gear-filters--sets {
+  flex: 1 1 14rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: 1.5rem;
+  margin: 0;
+}
+.mf-shell-home__gear-filters--sets .mf-shell-home__gear-filter {
+  height: 1.5rem;
+  min-height: 1.5rem;
+  font-size: 0.56rem;
+}
 .mf-shell-home__gear-filter {
   min-width: 0;
   width: 100%;
@@ -14019,13 +14051,11 @@ html.mf-shell-mobile .mf-shell-home__cell img,
   white-space: nowrap;
   color: var(--mf-shell-ink, #2c1c22);
 }
-/* Gear cards are one stone plate, not a cream frame around a separate swatch (D-152). */
+/* Gear cards keep the cream plate; icons are transparent cutouts (D-177). */
 #mfShellHomePaneGear .mf-shell-home__cell {
-  background: #c2b3a3;
   padding: 0.12rem 0.08rem 0.08rem;
 }
 html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
-  background: #c2b3a3;
   padding: 0.08rem 0.06rem 0.05rem;
 }
 .mf-shell-home__cell.is-chest {
@@ -14102,6 +14132,34 @@ html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
   font-weight: 800;
   pointer-events: none;
 }
+/* Gear cell actions: sharpen (+N) and break into a rank rune (D-176). */
+.mf-shell-home__gear-acts {
+  position: absolute;
+  left: 0.2rem;
+  right: 0.2rem;
+  bottom: 1.35rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+.mf-shell-home__gear-acts button {
+  pointer-events: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid #8a6a3a;
+  background: rgba(20, 20, 24, 0.9);
+  color: #f3d9a4;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.mf-shell-home__gear-acts button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .mf-shell-home__cell em {
   position: absolute;
   top: 0.12rem;
@@ -14160,9 +14218,12 @@ html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
   min-height: 0 !important;
 }
 #viewHome #mfShellHome .mf-shell-home__cell img,
-#viewHome .mf-shell-home__cell img,
-#viewHome #mfShellHome .mf-shell-home__slot .home-equip-img {
+#viewHome .mf-shell-home__cell img {
   background: #c2b3a3 !important;
+}
+#viewHome #mfShellHome #mfShellHomePaneGear .mf-shell-home__cell img,
+#viewHome #mfShellHome .mf-shell-home__slot .home-equip-img {
+  background: transparent !important;
 }
 .mf-shell-home__bubbles {
   position: absolute;

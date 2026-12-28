@@ -28,6 +28,4 @@ _tmp_*
 _hud_*.txt
 **/*.report.json
 client/web-hud/public/stitch/*.html
-client/web-hud/public/gear-sets/pve
-client/web-hud/public/gear-sets/pvp
 client/web-hud/public/stitch-assets/attack-cards/art-raw

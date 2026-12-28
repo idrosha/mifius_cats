@@ -1,539 +1,175 @@
 /**
- * Gear catalog seed — HUD stub. Canon sets: 4 (D-172) · gear-sets/README.md
- * Old color folders are leftover stub, not SSOT.
- * HUD smoke stocks ×GEAR_HERO_STOCK so stitch sets show on склад; live economy grants still stack here.
+ * Gear catalog seed — HUD stub. 4 sets (D-172, D-175) · gear-sets/README.md
+ * HUD smoke stocks ×GEAR_HERO_STOCK so sets show on склад; live economy grants still stack here.
  */
-export const GEAR_STUB_VERSION = 10;
+export const GEAR_STUB_VERSION = 11;
 /** Soft cap / smoke stock for identical stack size (18 combat heroes). */
 export const GEAR_HERO_STOCK = 18;
 
-/** Gloves + armor pieces (D-110/D-111). Cloak stays out (D-109). */
-const SLOTS = ["helm", "armor", "gloves", "belt", "boots", "ring"];
+/** `gloves` is the legacy slot id for bracers (наручи). Cloak stays out (D-109). */
+export const GEAR_ARMOR_SLOTS = ["helm", "armor", "gloves", "belt", "boots", "ring"];
 
-/** Per-set piece stats. Cloak out (D-109). Inventory thumbs = opaque stone plates (D-152). */
-const SET_DEFS = {
-  grey: {
-    rank: 1,
-    rarity: "common",
-    enhanceCap: 5,
-    names: {
-      helm: "Серый шлем Льва",
-      armor: "Серая кираса Льва",
-      gloves: "Серые перчатки Льва",
-      belt: "Серый пояс Льва",
-      boots: "Серые когтистые сапоги",
-      ring: "Серое кольцо Лапы",
-    },
-    stats: {
-      helm: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
-      armor: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
-      ring: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
-    },
-  },
-  green: {
-    rank: 2,
-    rarity: "rare",
-    enhanceCap: 7,
-    names: {
-      helm: "Зелёная шляпа Следопыта",
-      armor: "Зелёная чешуя Рыси",
-      gloves: "Зелёные перчатки листвы",
-      belt: "Зелёный пояс Рыси",
-      boots: "Зелёные сапоги листвы",
-      ring: "Зелёное кольцо Рыси",
-    },
-    stats: {
-      helm: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 1, def: 1, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
-      ring: { atk: 0, hp: 1, def: 1, spd: 1, crit: 0 },
-    },
-  },
-  blue: {
-    rank: 3,
-    rarity: "rare",
-    enhanceCap: 8,
-    /** HUD legacy alias */
-    alias: "turquoise",
-    names: {
-      helm: "Синий шлем Короны",
-      armor: "Синяя кираса Короны",
-      gloves: "Синие перчатки Короны",
-      belt: "Синий пояс Короны",
-      boots: "Синие сапоги Короны",
-      ring: "Синее кольцо Короны",
-    },
-    stats: {
-      helm: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 2, def: 1, spd: 1, crit: 0 },
-      ring: { atk: 0, hp: 2, def: 1, spd: 0, crit: 0 },
-    },
-  },
-  yellow: {
-    rank: 4,
-    rarity: "epic",
-    enhanceCap: 10,
-    names: {
-      helm: "Жёлтая шляпа Чародея",
-      armor: "Жёлтая кираса Солнца",
-      gloves: "Жёлтые перчатки Солнца",
-      belt: "Жёлтый пояс Льва",
-      boots: "Жёлтые когтистые сапоги",
-      ring: "Жёлтое кольцо Льва",
-    },
-    stats: {
-      helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 2, def: 2, spd: 1, crit: 0 },
-      ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 0 },
-    },
-  },
-  purple: {
-    rank: 5,
-    rarity: "epic",
-    enhanceCap: 12,
-    names: {
-      helm: "Фиолетовый капюшон",
-      armor: "Фиолетовая кираса Пантеры",
-      gloves: "Фиолетовые перчатки Пантеры",
-      belt: "Фиолетовый пояс Пантеры",
-      boots: "Фиолетовые когтистые сапоги",
-      ring: "Фиолетовое кольцо Небулы",
-    },
-    stats: {
-      helm: { atk: 1, hp: 2, def: 2, spd: 0, crit: 1 },
-      armor: { atk: 1, hp: 4, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 1 },
-      boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 1 },
-      ring: { atk: 1, hp: 1, def: 1, spd: 0, crit: 1 },
-    },
-  },
-  red: {
-    rank: 6,
-    rarity: "legendary",
-    enhanceCap: 14,
-    names: {
-      helm: "Красный шлем Дракона",
-      armor: "Красная кираса Дракона",
-      gloves: "Красные перчатки Тигра",
-      belt: "Красный пояс Тигра",
-      boots: "Красные шипованные сапоги",
-      ring: "Красное кольцо Дракона",
-    },
-    stats: {
-      helm: { atk: 0, hp: 3, def: 3, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 5, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 3, def: 2, spd: 2, crit: 0 },
-      ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
-    },
-  },
-  solar: {
-    rank: 7,
-    rarity: "legendary",
-    enhanceCap: 15,
-    names: {
-      helm: "Солнечный шлем Пламени",
-      armor: "Солнечная кираса Пламени",
-      gloves: "Солнечные перчатки Пламени",
-      belt: "Солнечный пояс Пламени",
-      boots: "Солнечные сапоги Пламени",
-      ring: "Солнечное кольцо Пламени",
-    },
-    stats: {
-      helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 6, def: 4, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 2, def: 2, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
-      ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 0 },
-    },
-  },
-  or: {
-    rank: 8,
-    rarity: "mythic",
-    enhanceCap: 16,
-    names: {
-      helm: "Мифик шлем OR",
-      armor: "Мифик кираса OR",
-      gloves: "Мифик перчатки OR",
-      belt: "Мифик пояс OR",
-      boots: "Мифик сапоги OR",
-      ring: "Мифик кольцо OR",
-    },
-    stats: {
-      helm: { atk: 1, hp: 3, def: 3, spd: 0, crit: 0 },
-      armor: { atk: 1, hp: 7, def: 6, spd: 0, crit: 0 },
-      gloves: { atk: 1, hp: 4, def: 3, spd: 0, crit: 0 },
-      belt: { atk: 0, hp: 3, def: 2, spd: 0, crit: 0 },
-      boots: { atk: 0, hp: 3, def: 3, spd: 2, crit: 0 },
-      ring: { atk: 1, hp: 2, def: 1, spd: 0, crit: 1 },
-    },
-  },
+const ARMOR_SLOT_RU = {
+  helm: "Шлем",
+  armor: "Кираса",
+  gloves: "Наручи",
+  belt: "Пояс",
+  boots: "Сапоги",
+  ring: "Кольцо",
 };
 
-function thumbFor(setId, slot) {
-  // Opaque stone plates (D-152). plate5 fills punched cutout holes in the armor body.
-  return `/gear-sets/thumbs/${setId}-${slot}.png?v=plate5`;
+/** Base armor stats [atk, hp, def, spd, crit] for the common set; higher sets scale them. */
+const ARMOR_BASE = {
+  helm: [0, 2, 2, 0, 0],
+  armor: [1, 3, 3, 0, 0],
+  gloves: [0, 2, 2, 0, 0],
+  belt: [0, 2, 1, 0, 0],
+  boots: [0, 2, 1, 1, 0],
+  ring: [0, 2, 1, 0, 0],
+};
+
+/** Class weapons and offhands — same order as the weapon sheet. */
+const WEAPON_DEFS = [
+  { key: "mace", slot: "weapon", role: "tank", name: "Булава", st: [2, 1, 1, 0, 0] },
+  { key: "spear", slot: "weapon", role: "tank", name: "Копьё", st: [2, 0, 0, 1, 1] },
+  { key: "shield-large", slot: "shield", role: "tank", name: "Большой щит", st: [0, 3, 4, 0, 0] },
+  { key: "shield-small", slot: "shield", role: "tank", name: "Малый щит", st: [0, 2, 3, 0, 0] },
+  { key: "sword", slot: "weapon", role: "fighter", name: "Двуручный меч", st: [3, 0, 0, 0, 1] },
+  { key: "axe", slot: "weapon", role: "fighter", name: "Топор", st: [2, 0, 0, 0, 1] },
+  { key: "axe-off", art: "axe", slot: "shield", role: "fighter", name: "Топор (левая рука)", st: [2, 0, 0, 0, 1] },
+  { key: "dagger", slot: "weapon", role: "assassin", name: "Кинжал", st: [2, 0, 0, 1, 2] },
+  { key: "dagger-off", art: "dagger", slot: "shield", role: "assassin", name: "Кинжал (левая рука)", st: [2, 0, 0, 1, 2] },
+  { key: "bow", slot: "weapon", role: "ranger", name: "Лук", st: [2, 0, 0, 1, 1] },
+  { key: "crossbow", slot: "weapon", role: "ranger", name: "Арбалет", st: [2, 0, 0, 0, 1] },
+  { key: "quiver", slot: "shield", role: "ranger", name: "Колчан", st: [1, 0, 0, 0, 0] },
+  { key: "staff", slot: "weapon", role: "mage", name: "Посох мага", st: [3, 0, 0, 0, 1] },
+  { key: "wand", slot: "weapon", role: "mage", name: "Жезл мага", st: [2, 0, 0, 1, 0] },
+  { key: "book", slot: "shield", role: "mage", name: "Книга мага", st: [1, 1, 1, 0, 1] },
+  { key: "scepter", slot: "weapon", role: "support", name: "Посох поддержки", st: [2, 0, 0, 0, 0] },
+  { key: "scroll", slot: "shield", role: "support", name: "Свиток поддержки", st: [0, 2, 1, 0, 0] },
+];
+
+export const GEAR_SETS = {
+  steel: { name: "Стальной Коготь", rank: 1, rankLabel: "R1–R7", rarity: "rare", scale: 1, price: 150, bonus: { def: 1 } },
+  moon: { name: "Лунный Страж", rank: 8, rankLabel: "R8", rarity: "epic", scale: 1.6, price: 1450, bonus: { def: 2 } },
+  abyss: { name: "Пламя Бездны", rank: 9, rankLabel: "R9", rarity: "legendary", scale: 1.9, price: 2100, bonus: { atk: 2 } },
+  celestial: { name: "Небесный Лев", rank: 10, rankLabel: "R10", rarity: "mythic", scale: 2.2, price: 3200, bonus: { atk: 2, def: 2 } },
+};
+
+export const PVE_SET_IDS = Object.keys(GEAR_SETS);
+export const GEAR_COMMON_SET_ID = "steel";
+/** First rank with its own set and a color rune. */
+export const GEAR_COLOR_RANK = 8;
+export const GEAR_MAX_RANK = 10;
+
+/** Color-rune palette for R8–R10 sets (D-175). */
+export const GEAR_COLORS = [
+  { id: "red", name: "Красная", hex: "#e0343f" },
+  { id: "orange", name: "Оранжевая", hex: "#ee7d2a" },
+  { id: "gold", name: "Золотая", hex: "#e8bd3c" },
+  { id: "lime", name: "Салатовая", hex: "#9ad43a" },
+  { id: "green", name: "Зелёная", hex: "#3fbf62" },
+  { id: "cyan", name: "Бирюзовая", hex: "#2fc4c4" },
+  { id: "blue", name: "Синяя", hex: "#3d8fe0" },
+  { id: "indigo", name: "Индиго", hex: "#5a4fe0" },
+  { id: "purple", name: "Фиолетовая", hex: "#9b5de5" },
+  { id: "pink", name: "Розовая", hex: "#e255a8" },
+];
+
+/** Set worn at a given rank: common R1–R7, own set on R8 / R9 / R10. */
+export function gearSetForRank(rank) {
+  const r = Math.max(1, Math.min(GEAR_MAX_RANK, Math.floor(Number(rank) || 1)));
+  if (r < GEAR_COLOR_RANK) return GEAR_COMMON_SET_ID;
+  return PVE_SET_IDS.find((id) => GEAR_SETS[id].rank === r) || GEAR_COMMON_SET_ID;
 }
 
-function weaponRow(row) {
-  const enhanceCap = Number(row.enhanceCap ?? row.enhance ?? 5);
+/** Enhance cap (D-172): common set = player rank up to +7; R8–R10 sets = +10. */
+export function gearEnhanceCap(setId, playerRank = 1) {
+  const def = GEAR_SETS[setId];
+  if (def && def.rank >= GEAR_COLOR_RANK) return 10;
+  return Math.max(1, Math.min(GEAR_COLOR_RANK - 1, Math.floor(Number(playerRank) || 1)));
+}
+
+export function gearSetHasColors(setId) {
+  return (GEAR_SETS[setId]?.rank || 0) >= GEAR_COLOR_RANK;
+}
+
+/** Rank rune from breaking a piece (D-176): common set = player rank 1–7, R8–R10 sets = set rank, other gear = its own rank. */
+export function gearBreakRank(setId, itemRank, playerRank = 1) {
+  const def = GEAR_SETS[setId];
+  if (def) return def.rank >= GEAR_COLOR_RANK ? def.rank : gearEnhanceCap(setId, playerRank);
+  return Math.max(1, Math.min(GEAR_MAX_RANK, Math.floor(Number(itemRank) || 1)));
+}
+
+export function rankRuneId(rank) {
+  return `rune_rank_${rank}`;
+}
+
+function gearArtKey(key) {
+  return key === "gloves" ? "bracers" : key;
+}
+
+function validColor(setId, color) {
+  return color && gearSetHasColors(setId) && GEAR_COLORS.some((c) => c.id === color) ? color : "";
+}
+
+export function gearIconSrc(setId, artKey, color = "") {
+  const c = validColor(setId, color);
+  const dir = c ? `colors/${c}` : "thumbs";
+  return `/gear-sets/${dir}/${setId}-${gearArtKey(artKey)}.webp?v=g3`;
+}
+
+function scaledStats([atk, hp, def, spd, crit], scale) {
+  const s = (v) => (v ? Math.round(v * scale) : 0);
+  return { atk: s(atk), hp: s(hp), def: s(def), spd: s(spd), crit: s(crit) };
+}
+
+function gearRow(setId, key, art, slot, name, st, roles) {
+  const def = GEAR_SETS[setId];
   return {
-    ...row,
+    id: `${setId}_${key.replace(/-/g, "_")}`,
+    slot,
+    name: `${name} · ${def.name}`,
+    ...scaledStats(st, def.scale),
+    rank: def.rank,
+    rarity: def.rarity,
     enhance: 0,
-    enhanceCap,
+    enhanceCap: gearEnhanceCap(setId, def.rank),
+    set: setId,
+    roles,
     qty: GEAR_HERO_STOCK,
+    art,
+    color: "",
+    iconSrc: gearIconSrc(setId, art),
   };
 }
 
-function buildArmorPieces() {
+export function buildGearCatalogSeed() {
   const out = [];
-  for (const [setId, def] of Object.entries(SET_DEFS)) {
-    for (const slot of SLOTS) {
-      const st = def.stats[slot];
-      out.push({
-        id: `${setId}_${slot}`,
-        slot,
-        name: def.names[slot],
-        atk: st.atk,
-        hp: st.hp,
-        def: st.def,
-        spd: st.spd,
-        crit: st.crit,
-        rank: def.rank,
-        rarity: def.rarity,
-        enhance: 0,
-        enhanceCap: def.enhanceCap,
-        set: setId,
-        roles: null,
-        qty: GEAR_HERO_STOCK,
-        iconSrc: thumbFor(setId, slot),
-      });
-    }
+  for (const setId of PVE_SET_IDS) {
+    for (const slot of GEAR_ARMOR_SLOTS) out.push(gearRow(setId, slot, slot, slot, ARMOR_SLOT_RU[slot], ARMOR_BASE[slot], null));
+    for (const w of WEAPON_DEFS) out.push(gearRow(setId, w.key, w.art || w.key, w.slot, w.name, w.st, [w.role]));
   }
   return out;
 }
 
-/** Class weapons / offhands — stitch thumbs; stocked ×18 for склад smoke. */
-function buildWeapons() {
-  return [
-    weaponRow({
-      id: "yellow_staff",
-      slot: "weapon",
-      name: "Жёлтый посох Солнца (2H)",
-      atk: 3,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 1,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 8,
-      set: "yellow",
-      roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-staff.png?v=plate5",
-    }),
-    weaponRow({
-      id: "yellow_wand",
-      slot: "weapon",
-      name: "Жёлтый жезл Солнца (1H)",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 1,
-      crit: 0,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 6,
-      set: "yellow",
-      roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/yellow-wand.png?v=plate5",
-    }),
-    weaponRow({
-      id: "mage_book",
-      slot: "shield",
-      name: "Книга Чародея",
-      atk: 1,
-      hp: 1,
-      def: 1,
-      spd: 0,
-      crit: 1,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 6,
-      set: "yellow",
-      roles: ["mage"],
-      iconSrc: "/gear-sets/thumbs/mage-book.png?v=plate5",
-    }),
-    weaponRow({
-      id: "blue_staff",
-      slot: "weapon",
-      name: "Синий посох Короны",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 0,
-      rank: 3,
-      rarity: "rare",
-      enhanceCap: 4,
-      set: "blue",
-      roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/turquoise-staff.png?v=plate5",
-    }),
-    weaponRow({
-      id: "support_scroll",
-      slot: "shield",
-      name: "Свиток Поддержки",
-      atk: 0,
-      hp: 2,
-      def: 1,
-      spd: 0,
-      crit: 0,
-      rank: 3,
-      rarity: "rare",
-      enhanceCap: 4,
-      set: "blue",
-      roles: ["support"],
-      iconSrc: "/gear-sets/thumbs/support-scroll.png?v=plate5",
-    }),
-    weaponRow({
-      id: "tank_mace",
-      slot: "weapon",
-      name: "Булава Стража",
-      atk: 2,
-      hp: 1,
-      def: 1,
-      spd: 0,
-      crit: 0,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 8,
-      set: null,
-      roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-mace.png?v=plate5",
-    }),
-    weaponRow({
-      id: "tank_spear",
-      slot: "weapon",
-      name: "Копьё Стража",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 1,
-      crit: 1,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 8,
-      set: null,
-      roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-spear.png?v=plate5",
-    }),
-    weaponRow({
-      id: "tank_shield_large",
-      slot: "shield",
-      name: "Большой щит Льва",
-      atk: 0,
-      hp: 3,
-      def: 4,
-      spd: 0,
-      crit: 0,
-      rank: 4,
-      rarity: "epic",
-      enhanceCap: 10,
-      set: null,
-      roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-large.png?v=plate5",
-    }),
-    weaponRow({
-      id: "tank_shield_small",
-      slot: "shield",
-      name: "Малый щит Льва",
-      atk: 0,
-      hp: 2,
-      def: 3,
-      spd: 0,
-      crit: 0,
-      rank: 3,
-      rarity: "rare",
-      enhanceCap: 6,
-      set: null,
-      roles: ["tank"],
-      iconSrc: "/gear-sets/thumbs/tank-shield-small.png?v=plate5",
-    }),
-    weaponRow({
-      id: "fighter_greatsword",
-      slot: "weapon",
-      name: "Двуручный меч Тигра",
-      atk: 4,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 2,
-      rank: 6,
-      rarity: "legendary",
-      enhanceCap: 10,
-      set: "red",
-      roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-greatsword.png?v=plate5",
-    }),
-    weaponRow({
-      id: "fighter_axe_a",
-      slot: "weapon",
-      name: "Топор Бойца A",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 1,
-      rank: 6,
-      rarity: "legendary",
-      enhanceCap: 8,
-      set: "red",
-      roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-a.png?v=plate5",
-    }),
-    weaponRow({
-      id: "fighter_axe_b",
-      slot: "shield",
-      name: "Топор Бойца B",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 1,
-      rank: 6,
-      rarity: "legendary",
-      enhanceCap: 8,
-      set: "red",
-      roles: ["fighter"],
-      iconSrc: "/gear-sets/thumbs/fighter-axe-b.png?v=plate5",
-    }),
-    weaponRow({
-      id: "assassin_dagger_a",
-      slot: "weapon",
-      name: "Кинжал Убийцы A",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 1,
-      crit: 2,
-      rank: 5,
-      rarity: "epic",
-      enhanceCap: 8,
-      set: "purple",
-      roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-a.png?v=plate5",
-    }),
-    weaponRow({
-      id: "assassin_dagger_b",
-      slot: "shield",
-      name: "Кинжал Убийцы B",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 1,
-      crit: 2,
-      rank: 5,
-      rarity: "epic",
-      enhanceCap: 8,
-      set: "purple",
-      roles: ["assassin"],
-      iconSrc: "/gear-sets/thumbs/assassin-dagger-b.png?v=plate5",
-    }),
-    weaponRow({
-      id: "green_bow",
-      slot: "weapon",
-      name: "Зелёный лук Рыси",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 1,
-      crit: 1,
-      rank: 2,
-      rarity: "rare",
-      enhanceCap: 4,
-      set: "green",
-      roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-bow.png?v=plate5",
-    }),
-    weaponRow({
-      id: "green_crossbow",
-      slot: "weapon",
-      name: "Зелёный арбалет",
-      atk: 2,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 1,
-      rank: 2,
-      rarity: "rare",
-      enhanceCap: 4,
-      set: "green",
-      roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-crossbow.png?v=plate5",
-    }),
-    weaponRow({
-      id: "green_arrows",
-      slot: "shield",
-      name: "Колчан зелёных стрел",
-      atk: 1,
-      hp: 0,
-      def: 0,
-      spd: 0,
-      crit: 0,
-      rank: 2,
-      rarity: "rare",
-      enhanceCap: 2,
-      set: "green",
-      roles: ["ranger"],
-      iconSrc: "/gear-sets/thumbs/green-arrows.png?v=plate5",
-    }),
-  ];
-}
+export const SET_BONUS_3 = Object.fromEntries(PVE_SET_IDS.map((id) => [id, GEAR_SETS[id].bonus]));
 
-export const PVE_SET_IDS = ["grey", "green", "blue", "yellow", "purple", "red", "solar", "or"];
+const STAT_RU = { atk: "ATK", hp: "HP", def: "DEF", spd: "SPD", crit: "crit" };
+const statLine = (st) => Object.entries(st).filter(([, v]) => v).map(([k, v]) => `+${v} ${STAT_RU[k]}`).join(" · ");
 
-export const SET_BONUS_3 = {
-  grey: { def: 1 },
-  green: { atk: 1 },
-  blue: { spd: 1 },
-  turquoise: { spd: 1 },
-  yellow: { atk: 1 },
-  purple: { crit: 1 },
-  red: { hp: 2 },
-  solar: { atk: 1 },
-  or: { def: 2 },
-};
+export const HOME_SET_RU = Object.fromEntries(
+  PVE_SET_IDS.map((id) => {
+    const def = GEAR_SETS[id];
+    const sum = { def: 0, hp: 0, atk: 0 };
+    for (const slot of GEAR_ARMOR_SLOTS) {
+      const st = scaledStats(ARMOR_BASE[slot], def.scale);
+      for (const k of Object.keys(sum)) sum[k] += st[k];
+    }
+    const sword = scaledStats(WEAPON_DEFS.find((w) => w.key === "sword").st, def.scale);
+    return [id, { name: def.name, need: 3, armor: statLine(sum), weapon: `меч +${sword.atk} ATK`, bonus: `3+: ${statLine(def.bonus)}` }];
+  }),
+);
 
-export const HOME_SET_RU = {
-  grey: { name: "Серый Лев", need: 3, armor: "+6 DEF · +8 HP", weapon: "—", bonus: "3+: +1 DEF" },
-  green: { name: "Зелёный След", need: 3, armor: "+8 DEF · +10 HP · +1 ATK", weapon: "лук/арбалет +2 ATK", bonus: "3+: +1 ATK" },
-  blue: { name: "Синяя Корона", need: 3, armor: "+9 DEF · +11 HP · +1 ATK", weapon: "посох +2 ATK", bonus: "3+: +1%" },
-  turquoise: { name: "Синяя Корона", need: 3, armor: "+9 DEF · +11 HP · +1 ATK", weapon: "посох +2 ATK", bonus: "3+: +1%" },
-  yellow: { name: "Жёлтый Лев", need: 3, armor: "+11 DEF · +13 HP · +2 ATK", weapon: "посох +3 / жезл +2 ATK", bonus: "3+: +1 ATK" },
-  purple: { name: "Фиолет", need: 3, armor: "+12 DEF · +14 HP · +2 ATK", weapon: "кинжалы +2 ATK каждый", bonus: "3+: +1 crit" },
-  red: { name: "Красный Дракон", need: 3, armor: "+14 DEF · +16 HP · +2 ATK", weapon: "меч +4 / топоры +2 ATK", bonus: "3+: +2 HP" },
-  solar: { name: "Солнечный Пламень", need: 3, armor: "+15 DEF · +18 HP · +3 ATK", weapon: "—", bonus: "3+: +1 ATK" },
-  or: { name: "Мифик OR", need: 3, armor: "+17 DEF · +20 HP · +3 ATK", weapon: "—", bonus: "3+: +2 DEF" },
-};
-
-/** Season battle-pass guaranteed set for one cat (armor + class weapon). */
-export const PASS_GUARANTEED_SET_ID = "green";
-
-export function buildGearCatalogSeed() {
-  return [...buildArmorPieces(), ...buildWeapons()];
-}
+/** Fallback season battle-pass set when no cat rank is known. */
+export const PASS_GUARANTEED_SET_ID = GEAR_COMMON_SET_ID;

@@ -74,9 +74,9 @@ await saveWebp(
 );
 
 const chest = await fit(await cutFlood(path.join(outDir, "cat-box.webp"), chestMatte), 220, 220);
-const helm = await fit(await cutFlood(path.join(root, "gear-sets", "pve", "green", "helm.png"), nearBlack), 108, 108);
+const helm = await fit(await cutFlood(path.join(root, "gear-sets", "thumbs", "steel-helm.webp"), nearBlack), 108, 108);
 const sword = await fit(
-  await cutFlood(path.join(root, "gear-sets", "thumbs", "fighter-greatsword.png"), nearWhite),
+  await cutFlood(path.join(root, "gear-sets", "thumbs", "steel-sword.webp"), nearBlack),
   118,
   118,
 );

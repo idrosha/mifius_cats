@@ -15,11 +15,7 @@
     "chooseRare": true,
     "guaranteePveSet": true
   },
-  "pveSetByDungeon": {
-    "scarlet": "grey",
-    "howl": "green",
-    "whisper": "blue"
-  },
+  "pveSet": "current_rank",
   "matsByDungeon": {
     "scarlet": { "long": ["collar_fragment", "arena_elixir"] },
     "howl": { "long": ["moon_shard"] },

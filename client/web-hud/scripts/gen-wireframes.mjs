@@ -597,17 +597,17 @@ const screens = {
           "",
           `<div class="wf-tags"><button type="button" class="wf-cta" id="filter-all">Все</button><button type="button" class="wf-cta ghost" id="filter-owned">Есть</button><button type="button" class="wf-cta ghost" id="filter-locked">Закрыто</button></div>` +
             rows([
-              ["Громовой коготь", "R5"],
-              ["Шерстяной страж", "R3"],
-              ["Пепельный панцирь", "R2"],
-              ["Серый комплект", "R1"],
+              ["Стальной Коготь", "R1–R7"],
+              ["Лунный Страж", "R8"],
+              ["Пламя Бездны", "R9"],
+              ["Небесный Лев", "R10"],
             ]),
           "lg:col-span-7"
         ),
         block(
           "Inspector",
           "Детали сета.",
-          `<div id="inspector-title" class="wf-row">Громовой коготь</div><div id="inspector-image" class="wf-row hint">[блок превью · без img]</div>` +
+          `<div id="inspector-title" class="wf-row">Стальной Коготь</div><div id="inspector-image" class="wf-row hint">[блок превью · без img]</div>` +
             rows([
               ["Бонус 2 шт", "+HP"],
               ["Бонус 4 шт", "+DEF"],

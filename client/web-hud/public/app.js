@@ -30,7 +30,7 @@ window.MythfelBattleFx = {
   findBattleUnitEl,
 };
 /** Side-effect: fills window.CODEX_TOPICS / CODEX_FILTERS (survives stitch HTML rebakes). */
-import "./codex-topics.js?v=chrome276";
+import "./codex-topics.js?v=gear4";
 import {
   GEAR_STUB_VERSION,
   GEAR_HERO_STOCK,
@@ -38,8 +38,18 @@ import {
   HOME_SET_RU as HOME_SET_RU_SEED,
   SET_BONUS_3,
   PASS_GUARANTEED_SET_ID,
+  GEAR_SETS,
+  GEAR_COMMON_SET_ID,
+  GEAR_MAX_RANK,
+  GEAR_COLOR_RANK,
+  gearSetForRank,
+  gearEnhanceCap,
+  gearSetHasColors,
+  gearBreakRank,
+  rankRuneId,
+  gearIconSrc,
   buildGearCatalogSeed,
-} from "./gear-catalog-seed.js";
+} from "./gear-catalog-seed.js?v=g5";
 
 const STARTERS = [
   "starter_tank_stone",
@@ -1002,9 +1012,7 @@ const SHOP_STUB_ROWS = [
   { id: "breed_spark_pollen", label: "Искрящая пыльца", detail: "nursery mat · Soon", gated: true },
   { id: "breed_tide_scale", label: "Чешуя прилива", detail: "nursery mat · Soon", gated: true },
   { id: "talisman_mythic_luck", label: "Талисман удачи (+20%)", detail: "IAP рыбки · Phase 6", gated: true },
-  { id: "armor_grey_plate", label: "PvP броня · grey R1 plate", detail: "PvP shop · Rank 1", gated: false },
-  { id: "armor_grey_pendant", label: "PvP кулон · grey R1", detail: "PvP shop · Rank 1", gated: false },
-  { id: "pvp_set_green", label: "PvP сет · green R2", detail: "PvP shop · Rank 2", gated: false },
+  { id: "pvp_set_steel", label: "PvP сет · Стальной Коготь", detail: "PvP shop · R1–R7", gated: false },
   { id: "battle_coin_gear", label: "PvP gear за battle coins", detail: "medals → PvP shop", gated: true },
   { id: "potion_heal_pack", label: "Зелье жизни ×10", detail: "бой · +HP · 100 золота", gated: false, matId: "potion_heal", buyQty: 10, price: 100, iconSrc: "/barn-icons/potion-nature.png" },
   { id: "potion_energy_pack", label: "Эликсир энергии ×10", detail: "бой · +1 AP · 100 золота", gated: false, matId: "potion_energy", buyQty: 10, price: 100, iconSrc: "/barn-icons/potion-energy.png" },
@@ -1026,7 +1034,6 @@ const PASS_SEASON_DAYS = 30;
 /** Origin / season pass strip — 30 columns, 15 per page (D-123). */
 const ORIGIN_PASS_DAYS = PASS_SEASON_DAYS;
 const PASS_PAGE_SIZE = 15;
-const PASS_RANK_SET = ["grey", "green", "blue", "yellow", "purple", "red", "solar", "or"];
 const PASS_XP_PER_LEVEL = 3000;
 const PASS_ICON = {
   gold: "/stitch-assets/pass-icons/gold.webp",
@@ -1073,7 +1080,7 @@ const PASS_ICON = {
 
 /** Low-chance PvE gear / rune tables — gear is the CP key for dungeons / raids / sieges. */
 const PVE_LOOT_CHANCE = {
-  campaign: { gear: 0.07, rune: 0.2, setByChapter: { 1: "grey", 2: "green", 3: "blue", 4: "yellow", 5: "purple", 6: "purple", 7: "purple", 8: "purple", 9: "purple", 10: "purple" } },
+  campaign: { gear: 0.07, rune: 0.2 },
   dungeonBoss: { gear: 0.12, rune: 0.32 },
   dungeonNode: { gear: 0.03, rune: 0.12 },
   raidBoss: { gear: 0.18, rune: 0.4 },
@@ -1087,6 +1094,22 @@ const RUNE_DROP_WEIGHTS = [
 const RUNE_ENHANCE = {
   rune_shard: { bonus: 0.15, label: "Руна заточки" },
 };
+/** D-176 · breaking a piece gives one rank rune; it sharpens only gear of that rank. */
+for (let rank = 1; rank <= GEAR_MAX_RANK; rank += 1) {
+  const id = rankRuneId(rank);
+  const name = `Руна заточки R${rank}`;
+  RUNE_ENHANCE[id] = { bonus: 0.15, label: name, rank };
+  BARN_MATS_SEED.push({
+    id,
+    name,
+    kind: "rune",
+    rarity: rank >= GEAR_COLOR_RANK ? "epic" : "rare",
+    qty: 0,
+    tag: `Заточка · R${rank}`,
+    desc: `Заточка брони и оружия ранга ${rank} · +15% шанс. Другие ранги этой руной не точатся. Выпадает при разборе вещи ранга ${rank}.`,
+    iconSrc: "/stitch-assets/item-icons/rune-sharpen.webp?v=ic3",
+  });
+}
 
 /** D-117 · breed success runes. Shop token does not add chance. */
 const BREED_RUNES = {
@@ -1269,10 +1292,10 @@ const state = {
     { id: "auc_1", name: "shop_tank_fire", bid: 900, kind: "cat" },
     { id: "auc_2", name: "shop_fighter_water", bid: 850, kind: "cat" },
     { id: "auc_3", name: "shop_mage_water", bid: 980, kind: "cat" },
-    { id: "auc_4", name: "armor_grey_plate", bid: 150, kind: "armor" },
-    { id: "auc_5", name: "armor_grey_pendant", bid: 120, kind: "armor" },
-    { id: "auc_6", name: "weapon_wood_claw", bid: 200, kind: "weapon" },
-    { id: "auc_7", name: "weapon_flint_bow", bid: 260, kind: "weapon" },
+    { id: "auc_4", name: "steel_armor", bid: 150, kind: "armor" },
+    { id: "auc_5", name: "steel_ring", bid: 120, kind: "armor" },
+    { id: "auc_6", name: "steel_dagger", bid: 200, kind: "weapon" },
+    { id: "auc_7", name: "steel_bow", bid: 260, kind: "weapon" },
     { id: "auc_8", name: "craft_mint_bundle", bid: 70, kind: "ingredient" },
   ],
   auctionQuery: "",
@@ -1282,7 +1305,8 @@ const state = {
   codexFilter: "all",
   codexQuery: "",
   codexRead: {},
-  codexRankFocus: 6,
+  codexSetFocus: GEAR_COMMON_SET_ID,
+  codexColorFocus: "",
   guildBattleSize: 3,
   oxGvgLobby: false,
   oxGvgFightLobby: false,
@@ -1369,8 +1393,6 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
-  /** Origin Коты · Броня pane slot chip (all | helm | …). */
-  homeGearSlotFilter: "all",
   /** Origin Коты · Сумка pane kind chip (all | chest | jar | rune | token). */
   homeInvKindFilter: "all",
   /** Origin Коты right pane: cards | inv | gear | tree (default cards on navigate). */
@@ -1543,17 +1565,25 @@ const GEAR_CATALOG_SEED = JSON.parse(JSON.stringify(state.gearCatalog));
 
 /** Armor/weapon sets that drop as PvE-only copies (shop sells PvP lane only). */
 const PVE_SET_IDS = PVE_SET_IDS_SEED;
-/** Dungeon → typical PvE set rank drop (boss). Higher = easier clears vs fixed monster HP. */
-const DUNGEON_PVE_SET_DROP = {
-  scarlet: "grey",
-  howl: "green",
-  whisper: "blue",
-};
-const RAID_PVE_SET_DROP = {
-  myaurra: "yellow",
-  talass: "purple",
-  vulcan: "red",
-};
+/** PvE drops follow the player's current rank set (D-172, wiki §4.3). */
+function currentPveSetId() {
+  return gearSetForRank(passArmorRank());
+}
+
+function gearCapOf(item) {
+  return gearEnhanceCap(item?.set, passArmorRank());
+}
+
+/** Rank of the rune a piece breaks into and accepts for sharpening (D-176). */
+function gearRankOf(item) {
+  return gearBreakRank(item?.set, item?.rank, passArmorRank());
+}
+
+/** Rank runes fit only their own rank; the plain rune fits any gear. */
+function runeFitsGear(runeId, item) {
+  const spec = RUNE_ENHANCE[runeId];
+  return !!spec && (!spec.rank || spec.rank === gearRankOf(item));
+}
 
 function withGearLane(item, lane) {
   const next = {
@@ -1561,7 +1591,7 @@ function withGearLane(item, lane) {
     lane,
     qty: Number(item.qty) > 0 ? Number(item.qty) : GEAR_HERO_STOCK,
     enhance: item.enhance || 0,
-    enhanceCap: item.enhanceCap || Math.max(5, (item.rank || 1) * 2),
+    enhanceCap: gearEnhanceCap(item.set),
   };
   if (lane === "pve") {
     next.pveOnly = true;
@@ -1600,7 +1630,7 @@ function buildPveGearSeedFromPvp(pvpItems) {
     }
     if (g.qty == null || g.qty < GEAR_HERO_STOCK) g.qty = GEAR_HERO_STOCK;
     if (g.enhance == null) g.enhance = 0;
-    if (g.enhanceCap == null) g.enhanceCap = Math.max(5, (g.rank || 1) * 2);
+    g.enhanceCap = gearEnhanceCap(g.set);
   }
   const pveSeed = buildPveGearSeedFromPvp(state.gearCatalog);
   const have = new Set(state.gearCatalog.map((g) => g.id));
@@ -2129,7 +2159,7 @@ function mergeGearCatalogSeed() {
       byId.set(seed.id, copy);
       continue;
     }
-    // Canon piece stats (R7/R8 totals). Keep the player's qty and enhance.
+    // Canon piece stats. Keep the player's qty and enhance.
     have.atk = seed.atk || 0;
     have.hp = seed.hp || 0;
     have.def = seed.def || 0;
@@ -2137,8 +2167,11 @@ function mergeGearCatalogSeed() {
     have.crit = seed.crit || 0;
     if (seed.set) have.set = seed.set;
     if (seed.slot) have.slot = seed.slot;
-    // Always refresh art — stub often keeps tavern .webp after D-109 cutouts landed.
-    if (seed.iconSrc) have.iconSrc = seed.iconSrc;
+    have.art = seed.art;
+    have.rank = seed.rank;
+    have.rarity = seed.rarity;
+    have.color = "";
+    have.iconSrc = gearIconSrc(seed.set, seed.art);
     if (seed.name) have.name = seed.name;
   }
 }
@@ -2192,8 +2225,9 @@ function loadGearStub() {
     const parsed = JSON.parse(raw);
     const stale = Number(parsed.version || 0) < GEAR_STUB_VERSION;
     if (stale) {
-      // Drop old turquoise / pre-R7–R8 catalogs; reseed from GEAR_CATALOG_SEED.
-      state.gearCatalog = JSON.parse(JSON.stringify(GEAR_CATALOG_SEED));
+      // Drop retired sets; reseed from GEAR_CATALOG_SEED and keep dungeon rares.
+      const rares = (Array.isArray(parsed.gearCatalog) ? parsed.gearCatalog : []).filter((g) => g?.set === "dungeon_rare");
+      state.gearCatalog = [...JSON.parse(JSON.stringify(GEAR_CATALOG_SEED)), ...rares];
       state.equippedPveByCat = {};
       state.equippedPvpByCat = {};
       state.equippedByCat = {};
@@ -2213,15 +2247,7 @@ function loadGearStub() {
         if (!g.lane) g.lane = g.pveOnly ? "pve" : "pvp";
         if (g.qty == null) g.qty = GEAR_HERO_STOCK;
         if (g.enhance == null) g.enhance = 0;
-        if (g.enhanceCap == null) g.enhanceCap = Math.max(5, (g.rank || 1) * 2);
-        if (g.set === "turquoise") g.set = "blue";
-        if (String(g.id || "").includes("turquoise_")) {
-          g.id = String(g.id).replace(/turquoise_/g, "blue_");
-        }
-        // Belt-and-suspenders: rewrite leftover tavern thumbs to D-109 PNG cutouts.
-        if (typeof g.iconSrc === "string" && /\/gear-sets\/thumbs\/.+\.webp/.test(g.iconSrc)) {
-          g.iconSrc = g.iconSrc.replace(/\.webp(?:\?[^"]*)?$/, ".png?v=plate5");
-        }
+        g.enhanceCap = gearEnhanceCap(g.set);
       }
     }
     if (parsed.equipLane === "pve" || parsed.equipLane === "pvp") {
@@ -3186,7 +3212,7 @@ function applyStarterGrant(profile) {
     }
   }
   syncEquippedAlias();
-  if (!profile?.qaFullKit) ensureStarterPveGrey();
+  if (!profile?.qaFullKit) ensureStarterPveSet();
   for (const z of FARM_ZONES) {
     if (!state.farmState[z.id]) {
       state.farmState[z.id] = {
@@ -3596,7 +3622,6 @@ function gearEnhanceFlat(item) {
 }
 
 const ARMOR_SET_SLOTS = ["helm", "armor", "gloves", "belt", "boots"];
-const DOLL_SLOT_ORDER = ["boots", "armor", "gloves", "belt", "helm", "ring", "weapon", "shield"];
 
 function gearBonusForCat(catId, lane = state.equipLane || "pve") {
   const eq = equipMapForLane(lane)[catId] || {};
@@ -3631,34 +3656,6 @@ function gearBonusForCat(catId, lane = state.equipLane || "pve") {
   return bonus;
 }
 
-function gearDollSrc(item) {
-  if (!item?.slot) return "";
-  const lane = gearLaneOf(item);
-  if (item.set && ["helm", "armor", "gloves", "belt", "boots", "ring"].includes(item.slot)) {
-    // shortcut: gloves overlays not authored — skip doll paint for that slot
-    if (item.slot === "gloves") return item.iconSrc || "";
-    return `/gear-sets/${lane}/${item.set}/${item.slot}.png`;
-  }
-  if (item.slot === "weapon" || item.slot === "shield") return item.iconSrc || "";
-  return "";
-}
-
-function gearDollLayers(catId, lane = "pve") {
-  if (!catId) return [];
-  const eq = equipMapForLane(lane)[catId] || {};
-  const layers = [];
-  for (const slot of DOLL_SLOT_ORDER) {
-    const id = eq[slot];
-    if (!id) continue;
-    const item = (state.gearCatalog || []).find((g) => g.id === id);
-    if (!item || gearLaneOf(item) !== lane) continue;
-    const src = gearDollSrc(item);
-    if (!src) continue;
-    layers.push({ slot, src });
-  }
-  return layers;
-}
-
 function gearDollHtml(catId, lane = "pve") {
   // Gear-set / weapon PNGs are tavern plates with opaque backgrounds — stacking them
   // on hero cutouts creates the "extra items" clutter on roster / yard / collection.
@@ -3676,12 +3673,12 @@ function mountGearDoll(host, catId, lane = "pve", desiredFace = "right") {
   host.querySelector(":scope > .gear-doll")?.remove();
 }
 
-/** Starter PvE grey — one armor copy for onboarding; higher sets only from drops/pass. */
-function ensureStarterPveGrey() {
+/** Starter PvE common set — one armor copy for onboarding; higher sets only from drops/pass. */
+function ensureStarterPveSet() {
   const have = new Set((state.gearCatalog || []).map((g) => g.id));
   let added = 0;
   for (const seed of GEAR_CATALOG_SEED) {
-    if (seed.lane !== "pve" || seed.set !== "grey") continue;
+    if (seed.lane !== "pve" || seed.set !== GEAR_COMMON_SET_ID) continue;
     if (have.has(seed.id)) continue;
     const copy = JSON.parse(JSON.stringify(seed));
     if (copy.qty == null) copy.qty = GEAR_HERO_STOCK;
@@ -3695,7 +3692,7 @@ function ensureStarterPveGrey() {
     (state.profile?.cats || []).filter((c) => c.role !== "farm").length,
   );
   for (const slot of ["helm", "armor", "gloves", "belt", "boots", "ring"]) {
-    const piece = state.gearCatalog.find((g) => g.lane === "pve" && g.set === "grey" && g.slot === slot);
+    const piece = state.gearCatalog.find((g) => g.lane === "pve" && g.set === GEAR_COMMON_SET_ID && g.slot === slot);
     if (piece) piece.qty = Math.max(gearOwnedQty(piece), Math.min(GEAR_HERO_STOCK, combatN));
   }
   const cats = (state.profile?.cats || []).filter((c) => c.role !== "farm");
@@ -3707,7 +3704,7 @@ function ensureStarterPveGrey() {
     if (!empty) continue;
     for (const slot of HOME_SLOT_ORDER) {
       const piece = state.gearCatalog.find(
-        (g) => g.lane === "pve" && g.set === "grey" && g.slot === slot && canEquipItemForLane(cat.catId, g, "pve"),
+        (g) => g.lane === "pve" && g.set === GEAR_COMMON_SET_ID && g.slot === slot && canEquipItemForLane(cat.catId, g, "pve"),
       );
       if (!piece) continue;
       eq[slot] = null;
@@ -3738,19 +3735,13 @@ function setEquipLane(lane) {
   toast(state.equipLane === "pvp" ? "Экип: PvP (магазин)" : "Экип: PvE (данжи/рейды)");
 }
 
+function shopSetIdFromSku(sku) {
+  const sid = String(sku || "").replace(/^pvp_set_/, "").replace(/^set_/, "");
+  return GEAR_SETS[sid] ? sid : GEAR_COMMON_SET_ID;
+}
+
 function grantShopPvpGear(offerId) {
-  const raw = String(offerId || "");
-  let setId = "grey";
-  if (raw.startsWith("set_")) setId = raw.slice(4);
-  else if (raw.startsWith("pvp_set_")) setId = raw.slice(8);
-  else if (/\bgreen\b|_green|green_/.test(raw)) setId = "green";
-  else if (/blue|turquoise/.test(raw)) setId = "blue";
-  else if (/yellow/.test(raw)) setId = "yellow";
-  else if (/purple/.test(raw)) setId = "purple";
-  else if (/_red|red_|\bred\b/.test(raw)) setId = "red";
-  else if (/solar/.test(raw)) setId = "solar";
-  else if (/^or$|_or$|set_or|pvp_set_or/.test(raw)) setId = "or";
-  return grantShopArmorSet(setId);
+  return grantShopArmorSet(shopSetIdFromSku(offerId));
 }
 
 function grantPveSetPiece(setId, preferredSlot = null, { silent = false } = {}) {
@@ -3890,7 +3881,7 @@ function passArmorRank() {
     if (cat.role === "farm") continue;
     rank = Math.max(rank, Number(getCatProg(cat).rank) || 1);
   }
-  return Math.max(1, Math.min(8, rank));
+  return Math.max(1, Math.min(GEAR_MAX_RANK, rank));
 }
 
 function passKitCat() {
@@ -3941,7 +3932,7 @@ function grantPassArmorChest() {
   if (!cat) return null;
   if (!state.passKitSlots || typeof state.passKitSlots !== "object") state.passKitSlots = {};
   state.passKitCatId = cat.catId;
-  const setId = PASS_RANK_SET[passArmorRank() - 1] || PASS_GUARANTEED_SET_ID;
+  const setId = currentPveSetId();
   const slots = passKitSlots(cat);
   const missing = slots.filter((slot) => !state.passKitSlots[slot]);
   const bag = missing.length ? missing : slots;
@@ -3966,7 +3957,7 @@ function grantPassGuaranteedSet() {
     toast("Нет котика для сета пасса");
     return null;
   }
-  const { pieces, setId } = grantFullPveSetForCat(cat, PASS_GUARANTEED_SET_ID, { equip: true });
+  const { pieces, setId } = grantFullPveSetForCat(cat, currentPveSetId(), { equip: true });
   state.passSetGranted = true;
   state.selectedCatId = cat.catId;
   const label = HOME_SET_RU[setId]?.name || setId;
@@ -4092,7 +4083,7 @@ function applyPassGrant(grant) {
     return;
   }
   if (grant.type === "pve_piece") {
-    grantPveSetPiece(grant.set || "green", grant.slot || null, { silent: true });
+    grantPveSetPiece(GEAR_SETS[grant.set] ? grant.set : currentPveSetId(), grant.slot || null, { silent: true });
     return;
   }
   if (grant.type === "hero_chest") {
@@ -4216,7 +4207,7 @@ function loadPassStub() {
 
 function enhanceSuccessChance(item, runeId) {
   const lvl = Math.max(0, Number(item?.enhance) || 0);
-  const cap = Math.max(1, Number(item?.enhanceCap) || 10);
+  const cap = gearCapOf(item);
   if (lvl >= cap) return 0;
   const base = 0.88 - lvl * 0.055;
   const bonus = RUNE_ENHANCE[runeId]?.bonus || 0;
@@ -4233,12 +4224,16 @@ function tryEnhanceGear(gearId, runeId = state.enhanceRuneId) {
     toast("Нет копии для точки");
     return false;
   }
-  const cap = item.enhanceCap || Math.max(5, (item.rank || 1) * 2);
+  const cap = gearCapOf(item);
   if ((item.enhance || 0) >= cap) {
     toast(`Максимум точки +${cap}`);
     return false;
   }
   const rid = RUNE_ENHANCE[runeId] ? runeId : "rune_shard";
+  if (!runeFitsGear(rid, item)) {
+    toast(`${RUNE_ENHANCE[rid].label} не точит ранг ${gearRankOf(item)} (D-176)`);
+    return false;
+  }
   if (barnMatQty(rid) < 1) {
     toast(`Нужна руна: ${barnMatGet(rid)?.name || rid}`);
     return false;
@@ -4863,7 +4858,7 @@ function grantDungeonBossLoot() {
       }
     }
   }
-  const setDrop = DUNGEON_PVE_SET_DROP[dung.id] || "grey";
+  const setDrop = currentPveSetId();
   const modeLoot = rollPveModeLoot("dungeonBoss", setDrop);
   const breedRune = grantBreedRuneDrop("dungeonBoss", { silent: true });
   if (breedRune) modeLoot.breedRune = breedRune;
@@ -4902,7 +4897,7 @@ function grantDungeonNodeLoot() {
   const path = state.dungeonPath === "long" ? "long" : "short";
   const table = state.dungeonRewards?.nodeLoot?.[path] || { fish: 25 };
   grantDungeonFish(table.fish || 25);
-  const setDrop = DUNGEON_PVE_SET_DROP[state.selectedDungeonId] || "grey";
+  const setDrop = currentPveSetId();
   const loot = rollPveModeLoot("dungeonNode", setDrop);
   const breedRune = grantBreedRuneDrop("dungeonNode", { silent: true });
   if (breedRune) loot.breedRune = breedRune;
@@ -8079,7 +8074,7 @@ function grantRaidLootStub() {
     state.raidWeeklyLocked = true;
   }
   state.raidAttemptsLeft = Math.max(0, (state.raidAttemptsLeft | 0) - 1);
-  const setDrop = RAID_PVE_SET_DROP[raid?.raidId || state.raidId] || "yellow";
+  const setDrop = currentPveSetId();
   const modeLoot = rollPveModeLoot("raidBoss", setDrop);
   const breedRune = grantBreedRuneDrop("raidBoss", { silent: true });
   if (modeLoot.gear) loot.pveSetPiece = modeLoot.gear.id;
@@ -9253,16 +9248,18 @@ function setShopCurrencyFilter(cur) {
   }
 }
 
-const SHOP_ARMOR_SET_META = {
-  grey: { name: "Серый сет Льва", rank: "R1", price: 150, blurb: "Common · стартовый комплект", thumb: "/gear-sets/thumbs/grey-armor.png?v=plate5" },
-  green: { name: "Зелёный сет Рыси", rank: "R2", price: 320, blurb: "Rare · листва и скорость", thumb: "/gear-sets/thumbs/green-armor.png?v=plate5" },
-  blue: { name: "Синий сет Короны", rank: "R3", price: 480, blurb: "Rare · королевский синий", thumb: "/gear-sets/thumbs/blue-armor.png?v=plate5" },
-  yellow: { name: "Жёлтый сет Солнца", rank: "R4", price: 720, blurb: "Epic · маг / солнце", thumb: "/gear-sets/thumbs/yellow-armor.png?v=plate5" },
-  purple: { name: "Фиолетовый сет Пантеры", rank: "R5", price: 980, blurb: "Epic · ассасин / крит", thumb: "/gear-sets/thumbs/purple-armor.png?v=plate5" },
-  red: { name: "Красный сет Дракона", rank: "R6", price: 1450, blurb: "Legendary · боец / танк", thumb: "/gear-sets/thumbs/red-armor.png?v=plate5" },
-  solar: { name: "Солнечный сет Пламени", rank: "R7", price: 2100, blurb: "Legendary · R7", thumb: "/gear-sets/thumbs/solar-armor.png?v=plate5" },
-  or: { name: "Мифик сет OR", rank: "R8", price: 3200, blurb: "Mythic · финал сезона", thumb: "/gear-sets/thumbs/or-armor.png?v=plate5" },
-};
+const SHOP_ARMOR_SET_META = Object.fromEntries(
+  Object.entries(GEAR_SETS).map(([id, def]) => [
+    id,
+    {
+      name: def.name,
+      rank: def.rankLabel,
+      price: def.price,
+      blurb: gearSetHasColors(id) ? `${def.rarity} · заточка до +10` : `${def.rarity} · стартовый комплект`,
+      thumb: gearIconSrc(id, "armor"),
+    },
+  ]),
+);
 
 /** Soft-launch shop: all commons 100 золота (D-089). */
 const SHOP_HERO_PRICE = {
@@ -9396,7 +9393,7 @@ function grantShopPvpPiece(setId) {
 }
 
 function grantShopArmorSet(setId) {
-  const sid = String(setId || "").replace(/^set_/, "").replace(/^pvp_set_/, "");
+  const sid = shopSetIdFromSku(setId);
   const pieces = (state.gearCatalog || []).filter(
     (g) =>
       g.lane === "pvp" &&
@@ -9609,16 +9606,12 @@ function purchaseShopSku(sku, price, card) {
     toast(state.locale === "ru" ? "Банки-гача отключены в MVP Beta (D-066)" : "Shop gacha disabled in MVP Beta");
     return false;
   }
-  if (id.startsWith("set_") || id.startsWith("pvp_set_") || id.startsWith("armor_")) {
-    const setId =
-      id.startsWith("set_") ? id.slice(4) : id.startsWith("pvp_set_") ? id.slice(8) : id.includes("green") ? "green" : "grey";
+  if (id.startsWith("set_") || id.startsWith("pvp_set_")) {
+    const setId = shopSetIdFromSku(id);
     if (!spendYarn(cost || SHOP_ARMOR_SET_META[setId]?.price || 0)) return false;
     return grantShopArmorSet(setId);
   }
-  if (
-    /^(tank_|fighter_|assassin_|green_|yellow_|blue_|support_)/.test(id) ||
-    ["tank_mace", "tank_spear", "tank_shield_large", "fighter_greatsword", "fighter_axe_a", "assassin_dagger_a", "green_bow", "green_crossbow", "yellow_staff", "yellow_wand", "blue_staff", "support_scroll"].includes(id)
-  ) {
+  if (GEAR_CATALOG_SEED.some((g) => g.id === id && (g.slot === "weapon" || g.slot === "shield"))) {
     if (!spendYarn(cost)) return false;
     return grantShopWeapon(id);
   }
@@ -9639,13 +9632,12 @@ function purchaseShopSku(sku, price, card) {
   }
   if (id === "chest_common") {
     if (!spendYarn(cost || 40)) return false;
-    grantShopPvpPiece("grey");
+    grantShopPvpPiece(GEAR_COMMON_SET_ID);
     return true;
   }
   if (id === "chest_rare") {
     if (!spendYarn(cost || 120)) return false;
-    const sets = ["green", "blue"];
-    grantShopPvpPiece(sets[Math.floor(Math.random() * sets.length)]);
+    grantShopPvpPiece(currentPveSetId());
     return true;
   }
   if (id === "seed_elements") {
@@ -9740,7 +9732,7 @@ function fillShopCardArt(card) {
   if (HERO_CHEST_POOL.includes(sku)) art = catHeroThumb(sku) || catHeroArt(sku) || "";
   else if (sku.startsWith("set_")) {
     const sid = sku.slice(4);
-    art = SHOP_ARMOR_SET_META[sid]?.thumb || `/gear-sets/thumbs/${sid}-armor.png?v=plate5`;
+    art = SHOP_ARMOR_SET_META[sid]?.thumb || "";
   } else {
     const gear = (state.gearCatalog || []).find((g) => g.id === sku);
     if (gear?.iconSrc) art = gear.iconSrc;
@@ -9847,39 +9839,61 @@ function renderShopHeroesGrid() {
     })
     .join("");
 }
-function renderShopArmorGrid() {
-  const section = $("viewShop")?.querySelector('[data-shop-section="armor"]');
-  if (!section) return;
-  const body = section.querySelector(".shop-section-body");
-  if (!body) return;
-  body.classList.add("shop-offers-grid");
-  body.innerHTML = Object.entries(SHOP_ARMOR_SET_META)
-    .map(([sid, meta]) => {
-      const border =
-        sid === "red"
-          ? "border-tertiary/40"
-          : ["yellow", "purple", "solar", "or"].includes(sid)
-            ? "border-primary/25"
-            : "border-outline-variant/20";
-      return `<article class="shop-offer market-cell group bg-surface-container hover:bg-surface-container-high rounded-lg p-1.5 flex flex-col justify-between transition-all duration-150 border ${border} shadow-sm" data-sku="set_${sid}" data-price="${meta.price}" data-currency="yarn">
+function shopGearCardHtml({ sku, price, tag, corner, name, blurb, thumb, border }) {
+  return `<article class="shop-offer market-cell group bg-surface-container hover:bg-surface-container-high rounded-lg p-1.5 flex flex-col justify-between transition-all duration-150 border ${border} shadow-sm" data-sku="${sku}" data-price="${price}" data-currency="yarn">
 <div class="flex items-center justify-between shrink-0 mb-1">
-<span class="font-label-sm text-[9px] px-1 py-0.5 rounded bg-surface-container-highest text-outline uppercase font-bold tracking-wider">Сет</span>
-<span class="font-label-sm text-[9px] text-outline">${meta.rank}</span>
+<span class="font-label-sm text-[9px] px-1 py-0.5 rounded bg-surface-container-highest text-outline uppercase font-bold tracking-wider">${tag}</span>
+<span class="font-label-sm text-[9px] text-outline">${corner}</span>
 </div>
 <div class="flex items-center gap-1.5 my-1 min-h-0">
 <div class="w-11 h-11 rounded overflow-hidden bg-surface-container-lowest shrink-0 shadow-inner border border-outline-variant/30 relative flex items-center justify-center">
-<img alt="${meta.name}" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform" decoding="async" loading="lazy" src="${meta.thumb}">
+<img alt="${name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" decoding="async" loading="lazy" src="${thumb}">
 </div>
 <div class="flex-1 min-w-0">
-<h3 class="font-headline-md text-[11px] text-on-surface truncate font-bold leading-tight">${meta.name}</h3>
-<p class="font-body-sm text-[9px] text-on-surface-variant truncate">${meta.blurb}</p>
+<h3 class="font-headline-md text-[11px] text-on-surface truncate font-bold leading-tight">${name}</h3>
+<p class="font-body-sm text-[9px] text-on-surface-variant truncate">${blurb}</p>
 <div class="flex items-center gap-1 text-primary-fixed font-bold font-stat-numeral text-[10px] mt-0.5">
-<span class="material-symbols-outlined text-[12px] text-primary-fixed-dim">diamond</span> ${meta.price}
+<span class="material-symbols-outlined text-[12px] text-primary-fixed-dim">diamond</span> ${price}
 </div>
 </div>
 </div>
-${shopBuyBtnHtml(meta.price)}
+${shopBuyBtnHtml(price)}
 </article>`;
+}
+
+function shopGearBorder(setId) {
+  return gearSetHasColors(setId) ? "border-primary/25" : "border-outline-variant/20";
+}
+
+function renderShopArmorGrid() {
+  const body = $("viewShop")?.querySelector('[data-shop-section="armor"] .shop-section-body');
+  if (!body) return;
+  body.classList.add("shop-offers-grid");
+  body.innerHTML = Object.entries(SHOP_ARMOR_SET_META)
+    .map(([sid, meta]) =>
+      shopGearCardHtml({ sku: `set_${sid}`, price: meta.price, tag: "Сет", corner: meta.rank, name: meta.name, blurb: meta.blurb, thumb: meta.thumb, border: shopGearBorder(sid) }),
+    )
+    .join("");
+}
+
+function renderShopWeaponsGrid() {
+  const body = $("viewShop")?.querySelector('[data-shop-section="weapons"] .shop-section-body');
+  if (!body) return;
+  body.classList.add("shop-offers-grid");
+  body.innerHTML = GEAR_CATALOG_SEED.filter((g) => g.lane === "pvp" && (g.slot === "weapon" || g.slot === "shield"))
+    .map((g) => {
+      const def = GEAR_SETS[g.set];
+      const role = CAT_ROLE_RU[g.roles?.[0]] || "";
+      return shopGearCardHtml({
+        sku: g.id,
+        price: Math.round(def.price / 3),
+        tag: "Оружие",
+        corner: def.rankLabel,
+        name: g.name.split(" · ")[0],
+        blurb: `${role} · ${def.name}`,
+        thumb: g.iconSrc,
+        border: shopGearBorder(g.set),
+      });
     })
     .join("");
 }
@@ -9889,6 +9903,7 @@ function hydrateShopOfferUi(root) {
   stripShopCartUi(root);
   renderShopHeroesGrid();
   renderShopArmorGrid();
+  renderShopWeaponsGrid();
   for (const card of root.querySelectorAll("article[data-sku]")) {
     fillShopCardArt(card);
     ensureShopCardBuyButton(card);
@@ -10037,7 +10052,7 @@ function renderShop() {
       li.addEventListener("click", () => {
         if (row.gated) showGateTip();
         else if (row.id === "pass_buy") buyBattlePass();
-        else if (row.id.startsWith("armor_") || row.id.startsWith("pvp_set_")) grantShopPvpGear(row.id);
+        else if (row.id.startsWith("pvp_set_")) grantShopPvpGear(row.id);
         else if (row.matId) buyShopMatPack(row);
         else toast(state.locale === "ru" ? `${row.label} — stub (сервер)` : `${row.label} — stub`);
       });
@@ -10061,7 +10076,7 @@ function renderShop() {
       btn.addEventListener("click", () => {
         if (row.gated) showGateTip();
         else if (row.id === "pass_buy") buyBattlePass();
-        else if (row.id.startsWith("armor_") || row.id.startsWith("pvp_set_")) grantShopPvpGear(row.id);
+        else if (row.id.startsWith("pvp_set_")) grantShopPvpGear(row.id);
         else if (row.matId) buyShopMatPack(row);
         else toast(state.locale === "ru" ? `${row.label} — stub` : `${row.label} — stub`);
       });
@@ -10667,43 +10682,50 @@ function renderAuction() {
 }
 
 
-window.KB_TIER_ARMOR = {
-  1: "/stitch-assets/kb-v3/armor/r1-steel.webp",
-  2: "/stitch-assets/kb-v3/armor/r2-ranger.webp",
-  3: "/stitch-assets/kb-v3/armor/r3-blue.webp",
-  4: "/stitch-assets/kb-v3/armor/r4-lion.webp",
-  5: "/stitch-assets/kb-v3/armor/r5-purple.webp",
-  6: "/stitch-assets/kb-v3/armor/r6-dragon.webp",
-  7: "/stitch-assets/kb-v3/armor/r7-solar.webp",
-  8: "/stitch-assets/kb-v3/armor/r8-or-fullplate.webp",
-};
-
-/** Stitch v3 inspectTier — swaps center mannequin armor by rank. */
-function inspectTier(rankNumber) {
-  const n = Number(rankNumber) || 6;
-  const centerImg = document.getElementById("mannequin-armor-img");
-  const src = window.KB_TIER_ARMOR[n];
-  if (centerImg && src) {
-    centerImg.style.transition = "opacity 0.2s ease-in-out";
-    centerImg.style.opacity = "0.6";
-    setTimeout(() => {
-      centerImg.src = src;
-      centerImg.style.opacity = "1";
-    }, 150);
-  }
-  const root = $("viewCodex") || document;
-  root.querySelectorAll('button[onclick^="inspectTier"]').forEach((btn) => {
-    const m = (btn.getAttribute("onclick") || "").match(/inspectTier\((\d+)\)/);
-    const rank = m ? Number(m[1]) : 0;
-    const on = rank === n;
-    btn.classList.toggle("bg-primary-container/20", on);
-    btn.classList.toggle("ring-1", on);
-    btn.classList.toggle("ring-primary", on);
-    if (!on) btn.classList.add("bg-surface-container");
-    else btn.classList.remove("bg-surface-container");
+/** Codex arsenal: the 4 gear sets (D-175, D-177). */
+function codexArsenalHtml() {
+  const setId = GEAR_SETS[state.codexSetFocus] ? state.codexSetFocus : GEAR_COMMON_SET_ID;
+  const def = GEAR_SETS[setId];
+  const meta = HOME_SET_RU[setId];
+  const seen = new Set();
+  const pieces = GEAR_CATALOG_SEED.filter((g) => {
+    if (g.lane !== "pvp" || g.set !== setId || seen.has(g.art)) return false;
+    seen.add(g.art);
+    return true;
   });
+  const cells = (list) =>
+    list
+      .map((g) => {
+        const role = g.roles?.length ? ` · ${CAT_ROLE_RU[g.roles[0]] || g.roles[0]}` : "";
+        return `<figure class="mf-arsenal__cell" title="${codexEsc(g.name + role)}"><img alt="${codexEsc(g.name)}" src="${gearIconSrc(setId, g.art)}" decoding="async" loading="lazy"/><figcaption>${codexEsc(g.name.split(" · ")[0])}</figcaption></figure>`;
+      })
+      .join("");
+  const armor = pieces.filter((g) => !g.roles);
+  const weapons = pieces.filter((g) => g.roles);
+  const sets = PVE_SET_IDS.map((id) => {
+    const d = GEAR_SETS[id];
+    const on = id === setId;
+    return `<button type="button" data-kb-set="${id}" class="flex items-center gap-2 p-1.5 rounded-xl text-left ${on ? "bg-primary-container/20 ring-1 ring-primary" : "bg-surface-container hover:bg-surface-container-high"}"><img class="w-10 h-10 rounded-lg object-contain" alt="" src="${gearIconSrc(id, "armor")}" decoding="async"/><span class="flex flex-col min-w-0"><b class="text-[12px] ${on ? "text-primary" : "text-on-surface"} truncate">${codexEsc(d.name)}</b><span class="text-[10px] text-on-surface-variant">${d.rankLabel}</span></span></button>`;
+  }).join("");
+  return `<section class="col-span-12 lg:col-span-5 flex flex-col gap-space-sm bg-surface-container/90 rounded-2xl p-space-md shadow-2xl min-h-0 h-full max-h-full overflow-auto">
+  <div class="flex items-center justify-between bg-surface-container-lowest/80 px-space-md py-space-xs rounded-xl gap-space-sm">
+    <span class="font-label-lg text-label-lg text-primary uppercase font-bold tracking-wide truncate">${codexEsc(def.name)}</span>
+    <span class="px-space-xs py-1 rounded bg-surface-container-highest text-primary font-label-sm text-[10px] whitespace-nowrap">${def.rankLabel}</span>
+  </div>
+  <div class="mf-arsenal__grid">${cells(armor)}</div>
+  <span class="font-label-md text-on-surface-variant">Оружие</span>
+  <div class="mf-arsenal__grid">${cells(weapons)}</div>
+</section>
+<aside class="col-span-12 lg:col-span-4 flex flex-col gap-space-sm min-h-0 overflow-auto h-full max-h-full">
+  <div class="flex flex-col gap-1">${sets}</div>
+  <div class="bg-surface-container-low/95 rounded-xl p-space-md shadow-xl text-[12px] text-on-surface-variant flex flex-col gap-1">
+    <span>Броня: ${codexEsc(meta.armor)}</span>
+    <span>Оружие: ${codexEsc(meta.weapon)}</span>
+    <span>Бонус сета: ${codexEsc(meta.bonus)}</span>
+    <span>Заточка: ${gearSetHasColors(setId) ? "до +10" : "+1 за ранг, до +7"}</span>
+  </div>
+</aside>`;
 }
-window.inspectTier = inspectTier;
 
 
 function codexTopics() {
@@ -11008,9 +11030,6 @@ function mountCodexHeroes(host) {
     return;
   }
   unmountCodexHeroes();
-  if (!window.__codexArmorHTML && host.querySelector("#mannequin-armor-img")) {
-    window.__codexArmorHTML = host.innerHTML;
-  }
   host.innerHTML = "";
   mount = document.createElement("div");
   mount.id = "codexHeroesMount";
@@ -11061,9 +11080,6 @@ function renderCodex() {
   if (!state.codexRead) state.codexRead = {};
 
   const host = $("codexDetailHost");
-  if (host && !window.__codexArmorHTML) {
-    window.__codexArmorHTML = host.innerHTML;
-  }
 
   const filters = $("codexFilters");
   if (filters) {
@@ -11186,10 +11202,8 @@ function renderCodex() {
       mountCodexHeroes(host);
     } else {
       unmountCodexHeroes();
-      if (topic.mode === "arsenal" && window.__codexArmorHTML) {
-        host.innerHTML = window.__codexArmorHTML;
-        // Restored markup may still carry data-mf-src (empty src) after topic switches.
-        hydrateViewImages(host);
+      if (topic.mode === "arsenal") {
+        host.innerHTML = codexArsenalHtml();
         const goHtml = codexGoHtml(topic.go || []);
         if (goHtml) {
           const strip = document.createElement("div");
@@ -11198,7 +11212,6 @@ function renderCodex() {
           strip.innerHTML = goHtml;
           host.appendChild(strip);
         }
-        inspectTier(state.codexRankFocus || 6);
       } else {
         host.innerHTML = codexRenderArticle(topic);
       }
@@ -11219,12 +11232,11 @@ function renderCodex() {
         });
         return;
       }
-      const btn = e.target.closest("button");
-      if (!btn || !root.contains(btn)) return;
-      const label = (btn.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (label.includes("экипировать набор на барсика") || label.includes("equip set on barsik")) {
-        e.preventDefault();
-        toast(state.locale === "ru" ? "Набор экипирован на Барсика" : "Set equipped on Barsik");
+      const setBtn = e.target.closest("[data-kb-set]");
+      if (setBtn && root.contains(setBtn)) {
+        state.codexSetFocus = setBtn.getAttribute("data-kb-set");
+        renderCodex();
+        return;
       }
     });
   }
@@ -12559,7 +12571,7 @@ const HOME_SLOT_RIGHT = ["weapon", "shield", "belt", "ring"];
 const HOME_SLOT_RU = {
   helm: "Шлем",
   armor: "Доспех",
-  gloves: "Перчатки",
+  gloves: "Наручи",
   boots: "Сапоги",
   weapon: "Оружие",
   shield: "Щит",
@@ -12569,7 +12581,7 @@ const HOME_SLOT_RU = {
 const HOME_SLOT_EN = {
   helm: "Helm",
   armor: "Armor",
-  gloves: "Gloves",
+  gloves: "Bracers",
   boots: "Boots",
   weapon: "Weapon",
   shield: "Shield",
@@ -12662,7 +12674,7 @@ function homeSlotLabel(slot) {
   return (state.locale === "en" ? HOME_SLOT_EN[slot] : HOME_SLOT_RU[slot]) || slot;
 }
 const HOME_RARITY_RU = { mythic: "Миф", epic: "Эпик", rare: "Редк", common: "Обыч" };
-/** Color armor sets: piece totals + 3-piece set bonus (flat, combat scale). */
+/** Armor sets: piece totals + 3-piece set bonus (flat, combat scale). */
 const HOME_SET_RU = HOME_SET_RU_SEED;
 
 function formatGearBonuses(item) {
@@ -12749,7 +12761,7 @@ function equipBest(catId) {
   renderAll();
 }
 
-/** Dress full color armor set (helm/armor/gloves/belt/boots). Weapons stay class-gated separately. */
+/** Dress full armor set (helm/armor/bracers/belt/boots). Weapons stay class-gated separately. */
 function equipArmorSet(catId, setId) {
   if (!catId || !setId) return false;
   const map = equipMapForLane();
@@ -12793,20 +12805,27 @@ function unequipAll(catId) {
   renderAll();
 }
 
+/** Break one free copy of a piece into one rank rune (D-176). Worn copies stay. */
 function salvageItem(itemId) {
   const item = state.gearCatalog.find((g) => g.id === itemId);
-  if (!item) return;
-  for (const eq of Object.values(state.equippedByCat)) {
-    for (const slot of Object.keys(eq)) {
-      if (eq[slot] === itemId) eq[slot] = null;
-    }
+  if (!item) return false;
+  if (gearAvailableQty(item, gearLaneOf(item)) <= 0) {
+    toast(`${item.name}: все копии надеты — сначала снимите`);
+    return false;
   }
-  state.gearCatalog = state.gearCatalog.filter((g) => g.id !== itemId);
-  if (state.homeBagFocus === itemId) state.homeBagFocus = null;
-  if (state.barnFocus === itemId) state.barnFocus = null;
-  toast(`${item.name} переплавлен`);
+  const rank = gearRankOf(item);
+  const runeId = rankRuneId(rank);
+  if (!confirm(`Разобрать ${item.name}? Получите: Руна заточки R${rank} ×1.`)) return false;
+  item.qty = gearOwnedQty(item) - 1;
+  if (gearOwnedQty(item) <= 0) {
+    if (state.homeBagFocus === itemId) state.homeBagFocus = null;
+    if (state.barnFocus === itemId) state.barnFocus = null;
+  }
+  barnMatAdd(runeId, 1);
+  toast(`${item.name} разобран · Руна заточки R${rank} +1`);
   persistGearStub();
   renderAll();
+  return true;
 }
 
 function itemPower(item) {
@@ -12899,7 +12918,7 @@ function syncBarnFromGear() {
         name: g.name,
         kind: gearBarnKind(g),
         rarity: g.rarity,
-        tag: `${g.set || "class"} · ${g.slot} · ${gearLaneOf(g)}`,
+        tag: `${GEAR_SETS[g.set]?.name || g.set || "class"} · ${homeSlotLabel(g.slot)} · ${gearLaneOf(g)}`,
         enhance: g.enhance || 0,
         qty: avail,
         owned: gearOwnedQty(g),
@@ -12908,7 +12927,7 @@ function syncBarnFromGear() {
       };
     });
   const matRows = (state.barnMats || [])
-    .filter((m) => (m.qty || 0) > 0 || m.kind === "tool" || m.kind === "rune")
+    .filter((m) => (m.qty || 0) > 0 || m.kind === "tool" || (m.kind === "rune" && !RUNE_ENHANCE[m.id]?.rank))
     .map((m) => ({
       id: `mat_${m.id}`,
       matId: m.id,
@@ -13209,12 +13228,12 @@ const catBtn = e.target.closest("[data-barn-cat]");
       if (act === "smelt") {
         const focus = (state.barnCatalog || []).find((x) => x.id === state.barnFocus);
         if (focus?.matId) {
-          toast("Сырьё / зелья нельзя переплавить");
+          toast("Сырьё / зелья нельзя разобрать");
           return;
         }
         const gear = barnGearForItem(focus);
         if (!gear) {
-          toast("Выберите броню/оружие для переплавки");
+          toast("Выберите броню/оружие для разбора");
           return;
         }
         salvageItem(gear.id);
@@ -13245,6 +13264,13 @@ const catBtn = e.target.closest("[data-barn-cat]");
         return;
       }
       toast(item ? `${item.name}: нельзя надеть` : "Выберите предмет");
+      return;
+    }
+    const breakBtn = e.target.closest("[data-barn-break]");
+    if (breakBtn && root.contains(breakBtn)) {
+      const gear = barnGearForItem((state.barnCatalog || []).find((x) => x.id === state.barnFocus));
+      if (gear) salvageItem(gear.id);
+      renderBarn();
       return;
     }
     const enhanceBtn = e.target.closest("[data-barn-enhance]");
@@ -13298,9 +13324,11 @@ function renderBarnInspector(focus) {
   const cat = homeActiveCat();
   const catName = cat ? catSheetName(cat) : "—";
   const worn = barnItemWorn(gear?.id);
-  const runeId = RUNE_ENHANCE[state.enhanceRuneId] ? state.enhanceRuneId : "rune_shard";
+  // Offer the plain rune plus this piece's rank rune; a stale pick falls back to the plain rune.
+  const fitRunes = canEnhance ? Object.keys(RUNE_ENHANCE).filter((id) => runeFitsGear(id, gear)) : [];
+  const runeId = fitRunes.includes(state.enhanceRuneId) ? state.enhanceRuneId : "rune_shard";
   const chancePct = canEnhance ? Math.round(enhanceSuccessChance(gear, runeId) * 100) : 0;
-  const runeOpts = Object.keys(RUNE_ENHANCE)
+  const runeOpts = fitRunes
     .map((id) => {
       const mat = barnMatGet(id);
       const sel = id === runeId ? "selected" : "";
@@ -13312,7 +13340,8 @@ function renderBarnInspector(focus) {
         <div class="text-[11px] text-on-surface-variant">На складе: <span class="text-primary font-bold">×${formatSheetNum(focus.qty || 0)}</span></div>`
     : `<div class="text-[11px] text-on-surface-variant">${gear ? `Слот: ${homeSlotLabel(gear.slot)}${gear.roles?.length ? ` · ${gear.roles.map((r) => CAT_ROLE_RU[r] || r).join("/")}` : " · все классы"}` : "Не экипируется"}</div>
         <div class="text-[11px] text-on-surface-variant">Герой: <span class="text-primary font-bold">${catName}</span></div>
-        <div class="text-[11px] text-on-surface-variant">Заточка: <span class="text-primary font-bold">+${gear?.enhance || 0}/${gear?.enhanceCap || "—"}</span> · фейл не сжигает шмотку</div>`;
+        <div class="text-[11px] text-on-surface-variant">Заточка: <span class="text-primary font-bold">+${gear?.enhance || 0}/${gear ? gearCapOf(gear) : "—"}</span> · фейл не сжигает шмотку</div>
+        <div class="text-[11px] text-on-surface-variant">Ранг вещи: <span class="text-primary font-bold">R${gear ? gearRankOf(gear) : "—"}</span> · разбор даёт Руну заточки R${gear ? gearRankOf(gear) : "—"}</div>`;
   panel.innerHTML = `
     ${closeHtml}
     <div class="flex flex-col gap-space-xs overflow-y-auto pr-0.5 flex-1 min-h-0">
@@ -13350,7 +13379,8 @@ function renderBarnInspector(focus) {
           ? `<div class="flex gap-1 items-center">
         <select data-barn-rune class="flex-1 py-1 px-1.5 rounded-lg bg-surface-container-high text-[11px] border border-outline-variant/30">${runeOpts}</select>
         <button type="button" data-barn-enhance="1" class="py-1.5 px-2 rounded-lg bg-secondary text-on-secondary font-label-md text-[11px] font-bold whitespace-nowrap">Точить ${chancePct}%</button>
-      </div>`
+      </div>
+      <button type="button" data-barn-break="1" class="py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-[11px] font-bold border border-outline-variant/30">Разобрать · Руна заточки R${gearRankOf(gear)} ×1</button>`
           : ""
       }
     </div>`;
@@ -13824,18 +13854,28 @@ function bindHomeEquipClicks() {
       }
     const cat = homeActiveCat();
     if (!cat) return;
+    const gearBreakBtn = event.target.closest("[data-home-gear-break]");
+    if (gearBreakBtn && root.contains(gearBreakBtn)) {
+      salvageItem(gearBreakBtn.getAttribute("data-home-gear-break"));
+      renderHome();
+      return;
+    }
+    const gearEnhBtn = event.target.closest("[data-home-gear-enhance]");
+    if (gearEnhBtn && root.contains(gearEnhBtn)) {
+      const item = state.gearCatalog.find((g) => g.id === gearEnhBtn.getAttribute("data-home-gear-enhance"));
+      if (item) {
+        // Own rank rune first, then the plain rune (D-176).
+        const rankRune = rankRuneId(gearRankOf(item));
+        tryEnhanceGear(item.id, barnMatQty(rankRune) > 0 ? rankRune : "rune_shard");
+      }
+      renderHome();
+      return;
+    }
     const invKindFilter = event.target.closest("[data-home-inv-filter]");
     if (invKindFilter && root.contains(invKindFilter)) {
       state.homeInvKindFilter = invKindFilter.getAttribute("data-home-inv-filter") || "all";
       syncMythfelHomeInvFilters();
       renderMythfelHomeInv();
-      return;
-    }
-    const gearSlotFilter = event.target.closest("[data-home-gear-filter]");
-    if (gearSlotFilter && root.contains(gearSlotFilter)) {
-      state.homeGearSlotFilter = gearSlotFilter.getAttribute("data-home-gear-filter") || "all";
-      syncMythfelHomeGearFilters();
-      renderMythfelHomeGear(cat);
       return;
     }
     const bagFilter = event.target.closest("[data-home-bag-filter]");
@@ -14332,7 +14372,6 @@ function ensureMythfelHomeShell(root) {
             <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
-            <div id="mfShellHomeGearFilters" class="mf-shell-home__gear-filters" role="toolbar" aria-label="${loc("Фильтр брони", "Armor filter")}"></div>
             <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneTree" class="mf-shell-home__pane" data-home-pane-panel="tree" role="tabpanel" hidden>
@@ -14420,7 +14459,6 @@ function syncMythfelHomePanes(cat) {
     renderMythfelHomeInv();
   } else if (pane === "tree") renderMythfelHomeTree(cat);
   else {
-    syncMythfelHomeGearFilters();
     renderMythfelHomeGear(cat);
   }
 }
@@ -14781,31 +14819,6 @@ function syncMythfelHomeInvFilters() {
   });
 }
 
-function syncMythfelHomeGearFilters() {
-  const bar = $("mfShellHomeGearFilters");
-  if (!bar) return;
-  const cur = state.homeGearSlotFilter || "all";
-  const chips = [
-    { id: "all", label: loc("Все", "All") },
-    ...HOME_SLOT_ORDER.map((slot) => ({
-      id: slot,
-      label: homeSlotLabel(slot),
-    })),
-  ];
-  if (!bar.dataset.ready) {
-    bar.innerHTML = chips
-      .map(
-        (c) =>
-          `<button type="button" class="mf-shell-home__gear-filter" data-home-gear-filter="${c.id}">${escapeCardHtml(c.label)}</button>`,
-      )
-      .join("");
-    bar.dataset.ready = "1";
-  }
-  bar.querySelectorAll("[data-home-gear-filter]").forEach((btn) => {
-    btn.classList.toggle("is-on", btn.getAttribute("data-home-gear-filter") === cur);
-  });
-}
-
 function renderMythfelHomeDeck(cat) {
   const cards = typeof heroDeckCards === "function" ? heroDeckCards(cat?.templateId) : [];
   const cycle = cards.reduce((sum, c) => sum + (c.cost || 0), 0);
@@ -14880,11 +14893,9 @@ function renderMythfelHomeGear(cat) {
   const grid = $("mfShellHomeGear");
   if (!grid || !cat) return;
   const lane = state.equipLane || "pve";
-  const slotFilter = state.homeGearSlotFilter || "all";
   const items = (state.gearCatalog || []).filter((item) => {
     if (gearLaneOf(item) !== lane) return false;
     if (gearAvailableQty(item, lane) <= 0) return false;
-    if (slotFilter !== "all" && item.slot !== slotFilter) return false;
     return true;
   });
   if (!items.length) {
@@ -14897,13 +14908,20 @@ function renderMythfelHomeGear(cat) {
       const locked = !canEquipItem(cat, item);
       const avail = gearAvailableQty(item, lane);
       const bonuses = formatGearBonuses(item);
+      const rank = gearRankOf(item);
+      const enh = item.enhance || 0;
+      const cap = gearCapOf(item);
       const tip = escapeCardHtml(
-        `${item.name}${bonuses ? ` · ${bonuses}` : ""} · ×${avail}${locked ? " · класс" : ""}`,
+        `${item.name}${bonuses ? ` · ${bonuses}` : ""} · ×${avail}${locked ? " · класс" : ""} · R${rank} · +${enh}/${cap}`,
       );
       return `<div data-home-bag-item="${item.id}" role="button" tabindex="0" title="${tip}" class="mf-shell-home__cell${locked ? " is-locked" : ""}">
-        <img alt="" src="${item.iconSrc || ""}" decoding="async"/>
-        <b>${escapeCardHtml(item.name)}</b>
+        <img alt="" src="${item.iconSrc || ""}" decoding="async" loading="lazy"/>
+        <b>${escapeCardHtml(String(item.name || "").replace(/^PvE ·\s*/, ""))}</b>
         <em class="${tone.tag || ""}">×${avail}</em>
+        <span class="mf-shell-home__gear-acts">
+          <button type="button" data-home-gear-enhance="${item.id}" title="${escapeCardHtml(loc(`Заточка +${enh}/${cap} · руна R${rank} или обычная`, `Sharpen +${enh}/${cap} · R${rank} or plain rune`))}" ${enh >= cap ? "disabled" : ""}>+${enh}</button>
+          <button type="button" data-home-gear-break="${item.id}" title="${escapeCardHtml(loc(`Разобрать · Руна заточки R${rank}`, `Break · R${rank} sharpening rune`))}">${loc("Разбор", "Break")}</button>
+        </span>
       </div>`;
     })
     .join("");
@@ -28597,9 +28615,7 @@ async function applyDiff(diff, note = "") {
   }
   if (midChapterPveWin) {
     if (diff?.result === "p1_win") {
-      const ch = state.pveChapter || 1;
-      const setId = PVE_LOOT_CHANCE.campaign.setByChapter[ch] || "grey";
-      const loot = rollPveModeLoot("dungeonNode", setId);
+      const loot = rollPveModeLoot("dungeonNode", currentPveSetId());
       if (loot.gear || loot.rune) toastPveLoot("PvE узел", loot);
     }
     state.pveAdvancingWave = true;
@@ -28615,7 +28631,7 @@ async function applyDiff(diff, note = "") {
     await advanceDungeonNodeAfterWin();
   } else if (midRaidWin) {
     if (diff?.result === "p1_win") {
-      const setDrop = RAID_PVE_SET_DROP[state.raidId] || "yellow";
+      const setDrop = currentPveSetId();
       const loot = rollPveModeLoot("raidNode", setDrop);
       const breedRune = grantBreedRuneDrop("raidNode", { silent: true });
       if (breedRune) loot.breedRune = breedRune;
@@ -28628,7 +28644,7 @@ async function applyDiff(diff, note = "") {
     pveFightNum(state.selectedStageId) >= 3
   ) {
     const ch = state.pveChapter || 1;
-    const setId = PVE_LOOT_CHANCE.campaign.setByChapter[ch] || "grey";
+    const setId = currentPveSetId();
     toastPveLoot(`Мифмир гл.${ch}`, rollPveModeLoot("campaign", setId));
   } else if (
     diff?.result === "p1_win" &&
@@ -29639,7 +29655,8 @@ function pveChapterTitle(chapter) {
 
 /** Chapter chest preview: armor piece of the campaign set. Showcase only. */
 function pveChapterChestItemName(chapter) {
-  const setId = PVE_LOOT_CHANCE.campaign.setByChapter[Number(chapter) || 1] || "grey";
+  void chapter;
+  const setId = currentPveSetId();
   const piece = (state.gearCatalog || []).find(
     (g) => g.lane === "pve" && g.set === setId && g.slot === "armor",
   );

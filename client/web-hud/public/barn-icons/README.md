@@ -6,7 +6,7 @@ or stitch vendor downloads — keep these PNGs in-repo under `public/barn-icons/
 Source packs: project media `warehouse-icons-v2/` (PR #93) and `warehouse-farm-tools/` (MF-153).
 DESIGN: `design/stitch-ref/home-keeper/sklad/DESIGN.md` → **Warehouse · Farm resources & tools**.
 
-**Armor / weapon color sets** live under `/gear-sets/` (see `public/gear-sets/README.md`) — not in this folder. Old thunder/wool barn gear ids removed from `app.js`.
+**Armor / weapon sets** live under `/gear-sets/` (see `public/gear-sets/README.md`) — not in this folder. Old thunder/wool barn gear ids removed from `app.js`.
 
 ## Equip / legacy
 

@@ -233,7 +233,7 @@ async function main() {
   }
 
   console.log("=== kb-v3 armor / items ===");
-  for (const sub of ["armor", "items"]) {
+  for (const sub of ["items"]) {
     const dir = path.join(ASSETS, "kb-v3", sub);
     for (const f of walk(dir, (p, name) => /\.png$/i.test(name))) {
       await toWebp(f, { quality: ICON_Q, alpha: true, maxLong: ICON_MAX });
