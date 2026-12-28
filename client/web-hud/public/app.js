@@ -49,7 +49,7 @@ import {
   rankRuneId,
   gearIconSrc,
   buildGearCatalogSeed,
-} from "./gear-catalog-seed.js?v=g5";
+} from "./gear-catalog-seed.js?v=g7";
 
 const STARTERS = [
   "starter_tank_stone",
@@ -1393,6 +1393,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
+  /** Origin Коты · Броня pane set chip (all | steel | moon | abyss | celestial). */
+  homeGearSetFilter: "all",
   /** Origin Коты · Сумка pane kind chip (all | chest | jar | rune | token). */
   homeInvKindFilter: "all",
   /** Origin Коты right pane: cards | inv | gear | tree (default cards on navigate). */
@@ -13320,21 +13322,9 @@ function renderBarnInspector(focus) {
   const kind = BARN_KIND_RU[focus?.matKind || focus?.kind] || focus?.kind || "—";
   const enhance = focus?.enhance ? `+${focus.enhance}` : isMat ? `×${focus?.qty || 0}` : "—";
   const canEquip = !!(gear && (focus?.kind === "armor" || focus?.kind === "weapon"));
-  const canEnhance = !!(gear && (focus?.kind === "armor" || focus?.kind === "weapon"));
   const cat = homeActiveCat();
   const catName = cat ? catSheetName(cat) : "—";
   const worn = barnItemWorn(gear?.id);
-  // Offer the plain rune plus this piece's rank rune; a stale pick falls back to the plain rune.
-  const fitRunes = canEnhance ? Object.keys(RUNE_ENHANCE).filter((id) => runeFitsGear(id, gear)) : [];
-  const runeId = fitRunes.includes(state.enhanceRuneId) ? state.enhanceRuneId : "rune_shard";
-  const chancePct = canEnhance ? Math.round(enhanceSuccessChance(gear, runeId) * 100) : 0;
-  const runeOpts = fitRunes
-    .map((id) => {
-      const mat = barnMatGet(id);
-      const sel = id === runeId ? "selected" : "";
-      return `<option value="${id}" ${sel}>${mat?.name || id} ×${barnMatQty(id)}</option>`;
-    })
-    .join("");
   const detail = isMat
     ? `<div class="text-[11px] text-on-surface-variant">${focus.desc || "Сырьё двора / крафт (HUD smoke)"}</div>
         <div class="text-[11px] text-on-surface-variant">На складе: <span class="text-primary font-bold">×${formatSheetNum(focus.qty || 0)}</span></div>`
@@ -13374,15 +13364,6 @@ function renderBarnInspector(focus) {
       <button type="button" data-barn-equip="1" class="py-1.5 rounded-lg ${canEquip ? "bg-primary text-on-primary" : "bg-surface-container text-on-surface-variant"} font-label-md text-label-md flex items-center justify-center gap-1 font-bold" ${canEquip ? "" : "disabled"}>
         <span class="material-symbols-outlined text-[16px]">shield_with_heart</span> ${canEquip ? `Надеть на ${catName}` : "Нельзя надеть"}
       </button>
-      ${
-        canEnhance
-          ? `<div class="flex gap-1 items-center">
-        <select data-barn-rune class="flex-1 py-1 px-1.5 rounded-lg bg-surface-container-high text-[11px] border border-outline-variant/30">${runeOpts}</select>
-        <button type="button" data-barn-enhance="1" class="py-1.5 px-2 rounded-lg bg-secondary text-on-secondary font-label-md text-[11px] font-bold whitespace-nowrap">Точить ${chancePct}%</button>
-      </div>
-      <button type="button" data-barn-break="1" class="py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-[11px] font-bold border border-outline-variant/30">Разобрать · Руна заточки R${gearRankOf(gear)} ×1</button>`
-          : ""
-      }
     </div>`;
 }
 
@@ -13854,28 +13835,18 @@ function bindHomeEquipClicks() {
       }
     const cat = homeActiveCat();
     if (!cat) return;
-    const gearBreakBtn = event.target.closest("[data-home-gear-break]");
-    if (gearBreakBtn && root.contains(gearBreakBtn)) {
-      salvageItem(gearBreakBtn.getAttribute("data-home-gear-break"));
-      renderHome();
-      return;
-    }
-    const gearEnhBtn = event.target.closest("[data-home-gear-enhance]");
-    if (gearEnhBtn && root.contains(gearEnhBtn)) {
-      const item = state.gearCatalog.find((g) => g.id === gearEnhBtn.getAttribute("data-home-gear-enhance"));
-      if (item) {
-        // Own rank rune first, then the plain rune (D-176).
-        const rankRune = rankRuneId(gearRankOf(item));
-        tryEnhanceGear(item.id, barnMatQty(rankRune) > 0 ? rankRune : "rune_shard");
-      }
-      renderHome();
-      return;
-    }
     const invKindFilter = event.target.closest("[data-home-inv-filter]");
     if (invKindFilter && root.contains(invKindFilter)) {
       state.homeInvKindFilter = invKindFilter.getAttribute("data-home-inv-filter") || "all";
       syncMythfelHomeInvFilters();
       renderMythfelHomeInv();
+      return;
+    }
+    const gearSetFilter = event.target.closest("[data-home-gear-set]");
+    if (gearSetFilter && root.contains(gearSetFilter)) {
+      state.homeGearSetFilter = gearSetFilter.getAttribute("data-home-gear-set") || "all";
+      syncMythfelHomeGearSets();
+      renderMythfelHomeGear(cat);
       return;
     }
     const bagFilter = event.target.closest("[data-home-bag-filter]");
@@ -14372,6 +14343,7 @@ function ensureMythfelHomeShell(root) {
             <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
+            <div id="mfShellHomeGearSets" class="mf-shell-home__gear-sets"></div>
             <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneTree" class="mf-shell-home__pane" data-home-pane-panel="tree" role="tabpanel" hidden>
@@ -14459,6 +14431,7 @@ function syncMythfelHomePanes(cat) {
     renderMythfelHomeInv();
   } else if (pane === "tree") renderMythfelHomeTree(cat);
   else {
+    syncMythfelHomeGearSets();
     renderMythfelHomeGear(cat);
   }
 }
@@ -14889,12 +14862,27 @@ function renderMythfelHomeInv() {
   if (capEl) capEl.textContent = `${usedAll}/${formatSheetNum(cap)}`;
 }
 
+function syncMythfelHomeGearSets() {
+  const sets = $("mfShellHomeGearSets");
+  if (!sets) return;
+  const curSet = state.homeGearSetFilter || "all";
+  const setChips = [
+    { id: "all", label: loc("Все сеты", "All sets"), title: "" },
+    ...PVE_SET_IDS.map((id) => ({ id, label: GEAR_SETS[id].rankLabel, title: GEAR_SETS[id].name })),
+  ];
+  sets.innerHTML = `<div class="mf-shell-home__gear-filters mf-shell-home__gear-filters--sets" role="toolbar" aria-label="${loc("Сет брони", "Armor set")}">${setChips
+    .map((c) => `<button type="button" class="mf-shell-home__gear-filter${c.id === curSet ? " is-on" : ""}" data-home-gear-set="${c.id}" title="${escapeCardHtml(c.title)}">${escapeCardHtml(c.label)}</button>`)
+    .join("")}</div>`;
+}
+
 function renderMythfelHomeGear(cat) {
   const grid = $("mfShellHomeGear");
   if (!grid || !cat) return;
   const lane = state.equipLane || "pve";
+  const setFilter = state.homeGearSetFilter || "all";
   const items = (state.gearCatalog || []).filter((item) => {
     if (gearLaneOf(item) !== lane) return false;
+    if (setFilter !== "all" && item.set !== setFilter) return false;
     if (gearAvailableQty(item, lane) <= 0) return false;
     return true;
   });
@@ -14918,10 +14906,6 @@ function renderMythfelHomeGear(cat) {
         <img alt="" src="${item.iconSrc || ""}" decoding="async" loading="lazy"/>
         <b>${escapeCardHtml(String(item.name || "").replace(/^PvE ·\s*/, ""))}</b>
         <em class="${tone.tag || ""}">×${avail}</em>
-        <span class="mf-shell-home__gear-acts">
-          <button type="button" data-home-gear-enhance="${item.id}" title="${escapeCardHtml(loc(`Заточка +${enh}/${cap} · руна R${rank} или обычная`, `Sharpen +${enh}/${cap} · R${rank} or plain rune`))}" ${enh >= cap ? "disabled" : ""}>+${enh}</button>
-          <button type="button" data-home-gear-break="${item.id}" title="${escapeCardHtml(loc(`Разобрать · Руна заточки R${rank}`, `Break · R${rank} sharpening rune`))}">${loc("Разбор", "Break")}</button>
-        </span>
       </div>`;
     })
     .join("");
