@@ -13,6 +13,8 @@ import { resolveProceduralPart } from "./hero-part-renderer.js";
 export const RIG_CANVAS_DEFAULT = [512, 512];
 export const RIG_ORIGIN_DEFAULT = [256, 300];
 export const RIG_ROOT_BASE_PATH = "/stitch-assets/cat-heroes/rigs";
+/** Slugs with a shipped `rigs/<slug>/rig.json`; others skip the fetch (no 404 per hero). */
+export const SHIPPED_RIG_SLUGS = new Set(["tank-fire-v3"]);
 
 /** Canonical bone names shared across all 6 hero roles. */
 export const UNIVERSAL_BONES = Object.freeze([
@@ -97,6 +99,8 @@ export function resolveHeroRigSlug(unit) {
 export async function loadHeroRigManifest(rigUrlOrSlug) {
   if (!rigUrlOrSlug) return null;
   const raw = String(rigUrlOrSlug).trim();
+  const isSlug = !raw.endsWith(".json") && !raw.startsWith("/") && !/^https?:\/\//.test(raw);
+  if (isSlug && !SHIPPED_RIG_SLUGS.has(raw)) return null;
   const url = raw.endsWith(".json")
     ? raw
     : raw.startsWith("/") || /^https?:\/\//.test(raw)

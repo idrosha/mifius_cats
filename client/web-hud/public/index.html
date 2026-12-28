@@ -2,6 +2,7 @@
 <html class="dark" lang="ru">
 <head>
   <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="shell-type" content="web_standard" />
   <meta name="hud-ui" content="stitch-0268-64d5-e608-4da7-18c7" />
@@ -333,15 +334,34 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
       <form class="mf-login__form" id="loginForm" data-auth-form="login" onsubmit="return window.mythfelStubLogin?.(event)">
         <label class="mf-login__field">
           <span>Логин</span>
-          <input id="loginUserInput" type="text" autocomplete="username" placeholder="login1" value="login1" required/>
+          <input id="loginUserInput" type="text" autocomplete="username" placeholder="Имя или e-mail" required/>
         </label>
         <label class="mf-login__field">
           <span>Пароль</span>
-          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" value="login1" required/>
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" required/>
         </label>
         <button class="mf-login__submit" id="submitBtn" type="submit">
           <span id="btnText">Войти</span>
         </button>
+        <button type="button" class="mf-login__link" data-auth-tab="recover">Забыли пароль?</button>
+      </form>
+      <form class="mf-login__form" id="recoverForm" data-auth-form="recover" hidden onsubmit="return window.mythfelRecover?.(event)">
+        <label class="mf-login__field">
+          <span>Email аккаунта</span>
+          <input id="recoverEmailInput" type="email" autocomplete="email" placeholder="you@mail.com" required/>
+        </label>
+        <div class="mf-login__recover-step" id="recoverStep2" hidden>
+          <label class="mf-login__field">
+            <span>Код из письма</span>
+            <input id="recoverCodeInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"/>
+          </label>
+          <label class="mf-login__field">
+            <span>Новый пароль</span>
+            <input id="recoverPasswordInput" type="password" autocomplete="new-password" placeholder="••••••••"/>
+          </label>
+        </div>
+        <button class="mf-login__submit" id="recoverSubmit" type="submit">Отправить код</button>
+        <button type="button" class="mf-login__link" data-auth-tab="login">Назад ко входу</button>
       </form>
       <form class="mf-login__form" id="registerForm" data-auth-form="register" hidden onsubmit="return window.mythfelStubLogin?.(event)">
         <label class="mf-login__field">
@@ -1277,7 +1297,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <!-- FLOATING FEEDBACK TOAST -->
 <div class="fixed top-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 px-4 py-1.5 rounded-full bg-surface-container-highest/95 backdrop-blur-md text-primary font-headline text-xs font-bold shadow-2xl flex items-center gap-2 border border-primary/40" id="manor-toast">
 <span class="material-symbols-outlined text-[16px]" id="toast-icon">check_circle</span>
-<span id="toast-message">Действие выполнено</span>
+<span id="toast-message"></span>
 </div>
 </section>
 <section id="viewBreeding" class="stitch-view mythfel-form hidden mf-has-tavern-bg" data-stitch="breeding" data-layout="landscape">
@@ -8019,7 +8039,7 @@ body:not(.is-hud-ready)>:not(#mfBootSplash):not(#orientGate){visibility:hidden!i
 <button type="button" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#161310] border border-outline-variant/30 text-[9px] font-bold"><span class="material-symbols-outlined text-outline text-[14px]">bolt</span>Фразы</button>
 </div>
 <form class="flex items-center gap-1.5" id="chatForm" onsubmit="event.preventDefault();">
-<input class="flex-1 h-9 px-3 rounded-xl bg-[#110d0b] border border-outline-variant/40 text-[12px] text-on-surface placeholder:text-outline focus:outline-none focus:border-primary/50" id="chatInput" placeholder="Написать в таверну… [Enter]" type="text"/>
+<input class="flex-1 h-9 px-3 rounded-xl bg-[#110d0b] border border-outline-variant/40 text-[12px] text-on-surface placeholder:text-outline focus:outline-none focus:border-primary/50" id="chatInput" maxlength="500" placeholder="Написать в таверну… [Enter]" type="text"/>
 <button class="h-9 px-3 rounded-xl bg-gradient-to-b from-primary to-primary-container text-on-primary font-bold text-[11px] flex items-center gap-1 shrink-0" type="submit"><span>Сказать</span><span class="material-symbols-outlined text-[16px]">send</span></button>
 </form>
 </div>

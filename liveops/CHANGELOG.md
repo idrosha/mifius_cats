@@ -2,6 +2,7 @@
 
 Одна строка на изменение конфига/схемы (skill `docs/skills/liveops.md`).
 
+- 2026-12-24: `D-173` — limits free 3 PvE / 5 PvP, pass 5 / 10 (`pve_per_day_pass_mvp=5`); cat rank XP per battle `cat_xp_per_battle_free=15` / `cat_xp_per_battle_pass=16`, `cat_rank_xp_curve` (R1→R8 = 3600); `pass_only_chapters` [4,5,9,10,14,15]; `pohody_min_rank=8`; `pass_cat_xp_multiplier` removed
 - 2026-12-14: A side that fields three cats of one element deals +10% card damage for the fight. Shields are unchanged (`D-151`).
 - 2026-12-14: Mythic passive layers (rank 8 and 9) open only for mythic and mixed-mythic cats. An ordinary cat keeps the base passive even at rank 8 (`D-150`).
 - 2026-12-14: Class passives always on; chance from rank 5%→15% at rank 10; caps ordinary 8 / mythic 9 / mixed mythic 10 (`D-136`). Shared shield stays one pool; ranger pierces DEF, mage pierces shield.

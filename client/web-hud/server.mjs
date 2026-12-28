@@ -11,10 +11,15 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { handleDungeonDevApi } from "./dungeon-dev-api.mjs";
 import { handleAccountsDevApi } from "./accounts-dev-api.mjs";
+import { handleEmailDevApi } from "./email-dev-api.mjs";
+import { handleGuildsDevApi, guildOf, setGuildInviteCheck } from "./guilds-dev-api.mjs";
+import { handleInvitesDevApi, takeGuildInvite } from "./invites-dev-api.mjs";
 import { handleMvpBetaApi } from "./mvp-beta-api.mjs";
 import { handlePvpMmDevApi } from "./pvp-mm-dev-api.mjs";
 import { handleTelegramApi } from "./telegram-auth.mjs";
 import { startTelegramBot } from "./telegram-bot.mjs";
+
+setGuildInviteCheck(takeGuildInvite);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, "public");
@@ -492,6 +497,17 @@ const server = http.createServer(async (req, res) => {
 
   /** MVP Beta server-side limits, pass, shop, daily quests, seasons, email link, replays ≤10 (D-066). */
   if (await handleMvpBetaApi(req, res, send, REPO)) {
+    return;
+  }
+
+  /** Guilds: list / membership / applications / guild chat. */
+  if (await handleGuildsDevApi(req, res, send)) {
+    return;
+  }
+  if (await handleInvitesDevApi(req, res, send, guildOf)) {
+    return;
+  }
+  if (await handleEmailDevApi(req, res, send)) {
     return;
   }
 

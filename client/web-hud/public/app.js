@@ -2032,10 +2032,41 @@ function seedDungeonKeysIfNeeded() {
   persistProgress();
 }
 
+/** Per-account localStorage key; guests keep the legacy shared key. */
+function accountStorageKey(base) {
+  const uid = state.session?.userId || "";
+  return uid && uid !== "local_smoke" && uid !== "guest_smoke" ? `${base}_${uid}` : base;
+}
+
+const PROGRESS_DEFAULTS = JSON.parse(JSON.stringify(state.progress));
+const PASS_STUB_DEFAULTS = {
+  passOwned: false,
+  passSetGranted: false,
+  passKitCatId: "",
+  passKitSlots: {},
+  passActiveStub: false,
+  passLevel: 1,
+  passXp: 0,
+  passClaimed: { free: {}, elite: {} },
+};
+
+/** Account switch: drop the previous player's local stubs, then load this account's own. */
+function reloadAccountLocalState() {
+  state.progress = JSON.parse(JSON.stringify(PROGRESS_DEFAULTS));
+  Object.assign(state, JSON.parse(JSON.stringify(PASS_STUB_DEFAULTS)));
+  state.colPresetIndex = 0;
+  state._colAutopicked = null;
+  state.settings = null;
+  state.catProgression = null;
+  state.breedingState = null;
+  loadProgress();
+  loadPassStub();
+}
+
 function persistProgress() {
   try {
     ensureDungeonProgress();
-    localStorage.setItem("mythfel_sl_progress", JSON.stringify(state.progress));
+    localStorage.setItem(accountStorageKey("mythfel_sl_progress"), JSON.stringify(state.progress));
   } catch (_) {}
 }
 
@@ -2065,7 +2096,7 @@ function persistGearStub() {
 
 function loadProgress() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_progress");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_progress"));
     if (raw) {
       const parsed = JSON.parse(raw);
       state.progress = {
@@ -2288,6 +2319,7 @@ async function api(path, opts = {}) {
       headers: {
         Accept: "application/json",
         ...(opts.body ? { "Content-Type": "application/json" } : {}),
+        ...(state.session?.token ? { Authorization: `Bearer ${state.session.token}` } : {}),
         ...(opts.headers || {}),
       },
     });
@@ -2497,41 +2529,100 @@ async function syncMvpStateFromServer() {
   try {
     const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`);
     if (!data?.ok) return null;
-    state.mvpState = data;
-    if (data.profile) {
-      // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
-      // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
-      const keepPresets = state.profile?.presets;
-      const keepCats = state.profile?.cats;
-      const keepAutopicked = state._colAutopicked;
-      state.profile = { ...(state.profile || {}), ...data.profile };
-      if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
-      if (
-        Array.isArray(keepCats) &&
-        keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
-      ) {
-        state.profile.cats = keepCats;
-      }
-      if (keepAutopicked) state._colAutopicked = keepAutopicked;
-      // D-081: local Activate stub stays if mvp/state still has an inactive pass.
-      const keepLocalPass = !!(state.passOwned || state.passActiveStub) && !data.pass?.owned && !data.pass?.active;
-      state.passOwned = !!data.pass?.owned || keepLocalPass;
-      state.passActiveStub = !!data.pass?.active || keepLocalPass;
-      if (!keepLocalPass) {
-        state.passLevel = Number(data.pass?.level || state.passLevel || 1);
-        state.passXp = Number(data.pass?.xp || 0);
-      }
-      if (data.linkedEmail) {
-        const s = loadSettingsState();
-        s.email = data.linkedEmail;
-        saveSettingsState();
-      }
-    }
-    renderCurrency();
+    applyMvpState(data);
     return data;
   } catch {
     return null;
   }
+}
+
+/** Server cat level/xp is the rank SoT (D-173); local-only cats (bred) keep their local rank. */
+function applyServerCatRanks(serverCats) {
+  if (!Array.isArray(serverCats) || !serverCats.length) return;
+  loadCatProgression();
+  let changed = false;
+  for (const sc of serverCats) {
+    if (!sc?.catId || !Number.isFinite(Number(sc.level))) continue;
+    const rank = Math.max(1, Number(sc.level));
+    const xp = Math.max(0, Number(sc.xp) || 0);
+    const prog = getCatProg(sc.catId);
+    if (rank > prog.rank) {
+      prog.unspentPoints = (Number(prog.unspentPoints) || 0) + (rank - prog.rank) * CAT_RANK_FREE_POINTS;
+      prog.rank = rank;
+      changed = true;
+    } else if (rank < prog.rank) {
+      // Old client-side rank-ups / breed QA ranks: drop back to the earned rank.
+      prog.rank = rank;
+      prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
+      prog.unspentPoints = (rank - 1) * CAT_RANK_FREE_POINTS;
+      changed = true;
+    }
+    if (prog.xp !== xp) {
+      prog.xp = xp;
+      changed = true;
+    }
+    const local = (state.profile?.cats || []).find((c) => c.catId === sc.catId);
+    if (local) {
+      local.level = rank;
+      local.xp = xp;
+      local.rank = rank;
+    }
+  }
+  if (changed) persistCatProgression();
+}
+
+function applyMvpState(data) {
+  if (!data?.ok) return;
+  state.mvpState = data;
+  if (data.profile) {
+    // presets are local SL stub (D-054) — don't let mvp/state wipe squads 1–3.
+    // cats: starter/testRoster + D-077 18 commons are client-granted; mvp/state often only has 3 starters.
+    const keepPresets = state.profile?.presets;
+    const keepCats = state.profile?.cats;
+    const keepAutopicked = state._colAutopicked;
+    state.profile = { ...(state.profile || {}), ...data.profile };
+    if (typeof loadSettingsState === "function" && state.session?.token) {
+      const s = loadSettingsState();
+      if (typeof data.profile.nickname === "string") s.nickname = data.profile.nickname;
+      if (Number.isInteger(data.profile.avatarIdx)) s.avatarIdx = data.profile.avatarIdx;
+    }
+    if (Array.isArray(keepPresets) && keepPresets.length) state.profile.presets = keepPresets;
+    if (
+      Array.isArray(keepCats) &&
+      keepCats.length > (Array.isArray(state.profile.cats) ? state.profile.cats.length : 0)
+    ) {
+      const localIds = new Set(keepCats.map((c) => c.catId));
+      const serverShop = (state.profile.cats || []).filter(
+        (c) => c.origin === "shop" && !localIds.has(c.catId),
+      );
+      state.profile.cats = [...keepCats, ...serverShop];
+    }
+    if (keepAutopicked) state._colAutopicked = keepAutopicked;
+    // D-081: local Activate stub stays if mvp/state still has an inactive pass.
+    const keepLocalPass = !!(state.passOwned || state.passActiveStub) && !data.pass?.owned && !data.pass?.active;
+    state.passOwned = !!data.pass?.owned || keepLocalPass;
+    state.passActiveStub = !!data.pass?.active || keepLocalPass;
+    if (!keepLocalPass) {
+      state.passLevel = Number(data.pass?.level || state.passLevel || 1);
+      state.passXp = Number(data.pass?.xp || 0);
+    }
+    if (state.session?.token && data.pass?.claimed) passSyncClaimedFromServer(data.pass.claimed);
+    if (data.linkedEmail) {
+      const s = loadSettingsState();
+      s.email = data.linkedEmail;
+      saveSettingsState();
+    }
+    applyServerCatRanks(data.profile.cats);
+    const p = data.profile;
+    state.wallet = state.wallet || {};
+    if (typeof p.fish === "number") state.wallet.gold = p.fish;
+    if (typeof p.yarn === "number") state.wallet.gems = p.yarn;
+    if (typeof p.bowls === "number") state.wallet.milk = p.bowls;
+    if (typeof p.pvpTickets === "number") state.wallet.energy = `${p.pvpTickets}/${dailyEnergyCap()}`;
+    applyShopPurchases(p.shopItems);
+  }
+  renderCurrency();
+  if (typeof syncMythfelTopbar === "function") syncMythfelTopbar();
 }
 
 /** Smoke / stub: pass ACTIVE until real passActiveUntil from profile. */
@@ -3040,8 +3131,8 @@ function renderCurrency() {
   };
   const p = state.profile;
   const mvp = isMvpBeta();
-  const bowlsCap = state.mvpState?.limits?.bowlsCap ?? (passActive() ? 10 : 6);
-  const pvpCap = state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? 10 : 6);
+  const bowlsCap = dailyBowlsCap();
+  const pvpCap = dailyEnergyCap();
   // Prefer §5.1 grant currencies when profile loaded (soft brand = Мифиус / MIFOUS)
   const gold = p ? p.fish : state.wallet.gold;
   const milk = p ? `${p.bowls}/${bowlsCap}` : state.wallet.milk;
@@ -3071,7 +3162,7 @@ function applyStarterGrant(profile) {
   state.wallet = {
     gold: profile.fish,
     milk: profile.bowls,
-    energy: `${profile.pvpTickets}/${passActive() ? 10 : 6}`,
+    energy: `${profile.pvpTickets}/${dailyEnergyCap()}`,
     gems: profile.yarn,
   };
   const cats = profile?.cats || [];
@@ -3334,78 +3425,6 @@ function persistCatProgression() {
   } catch (_) {}
 }
 
-const CATS_RANK_ONE_KEY = "mythfel_cats_rank1_v1";
-/** One-shot breeding QA: ordinary cats rank 8, mythics 9, mythic mixes 10. */
-const CATS_BREED_TEST_RANK_KEY = "mythfel_cats_breed_test_rank_v1";
-
-/** One-shot: every owned cat starts this roster at rank 1. Later rank-ups stay. */
-function ensureCatsRankOne() {
-  if (state.catsRankOneDone) return;
-  try {
-    if (localStorage.getItem(CATS_RANK_ONE_KEY) === "1") {
-      state.catsRankOneDone = true;
-      return;
-    }
-  } catch (_) {}
-  loadCatProgression();
-  const ids = new Set(Object.keys(state.catProgression || {}));
-  for (const cat of state.profile?.cats || []) {
-    if (!cat?.catId) continue;
-    cat.rank = 1;
-    ids.add(cat.catId);
-  }
-  if (typeof homeRosterCats === "function") {
-    for (const cat of homeRosterCats()) {
-      if (cat?.catId) ids.add(cat.catId);
-    }
-  }
-  if (!ids.size) return;
-  for (const id of ids) {
-    const prog = getCatProg(id);
-    prog.rank = 1;
-    prog.unspentPoints = 0;
-    prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
-  }
-  persistCatProgression();
-  try {
-    localStorage.setItem(CATS_RANK_ONE_KEY, "1");
-  } catch (_) {}
-  state.catsRankOneDone = true;
-}
-
-function breedTestRankFor(cat, prog) {
-  const mix = Boolean(prog?.mythicMix || cat?.mythicMix);
-  const mythic = mix || Boolean(prog?.mythic || cat?.mythic);
-  if (mix) return 10;
-  if (mythic) return 9;
-  return 8;
-}
-
-/** Breeding QA: ordinary roster at 8 so same-element pairs work; mythics at 9 so they can cross. */
-function ensureBreedTestRanks() {
-  if (state.breedTestRanksDone) return;
-  try {
-    if (localStorage.getItem(CATS_BREED_TEST_RANK_KEY) === "1") {
-      state.breedTestRanksDone = true;
-      return;
-    }
-  } catch (_) {}
-  loadCatProgression();
-  const cats = (state.profile?.cats || []).filter((c) => c?.catId && c.role !== "farm");
-  if (!cats.length) return;
-  for (const cat of cats) {
-    const prog = getCatProg(cat);
-    const rank = breedTestRankFor(cat, prog);
-    prog.rank = rank;
-    cat.rank = rank;
-  }
-  persistCatProgression();
-  try {
-    localStorage.setItem(CATS_BREED_TEST_RANK_KEY, "1");
-  } catch (_) {}
-  state.breedTestRanksDone = true;
-}
-
 function getCatProg(catOrId) {
   loadCatProgression();
   const catId = typeof catOrId === "string" ? catOrId : catOrId?.catId;
@@ -3475,53 +3494,18 @@ function catGeneInfo(catOrId) {
   };
 }
 
-function catRankUpCost(rank) {
-  return Math.max(50, Math.round(rank * 50));
-}
-
-function rankUpCat(catId, spendGold = true) {
-  const prog = getCatProg(catId);
-  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
-  const cap = catMaxRank(cat || { catId });
-  if (prog.rank >= cap) {
-    toast(`Максимальный ранг (${cap}) достигнут`);
-    return false;
-  }
-  if (spendGold) {
-    const cost = catRankUpCost(prog.rank);
-    const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
-    if (gold < cost) {
-      toast(`Нужно ${cost} золота для повышения ранга (сейчас ${gold})`);
-      return false;
-    }
-    if (state.profile) state.profile.fish = gold - cost;
-    if (state.wallet) state.wallet.gold = gold - cost;
-  }
-  prog.rank += 1;
-  prog.unspentPoints += CAT_RANK_FREE_POINTS;
-  persistCatProgression();
-  toast(`Ранг ${prog.rank}! Здоровье +${catRankHpStep(cat)} и +${CAT_RANK_FREE_POINTS} своб. очко`);
-  syncMythfelTopbar();
-  renderBreeding();
-  renderHome();
-  return true;
-}
-
-function catRankFloor(catId) {
-  const cat = (state.profile?.cats || []).find((c) => c.catId === catId);
-  return Math.max(1, Number(cat?.rank) || 1);
+function catAllocatedPoints(prog) {
+  return CAT_STAT_KEYS.reduce((sum, key) => sum + (Number(prog.allocated?.[key]) || 0), 0);
 }
 
 function catRankCanReset(catId) {
-  const prog = getCatProg(catId);
-  const spent = CAT_STAT_KEYS.reduce((sum, key) => sum + (Number(prog.allocated?.[key]) || 0), 0);
-  return prog.rank > catRankFloor(catId) || prog.unspentPoints > 0 || spent > 0;
+  return catAllocatedPoints(getCatProg(catId)) > 0;
 }
 
-/** Древо: вернуть ранг к базовому и снять очки прокачки. Цена 500 золота. Прошлые траты не возвращаются. */
+/** Древо: снять распределённые очки обратно в свободные. Ранг не падает — он заработан в боях (D-173). Цена 500 золота. */
 function resetCatRank(catId) {
   if (!catRankCanReset(catId)) {
-    toast("Ранг уже сброшен");
+    toast(loc("Очки не распределены", "No points spent"));
     return false;
   }
   const gold = state.profile ? Number(state.profile.fish) || 0 : Number(state.wallet?.gold) || 0;
@@ -3532,11 +3516,10 @@ function resetCatRank(catId) {
   if (state.profile) state.profile.fish = gold - CAT_RANK_RESET_GOLD;
   if (state.wallet) state.wallet.gold = gold - CAT_RANK_RESET_GOLD;
   const prog = getCatProg(catId);
-  prog.rank = catRankFloor(catId);
-  prog.unspentPoints = 0;
+  prog.unspentPoints = (Number(prog.unspentPoints) || 0) + catAllocatedPoints(prog);
   prog.allocated = { atk: 0, hp: 0, def: 0, spd: 0 };
   persistCatProgression();
-  toast(`Ранг сброшен до ${prog.rank} · −${CAT_RANK_RESET_GOLD} золота`);
+  toast(loc(`Очки сброшены · −${CAT_RANK_RESET_GOLD} золота`, `Points reset · −${CAT_RANK_RESET_GOLD} gold`));
   syncMythfelTopbar();
   renderHome();
   return true;
@@ -4135,8 +4118,9 @@ async function buyBattlePass() {
   const originSl =
     document.documentElement.classList.contains("mf-shell-mobile") ||
     document.documentElement.classList.contains("apk-local");
-  // Prefer local stub on Origin/APK so Activate always works offline; still try MVP API when available.
-  if (!originSl && isMvpBeta() && uid) {
+  // Server pass gates chapters 4–5 / dungeons and the faster cat XP (D-173); local stub only when offline.
+  let serverOk = false;
+  if (uid) {
     try {
       const { data } = await api("/api/dev/shop/buy-pass", {
         method: "POST",
@@ -4144,24 +4128,30 @@ async function buyBattlePass() {
       });
       if (data?.ok) {
         await syncMvpStateFromServer();
-        state.passOwned = true;
-        state.passActiveStub = true;
-        persistPassStub();
-        toast(
-          state.locale === "ru"
-            ? "Боевой пасс активирован · элита открыта · заберите награды"
-            : "Battle Pass ACTIVE · claim elite rewards",
-        );
-        renderPass();
-        renderShop();
-        syncMythfelTopbar();
-        return true;
+        serverOk = true;
       }
     } catch (err) {
-      toast(err?.message || "Не удалось активировать пасс · включаю локально");
+      if (err?.status && err.status !== 404) {
+        toast(err?.message || "Не удалось активировать пасс");
+        return false;
+      }
     }
   }
-  if (state.passOwned && passActive()) {
+  if (serverOk && !originSl) {
+    state.passOwned = true;
+    state.passActiveStub = true;
+    persistPassStub();
+    toast(
+      state.locale === "ru"
+        ? "Боевой пасс активирован · элита открыта · заберите награды"
+        : "Battle Pass ACTIVE · claim elite rewards",
+    );
+    renderPass();
+    renderShop();
+    syncMythfelTopbar();
+    return true;
+  }
+  if (!serverOk && state.passOwned && passActive()) {
     toast("Боевой пасс уже активен · элита открыта");
     persistPassStub();
     renderPass();
@@ -4191,7 +4181,7 @@ async function buyBattlePass() {
 function persistPassStub() {
   try {
     localStorage.setItem(
-      "mythfel_sl_pass",
+      accountStorageKey("mythfel_sl_pass"),
       JSON.stringify({
         passOwned: !!state.passOwned,
         passSetGranted: !!state.passSetGranted,
@@ -4209,7 +4199,7 @@ function persistPassStub() {
 
 function loadPassStub() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_pass");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_pass"));
     if (!raw) return;
     const p = JSON.parse(raw);
     if (typeof p.passOwned === "boolean") state.passOwned = p.passOwned;
@@ -4902,7 +4892,9 @@ function grantDungeonBossLoot() {
       mats,
       fish: bossTable.fish || 80,
     }),
-  }).catch(() => {});
+  })
+    .then(() => (isMvpBeta() ? syncMvpStateFromServer() : null))
+    .catch(() => {});
   renderDungeonLobby();
 }
 
@@ -6029,30 +6021,197 @@ function resolveBattlePlan(mode = state.battleMode) {
   };
 }
 
-/**
- * SL stub spend — HUD/profile only until economy-service (D1).
- * DEV: bowl gate off — PvE entry does not consume/block on bowls.
- * Flip FREE_PVE_BOWLS to false when daily limits return.
- */
-const FREE_PVE_BOWLS = true;
+/** D-173 daily battles: free 3 PvE + 5 PvP, pass 5 + 10. Server caps win when known. */
+const DAILY_CAPS = { free: { pve: 3, pvp: 5 }, pass: { pve: 5, pvp: 10 } };
+const PASS_ONLY_CHAPTERS_DEFAULT = [4, 5, 9, 10, 14, 15];
+const POHODY_MIN_RANK_DEFAULT = 8;
+const CAT_RANK_XP_CURVE_DEFAULT = [300, 400, 450, 500, 550, 650, 750];
 
+/** Offline / guest fallback only; signed-in players spend on the server (battle/start). */
 function spendBowlStub() {
-  if (FREE_PVE_BOWLS) return true;
   if (state.profile && typeof state.profile.bowls === "number") {
     if (state.profile.bowls <= 0) {
-      toast(t("limits.bowl.empty", "Миски на сегодня кончились (stub)"));
-      return false;
+      if (isQaProfileLogin()) state.profile.bowls = dailyBowlsCap();
+      else {
+        toast(loc("Миски на сегодня кончились", "No PvE bowls left today"));
+        return false;
+      }
     }
     state.profile.bowls -= 1;
     state.wallet.milk = state.profile.bowls;
     renderCurrency();
-    toast(`Миска −1 · осталось ${state.profile.bowls} (stub)`);
   }
   return true;
 }
 
+function dailyBowlsCap() {
+  return state.mvpState?.limits?.bowlsCap ?? (passActive() ? DAILY_CAPS.pass.pve : DAILY_CAPS.free.pve);
+}
+
 function dailyEnergyCap() {
-  return passActive() ? 10 : 6;
+  return state.mvpState?.limits?.pvpTicketsCap ?? (passActive() ? DAILY_CAPS.pass.pvp : DAILY_CAPS.free.pvp);
+}
+
+function catXpPerBattle() {
+  return Number(state.mvpState?.catXp?.perBattle) || (passActive() ? 16 : 15);
+}
+
+function catRankXpNeed(rank) {
+  const curve = state.mvpState?.catXp?.curve || CAT_RANK_XP_CURVE_DEFAULT;
+  return Number(curve[Math.max(1, Number(rank) || 1) - 1]) || 0;
+}
+
+/** "Опыт 45/300" for the next rank, or empty at the cap. */
+function catXpLabel(cat) {
+  const prog = getCatProg(cat);
+  if (prog.rank >= catMaxRank(cat)) return "";
+  const need = catRankXpNeed(prog.rank);
+  if (!need) return "";
+  return loc(`Опыт ${Number(prog.xp) || 0}/${need}`, `XP ${Number(prog.xp) || 0}/${need}`);
+}
+
+function pveChapterNeedsPass(ch) {
+  const list = state.mvpState?.gates?.passOnlyChapters || PASS_ONLY_CHAPTERS_DEFAULT;
+  return list.includes(Number(ch)) && !passActive();
+}
+
+function pohodyMinRank() {
+  return Number(state.mvpState?.gates?.pohodyMinRank) || POHODY_MIN_RANK_DEFAULT;
+}
+
+/** Dungeons and raids: active pass and all 3 squad cats at rank 8 (D-173). */
+function pohodyGateOk() {
+  const raid = typeof isRaidLobby === "function" && isRaidLobby();
+  if (!passActive()) {
+    showGateTip(
+      raid
+        ? loc("Рейды — только с боевым пассом", "Raids need an active Battle Pass")
+        : loc("Подземелья — только с боевым пассом", "Dungeons need an active Battle Pass"),
+    );
+    return false;
+  }
+  const need = pohodyMinRank();
+  const ids = (state.profile?.presets?.[dungeonPresetIndex()]?.catIds || []).filter(Boolean);
+  const low = ids.filter((id) => getCatProg(id).rank < need);
+  if (ids.length < 3 || low.length) {
+    showGateTip(loc(`Нужны все 3 кота отряда ${need} ранга`, `All 3 squad cats must be rank ${need}`));
+    return false;
+  }
+  return true;
+}
+
+function serverUserId() {
+  return state.session?.userId || state.profile?.userId || "";
+}
+
+function battleStartErrorText(err, mode) {
+  const code = err?.data?.error || err?.message || "";
+  if (code === "no_bowls") {
+    return passActive()
+      ? loc("Миски на сегодня кончились · новые завтра", "No PvE bowls left · new ones tomorrow")
+      : loc(
+          `Миски на сегодня кончились · с пассом ${DAILY_CAPS.pass.pve} в день`,
+          `No PvE bowls left · ${DAILY_CAPS.pass.pve} a day with the Pass`,
+        );
+  }
+  if (code === "no_pvp_tickets") {
+    return passActive()
+      ? loc("Билеты PvP на сегодня кончились · новые завтра", "No PvP tickets left · new ones tomorrow")
+      : loc(
+          `Билеты PvP на сегодня кончились · с пассом ${DAILY_CAPS.pass.pvp} в день`,
+          `No PvP tickets left · ${DAILY_CAPS.pass.pvp} a day with the Pass`,
+        );
+  }
+  if (code === "pass_required") {
+    if (mode === "pve") {
+      const ch = Number(err?.data?.chapter) || 0;
+      return loc(`Глава ${pveChapterLabel(ch)} — только с боевым пассом`, `Chapter ${pveChapterLabel(ch)} needs the Battle Pass`);
+    }
+    return loc("Подземелья и рейды — только с боевым пассом", "Dungeons and raids need the Battle Pass");
+  }
+  if (code === "squad_rank_too_low") {
+    const need = Number(err?.data?.need) || pohodyMinRank();
+    return loc(`Нужны все 3 кота отряда ${need} ранга`, `All 3 squad cats must be rank ${need}`);
+  }
+  if (code === "squad_need_3_owned_cats") {
+    return loc("Соберите отряд из 3 своих котиков", "Build a squad of 3 of your own cats");
+  }
+  return loc(`Бой не начат: ${code}`, `Battle not started: ${code}`);
+}
+
+/** Campaign chapters 11–15 are the New Year event, shown as 1–5. */
+function pveChapterLabel(ch) {
+  const n = Number(ch) || 0;
+  return n > 10 ? loc(`${n - 10} эвента`, `${n - 10} (event)`) : String(n);
+}
+
+/**
+ * D-173: the server checks gates, spends a bowl/ticket and returns a one-time XP token.
+ * mode: pve · pvp · pvp_casual · pvp_friendly · dungeon · raid. Returns false when blocked.
+ */
+async function beginServerBattle(mode, stageId = "") {
+  state.battleXpToken = "";
+  const localSpend = () => {
+    if (mode === "pve") return spendBowlStub();
+    if (mode === "pvp" || mode === "pvp_casual") return spendTicketStub();
+    return true;
+  };
+  const userId = serverUserId();
+  if (!userId) return localSpend();
+  const pi =
+    mode === "pve"
+      ? state.colPresetIndex || 0
+      : mode.startsWith("pvp")
+        ? pvpArenaPresetIndex()
+        : dungeonPresetIndex();
+  const catIds = (state.profile?.presets?.[pi]?.catIds || []).filter(Boolean);
+  try {
+    const { data } = await api("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId, mode, stageId, catIds }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    state.battleXpToken = data?.token || "";
+    state.battleXpMode = mode.startsWith("pvp") ? "pvp" : mode;
+    return true;
+  } catch (err) {
+    // Guest / offline dev host: no server account, keep the local stub.
+    if (!err?.status || err.status === 404) return localSpend();
+    toast(battleStartErrorText(err, mode));
+    return false;
+  }
+}
+
+/** Win or loss, same XP to the squad (D-173). The token burns on the first call. */
+async function finishServerBattle(diff) {
+  const token = state.battleXpToken;
+  if (!token || state.battleXpMode !== state.battleMode) return;
+  state.battleXpToken = "";
+  const userId = serverUserId();
+  if (!userId) return;
+  try {
+    const { data } = await api("/api/dev/battle/finish", {
+      method: "POST",
+      body: JSON.stringify({ userId, token, battleId: diff?.battleId || "", result: diff?.result || "" }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const xp = data?.catXp;
+    if (!xp?.updated?.length) return;
+    const ups = xp.updated.filter((u) => u.rankUp > 0);
+    const upText = ups.length
+      ? ups
+          .map((u) => {
+            const cat = collectionCatById(u.catId);
+            return `${cat ? catSheetName(cat) : u.catId} → ${loc("ранг", "rank")} ${u.rank}`;
+          })
+          .join(" · ")
+      : "";
+    toast(
+      loc(`Котам +${xp.gainedPerCat} опыта`, `Cats +${xp.gainedPerCat} XP`) + (upText ? ` · ${upText}` : ""),
+    );
+  } catch (err) {
+    log(`battle/finish fail: ${err?.message || err}`);
+  }
 }
 
 function isQaProfileLogin() {
@@ -6067,7 +6226,7 @@ function spendTicketStub() {
       if (isQaProfileLogin()) {
         state.profile.pvpTickets = cap;
       } else {
-        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась (stub)"));
+        toast(t("limits.ticket.empty", "Энергия на сегодня кончилась"));
         return false;
       }
     }
@@ -9290,9 +9449,131 @@ function grantShopMatBySku(sku, qty = 1) {
   return true;
 }
 
+const _shopHeroBuying = new Set();
+
+function refreshShopAfterHeroBuy() {
+  if (typeof syncMythfelShopShell === "function") syncMythfelShopShell();
+  syncMythfelTopbar();
+  if (typeof syncMythfelTeamShell === "function") syncMythfelTeamShell();
+  if (typeof renderHome === "function") renderHome();
+}
+
+/** Shop hero on a server account: the server charges and owns the cat; no local copy on refusal. */
+async function buyShopHeroOnServer(userId, templateId, cost) {
+  _shopHeroBuying.add(templateId);
+  try {
+    const { data } = await api("/api/dev/shop/buy-cat", {
+      method: "POST",
+      body: JSON.stringify({ userId, templateId, currency: "fish" }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const cat = (state.profile?.cats || []).find((c) => c.catId === data?.cat?.catId) || data?.cat;
+    if (cat) {
+      const mapPve = equipMapForLane("pve");
+      const mapPvp = equipMapForLane("pvp");
+      if (!mapPve[cat.catId]) mapPve[cat.catId] = emptyEquipSlots();
+      if (!mapPvp[cat.catId]) mapPvp[cat.catId] = emptyEquipSlots();
+      syncEquippedAlias();
+      SoundFX.playConfirm();
+      toast(state.locale === "ru" ? `Куплено: ${catSheetName(cat)}` : `Bought: ${catSheetName(cat)}`);
+    }
+  } catch (err) {
+    if (!err?.status || err.status === 404) {
+      if (spendFish(cost)) grantShopHero(templateId);
+    } else {
+      const code = err?.data?.error || "";
+      const ru = {
+        cat_already_owned: "Герой уже куплен",
+        insufficient_fish: "Не хватает монет",
+        unknown_cat_template: "Этого героя нет в лавке",
+      };
+      toast(state.locale === "ru" ? ru[code] || "Покупка не прошла" : code || "Purchase failed");
+    }
+  } finally {
+    _shopHeroBuying.delete(templateId);
+    refreshShopAfterHeroBuy();
+  }
+}
+
+const SERVER_SHOP_SKUS = new Set([
+  "breed_token",
+  "fish_pack_m",
+  "potion_heal_pack",
+  "potion_cleanse_pack",
+  "potion_energy_pack",
+  "key_dungeon_pack",
+  "key_raid_pack",
+  "rune_shard_pack",
+  "pack_breed_rune_knot",
+  "pack_breed_rune_bond",
+]);
+const _shopSkuBuying = new Set();
+
+/** Barn qty is at least the starter seed plus everything the server sold this account. */
+function applyShopPurchases(items) {
+  if (!items || typeof items !== "object") return;
+  ensureBarnMats();
+  for (const [matId, extra] of Object.entries(items)) {
+    const add = Math.max(0, Number(extra) || 0);
+    if (!add) continue;
+    const seed = BARN_MATS_SEED.find((m) => m.id === matId);
+    let mat = barnMatGet(matId);
+    if (!mat && seed) {
+      mat = JSON.parse(JSON.stringify(seed));
+      mat.qty = 0;
+      state.barnMats.push(mat);
+    }
+    if (!mat) continue;
+    const want = Number(seed?.qty || 0) + add;
+    if ((mat.qty || 0) < want) mat.qty = want;
+  }
+  persistGearStub();
+}
+
+async function buyShopSkuOnServer(sku) {
+  if (_shopSkuBuying.has(sku)) return;
+  _shopSkuBuying.add(sku);
+  try {
+    const { data } = await api("/api/dev/shop/buy", {
+      method: "POST",
+      body: JSON.stringify({ userId: serverUserId(), sku }),
+    });
+    if (data?.state) applyMvpState(data.state);
+    const offer =
+      [...ORIGIN_POTION_OFFERS, ...ORIGIN_ITEM_OFFERS, ...ORIGIN_PREMIUM_OFFERS].find((p) => p.id === sku) || null;
+    const mat = offer?.matId ? barnMatGet(offer.matId) : null;
+    SoundFX.playConfirm();
+    if (sku === "fish_pack_m") {
+      toast(state.locale === "ru" ? "+2 000 золота" : "+2000 gold");
+    } else if (offer) {
+      toast(
+        state.locale === "ru"
+          ? `Куплено: ${offer.name}${mat ? ` · на складе ${mat.qty}` : ""}`
+          : `Bought: ${offer.nameEn || offer.name}`,
+      );
+    }
+    syncMythfelShopShell();
+    syncMythfelTopbar();
+  } catch (err) {
+    const code = err?.data?.error || "";
+    const ru = {
+      insufficient_fish: "Недостаточно золота",
+      insufficient_yarn: "Недостаточно рыбок",
+      unknown_sku: "Этого товара нет в лавке",
+    };
+    toast(state.locale === "ru" ? ru[code] || "Покупка не прошла" : code || "Purchase failed");
+  } finally {
+    _shopSkuBuying.delete(sku);
+  }
+}
+
 function purchaseShopSku(sku, price, card) {
   const id = String(sku || "");
   const cost = shopParsePrice(card) || Number(price) || 0;
+  if (SERVER_SHOP_SKUS.has(id) && isMvpBeta() && state.session?.token && serverUserId()) {
+    void buyShopSkuOnServer(id);
+    return true;
+  }
 
   if (id === "pass_buy") {
     if (state.passOwned && passActive()) {
@@ -9315,16 +9596,13 @@ function purchaseShopSku(sku, price, card) {
       toast(state.locale === "ru" ? "Герой уже куплен" : "Already owned");
       return false;
     }
-    if (!spendFish(cost)) return false;
-    const uid = state.session?.userId || state.profile?.userId;
+    const uid = serverUserId();
     if (isMvpBeta() && uid) {
-      api("/api/dev/shop/buy-cat", {
-        method: "POST",
-        body: JSON.stringify({ userId: uid, templateId: id, currency: "yarn", price: cost || 299 }),
-      })
-        .then(() => syncMvpStateFromServer())
-        .catch(() => {});
+      if (_shopHeroBuying.has(id)) return false;
+      void buyShopHeroOnServer(uid, id, cost);
+      return true;
     }
+    if (!spendFish(cost)) return false;
     return grantShopHero(id);
   }
   if (isMvpBeta() && (id.startsWith("chest_") || id === "gacha_jar")) {
@@ -12288,6 +12566,101 @@ const HOME_SLOT_RU = {
   belt: "Пояс",
   ring: "Кольцо",
 };
+const HOME_SLOT_EN = {
+  helm: "Helm",
+  armor: "Armor",
+  gloves: "Gloves",
+  boots: "Boots",
+  weapon: "Weapon",
+  shield: "Shield",
+  belt: "Belt",
+  ring: "Ring",
+};
+
+const UI_WORD_EN = {
+  Данж: "Dungeon",
+  Рейд: "Raid",
+  Отряд: "Squad",
+  Тыл: "Rear",
+  Центр: "Mid",
+  Авангард: "Front",
+  Пусто: "Empty",
+  Слот: "Slot",
+  Танк: "Tank",
+  Боец: "Fighter",
+  Саппорт: "Support",
+  ТАНК: "TANK",
+  БОЕЦ: "FIGHTER",
+  АССАСИН: "ASSASSIN",
+  СТРЕЛОК: "RANGER",
+  МАГ: "MAGE",
+  САППОРТ: "SUPPORT",
+  ХИЛ: "HEAL",
+  ДПС: "DPS",
+};
+
+/** Default RU labels (preset names, lanes, roles) shown in EN when no override exists. */
+function uiWord(ru) {
+  if (state.locale !== "en" || !ru) return ru;
+  return UI_WORD_EN[ru] || ru;
+}
+
+const STATIC_UI_EN = {
+  Друзья: "Friends",
+  "Чаты таверны": "Tavern chats",
+  Очаг: "Hearth",
+  "Фильтр чатов": "Chat filter",
+  "Ратуша & сферы": "Town hall & spheres",
+  ЛС: "DMs",
+  "Личные сообщения": "Direct messages",
+  Линк: "Link",
+  Эмодзи: "Emoji",
+  Фразы: "Phrases",
+  Сказать: "Send",
+  Вы: "You",
+  "В таверне": "In the tavern",
+  "друг · онлайн": "friend · online",
+  Онлайн: "Online",
+  Входящие: "Incoming",
+  "Заявок нет": "No requests",
+  "Досье друга": "Friend dossier",
+  "QA друзья": "QA friends",
+};
+const _staticRuText = new WeakMap();
+
+/** Swap exact-match RU text nodes of legacy static HTML to EN (and back). */
+function applyStaticLocale(root) {
+  if (!root) return;
+  const en = state.locale === "en";
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const raw = node.nodeValue || "";
+    const key = raw.trim();
+    if (!key) continue;
+    const ru = _staticRuText.get(node);
+    if (en) {
+      if (STATIC_UI_EN[key]) {
+        _staticRuText.set(node, key);
+        node.nodeValue = raw.replace(key, STATIC_UI_EN[key]);
+      } else if (key.startsWith("ЛС · ")) {
+        _staticRuText.set(node, key);
+        node.nodeValue = raw.replace("ЛС · ", "DM · ");
+      }
+    } else if (ru) {
+      node.nodeValue = raw.replace(key, ru);
+      _staticRuText.delete(node);
+    }
+  }
+}
+
+function practiceHeroShort(h) {
+  if (state.locale === "en" && CAT_SHEET_NAMES_EN[h?.templateId]) return CAT_SHEET_NAMES_EN[h.templateId];
+  return h?.short || "";
+}
+
+function homeSlotLabel(slot) {
+  return (state.locale === "en" ? HOME_SLOT_EN[slot] : HOME_SLOT_RU[slot]) || slot;
+}
 const HOME_RARITY_RU = { mythic: "Миф", epic: "Эпик", rare: "Редк", common: "Обыч" };
 /** Color armor sets: piece totals + 3-piece set bonus (flat, combat scale). */
 const HOME_SET_RU = HOME_SET_RU_SEED;
@@ -12937,7 +13310,7 @@ function renderBarnInspector(focus) {
   const detail = isMat
     ? `<div class="text-[11px] text-on-surface-variant">${focus.desc || "Сырьё двора / крафт (HUD smoke)"}</div>
         <div class="text-[11px] text-on-surface-variant">На складе: <span class="text-primary font-bold">×${formatSheetNum(focus.qty || 0)}</span></div>`
-    : `<div class="text-[11px] text-on-surface-variant">${gear ? `Слот: ${HOME_SLOT_RU[gear.slot] || gear.slot}${gear.roles?.length ? ` · ${gear.roles.map((r) => CAT_ROLE_RU[r] || r).join("/")}` : " · все классы"}` : "Не экипируется"}</div>
+    : `<div class="text-[11px] text-on-surface-variant">${gear ? `Слот: ${homeSlotLabel(gear.slot)}${gear.roles?.length ? ` · ${gear.roles.map((r) => CAT_ROLE_RU[r] || r).join("/")}` : " · все классы"}` : "Не экипируется"}</div>
         <div class="text-[11px] text-on-surface-variant">Герой: <span class="text-primary font-bold">${catName}</span></div>
         <div class="text-[11px] text-on-surface-variant">Заточка: <span class="text-primary font-bold">+${gear?.enhance || 0}/${gear?.enhanceCap || "—"}</span> · фейл не сжигает шмотку</div>`;
   panel.innerHTML = `
@@ -13240,7 +13613,7 @@ function ensureHomeDom(root) {
       if (box) {
         box.classList.add("home-equip-ico");
         if (!box.querySelector("img.home-equip-img")) {
-          box.innerHTML = `<img class="home-equip-img w-full h-full object-contain rounded opacity-30" alt="${HOME_SLOT_RU[slot] || slot}"/><span class="home-equip-plus absolute top-0.5 right-0.5 px-0.5 rounded bg-primary text-on-primary font-stat-numeral text-[8px] hidden"></span><span class="home-equip-tag absolute bottom-0.5 left-0.5 px-0.5 rounded bg-surface-container-lowest font-label-sm text-[7px] text-primary uppercase hidden"></span><span class="home-equip-empty material-symbols-outlined text-outline-variant text-xl absolute inset-0 flex items-center justify-center">add</span>`;
+          box.innerHTML = `<img class="home-equip-img w-full h-full object-contain rounded opacity-30" alt="${homeSlotLabel(slot)}"/><span class="home-equip-plus absolute top-0.5 right-0.5 px-0.5 rounded bg-primary text-on-primary font-stat-numeral text-[8px] hidden"></span><span class="home-equip-tag absolute bottom-0.5 left-0.5 px-0.5 rounded bg-surface-container-lowest font-label-sm text-[7px] text-primary uppercase hidden"></span><span class="home-equip-empty material-symbols-outlined text-outline-variant text-xl absolute inset-0 flex items-center justify-center">add</span>`;
         }
       }
       ensureHomeSlotCaption(el, slot);
@@ -13323,7 +13696,7 @@ function ensureHomeSlotCaption(btn, slot) {
     cap.className = "home-equip-slot-name";
     btn.appendChild(cap);
   }
-  cap.textContent = HOME_SLOT_RU[slot] || slot;
+  cap.textContent = homeSlotLabel(slot);
 }
 
 function syncHomeEquipDom(catId) {
@@ -13343,7 +13716,7 @@ function syncHomeEquipDom(catId) {
     if (!itemId) {
       btn.classList.add("is-empty");
       btn.removeAttribute("data-item-id");
-      btn.title = `${HOME_SLOT_RU[slot] || slot}: пусто`;
+      btn.title = `${homeSlotLabel(slot)}: ${loc("пусто", "empty")}`;
       if (img) {
         img.removeAttribute("src");
         img.classList.add("opacity-30", "hidden");
@@ -13498,7 +13871,7 @@ function bindHomeEquipClicks() {
       const slot = slotBtn.getAttribute("data-home-slot");
       const wornId = state.equippedByCat[cat.catId]?.[slot];
       if (!wornId) {
-        toast(`${HOME_SLOT_RU[slot] || slot}: пусто`);
+        toast(`${homeSlotLabel(slot)}: ${loc("пусто", "empty")}`);
         return;
       }
       unequipSlot(cat.catId, slot);
@@ -13793,18 +14166,36 @@ function syncMythfelTopbar() {
   const energy = $("mfShellEnergy");
   const gold = $("mfShellGold");
   const count = (state.profile?.cats || []).length;
+  const settings = typeof loadSettingsState === "function" ? loadSettingsState() : null;
+  const guest = !state.session?.userId || state.session.userId === "local_smoke";
   const nick =
-    (typeof loadSettingsState === "function" ? loadSettingsState()?.nickname : "") ||
+    settings?.nickname ||
+    state.profile?.nickname ||
     state.profile?.name ||
-    state.login ||
-    "Хранитель";
+    (guest ? "" : state.session.userId) ||
+    loc("Хранитель", "Keeper");
   if (ign) ign.textContent = nick || loc("Хранитель", "Keeper");
+  const ava = document.querySelector("#mfShellTop .mf-shell-top__avatar");
+  if (ava && settings && !guest) {
+    const src = SETTINGS_AVATARS[(settings.avatarIdx | 0) % SETTINGS_AVATARS.length];
+    if (ava.dataset.src !== src) {
+      ava.dataset.src = src;
+      ava.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />`;
+    }
+  }
   if (lvl) {
     const lv = state.profile?.level || 1;
     lvl.textContent = loc(`Ур. ${lv} · ${count} кот`, `Lv. ${lv} · ${count} cats`);
   }
   const w = state.wallet || {};
-  if (energy) energy.textContent = `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+  if (energy) {
+    const p = state.profile;
+    energy.textContent =
+      p && typeof p.bowls === "number" && typeof p.pvpTickets === "number"
+        ? `🥣 ${p.bowls}/${dailyBowlsCap()} · ⚡ ${p.pvpTickets}/${dailyEnergyCap()}`
+        : `⚡ ${formatSheetNum(w.energy ?? "—")}`;
+    energy.title = loc("Бои на сегодня: PvE (миски) · PvP (билеты)", "Battles today: PvE (bowls) · PvP (tickets)");
+  }
   if (gold) gold.textContent = `🪙 ${formatSheetNum(w.gold ?? "—")}`;
   const fishPill = $("mfShellFish");
   if (fishPill) fishPill.textContent = `🐟 ${formatSheetNum(yarnBalance())}`;
@@ -13874,7 +14265,7 @@ function homeInvMatchesFilter(mat, filter) {
 }
 
 function mfHomeEquipSlotHtml(slot) {
-  const label = HOME_SLOT_RU[slot] || slot;
+  const label = homeSlotLabel(slot);
   return `<button type="button" class="home-equip-slot mf-shell-home__slot is-empty" data-home-slot="${slot}" title="${label}">
     <span class="home-equip-ico mf-shell-home__slot-ico">
       <img class="home-equip-img hidden opacity-30" alt="${label}"/>
@@ -13987,10 +14378,10 @@ function syncMythfelHomeShell(cat) {
   const statsEl = $("mfShellHomeStats");
   if (statsEl) {
     statsEl.innerHTML = [
-      ["АТК", formatSheetNum(s.atk), "atk"],
+      [loc("АТК", "ATK"), formatSheetNum(s.atk), "atk"],
       ["HP", formatSheetNum(s.hp), "hp"],
-      ["ЗАЩ", formatSheetNum(s.def), "def"],
-      [catPassiveOf(cat).short, formatPassivePct(catPassiveChance(getCatProg(cat).rank)), "spd"],
+      [loc("ЗАЩ", "DEF"), formatSheetNum(s.def), "def"],
+      [loc(catPassiveOf(cat).short, catPassiveOf(cat).enShort || catPassiveOf(cat).short), formatPassivePct(catPassiveChance(getCatProg(cat).rank)), "spd"],
       [loc("Генотип", "Genotype"), `${Math.round(Number(gene.quality) || 0)}%`, "gene"],
     ]
       .map(([k, v, cls]) => `<span class="mf-shell-bubble mf-shell-bubble--${cls}"><em>${k}</em><b>${v}</b></span>`)
@@ -14326,15 +14717,15 @@ function renderMythfelHomeTree(cat) {
     <div class="mf-shell-home__tree-head">
       <strong>${loc("Ранг", "Rank")} ${prog.rank}<small> / ${catMaxRank(cat)}${mythTag}</small></strong>
       <span class="mf-shell-home__tree-free">${loc("Очки", "Points")} <b data-tree-free>${freeNow}</b></span>
+      <span data-cat-xp title="${escapeCardHtml(loc("Опыт идёт только за бои PvE и PvP — победа или поражение", "XP comes only from PvE and PvP battles, win or lose"))}">${
+        maxRank ? loc("Макс. ранг", "Max rank") : catXpLabel(cat)
+      }</span>
       <span class="mf-shell-home__tree-actions">
-        <button type="button" class="mf-shell-home__tree-rank is-beige" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""}>
-          ${maxRank ? loc("Макс. ранг", "Max rank") : loc("Повысить ранг", "Rank up")}
-        </button>
         <button type="button" class="mf-shell-home__tree-rank" data-tree-save="${cat.catId}" ${draftSpent ? "" : "disabled"}>
           ${loc("Сохранить", "Save")}
         </button>
         <button type="button" class="mf-shell-home__tree-rank" data-cat-rankreset="${cat.catId}" ${canReset ? "" : "disabled"}>
-          ${loc("Сбросить ранг", "Reset rank")} · ${CAT_RANK_RESET_GOLD}
+          ${loc("Сбросить очки", "Reset points")} · ${CAT_RANK_RESET_GOLD}
         </button>
       </span>
     </div>
@@ -14356,13 +14747,6 @@ function renderMythfelHomeTree(cat) {
       ${elIcon} <b>${loc("Стихия", "Element")}</b> — ${loc("своя карта +10%, ±15% против", "own card +10%, ±15% against")} ·
       ✧ <b>${loc("Команда", "Team")}</b> — ${loc("3 одной стихии → урон +10%", "3 of one element → damage +10%")}
     </p>`;
-  root.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
-    if (treeDraftSpent(cat.catId)) {
-      toast(loc("Сначала сохраните очки", "Save the points first"));
-      return;
-    }
-    rankUpCat(cat.catId, false);
-  });
   root.querySelector("[data-tree-save]")?.addEventListener("click", () => saveTreeAlloc(cat.catId));
   root.querySelector("[data-cat-rankreset]")?.addEventListener("click", () => {
     if (treeDraftSpent(cat.catId)) {
@@ -14405,7 +14789,7 @@ function syncMythfelHomeGearFilters() {
     { id: "all", label: loc("Все", "All") },
     ...HOME_SLOT_ORDER.map((slot) => ({
       id: slot,
-      label: loc(HOME_SLOT_RU[slot] || slot, slot),
+      label: homeSlotLabel(slot),
     })),
   ];
   if (!bar.dataset.ready) {
@@ -14776,10 +15160,11 @@ function ensureMythfelTeamShell() {
  * MVP Beta test roster (D-077 / FULL-SPEC §1.1): all 18 shop commons are owned.
  * Client grant only — not economy SoT; shop UI still shows «Куплено».
  * QA login1–4 with qaStartTrio skip auto-grant — buy heroes in shop (D-087).
+ * Registered players keep their server starter trio (D-174).
  */
 function ensureMythfelElvenRosterOwned() {
   if (!state.profile) return;
-  if (state.profile.qaStartTrio) return;
+  if (state.profile.qaStartTrio || state.profile.mvpBetaStarter) return;
   if (!Array.isArray(state.profile.cats)) state.profile.cats = [];
   for (const tid of HERO_CHEST_POOL) {
     // Exact shop_* only — starter_* twins must not block the 18 commons (D-077).
@@ -14794,7 +15179,6 @@ function syncMythfelTeamShell() {
   const shell = ensureMythfelTeamShell();
   if (!shell) return;
   ensureMythfelElvenRosterOwned();
-  ensureBreedTestRanks();
   collectionEnsurePresets();
   const cats = collectionRosterCats();
   const cap = state.collectionStub?.slotCap || 24;
@@ -14812,7 +15196,7 @@ function syncMythfelTeamShell() {
       const p = state.profile?.presets?.[i] || { name: COL_SQUAD_NAMES[i], catIds: [] };
       const n = (p.catIds || []).filter(Boolean).length;
       const on = pi === i;
-      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${p.name || COL_SQUAD_NAMES[i]} · ${n}/3</button>`;
+      return `<button type="button" class="mf-ox-chip${on ? " is-on" : ""}" data-ox-preset="${i}">${uiWord(p.name || COL_SQUAD_NAMES[i])} · ${n}/3</button>`;
     }).join("");
   }
   const fill = $("mfOxTeamFill");
@@ -14824,7 +15208,7 @@ function syncMythfelTeamShell() {
         const id = slots[i];
         const cat = collectionCatById(id);
         if (!cat) {
-          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>Слот</em></button>`;
+          return `<button type="button" class="mf-ox-slot is-empty" data-ox-slot="${i}"><span>+</span><em>${uiWord("Слот")}</em></button>`;
         }
         const tid = typeof deckShopTemplate === "function" ? deckShopTemplate(cat.templateId) : cat.templateId;
         // Slot strip: list thumbs (full battle art only on live board / home hero).
@@ -14832,7 +15216,7 @@ function syncMythfelTeamShell() {
         const name = catSheetName(cat);
         const m = starterMeta(tid || cat.templateId);
         const role = catRoleLabel(cat.role || m.role);
-        const lane = COL_LANE_LABEL[i] || "";
+        const lane = uiWord(COL_LANE_LABEL[i] || "");
         return `<button type="button" class="mf-ox-slot" data-ox-slot="${i}" data-ox-slot-cat="${id}" title="${loc("Убрать", "Remove")}">
           ${art ? mfImgHtml(art, { lazy: false }) : `<span>🐾</span>`}
           <em>${name}</em><small>${lane}${role ? ` · ${role}` : ""}</small>
@@ -15022,17 +15406,18 @@ function syncMythfelPracticeShell() {
     allies.innerHTML = PRACTICE_VISUAL_LANES.map((laneIdx) => {
       const h = heroes[laneIdx];
       if (!h) {
-        return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${PRACTICE_LANE_LABEL[laneIdx] || "Пусто"}</em></button>`;
+        return `<button type="button" class="mf-ox-mini is-empty" data-ox-prac-slot=""><span>+</span><em>${uiWord(PRACTICE_LANE_LABEL[laneIdx] || "Пусто")}</em></button>`;
       }
       const art = catHeroListArt(h.templateId);
-      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="Убрать">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${h.short}</em><small>${h.roleRu.charAt(0)}${h.roleRu.slice(1).toLowerCase()}</small></button>`;
+      const roleTxt = uiWord(h.roleRu);
+      return `<button type="button" class="mf-ox-mini" data-ox-prac-slot="${h.templateId}" title="${loc("Убрать", "Remove")}">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${practiceHeroShort(h)}</em><small>${roleTxt.charAt(0)}${roleTxt.slice(1).toLowerCase()}</small></button>`;
     }).join("");
   }
   const foes = $("mfOxPracFoes");
   if (foes) {
     foes.innerHTML = SHELL_PRACTICE_DUMMIES.map((d) => {
       const art = (PRACTICE_DUMMY_ART_FALLBACKS[d.tid] || [])[0] || "";
-      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${d.name}</em><small>${d.role}</small></div>`;
+      return `<div class="mf-ox-mini mf-ox-mini--foe">${art ? mfImgHtml(art, { lazy: false }) : ""}<em>${state.locale === "en" ? catNameByTid(d.tid) : d.name}</em><small>${uiWord(d.role)}</small></div>`;
     }).join("");
   }
   const roster = $("mfOxPracRoster");
@@ -15044,7 +15429,7 @@ function syncMythfelPracticeShell() {
       // Roster strip: thumbs only (fight board still uses battle cutouts).
       const art = catHeroListArt(h.templateId);
       return `<button type="button" class="mf-ox-thumb mf-ox-thumb--avatar${on ? " is-on" : ""}" data-ox-prac-hero="${key}">
-        ${art ? mfImgHtml(art) : ""}<em>${h.short}</em><small>${h.roleRu}</small>
+        ${art ? mfImgHtml(art) : ""}<em>${practiceHeroShort(h)}</em><small>${uiWord(h.roleRu)}</small>
       </button>`;
     }).join("");
   }
@@ -15300,12 +15685,10 @@ const BREED_YARN_KIT_URL = "/stitch-assets/shop-icons/breed-yarn-kitten.webp?v=b
 /** Wiki §1.2 / BREEDING-GENETICS — dominant role for mixed mythic kit (Phase 6 resolve preview). */
 const BREED_ROLE_DOM = ["tank", "fighter", "assassin", "ranger", "mage", "support"];
 
-/** Soft-launch QA: roster + tokens. Breeding test then lifts ordinary cats to rank 8 and mythics to 9. */
+/** Soft-launch QA: roster + tokens. Ranks come from battles (server cat XP, D-173). */
 function breedEnsureSlDemoRanks() {
   ensureMythfelElvenRosterOwned();
   if (barnMatQty("breed_token") < 1) barnMatAdd("breed_token", 3);
-  ensureCatsRankOne();
-  ensureBreedTestRanks();
 }
 
 /**
@@ -16275,12 +16658,151 @@ function originPohodyLegion() {
 }
 
 function clearOriginPohodyReady() {
+  const me = state.oxParty?.members?.find((m) => m.userId === pohodyUserId());
+  if (me?.ready) {
+    me.ready = false;
+    void pohodyPartyCall("ready", { ready: false });
+  }
   clearTimeout(state.oxPohodyReadyTimer);
   clearInterval(state.oxPohodyCountTimer);
   state.oxPohodyReadyTimer = null;
   state.oxPohodyCountTimer = null;
   state.oxPohodyReady = false;
   state.oxPohodyCount = 0;
+}
+
+const POHODY_SEATS = 3;
+const POHODY_PARTY_ERROR_RU = {
+  party_not_found: "Лобби с таким кодом не найдено",
+  party_full: "В лобби нет свободных мест",
+  host_only: "Это решает хост лобби",
+  seat_taken: "Место уже занято игроком",
+  auth_required: "Войдите в аккаунт",
+  forbidden: "Нет доступа",
+};
+
+function pohodyUserId() {
+  return state.session?.userId || "";
+}
+
+function pohodyParty() {
+  return state.oxParty || null;
+}
+
+function pohodyIsHost() {
+  const party = pohodyParty();
+  return !party || party.hostId === pohodyUserId();
+}
+
+function pohodyPartyMember(slot) {
+  return pohodyParty()?.members?.find((m) => m.slot === slot) || null;
+}
+
+function pohodyMySeat() {
+  const me = pohodyParty()?.members?.find((m) => m.userId === pohodyUserId());
+  return me ? me.slot : 0;
+}
+
+function pohodyPartyConfig() {
+  return {
+    kind: isRaidLobby() ? "raid" : "dungeon",
+    dungeonId: state.selectedDungeonId,
+    raidId: state.raidId,
+  };
+}
+
+async function pohodyPartyCall(pathName, body = {}) {
+  if (!state.session?.token) {
+    toast(loc("Войдите в аккаунт, чтобы играть с друзьями", "Sign in to play with friends"));
+    return null;
+  }
+  try {
+    const { data } = await api(`/api/dev/dungeon/party/${pathName}`, {
+      method: "POST",
+      body: JSON.stringify({ userId: pohodyUserId(), ...body }),
+    });
+    if (pathName === "leave") applyPohodyParty(null);
+    else if (data?.party) applyPohodyParty(data.party);
+    return data;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    toast(state.locale === "ru" ? POHODY_PARTY_ERROR_RU[code] || "Лобби недоступно" : code || "Lobby unavailable");
+    return null;
+  }
+}
+
+function applyPohodyParty(snap) {
+  const prev = state.oxParty;
+  state.oxParty = snap || null;
+  if (!snap) {
+    stopPohodyPartyPoll();
+    if (prev) clearOriginPohodyReady();
+    if (state.tab === "boss_dungeon") syncMythfelPohodyShell();
+    return;
+  }
+  if (snap.hostId !== pohodyUserId()) {
+    if (snap.kind === "raid") {
+      state.dungeonLobbyKind = "raid";
+      if (snap.raidId) state.raidId = snap.raidId;
+    } else {
+      state.dungeonLobbyKind = "dungeon";
+      if (snap.dungeonId) state.selectedDungeonId = snap.dungeonId;
+    }
+  }
+  const me = snap.members.find((m) => m.userId === pohodyUserId());
+  const launch = snap.launch;
+  if (prev?.code !== snap.code) state.oxPartyLaunchSeq = launch?.seq || 0;
+  if (launch && launch.seq > state.oxPartyLaunchSeq && launch.inMs > 0) {
+    state.oxPartyLaunchSeq = launch.seq;
+    state.oxPohodyReady = true;
+    armOriginPohodyCountdown(Math.max(1, Math.ceil(launch.inMs / 1000)));
+  } else if (!state.oxPohodyCountTimer) {
+    state.oxPohodyReady = !!me?.ready;
+  }
+  startPohodyPartyPoll();
+  if (state.tab === "boss_dungeon") syncMythfelPohodyShell();
+}
+
+function stopPohodyPartyPoll() {
+  clearInterval(state.oxPartyTimer);
+  state.oxPartyTimer = null;
+}
+
+function startPohodyPartyPoll() {
+  if (state.oxPartyTimer || !state.oxParty) return;
+  state.oxPartyTimer = setInterval(async () => {
+    const code = state.oxParty?.code;
+    if (!code || state.tab !== "boss_dungeon") {
+      stopPohodyPartyPoll();
+      return;
+    }
+    try {
+      const { data } = await api(`/api/dev/dungeon/party?code=${encodeURIComponent(code)}`);
+      if (data?.party?.members?.some((m) => m.userId === pohodyUserId())) applyPohodyParty(data.party);
+      else applyPohodyParty(null);
+    } catch (err) {
+      if (err?.status === 404) {
+        toast(loc("Лобби закрыто", "Lobby closed"));
+        applyPohodyParty(null);
+      }
+    }
+  }, 2000);
+}
+
+function originPohodyPartyHtml() {
+  const party = pohodyParty();
+  if (!party) {
+    return `<div class="mf-ox-pohody-party">
+      <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="create">${loc("Позвать друзей", "Invite friends")}</button>
+      <input type="text" id="mfOxPartyCode" maxlength="8" autocomplete="off" placeholder="${escAttr(loc("Код лобби", "Lobby code"))}" />
+      <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="join">${loc("Войти", "Join")}</button>
+    </div>`;
+  }
+  return `<div class="mf-ox-pohody-party">
+    <span class="mf-ox-pohody-party__code">${loc("Код", "Code")}: <b>${escapeHtml(party.code)}</b></span>
+    <em>${pohodyIsHost() ? loc("вы хост", "you host") : loc("выбирает хост", "host picks")}</em>
+    <button type="button" class="mf-ox-btn mf-ox-btn--sm" data-ox-party="leave">${loc("Выйти", "Leave")}</button>
+  </div>`;
 }
 
 function originPohodyLocalTids() {
@@ -16293,13 +16815,22 @@ function originPohodyAllyBots() {
   return state.oxPohodyAllyBots;
 }
 
+/** Seat i: party slot when in a shared lobby, else 0 = you and 1–2 = bot toggles. */
+function originPohodySeatBot(i) {
+  const party = pohodyParty();
+  if (party) return !pohodyPartyMember(i) && !!party.bots?.[i];
+  return i > 0 && !!originPohodyAllyBots()[i - 1];
+}
+
 function originPohodySeatOn(i) {
-  if (i === 0) return originPohodyLocalTids().filter(Boolean).length === 3;
-  return !!originPohodyAllyBots()[i - 1];
+  const mine = pohodyMySeat();
+  if (i === mine) return originPohodyLocalTids().filter(Boolean).length === 3;
+  if (pohodyParty() && pohodyPartyMember(i)) return true;
+  return originPohodySeatBot(i);
 }
 
 function originPohodySeated() {
-  return originPohodySeatOn(0) && originPohodySeatOn(1) && originPohodySeatOn(2);
+  return [0, 1, 2].every((i) => originPohodySeatOn(i));
 }
 
 function originPohodyBotTeams() {
@@ -16308,8 +16839,17 @@ function originPohodyBotTeams() {
   const usedTids = new Set(human.filter(Boolean));
   const sources = typeof originGvgSquadSources === "function" ? originGvgSquadSources() : [];
   const teams = [];
-  for (let seat = 1; seat < 3; seat++) {
-    if (!originPohodyAllyBots()[seat - 1]) continue;
+  const mySeat = pohodyMySeat();
+  for (let seat = 0; seat < POHODY_SEATS; seat++) {
+    if (seat === mySeat) continue;
+    const peer = pohodyParty() ? pohodyPartyMember(seat) : null;
+    if (peer) {
+      const tids = (peer.tids || []).filter(Boolean);
+      tids.forEach((tid) => usedTids.add(tid));
+      teams.push({ id: `peer:${seat}`, name: peer.name, tids, peer: true });
+      continue;
+    }
+    if (!originPohodySeatBot(seat)) continue;
     const preset = sources.find((m) => m.count === 3 && !usedIds.has(String(m.id)));
     let tids;
     if (preset) {
@@ -16414,13 +16954,28 @@ function originPohodyPickHtml() {
 }
 
 function originPohodyTabsHtml() {
-  const ready = !!state.oxPohodyReady;
-  return `<div class="mf-ox-gvg-players">${[0, 1, 2]
+  const party = pohodyParty();
+  const mySeat = pohodyMySeat();
+  return `${originPohodyPartyHtml()}<div class="mf-ox-gvg-players">${[0, 1, 2]
     .map((i) => {
       const on = originPohodySeatOn(i);
-      const bot = i > 0 && originPohodyAllyBots()[i - 1];
-      const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${loc(`Игрок ${i + 1}`, `Player ${i + 1}`)}${on ? ` ${bot ? loc("бот", "bot") : loc("подключился", "connected")}` : ""}</span>`;
-      if (i === 0) return tab;
+      const bot = originPohodySeatBot(i);
+      const peer = party ? pohodyPartyMember(i) : null;
+      const ready = i === mySeat ? !!state.oxPohodyReady : !!peer?.ready || (bot && !!state.oxPohodyReady);
+      const label = peer && i !== mySeat ? escapeHtml(peer.name) : loc(`Игрок ${i + 1}`, `Player ${i + 1}`);
+      const status = !on
+        ? ""
+        : bot
+          ? loc("бот", "bot")
+          : i === mySeat
+            ? party
+              ? loc("вы", "you")
+              : loc("подключился", "connected")
+            : peer?.ready
+              ? loc("готов", "ready")
+              : loc("в лобби", "in lobby");
+      const tab = `<span class="mf-ox-gvg-player${on ? " is-on" : ""}${on && ready ? " is-ready" : ""}">${label}${status ? ` ${status}` : ""}</span>`;
+      if (i === mySeat || peer || (party && !pohodyIsHost())) return tab;
       return `<span class="mf-ox-gvg-seat">${tab}<button type="button" class="mf-ox-gvg-bot${bot ? " is-on" : ""}" data-ox-pohody-bot="${i}" role="switch" aria-checked="${bot ? "true" : "false"}" aria-label="${loc(`Бот игрока ${i + 1}`, `Bot for player ${i + 1}`)}"><span>${loc("Бот", "Bot")}</span><i></i></button></span>`;
     })
     .join("")}</div>`;
@@ -16447,21 +17002,23 @@ function startOriginPohodyRun() {
     syncMythfelPohodyShell();
     return;
   }
+  if (!pohodyGateOk()) return;
   state.dungeonDeployPoolIds = [];
   ensureDungeonTestSquad();
   state.raidLegion = originPohodyLegion();
   state.raidLegionCount = state.raidLegion.filter((s) => s.filled).length;
   state.oxPohodyLaunched = true;
   clearOriginPohodyReady();
+  SoundFX.playBattleStart();
   state.dungeonDeployConfirmed = true;
   state.raidDeployConfirmed = true;
   if (isRaidLobby()) viewRaidFight({ autoPlay: false });
   else startDungeonRun();
 }
 
-function armOriginPohodyCountdown() {
+function armOriginPohodyCountdown(seconds = 3) {
   if (!state.oxPohodyReady || state.oxPohodyCountTimer) return;
-  state.oxPohodyCount = 3;
+  state.oxPohodyCount = seconds;
   state.oxPohodyCountTimer = setInterval(() => {
     if (state.tab !== "boss_dungeon") {
       clearOriginPohodyReady();
@@ -16481,6 +17038,10 @@ function armOriginPohodyCountdown() {
 }
 
 function toggleOriginPohodyReady() {
+  if (pohodyParty() && state.oxPohodyCount > 0) {
+    toast(loc("Поход уже начинается", "The run is starting"));
+    return;
+  }
   if (state.oxPohodyReady || state.oxPohodyCount > 0) {
     clearOriginPohodyReady();
     syncMythfelPohodyShell();
@@ -16501,6 +17062,15 @@ function toggleOriginPohodyReady() {
   }
   if (isRaidLobby() && raidKeyCount() <= 0) {
     toast(loc("Нет ключа рейда — купите в Лавке", "No raid key — buy one in the Shop"));
+    return;
+  }
+  if (!pohodyGateOk()) return;
+  if (pohodyParty()) {
+    void pohodyPartyCall("ready", { ready: true, tids: originPohodyLocalTids(), ...(pohodyIsHost() ? pohodyPartyConfig() : {}) }).then(
+      (data) => {
+        if (data?.party && !data.party.launch?.inMs) toast(loc("Готов ✓ · ждём остальных", "Ready ✓ · waiting for others"));
+      },
+    );
     return;
   }
   state.oxPohodyReady = true;
@@ -16577,12 +17147,40 @@ function ensureMythfelPohodyShell() {
         navigate("battle_hub", { primary: "combat" });
         return;
       }
+      const partyBtn = ev.target.closest("[data-ox-party]");
+      if (partyBtn) {
+        const act = partyBtn.getAttribute("data-ox-party");
+        if (act === "create") {
+          void pohodyPartyCall("create", { seats: POHODY_SEATS, tids: originPohodyLocalTids(), ...pohodyPartyConfig() }).then(
+            (data) => data?.party && toast(loc(`Лобби создано · код ${data.party.code}`, `Lobby created · code ${data.party.code}`)),
+          );
+        } else if (act === "join") {
+          const code = String(shell.querySelector("#mfOxPartyCode")?.value || "").trim().toUpperCase();
+          if (!code) {
+            toast(loc("Введите код лобби", "Enter a lobby code"));
+            return;
+          }
+          clearOriginPohodyReady();
+          void pohodyPartyCall("join", { code, tids: originPohodyLocalTids() }).then(
+            (data) => data?.party && toast(loc(`Вы в лобби ${data.party.code}`, `Joined lobby ${data.party.code}`)),
+          );
+        } else if (act === "leave") {
+          void pohodyPartyCall("leave");
+        }
+        return;
+      }
+      const pickTarget = ev.target.closest("[data-ox-dungeon], [data-ox-raid]");
+      if (pickTarget && pohodyParty() && !pohodyIsHost()) {
+        toast(loc("Поход выбирает хост лобби", "The lobby host picks the run"));
+        return;
+      }
       const dung = ev.target.closest("[data-ox-dungeon]");
       if (dung && !dung.classList.contains("is-locked")) {
         state.dungeonLobbyKind = "dungeon";
         state.raidDeployOpen = false;
         if (state.dungeonCatalogFilter === "raid") state.dungeonCatalogFilter = "dungeon";
         selectDungeon(dung.getAttribute("data-ox-dungeon"), state.dungeonPath);
+        if (pohodyParty()) void pohodyPartyCall("update", pohodyPartyConfig());
         return;
       }
       const raid = ev.target.closest("[data-ox-raid]");
@@ -16594,9 +17192,16 @@ function ensureMythfelPohodyShell() {
         state.dungeonDeployOpen = false;
         resetRaidPathVote();
         renderDungeonLobby();
+        if (pohodyParty()) void pohodyPartyCall("update", pohodyPartyConfig());
         return;
       }
       const botBtn = ev.target.closest("[data-ox-pohody-bot]");
+      if (botBtn && pohodyParty()) {
+        const seat = Number(botBtn.getAttribute("data-ox-pohody-bot"));
+        state.oxPohodyPickCell = null;
+        void pohodyPartyCall("bots", { slot: seat, on: !originPohodySeatBot(seat) });
+        return;
+      }
       if (botBtn) {
         const seat = Number(botBtn.getAttribute("data-ox-pohody-bot"));
         if (seat === 1 || seat === 2) {
@@ -16616,7 +17221,11 @@ function ensureMythfelPohodyShell() {
         const place = ensureOriginPohodyPlace();
         const occupant = originPohodyRoster().find((c) => c.key === place[cell]);
         if (occupant?.bot) {
-          toast(loc("Бот ставит своих котиков", "The bot places its own cats"));
+          toast(
+            String(occupant.key).startsWith("peer:")
+              ? loc("Котиков союзника ставит он сам", "Your ally places their own cats")
+              : loc("Бот ставит своих котиков", "The bot places its own cats"),
+          );
           syncMythfelPohodyShell();
           return;
         }
@@ -16662,6 +17271,7 @@ function ensureMythfelPohodyShell() {
           state.oxPohodyPlace = [];
           state.oxPohodyPickCell = null;
           clearOriginPohodyReady();
+          if (pohodyParty()) void pohodyPartyCall("ready", { ready: false, tids: originPohodyLocalTids() });
           toast(`${state.profile?.presets?.[pi]?.name || COL_SQUAD_NAMES[pi] || loc("Отряд", "Squad")} выбран`);
         }
         state.oxPohodySheetOpen = false;
@@ -16669,6 +17279,12 @@ function ensureMythfelPohodyShell() {
         return;
       }
       if (act === "start") toggleOriginPohodyReady();
+    });
+    shell.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && ev.target?.id === "mfOxPartyCode") {
+        ev.preventDefault();
+        shell.querySelector("[data-ox-party='join']")?.click();
+      }
     });
   }
   return shell;
@@ -16686,7 +17302,7 @@ function fillOriginPohodySquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pohody-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -16699,6 +17315,13 @@ function syncMythfelPohodyShell() {
   if (!shell) return;
   seedDungeonKeysIfNeeded();
   const raid = isRaidLobby();
+  const catalogMissing = raid ? !state.raidsCatalog : !state.dungeonCoop;
+  if (catalogMissing && !state._campaignLoading) {
+    state._campaignLoading = true;
+    void loadCampaign().finally(() => {
+      state._campaignLoading = false;
+    });
+  }
   const title = shell.querySelector("#mfOxPohodyTitle");
   if (title) title.textContent = raid ? loc("Рейды", "Raids") : loc("Данжи", "Dungeons");
   const lead = shell.querySelector("#mfOxPohodyLead");
@@ -16729,7 +17352,11 @@ function syncMythfelPohodyShell() {
         </button>`;
       })
       .join("");
-    list.innerHTML = dungRows + raidRows || `<p class="mf-ox-pohody__empty">${loc("Каталог грузится…", "Loading catalog…")}</p>`;
+    list.innerHTML =
+      dungRows + raidRows ||
+      `<p class="mf-ox-pohody__empty">${
+        state._campaignLoading ? loc("Каталог грузится…", "Loading catalog…") : loc("Каталог недоступен", "Catalog unavailable")
+      }</p>`;
   }
   const placeHost = shell.querySelector("#mfOxPohodyPlace");
   if (placeHost) placeHost.innerHTML = originPohodyPlaceHtml();
@@ -16759,7 +17386,16 @@ function syncMythfelPohodyShell() {
   const pickHost = shell.querySelector("#mfOxPohodyPick");
   if (pickHost) pickHost.innerHTML = originPohodyPickHtml();
   const tabs = shell.querySelector("#mfOxPohodyTabs");
-  if (tabs) tabs.innerHTML = originPohodyTabsHtml();
+  if (tabs) {
+    const codeInput = tabs.querySelector("#mfOxPartyCode");
+    const typed = codeInput?.value || "";
+    const hadFocus = codeInput && document.activeElement === codeInput;
+    tabs.innerHTML = originPohodyTabsHtml();
+    const nextInput = tabs.querySelector("#mfOxPartyCode");
+    if (nextInput && typed) nextInput.value = typed;
+    if (nextInput && hadFocus) nextInput.focus();
+  }
+  if (pohodyParty()) startPohodyPartyPoll();
   const count = shell.querySelector("#mfOxPohodyCount");
   const line = originPohodyLineTids();
   if (count) count.textContent = `${line.filter(Boolean).length} / 9`;
@@ -16781,7 +17417,7 @@ function syncMythfelPohodyShell() {
     const pi = dungeonPresetIndex();
     const p = state.profile?.presets?.[pi];
     const n = (p?.catIds || []).filter(Boolean).length;
-    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж")} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || (raid ? "Рейд" : "Данж"))} (${n}/3)`;
   }
   const startBtn = shell.querySelector("[data-ox-pohody='start']");
   if (startBtn) {
@@ -16833,7 +17469,144 @@ function hasOriginGuild() {
   return !!(state.clan && state.clan.name && state.clan.joined);
 }
 
+function guildsOnServer() {
+  return !!state.session?.token;
+}
+
+const GUILD_ERROR_RU = {
+  bad_name: "Название: 3–24 символа — буквы, цифры, пробел, _ . ' -",
+  name_taken: "Такое название уже занято",
+  already_in_guild: "Игрок уже в гильдии",
+  already_applied: "Заявка уже отправлена",
+  guild_full: "В гильдии уже 30 участников",
+  unknown_guild: "Гильдия не найдена",
+  not_in_guild: "Вы не в гильдии",
+  leader_only: "Только для лидера",
+  no_application: "Заявка не найдена",
+  bad_target: "Выберите другого участника",
+  auth_required: "Войдите в аккаунт",
+};
+
+async function loadGuildsServer() {
+  if (!guildsOnServer()) return false;
+  if (state._guildsLoading) return state._guildsLoading;
+  state._guildsLoading = (async () => {
+    try {
+      const [{ data: list }, { data: mine }] = await Promise.all([api("/api/dev/guilds"), api("/api/dev/guild/mine")]);
+      state.guildList = list?.guilds || [];
+      state.clan = mine?.guild ? { ...mine.guild, joined: true, server: true } : null;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      state._guildsLoadedAt = Date.now();
+      state._guildsLoading = null;
+    }
+  })();
+  return state._guildsLoading;
+}
+
+/** POST a guild action, toast the result, then refresh guild state + shell. */
+async function guildServerAction(pathName, body, okMsg) {
+  try {
+    await api(`/api/dev/guild/${pathName}`, { method: "POST", body: JSON.stringify(body || {}) });
+    if (okMsg) toast(okMsg);
+    await loadGuildsServer();
+    syncMythfelGuildsShell();
+    return true;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    toast(state.locale === "ru" ? GUILD_ERROR_RU[code] || "Не удалось" : code || "failed");
+    return false;
+  }
+}
+
+function guildChatActionHtml() {
+  return `<button type="button" class="mf-shell-guilds__action" data-guild-nav="chat_guild">${loc("Чат", "Chat")}</button>`;
+}
+
+async function loadGuildChat() {
+  if (!guildsOnServer() || !state.clan?.server) return false;
+  try {
+    const { data } = await api("/api/dev/guild/chat");
+    state.guildChat = Array.isArray(data?.messages) ? data.messages : [];
+    return true;
+  } catch (err) {
+    if (err?.data?.error === "not_in_guild") {
+      state.guildChat = [];
+      state._guildsLoadedAt = 0;
+    }
+    return false;
+  }
+}
+
+function paintGuildChatStream(root = document) {
+  const stream = root.querySelector("#mfOxGuildChatStream");
+  if (!stream) return;
+  const me = state.session?.userId || "";
+  const msgs = state.guildChat || [];
+  if (!msgs.length) {
+    stream.innerHTML = `<p class="mf-shell-guild-pane__note">${loc("Пока тихо — напишите первым", "Quiet so far — say hi")}</p>`;
+    return;
+  }
+  const atBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 40;
+  stream.innerHTML = msgs
+    .map((m) => {
+      const mine = !!me && m.fromId === me;
+      return `<div class="mf-shell-guild-chat__msg${mine ? " is-mine" : ""}">
+        <b>${escapeHtml(m.fromName || m.from)}</b>
+        <span>${escapeHtml(m.text)}</span>
+        <time>${escapeHtml(formatChatTime(m.ts))}</time>
+      </div>`;
+    })
+    .join("");
+  if (atBottom || !state._guildChatPainted) stream.scrollTop = stream.scrollHeight;
+  state._guildChatPainted = true;
+}
+
+function startGuildChatPolling() {
+  if (state._guildChatTimer) return;
+  state._guildChatPainted = false;
+  const tick = async () => {
+    if (state.tab !== "chat_guild" || !state.clan?.server) {
+      clearInterval(state._guildChatTimer);
+      state._guildChatTimer = null;
+      return;
+    }
+    if (await loadGuildChat()) paintGuildChatStream();
+  };
+  state._guildChatTimer = setInterval(tick, 4000);
+  void tick();
+}
+
+async function sendGuildChatMessage(text) {
+  const body = String(text || "").trim();
+  if (!body) return false;
+  try {
+    await api("/api/dev/guild/chat", { method: "POST", body: JSON.stringify({ text: body }) });
+    await loadGuildChat();
+    paintGuildChatStream();
+    return true;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    const ru = { too_long: `Сообщение длиннее ${CHAT_MAX_LEN} символов`, empty_text: "Пустое сообщение", ...GUILD_ERROR_RU };
+    toast(state.locale === "ru" ? ru[code] || "Сообщение не отправлено" : code || "Message not sent");
+    return false;
+  }
+}
+
 function originGuildBrowseRows() {
+  if (guildsOnServer()) {
+    return (state.guildList || []).map((g) => ({
+      id: g.id,
+      name: g.name,
+      rank: g.rank,
+      score: g.score,
+      members: `${g.members}/${g.cap || GUILD_MEMBER_CAP}`,
+      mine: !!g.mine,
+      applied: !!g.applied,
+    }));
+  }
   const mineName = hasOriginGuild() ? state.clan.name : "";
   const names = [
     loc("Лапка Очага", "Hearth Paw"),
@@ -16891,6 +17664,7 @@ const GUILD_STUB_APPLICATIONS = [
 /** Pad roster only when player already has a guild (D-108 · create on «Моя гильдия»). */
 function ensureOriginGuildClan() {
   if (!hasOriginGuild()) return null;
+  if (state.clan.server) return state.clan;
   const me = state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
   if (!state.clan.leaderId) state.clan.leaderId = me;
   const members = Array.isArray(state.clan.members) ? [...state.clan.members] : [];
@@ -16938,6 +17712,7 @@ function ensureOriginGuildClan() {
 /** Stub join queue for the leader «Заявки» list. Seed once; empty after review stays empty. */
 function ensureOriginGuildApplications(clan) {
   if (!clan) return [];
+  if (clan.server) return Array.isArray(clan.applications) ? clan.applications : [];
   if (!Array.isArray(clan.applications)) {
     clan.applications = GUILD_STUB_APPLICATIONS.map((a) => ({ ...a }));
     return clan.applications;
@@ -16966,6 +17741,10 @@ function createOriginGuild(rawName) {
     .slice(0, 24);
   if (!name) {
     toast(loc("Введите название гильдии", "Enter a guild name"));
+    return false;
+  }
+  if (guildsOnServer()) {
+    void guildServerAction("create", { name }, loc(`Гильдия «${name}» создана`, `Guild “${name}” created`));
     return false;
   }
   state.clan = {
@@ -17066,6 +17845,10 @@ function originGvgSize() {
 }
 
 function openOriginGvgModes() {
+  if (!state.clan) {
+    toast(loc("Война гильдий — только для участников гильдии", "Guild war is for guild members only"));
+    return;
+  }
   state.oxGvgLobby = true;
   state.oxGvgFightLobby = false;
   state.oxGvgSheetOpen = false;
@@ -17654,6 +18437,8 @@ function originGuildWarRoster(size, seed, asWinner) {
 }
 
 function originGuildWarMatches() {
+  // Match history is not recorded yet. The old list was invented scores against invented guilds.
+  return [];
   const us = originGuildWarOurName();
   return [
     {
@@ -17821,12 +18606,14 @@ function originGuildWarMatches() {
 
 function originGuildWarStats() {
   const recent = originGuildWarMatches();
+  const wins = recent.filter((m) => m.result === "W").length;
+  const losses = recent.filter((m) => m.result === "L").length;
   return {
     season: loc("Сезон IV", "Season IV"),
-    wins: 12,
-    losses: 4,
-    sieges: 3,
-    rank: 12,
+    wins,
+    losses,
+    sieges: 0,
+    rank: "—",
     recent,
   };
 }
@@ -17899,9 +18686,13 @@ function disbandOriginGuild() {
     return false;
   }
   const name = state.clan?.name || "";
-  state.clan = null;
   state.oxGuildAppoint = false;
   state.oxGuildApps = false;
+  if (guildsOnServer()) {
+    void guildServerAction("disband", {}, loc(`Гильдия «${name}» удалена`, `Guild “${name}” deleted`));
+    return false;
+  }
+  state.clan = null;
   toast(loc(`Гильдия «${name}» удалена`, `Guild “${name}” deleted`));
   return true;
 }
@@ -17917,6 +18708,14 @@ function resolveOriginGuildApplication(appId, accept) {
   const app = apps.find((a) => a.id === appId);
   if (!app) {
     toast(loc("Заявка не найдена", "Application not found"));
+    return false;
+  }
+  if (clan.server) {
+    void guildServerAction(
+      "review",
+      { target: app.id, accept: !!accept },
+      accept ? loc(`${app.name} в гильдии`, `${app.name} joined`) : loc("Запрос отклонён", "Request declined"),
+    );
     return false;
   }
   if (!accept) {
@@ -17965,6 +18764,11 @@ function appointOriginGuildLeader(memberId) {
     return false;
   }
   const targetName = typeof target === "string" ? target : target.name || target.id;
+  if (clan.server) {
+    state.oxGuildAppoint = false;
+    void guildServerAction("leader", { target: memberId }, loc(`Лидер: ${targetName}`, `Leader: ${targetName}`));
+    return false;
+  }
   clan.leaderId = memberId;
   clan.members = (clan.members || []).map((m) => {
     if (typeof m === "string") {
@@ -18057,8 +18861,20 @@ function ensureMythfelGuildsShell() {
           toast(loc("Сначала выйдите из своей гильдии", "Leave your guild first"));
           return;
         }
-        const gName = applyBtn.getAttribute("data-guild-apply");
+        const gName = applyBtn.getAttribute("data-guild-name") || applyBtn.getAttribute("data-guild-apply");
+        if (guildsOnServer()) {
+          void guildServerAction(
+            "apply",
+            { guildId: applyBtn.getAttribute("data-guild-apply") },
+            loc(`Заявка в «${gName}» отправлена`, `Applied to “${gName}”`),
+          );
+          return;
+        }
         toast(loc(`Заявка в «${gName}» отправлена`, `Applied to “${gName}”`));
+        return;
+      }
+      if (ev.target.closest("[data-guild-leave]")) {
+        void guildServerAction("leave", {}, loc("Вы вышли из гильдии", "You left the guild"));
         return;
       }
       const createBtn = ev.target.closest("[data-guild-create]");
@@ -18078,6 +18894,10 @@ function ensureMythfelGuildsShell() {
         const clan = ensureOriginGuildClan();
         if (!clan || kid === clan.leaderId) {
           toast(loc("Нельзя исключить лидера", "Cannot kick the leader"));
+          return;
+        }
+        if (clan.server) {
+          void guildServerAction("kick", { target: kid }, loc("Игрок исключён", "Player kicked"));
           return;
         }
         clan.members = (clan.members || []).filter((m) => {
@@ -18116,6 +18936,9 @@ function ensureMythfelGuildsShell() {
         state.oxGuildApps = !state.oxGuildApps;
         if (state.oxGuildApps) state.oxGuildAppoint = false;
         syncMythfelGuildsShell();
+        if (state.oxGuildApps && state.clan?.server) {
+          void loadGuildsServer().then((ok) => ok && syncMythfelGuildsShell());
+        }
         return;
       }
       const appAdd = ev.target.closest("[data-guild-app-add]");
@@ -18333,6 +19156,9 @@ function syncMythfelGuildsShell() {
   if (tab !== "guild_hub") state.oxGuildDrill = null;
   const shell = ensureMythfelGuildsShell();
   if (!shell) return;
+  if (guildsOnServer() && !state._guildsLoading && Date.now() - (state._guildsLoadedAt || 0) > 15000) {
+    void loadGuildsServer().then((ok) => ok && syncMythfelGuildsShell());
+  }
   const drill = tab === "guild_hub" && state.oxGuildDrill === "browse";
   const clan = hasOriginGuild() ? ensureOriginGuildClan() : null;
 
@@ -18384,10 +19210,12 @@ function syncMythfelGuildsShell() {
           .map((g) => {
             const mine = g.mine
               ? `<em class="is-mine">${loc("Ваша", "Yours")}</em>`
-              : `<button type="button" class="mf-shell-guild-pane__apply" data-guild-apply="${g.name}">${loc("Заявка", "Apply")}</button>`;
-            return `<div class="mf-shell-guild-pane__row" data-guild-id="${g.id}">
+              : g.applied
+                ? `<em class="is-mine">${loc("Заявка отправлена", "Applied")}</em>`
+                : `<button type="button" class="mf-shell-guild-pane__apply" data-guild-apply="${escAttr(guildsOnServer() ? g.id : g.name)}" data-guild-name="${escAttr(g.name)}">${loc("Заявка", "Apply")}</button>`;
+            return `<div class="mf-shell-guild-pane__row" data-guild-id="${escAttr(g.id)}">
               <b>#${g.rank}</b>
-              <span class="mf-shell-guild-pane__name">${g.name}</span>
+              <span class="mf-shell-guild-pane__name">${escapeHtml(g.name)}</span>
               <em class="mf-shell-guild-pane__score">${g.score}</em>
               <i>${g.members}</i>
               ${mine}
@@ -18437,10 +19265,14 @@ function syncMythfelGuildsShell() {
           actions.hidden = false;
           actions.innerHTML = `<button type="button" class="mf-shell-guilds__action${appsMode ? " is-on" : ""}" data-guild-apps-toggle="1">${loc("Заявки", "Requests")}</button>
             <button type="button" class="mf-shell-guilds__action mf-shell-guilds__action--danger" data-guild-disband="1">${loc("Удалить гильдию", "Delete guild")}</button>
-            <button type="button" class="mf-shell-guilds__action${appointMode ? " is-on" : ""}" data-guild-appoint-toggle="1">${appointMode ? loc("Отмена", "Cancel") : loc("Назначить лидера", "Appoint leader")}</button>`;
+            <button type="button" class="mf-shell-guilds__action${appointMode ? " is-on" : ""}" data-guild-appoint-toggle="1">${appointMode ? loc("Отмена", "Cancel") : loc("Назначить лидера", "Appoint leader")}</button>${clan.server ? guildChatActionHtml() : ""}`;
         } else {
           state.oxGuildAppoint = false;
           state.oxGuildApps = false;
+          if (actions && clan.server) {
+            actions.hidden = false;
+            actions.innerHTML = `${guildChatActionHtml()}<button type="button" class="mf-shell-guilds__action mf-shell-guilds__action--danger" data-guild-leave="1">${loc("Выйти из гильдии", "Leave guild")}</button>`;
+          }
         }
         if (body && appsMode) {
           const apps = ensureOriginGuildApplications(clan);
@@ -18465,14 +19297,14 @@ function syncMythfelGuildsShell() {
               if (m.leader) {
                 role = `<em class="is-leader">${loc("Лидер", "Leader")}</em>`;
               } else if (appointMode) {
-                role = `<button type="button" class="mf-shell-guild-pane__appoint" data-guild-appoint="${m.id}">${loc("Назначить", "Appoint")}</button>`;
+                role = `<button type="button" class="mf-shell-guild-pane__appoint" data-guild-appoint="${escAttr(m.id)}">${loc("Назначить", "Appoint")}</button>`;
               } else if (leader) {
-                role = `<button type="button" class="mf-shell-guild-pane__kick" data-guild-kick="${m.id}" title="${loc("Исключить", "Kick")}">${loc("Исключить", "Kick")}</button>`;
+                role = `<button type="button" class="mf-shell-guild-pane__kick" data-guild-kick="${escAttr(m.id)}" title="${loc("Исключить", "Kick")}">${loc("Исключить", "Kick")}</button>`;
               }
               return `<div class="mf-shell-guild-pane__row${m.leader ? " is-leader" : ""}">
                 <b>#${i + 1}</b>
-                <span class="mf-shell-guild-pane__name">${m.name}</span>
-                <em class="mf-shell-guild-pane__score">${m.rating}</em>
+                <span class="mf-shell-guild-pane__name">${escapeHtml(m.name)}</span>
+                <em class="mf-shell-guild-pane__score">${escapeHtml(m.rating)}</em>
                 ${role}
               </div>`;
             })
@@ -18533,7 +19365,7 @@ function syncMythfelGuildsShell() {
                 ${warStatsHtml}
               </div>
             </div>
-            <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent
+            <div class="mf-shell-guild-pane__list mf-shell-guild-pane__list--war">${war.recent.length ? war.recent
               .map((r) => {
                 const winner = r.result === "W" ? r.us : r.them;
                 const size = originGuildWarSize(r.size);
@@ -18544,11 +19376,59 @@ function syncMythfelGuildsShell() {
                 <i class="mf-shell-guild-pane__winner">${loc("Победа", "Win")}: ${winner}</i>
               </button>`;
               })
-              .join("")}</div>
+              .join("") : `<p class="mf-shell-guild-pane__note">${loc("Матчей пока нет — история появится после первых войн", "No matches yet — history appears after the first wars")}</p>`}</div>
             ${joinHint}
           </section>
         </div>`;
         }
+      }
+    } else if (tab === "chat_guild" && clan?.server) {
+      if (titleEl) titleEl.textContent = loc("Чат гильдии", "Guild chat");
+      if (leadEl) leadEl.textContent = `${clan.name} · ${loc("только участники", "members only")}`;
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = `${clan.members?.length || 0}/30`;
+      }
+      if (actions) {
+        actions.hidden = false;
+        actions.innerHTML = `<button type="button" class="mf-shell-guilds__action" data-guild-nav="guild">${loc("К участникам", "Members")}</button>`;
+      }
+      if (body && !body.querySelector("#mfOxGuildChatForm")) {
+        body.innerHTML = `<div class="mf-shell-guild-chat">
+          <div class="mf-shell-guild-chat__stream" id="mfOxGuildChatStream"></div>
+          <form class="mf-shell-guild-chat__form" id="mfOxGuildChatForm">
+            <input id="mfOxGuildChatInput" type="text" maxlength="${CHAT_MAX_LEN}" autocomplete="off" placeholder="${escAttr(loc("Написать ордену…", "Message the order…"))}"/>
+            <button type="submit" class="mf-shell-cta">${loc("Сказать", "Send")}</button>
+          </form>
+        </div>`;
+        body.querySelector("#mfOxGuildChatForm").addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const input = body.querySelector("#mfOxGuildChatInput");
+          void sendGuildChatMessage(input?.value).then((ok) => {
+            if (ok && input) input.value = "";
+          });
+        });
+      }
+      paintGuildChatStream(shell);
+      startGuildChatPolling();
+    } else if (tab === "chat_guild") {
+      if (titleEl) titleEl.textContent = loc("Чат гильдии", "Guild chat");
+      if (leadEl) {
+        leadEl.textContent = guildsOnServer()
+          ? loc("Вступите в гильдию, чтобы писать в чат", "Join a guild to use its chat")
+          : loc("Войдите в аккаунт, чтобы открыть чат гильдии", "Sign in to open guild chat");
+      }
+      if (body) {
+        body.innerHTML = `<button type="button" class="mf-shell-cta" data-guild-nav="guild_hub">${loc("К хабу гильдий", "Guilds hub")}</button>`;
+      }
+    } else if (tab === "guild_tech" || tab === "guild_treasury") {
+      const soon = tab === "guild_tech" ? loc("Технологии", "Tech") : loc("Казна", "Treasury");
+      if (titleEl) titleEl.textContent = soon;
+      if (leadEl) leadEl.textContent = loc("Скоро", "Soon");
+      if (badge) badge.hidden = true;
+      if (body) {
+        body.innerHTML = `<p class="mf-shell-guild-pane__note">${loc("Этот раздел ещё не открыт.", "This section is not open yet.")}</p>
+          <button type="button" class="mf-shell-cta" data-guild-nav="guild_hub">${loc("К хабу гильдий", "Guilds hub")}</button>`;
       }
     } else {
       // Legacy soft-nav tabs → bounce to hub modes.
@@ -18587,106 +19467,92 @@ function originRatingMeName() {
   return state.session?.userId || state.profile?.login || loc("Хранитель", "Keeper");
 }
 
-/** Stub board: top-N without me + my row (may be outside N). */
-function originRatingBoard(kind) {
-  const me = originRatingMeName();
-  const names = [
-    "Мяусер", "Тень", "Игниус", "Аурелия", "Рыжик", "Gale", "Vortex", "Lynx", "Ember", "Titan",
-    "Frostia", "Bagheera", "Venom", "Squall", "Storm", "Barsik", "Grom", "Leo", "Murka", "Shadow",
-    "Nova", "Cinder", "Purrlox", "Mistral",
-  ];
-  const guilds = [
-    "Лапка Очага", "Теневой Хвост", "Искрящий Клан", "Мурр-Оплот", "Прилив Лап",
-    "Пепельный Круг", "Звёздный Ус", "Бурелап", "Оскал Зари", "Туманный Двор",
-    "Коготь Севера", "Янтарный Ход", "Сияние Руин", "Пылающий Орден", "Лунная Стая",
-    "Каменный Рык", "Шёпот Ветра", "Искры Очага", "Чёрный Шрам", "Золотой Ус",
-    "Алый Хвост", "Серебряный Клык", "Ночной Дозор", "Рассвет Лап",
-  ];
+const RATING_REFRESH_MS = 20000;
 
+/** Fetch one board from the server; rows are { rank, name, score, meta, userId? }. */
+async function loadRatingBoard(kind) {
+  const uid = state.session?.userId || "";
   if (kind === "rating_guilds") {
-    const myGuild = state.clan?.name || loc("Лапка Очага", "Hearth Paw");
-    const pool = guilds.filter((g) => g !== myGuild);
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      top.push({
-        rank: i + 1,
-        name: pool[i] || `Order ${i + 1}`,
-        score: 5200 - i * 55,
-        meta: `${Math.max(12, 30 - (i % 10))}/30`,
-      });
-    }
-    return {
-      top,
-      me: { rank: 24, name: myGuild, score: 4010, meta: "22/30", me: true },
-    };
+    if (!state.session?.token) return { top: [], me: null, note: loc("Войдите, чтобы видеть гильдии", "Sign in to see guilds") };
+    const { data } = await api("/api/dev/guilds");
+    const guilds = data?.guilds || [];
+    const rows = guilds.map((g) => ({
+      rank: g.rank,
+      name: g.name,
+      score: g.score,
+      meta: `${g.members}/${g.cap || GUILD_MEMBER_CAP}`,
+      mine: !!g.mine,
+    }));
+    const mine = rows.find((r) => r.mine);
+    return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
   }
-
   if (kind === "rating_dungeon") {
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      const mins = 11 + Math.floor(i / 3);
-      const secs = String((i * 7) % 60).padStart(2, "0");
-      top.push({
-        rank: i + 1,
-        name: names[i],
-        score: `${mins}:${secs}`,
-        meta: `F${12 - Math.floor(i / 5)}`,
-      });
-    }
-    return {
-      top,
-      me: { rank: 31, name: me, score: "14:52", meta: "F10", me: true },
-    };
+    const { data } = await api("/api/dev/dungeon/leaderboard");
+    const rows = (data?.leaderboard || []).map((r) => ({
+      rank: r.rank,
+      userId: r.userId,
+      name: r.name,
+      score: r.runs,
+      meta: `${r.firstClears}/${data.dungeons || 3}`,
+    }));
+    const mine = rows.find((r) => r.userId === uid);
+    return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
   }
-
   if (kind === "rating_raid") {
-    const top = [];
-    for (let i = 0; i < RATING_LIST_SIZE; i++) {
-      const dmg = (9.5 - i * 0.18).toFixed(1);
-      top.push({
-        rank: i + 1,
-        name: names[i],
-        score: `${dmg}M`,
-        meta: loc("Босс", "Boss"),
-      });
-    }
-    return {
-      top,
-      me: { rank: 27, name: me, score: "5.1M", meta: loc("Босс", "Boss"), me: true },
-    };
+    return { top: [], me: null, note: loc("Рейдовый рейтинг откроется с первыми победами над боссом", "Raid ranking opens with the first boss kills") };
   }
+  const { data } = await api(`/api/dev/season?userId=${encodeURIComponent(uid)}`);
+  const rows = (data?.leaderboard || []).map((r) => ({
+    rank: r.rank,
+    userId: r.userId,
+    name: r.name || r.login,
+    score: r.mmr,
+    meta: `${r.winRate}%`,
+  }));
+  const mine = rows.find((r) => r.userId === uid);
+  return { top: rows.slice(0, RATING_LIST_SIZE), me: mine ? { ...mine, me: true } : null };
+}
 
-  // ПВП (rating_players)
-  const top = [];
-  for (let i = 0; i < RATING_LIST_SIZE; i++) {
-    const mmr = 5400 - i * 35;
-    const wr = 94 - i;
-    top.push({
-      rank: i + 1,
-      name: names[i],
-      score: mmr,
-      meta: `${wr}%`,
-    });
+function ensureRatingBoard(kind) {
+  state.ratingBoards = state.ratingBoards || {};
+  const cached = state.ratingBoards[kind];
+  const fresh = cached && Date.now() - cached.at < RATING_REFRESH_MS;
+  if (!fresh && !cached?.loading) {
+    state.ratingBoards[kind] = { ...(cached || {}), loading: true, at: cached?.at || 0 };
+    void loadRatingBoard(kind)
+      .then((board) => {
+        state.ratingBoards[kind] = { ...board, at: Date.now() };
+      })
+      .catch(() => {
+        state.ratingBoards[kind] = { top: [], me: null, note: loc("Рейтинг недоступен", "Ratings unavailable"), at: Date.now() };
+      })
+      .finally(() => {
+        if (state.tab === kind) syncMythfelRatingsShell();
+      });
   }
+  return state.ratingBoards[kind];
+}
+
+/** Server board: top-N + my row (may be outside N). */
+function originRatingBoard(kind) {
+  const board = ensureRatingBoard(kind);
   return {
-    top,
-    me: { rank: 48, name: me, score: 4850, meta: "83%", me: true },
+    top: board?.top || [],
+    me: board?.me || null,
+    note: board?.note || (board?.loading && !board?.top ? loc("Загрузка…", "Loading…") : ""),
   };
 }
 
 /** Build visible rows: top 20, append my row at bottom if not in that top. */
 function originRatingVisibleRows(kind) {
   const board = originRatingBoard(kind);
-  const meName = String(board.me?.name || "");
-  const inTop = board.top.some((r) => String(r.name) === meName);
-  const rows = board.top.map((r) => ({
-    ...r,
-    me: String(r.name) === meName,
-  }));
+  const isMe = (r) => !!board.me && r.rank === board.me.rank && r.name === board.me.name;
+  const rows = board.top.map((r) => ({ ...r, me: isMe(r) }));
+  const inTop = rows.some((r) => r.me);
   if (!inTop && board.me) {
     rows.push({ ...board.me, me: true, appended: true });
   }
-  return { rows, me: board.me, inTop };
+  return { rows, me: board.me, inTop, note: board.note };
 }
 
 function ensureMythfelRatingsShell() {
@@ -18772,16 +19638,16 @@ function syncMythfelRatingsShell() {
   }
   const leads = {
     rating_players: loc("ПВП · MMR · винрейт · топ-20", "PvP · MMR · winrate · top-20"),
-    rating_dungeon: loc("Данжи · скорость этажа · топ-20", "Dungeons · floor clear · top-20"),
+    rating_dungeon: loc("Данжи · пройдено походов · первые прохождения · топ-20", "Dungeons · runs cleared · first clears · top-20"),
     rating_raid: loc("Рейды · урон по боссу · топ-20", "Raids · boss damage · top-20"),
     rating_guilds: loc("Гильдии · рейтинг орденов · топ-20", "Guilds · order ranks · top-20"),
   };
   const lead = $("mfOxRatingLead");
   if (lead) lead.textContent = leads[tab] || leads.rating_players;
-  const { rows, me: meRow, inTop } = originRatingVisibleRows(tab);
+  const { rows, me: meRow, inTop, note } = originRatingVisibleRows(tab);
   const season = $("mfOxRatingSeason");
-  if (season && meRow) {
-    season.textContent = loc(`Вы #${meRow.rank}`, `You #${meRow.rank}`);
+  if (season) {
+    season.textContent = meRow ? loc(`Вы #${meRow.rank}`, `You #${meRow.rank}`) : loc("Вне рейтинга", "Unranked");
   }
   // No pinned duplicate at top — if outside top-20, row is appended at list bottom.
   const you = $("mfOxRatingYou");
@@ -18791,14 +19657,16 @@ function syncMythfelRatingsShell() {
   }
   const list = $("mfOxRatingList");
   if (list) {
-    list.innerHTML = rows
-      .map(
-        (r) =>
-          `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}${r.appended ? " is-appended" : ""}" role="listitem">
-            <b>#${r.rank}</b><span>${r.name}</span><em>${r.score}</em><i>${r.meta}</i>
+    list.innerHTML =
+      rows
+        .map(
+          (r) =>
+            `<div class="mf-shell-ratings__row${r.me ? " is-me" : ""}${r.appended ? " is-appended" : ""}" role="listitem">
+            <b>#${r.rank}</b><span>${escapeHtml(r.name)}</span><em>${escapeHtml(r.score)}</em><i>${escapeHtml(r.meta)}</i>
           </div>`,
-      )
-      .join("");
+        )
+        .join("") ||
+      `<p class="mf-shell-guild-pane__note">${escapeHtml(note || loc("Пока никого — станьте первым", "Nobody yet — be the first"))}</p>`;
     list.dataset.inTop = inTop ? "1" : "0";
   }
   if (tab === "rating_players" && typeof renderMvpSeasonRatings === "function") {
@@ -19015,6 +19883,12 @@ function ensureMythfelPveShell() {
           toast(loc("Скоро · главы 11–15", "Soon · chapters 11–15"));
           return;
         }
+        if (pveChapterNeedsPass(chNow)) {
+          showGateTip(
+            loc(`Глава ${pveChapterLabel(chNow)} — только с боевым пассом`, `Chapter ${pveChapterLabel(chNow)} needs the Battle Pass`),
+          );
+          return;
+        }
         if (!gateSquadNeedsThree(state.colPresetIndex || 0)) return;
         state.battleMode = "pve";
         // Always enter chapter at wave 1 (soldiers I) — no node pick.
@@ -19039,7 +19913,7 @@ function fillOriginPveSquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pve-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -19080,8 +19954,10 @@ function syncMythfelPveShell() {
           ? `<em>${line1}</em><em>${line2}</em>`
           : `<em>${line1}</em>`;
         const num = ev ? n - 10 : n;
-        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}" data-ox-pve-ch="${n}" title="${full}">
-          <span class="mf-ox-chapter__num"><strong>${num}</strong><small>${ev ? loc("эвент", "event") : loc("глава", "ch.")}</small></span>
+        const locked = !soon && pveChapterNeedsPass(n);
+        const tip = locked ? `${full} · ${loc("только с боевым пассом", "Battle Pass only")}` : full;
+        return `<button type="button" class="mf-ox-chapter${n === ch ? " is-on" : ""}${soon ? " is-soon" : ""}${locked ? " is-locked" : ""}" data-ox-pve-ch="${n}" title="${tip}">
+          <span class="mf-ox-chapter__num"><strong>${num}</strong><small>${locked ? "🔒 " : ""}${ev ? loc("эвент", "event") : loc("глава", "ch.")}</small></span>
           <span class="mf-ox-chapter__title">${titleHtml}</span>
         </button>`;
       })
@@ -19141,7 +20017,7 @@ function syncMythfelPveShell() {
     const pi = state.colPresetIndex || 0;
     const p = state.profile?.presets?.[pi];
     const n = (p?.catIds || []).filter(Boolean).length;
-    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${p?.name || COL_SQUAD_NAMES[pi] || "PvE"} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || "PvE")} (${n}/3)`;
   }
   syncMythfelDockActive();
   syncMythfelTopbar();
@@ -19199,7 +20075,7 @@ function syncOriginPvpSearchCta() {
     return;
   }
   searchBtn.disabled = false;
-  searchBtn.textContent = state.pvpSearching ? "Отмена" : "Искать бой";
+  searchBtn.textContent = state.pvpSearching ? loc("Отмена", "Cancel") : loc("Искать бой", "Find match");
 }
 
 function originFriendlyBody() {
@@ -19307,10 +20183,7 @@ function ensureMythfelPvpShell() {
           return;
         }
         if (state.pvpSearching) {
-          if (typeof clearPvpSearchTimer === "function") clearPvpSearchTimer();
-          else state.pvpSearching = false;
-          syncMythfelPvpShell();
-          toast(loc("Поиск отменён", "Search cancelled"));
+          void cancelPvpSearch().then(() => syncMythfelPvpShell());
           return;
         }
         const btn = document.querySelector("#viewPvp #btnArenaSearch, #btnArenaSearch");
@@ -19398,7 +20271,7 @@ function fillOriginPvpSquadSheet() {
       const n = (p.catIds || []).filter(Boolean).length;
       const on = active === pi;
       return `<button type="button" class="mf-ox-pve-squad-pick${on ? " is-on" : ""}" data-ox-pvp-squad="${pi}">
-        <strong>${p.name || COL_SQUAD_NAMES[pi]}</strong><em>${n} / 3</em>
+        <strong>${uiWord(p.name || COL_SQUAD_NAMES[pi])}</strong><em>${n} / 3</em>
       </button>`;
     }).join("")}</div>
   </div>`;
@@ -19433,7 +20306,7 @@ function syncMythfelPvpSearchPane() {
     } else if (mode === "friendly" && state.friendlyInviteCode) {
       badge.textContent = loc("создана", "created");
     } else {
-      badge.textContent = mode === "friendly" ? "комната" : "ожидание";
+      badge.textContent = mode === "friendly" ? loc("комната", "room") : loc("ожидание", "waiting");
     }
   }
   if (room) room.classList.toggle("hidden", mode !== "friendly" || searching || found);
@@ -19496,7 +20369,7 @@ function syncMythfelPvpShell() {
   const squadBtn = $("mfOxPvpSquad");
   if (squadBtn) {
     const p = preset;
-    squadBtn.textContent = `Выбор отряда · ${p?.name || COL_SQUAD_NAMES[pi] || "PvP"} (${n}/3)`;
+    squadBtn.textContent = `${loc("Выбор отряда", "Pick squad")} · ${uiWord(p?.name || COL_SQUAD_NAMES[pi] || "PvP")} (${n}/3)`;
   }
   syncOriginPvpSearchCta();
   syncMythfelPvpSearchPane();
@@ -19658,7 +20531,6 @@ function renderHome() {
   const root = $("viewHome");
   if (!root) return;
   ensureMythfelElvenRosterOwned();
-  ensureCatsRankOne();
   ensureMythfelShellChrome();
   ensureHomeDom(root);
   ensureMythfelHomeShell(root);
@@ -19781,7 +20653,6 @@ function renderHomeRankGenetics(root, cat) {
   if (!root || !cat) return;
   const prog = getCatProg(cat);
   const gene = catGeneInfo(cat);
-  const cost = catRankUpCost(prog.rank);
   const maxRank = prog.rank >= catMaxRank(cat);
   let panel = $("homeRankGeneticsPanel");
   if (!panel) {
@@ -19811,9 +20682,9 @@ function renderHomeRankGenetics(root, cat) {
         <span class="text-on-surface-variant">Gen ${prog.generation || 1}</span>
         <span class="font-bold ${gene.tone}">Гены: ${gene.quality}% (${gene.status})</span>
       </div>
-      <button type="button" data-cat-rankup="${cat.catId}" ${maxRank ? "disabled" : ""} class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-primary text-on-primary hover:brightness-110 disabled:opacity-40 transition-all">
-        ${maxRank ? "МАКС. РАНГ" : `Повысить ранг (HP +${catRankHpStep(cat)}, +1 очко) · ${cost} 🐟`}
-      </button>
+      <span data-cat-xp class="px-2.5 py-1 rounded-lg font-headline font-bold text-[11px] bg-surface-container-high text-on-surface">
+        ${maxRank ? "МАКС. РАНГ" : `${catXpLabel(cat)} · опыт только за бои`}
+      </span>
     </div>
     <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
       <div style="width:${gene.quality}%;background:${gene.barColor};height:100%;transition:width .25s ease"></div>
@@ -19835,9 +20706,6 @@ function renderHomeRankGenetics(root, cat) {
     <div class="text-[11px] ${gene.quality < 85 ? "text-error" : "text-on-surface-variant"}">${warnText}</div>
   `;
 
-  panel.querySelector("[data-cat-rankup]")?.addEventListener("click", () => {
-    rankUpCat(cat.catId);
-  });
   panel.querySelectorAll("[data-cat-alloc]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.getAttribute("data-cat-alloc");
@@ -20640,6 +21508,7 @@ function openOriginGvgLoad() {
   rollOriginGvgFoes();
   clearInterval(state.pvpLoadTimer);
   state.pvpLoadTimer = null;
+  SoundFX.playBattleStart();
   navigate("pvp_load", { primary: "combat" });
 }
 
@@ -21513,19 +22382,82 @@ function passClaimReward(track, day, { silent = false } = {}) {
     if (!silent) toast("Уже получено");
     return false;
   }
+  if (state.session?.token) {
+    void passClaimOnServer([{ track, day }], { silent });
+    return true;
+  }
+  passApplyClaim(track, day);
+  persistPassStub();
+  if (!silent) toastPassClaim(track, day);
+  return true;
+}
+
+function toastPassClaim(track, day) {
+  const row = PASS_SEASON_TRACK.find((r) => r.day === day);
+  const reward = track === "free" ? row?.free : row?.elite;
+  if (!reward) return;
+  const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
+  SoundFX.playReward();
+  toast(
+    track === "elite"
+      ? `Элита · день ${day}: ${reward.name}${where}`
+      : `Обычный · день ${day}: ${reward.name}${where}`,
+  );
+}
+
+/** Mark a day claimed and grant its item; gold comes from the server wallet when `serverFish`. */
+function passApplyClaim(track, day, { serverFish = false } = {}) {
+  ensurePassClaimState();
+  const row = PASS_SEASON_TRACK.find((r) => r.day === day);
+  if (!row) return;
   state.passClaimed[track][day] = true;
   const reward = track === "free" ? row.free : row.elite;
+  if (serverFish && reward.grant?.type === "fish") return;
   applyPassGrant(reward.grant);
-  persistPassStub();
-  if (!silent) {
-    const where = /chest/.test(reward.grant?.type || "") ? " → Коты · Сумка" : "";
-    toast(
-      track === "elite"
-        ? `Элита · день ${day}: ${reward.name}${where}`
-        : `Обычный · день ${day}: ${reward.name}${where}`,
-    );
+}
+
+function passSyncClaimedFromServer(claimed) {
+  if (!claimed) return;
+  ensurePassClaimState();
+  for (const track of ["free", "elite"]) {
+    const days = Array.isArray(claimed[track]) ? claimed[track] : [];
+    state.passClaimed[track] = Object.fromEntries(days.map((d) => [d, true]));
   }
-  return true;
+}
+
+const PASS_CLAIM_ERROR_RU = {
+  already_claimed: "Уже получено (на другом устройстве)",
+  pass_inactive: "Пасс не активен",
+  level_locked: "День ещё закрыт",
+  finale_locked: "Сначала заберите бесплатные награды за дни 1–29",
+};
+
+async function passClaimOnServer(list, { silent = false, summary = false } = {}) {
+  try {
+    const { data } = await api("/api/dev/pass/claim", {
+      method: "POST",
+      body: JSON.stringify({ userId: state.session.userId, claims: list }),
+    });
+    const accepted = data.accepted || [];
+    for (const c of accepted) passApplyClaim(c.track, c.day, { serverFish: true });
+    passSyncClaimedFromServer(data.claimed);
+    if (Number.isFinite(data.fish) && state.profile) {
+      state.profile.fish = data.fish;
+      state.wallet.gold = data.fish;
+      renderCurrency();
+    }
+    persistPassStub();
+    if (summary) {
+      toast(accepted.length ? `Получено наград: ${accepted.length}` : "Нет доступных наград");
+    } else if (!silent) {
+      if (accepted.length) toastPassClaim(accepted[0].track, accepted[0].day);
+      else toast(PASS_CLAIM_ERROR_RU[data.rejected?.[0]?.reason] || "Не удалось получить награду");
+    }
+  } catch (err) {
+    toast(state.locale === "ru" ? "Не удалось получить награду" : err?.data?.error || "claim failed");
+  }
+  renderPass();
+  syncMythfelTopbar();
 }
 
 function passClaimableCount() {
@@ -21539,6 +22471,19 @@ function passClaimableCount() {
 }
 
 function passClaimAllAvailable() {
+  if (state.session?.token) {
+    const list = [];
+    for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
+      if (passCanClaim("free", row.day)) list.push({ track: "free", day: row.day });
+      if (passCanClaim("elite", row.day)) list.push({ track: "elite", day: row.day });
+    }
+    if (!list.length) {
+      toast(passActive() ? "Нет доступных наград" : "Сначала активируйте пасс · элита откроет связки зелий");
+      return;
+    }
+    void passClaimOnServer(list, { summary: true });
+    return;
+  }
   let n = 0;
   for (const row of PASS_SEASON_TRACK.slice(0, ORIGIN_PASS_DAYS)) {
     if (passCanClaim("free", row.day) && passClaimReward("free", row.day, { silent: true })) n += 1;
@@ -21824,7 +22769,12 @@ function renderMvpPassPanel() {
   const ru = state.locale === "ru";
   const active = passActive();
   const st = state.mvpState;
-  const lim = st?.limits || { bowls: state.profile?.bowls ?? 6, bowlsCap: active ? 10 : 6, pvpTickets: state.profile?.pvpTickets ?? 6, pvpTicketsCap: active ? 10 : 6 };
+  const lim = st?.limits || {
+    bowls: state.profile?.bowls ?? dailyBowlsCap(),
+    bowlsCap: dailyBowlsCap(),
+    pvpTickets: state.profile?.pvpTickets ?? dailyEnergyCap(),
+    pvpTicketsCap: dailyEnergyCap(),
+  };
   const passInfo = st?.pass || { level: state.passLevel || 1, maxLevel: PASS_SEASON_DAYS, finaleReady: false, finaleClaimed: false };
 
   const titleEl = $("mvpPassTitle");
@@ -21835,11 +22785,15 @@ function renderMvpPassPanel() {
     chip.className = `px-2 py-0.5 rounded text-[10px] font-bold ${active ? "bg-secondary/20 text-secondary" : "bg-surface-container-highest text-on-surface-variant"}`;
   }
   const pveCap = $("mvpPassPveCap");
-  if (pveCap) pveCap.textContent = `${lim.bowls}/${lim.bowlsCap} (Pass: 4)`;
+  if (pveCap) pveCap.textContent = `${lim.bowls}/${lim.bowlsCap} (Pass: ${DAILY_CAPS.pass.pve})`;
   const pvpCap = $("mvpPassPvpCap");
-  if (pvpCap) pvpCap.textContent = `${lim.pvpTickets}/${lim.pvpTicketsCap} (Pass: 10)`;
+  if (pvpCap) pvpCap.textContent = `${lim.pvpTickets}/${lim.pvpTicketsCap} (Pass: ${DAILY_CAPS.pass.pvp})`;
   const xpMult = $("mvpPassXpMult");
-  if (xpMult) xpMult.textContent = active ? "2.0× ACTIVE" : "1.0× (Pass: 2.0×)";
+  if (xpMult) {
+    xpMult.textContent = ru
+      ? `${catXpPerBattle()} опыта за бой${active ? "" : " (с пассом 8 ранг вдвое быстрее)"}`
+      : `${catXpPerBattle()} XP per battle${active ? "" : " (Pass: rank 8 twice as fast)"}`;
+  }
 
   const buyBtn = $("btnMvpBuyPass");
   if (buyBtn) {
@@ -21943,6 +22897,7 @@ function renderMvpPassPanel() {
           });
           if (data?.ok) {
             await syncMvpStateFromServer();
+            SoundFX.playReward();
             toast(`+${data.reward?.fish || 0} MIFOUS · +${data.reward?.passXp || 0} Pass XP`);
             renderPass();
           }
@@ -26611,6 +27566,8 @@ function leaveLiveFightHud() {
   hideOppThrow();
   const mode = state.battleMode;
   const live = state.battle && !state.battle.result;
+  // Abandoned mid-fight: no XP (the bowl/ticket stays spent).
+  if (live) state.battleXpToken = "";
   // Ignore late SubmitAction/applyDiff for this battleId (re-open practice fight bug).
   if (state.battle?.battleId) state._abandonedBattleId = state.battle.battleId;
   // Practice mid-fight exit → finished defeat screen (not a dangling live battle).
@@ -27567,6 +28524,7 @@ async function applyDiff(diff, note = "") {
         state.tutorial.complete = true;
         state.tutorial.step = "victory";
         log(`tutorial_step=victory (${Math.round(elapsed / 1000)}s)`);
+        void completeTutorialOnServer();
       }
     }
   }
@@ -27591,6 +28549,7 @@ async function applyDiff(diff, note = "") {
     // Mid-chapter / mid-dungeon / mid-raid wins skip victory view until final boss node.
     if (!midChapterPveWin && !midDungeonWin && !midRaidWin) {
       state.lastResult = { battleId: diff.battleId, result: diff.result };
+      finishServerBattle(diff);
     }
     if (state.battleMode === "pve") {
       syncPveCarryFromBattle(diff);
@@ -27849,7 +28808,12 @@ async function startYard(autoPlay = false) {
     }
     const plan = resolveBattlePlan(state.battleMode);
     if (plan.mode === "pve" || plan.mode === "boss" || plan.mode === "dungeon") {
-      if (!spendBowlStub()) return;
+      const mode = plan.mode === "boss" ? "raid" : plan.mode;
+      if (mode === "pve" && pveChapterNeedsPass(parseMythmirStageId(plan.stageId)?.chapter)) {
+        showPassGateTip();
+        return false;
+      }
+      if (!(await beginServerBattle(mode, plan.stageId))) return false;
     }
     if (plan.mode === "practice" && (!Array.isArray(plan.team) || plan.team.length !== 3)) {
       toast("Выберите 3 котиков в боевой отряд");
@@ -27890,6 +28854,66 @@ async function startPractice(autoPlay = false) {
     await startYard(autoPlay);
   } finally {
     showPracticeLoad(false);
+  }
+}
+
+function offerTutorial() {
+  $("mfTutorialOffer")?.remove();
+  const box = document.createElement("div");
+  box.id = "mfTutorialOffer";
+  box.setAttribute("role", "dialog");
+  box.style.cssText =
+    "position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)";
+  box.innerHTML = `<div class="mf-ox-panel" style="max-width:340px;padding:18px;text-align:center;background:#1f1a16;border:1px solid rgba(253,186,69,.4);border-radius:14px">
+    <p style="font-weight:700;margin-bottom:6px">${loc("Добро пожаловать в Мифмир!", "Welcome to Mythmir!")}</p>
+    <p style="font-size:12px;opacity:.8;margin-bottom:14px">${loc("Пройдите обучающий бой: +50 рыбок и зелье жизни.", "Play the tutorial battle: +50 fish and a life potion.")}</p>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button type="button" class="mf-ox-btn mf-ox-btn--amber" data-tut-offer="start">${loc("Начать", "Start")}</button>
+      <button type="button" class="mf-ox-btn mf-ox-btn--ghost" data-tut-offer="later">${loc("Позже", "Later")}</button>
+    </div>
+  </div>`;
+  box.addEventListener("click", (ev) => {
+    const act = ev.target.closest("[data-tut-offer]")?.dataset.tutOffer;
+    if (!act && ev.target !== box) return;
+    box.remove();
+    if (act === "start") startTutorialPve();
+  });
+  document.body.appendChild(box);
+}
+
+/** Tutorial = chapter 1 entrance fight; victory within budget calls tutorial/complete. */
+function startTutorialPve() {
+  state.tutorial = {
+    startedAt: Date.now(),
+    step: "yard_battle",
+    complete: false,
+    failed: false,
+    battleId: null,
+  };
+  log("tutorial_step=yard_battle");
+  state.battleMode = "pve";
+  state.pveChapter = 1;
+  state.pveStage = "entrance";
+  state.selectedStageId = pveStageId(1, "entrance");
+  syncPveFromStageId(state.selectedStageId);
+  openPveLoad();
+}
+
+async function completeTutorialOnServer() {
+  const userId = state.session?.userId;
+  if (!userId || state.mvpState?.tutorialDone) return;
+  try {
+    const { data } = await api("/api/dev/account/tutorial/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    await syncMvpStateFromServer();
+    if (data?.ok && !data.alreadyCompleted) {
+      toast(loc("Обучение пройдено: +50 рыбок, зелье жизни", "Tutorial complete: +50 fish, life potion"));
+    }
+  } catch (err) {
+    log(`tutorial complete failed: ${err?.message || err}`);
   }
 }
 
@@ -28928,7 +29952,8 @@ async function pveLoadStart() {
   }
   const go = $("pveLoadGo");
   if (go) go.textContent = "ВХОД В БОЙ…";
-  await startYard(false);
+  const started = await startYard(false);
+  if (!started && state.tab === "pve_load" && !state.battle) navigate("pve", { primary: "combat" });
 }
 
 function applyPveFightStage(stage) {
@@ -29138,6 +30163,7 @@ function openPvpLoad() {
     state.pvpOpponentName = pickRandomItem(PVP_FOE_NAMES) || "Свора Гладиаторов";
   }
   state.pvpStarting = false;
+  SoundFX.playBattleStart();
   navigate("pvp_load", { primary: "combat" });
 }
 
@@ -29421,8 +30447,16 @@ async function pvpStart() {
     showGateTip(t("gate.tip.pvp", "PvP откроется после 3 побед в Мифмире или тренировке"));
     return;
   }
-  if (!spendTicketStub()) return;
   state.pvpStarting = true;
+  const pvpKind =
+    state.pvpArenaMode === "friendly" ? "pvp_friendly" : isPvpCasualMode() ? "pvp_casual" : "pvp";
+  if (!(await beginServerBattle(pvpKind))) {
+    state.pvpStarting = false;
+    clearInterval(state.pvpLoadTimer);
+    state.pvpLoadTimer = null;
+    if (state.tab === "pvp_load") navigate("pvp", { primary: "combat" });
+    return;
+  }
   if (state.tab === "pvp_load" && (state.pvpLoadPct || 0) < 100) {
     setPvpLoadProgress(100);
     clearInterval(state.pvpLoadTimer);
@@ -29920,7 +30954,7 @@ function persistCollectionStub() {
       // v1 = slots are visual тыл·центр·авангард (D-034); migrates legacy sim seed once.
       visualOrderV: 1,
     };
-    localStorage.setItem("mythfel_sl_collection", JSON.stringify(payload));
+    localStorage.setItem(accountStorageKey("mythfel_sl_collection"), JSON.stringify(payload));
   } catch {
     /* ignore */
   }
@@ -29933,7 +30967,7 @@ function collectionMarkAutopicked(pi) {
 
 function loadCollectionPresetsLocal() {
   try {
-    const raw = localStorage.getItem("mythfel_sl_collection");
+    const raw = localStorage.getItem(accountStorageKey("mythfel_sl_collection"));
     if (!raw) return;
     const data = JSON.parse(raw);
     if (typeof data.activePresetIndex === "number") {
@@ -31695,6 +32729,11 @@ function clearPvpSearchTimer() {
   syncPvpSearchCtaUi();
 }
 
+/** Legacy arena stores "casual", the Origin PvP shell stores "unranked". */
+function isPvpCasualMode() {
+  return state.pvpArenaMode === "casual" || state.pvpArenaMode === "unranked";
+}
+
 function pvpMmUserId() {
   return state.session?.userId || state.profile?.userId || state.profile?.login || "local_smoke";
 }
@@ -31910,6 +32949,15 @@ function startPvpSearch() {
     return;
   }
   if (!gateSquadNeedsThree(pvpArenaPresetIndex())) return;
+  if (
+    state.pvpArenaMode !== "friendly" &&
+    typeof state.profile?.pvpTickets === "number" &&
+    state.profile.pvpTickets <= 0 &&
+    !isQaProfileLogin()
+  ) {
+    toast(battleStartErrorText({ data: { error: "no_pvp_tickets" } }, "pvp"));
+    return;
+  }
   state.battleMode = "pvp";
   ensurePvpSquad();
   clearPvpSearchTimer();
@@ -31961,7 +33009,7 @@ function startPvpSearch() {
           userId: pvpMmUserId(),
           name: pvpMmDisplayName(),
           team: [...(state.pvpSquad || [])],
-          mode: state.pvpArenaMode === "casual" ? "unranked" : "ranked",
+          mode: isPvpCasualMode() ? "unranked" : "ranked",
           platform: clientPlatform(),
         }),
       });
@@ -32712,17 +33760,26 @@ function normalizeFriends(list) {
   if (!Array.isArray(list)) return [];
   return list
     .map((f) => {
-      if (typeof f === "string") return { login: f, userId: f, online: true, cats: 18 };
+      if (typeof f === "string") return { login: f, userId: f, online: true, cats: null };
       const login = f?.login || f?.userId || "";
       if (!login) return null;
       return {
         login,
         userId: f.userId || login,
-        online: f.online !== false,
-        cats: Number(f.cats) || 18,
+        online: !!f.online,
+        cats: typeof f.cats === "number" ? f.cats : null,
+        nickname: String(f.nickname || ""),
       };
     })
     .filter(Boolean);
+}
+
+function friendDossierLine(peer) {
+  const f = (state.friends || []).find((x) => friendLogin(x) === peer);
+  const cats = f?.cats;
+  const presence = f?.online ? loc("в сети", "online") : loc("не в сети", "offline");
+  if (typeof cats !== "number") return presence;
+  return state.locale === "ru" ? `Котов: ${cats} · ${presence}` : `Cats: ${cats} · ${presence}`;
 }
 
 function friendLogin(f) {
@@ -32778,6 +33835,8 @@ async function loadChatMessages({ peer = state.chatPeer, channel = state.chatCha
   }
 }
 
+const CHAT_MAX_LEN = 500;
+
 async function sendChatMessage(text) {
   const login = qaSessionLogin();
   const body = String(text || "").trim();
@@ -32793,7 +33852,9 @@ async function sendChatMessage(text) {
     paintChatStream();
     return true;
   } catch (err) {
-    toast(state.locale === "ru" ? `Чат: ${err.message || "ошибка"}` : `Chat: ${err.message}`);
+    const code = err?.data?.error || "";
+    const ru = { too_long: `Сообщение длиннее ${CHAT_MAX_LEN} символов`, empty_text: "Пустое сообщение" };
+    toast(state.locale === "ru" ? ru[code] || "Сообщение не отправлено" : code || "Message not sent");
     return false;
   }
 }
@@ -32804,7 +33865,7 @@ function paintChatStream() {
   const me = qaSessionLogin();
   const msgs = state.chatMessages || [];
   if (!msgs.length) {
-    stream.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">Нет сообщений — напишите другу</div>`;
+    stream.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">${loc("Нет сообщений — напишите другу", "No messages yet — say hi")}</div>`;
     return;
   }
   stream.innerHTML = msgs
@@ -32815,14 +33876,14 @@ function paintChatStream() {
         return `<div class="flex items-start gap-2 flex-row-reverse">
 <span class="relative shrink-0"><span class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span></span>
 <div class="min-w-0 flex-1 flex flex-col items-end">
-<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">Вы</span><b class="text-[11px]">${escapeHtml(me)}</b></div>
+<div class="flex items-center gap-1.5 mb-0.5"><span class="text-[9px] text-outline">${time}</span><span class="text-[8px] px-1 py-0.5 rounded bg-secondary/20 text-secondary font-bold">${loc("Вы", "You")}</span><b class="text-[11px]">${escapeHtml(m.fromName || me)}</b></div>
 <div class="rounded-xl rounded-tr-sm bg-primary-container text-on-primary-container px-2.5 py-2 text-[11px] font-semibold leading-snug max-w-[90%]">${escapeHtml(m.text)}</div>
 </div></div>`;
       }
       return `<div class="flex items-start gap-2">
 <span class="relative shrink-0"><span class="w-9 h-9 rounded-xl bg-[#2e2926] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[20px]">cruelty_free</span></span></span>
 <div class="min-w-0 flex-1">
-<div class="flex items-center gap-1.5 mb-0.5 flex-wrap"><b class="text-[11px] text-primary">${escapeHtml(m.from)}</b><span class="text-[9px] text-outline">${time}</span></div>
+<div class="flex items-center gap-1.5 mb-0.5 flex-wrap"><b class="text-[11px] text-primary">${escapeHtml(m.fromName || m.from)}</b><span class="text-[9px] text-outline">${time}</span></div>
 <div class="rounded-xl rounded-tl-sm bg-[#1a1613] border border-outline-variant/25 px-2.5 py-2 text-[11px] text-on-surface leading-snug">${escapeHtml(m.text)}</div>
 </div></div>`;
     })
@@ -32860,8 +33921,8 @@ function paintDmPeerList() {
       const on = state.chatPeer === id;
       return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg ${on ? "bg-[#2e2926] border border-primary/45" : "hover:bg-[#1a1613] border border-transparent"} cursor-pointer text-left w-full">
 <div class="flex items-center gap-2 min-w-0">
-<span class="relative shrink-0"><span class="w-7 h-7 rounded-full bg-[#393430] flex items-center justify-center text-[10px] text-primary font-bold">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
-<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><span class="text-[9px] text-outline truncate block">ЛС</span></div>
+<span class="relative shrink-0"><span class="w-7 h-7 rounded-full bg-[#393430] flex items-center justify-center text-[10px] text-primary font-bold">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${f.online ? "bg-secondary" : "bg-outline"} ring-1 ring-[#161310]"></i></span>
+<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">ЛС</span></div>
 </div>
 </button>`;
     })
@@ -32909,11 +33970,11 @@ function clearLoungeJunk() {
   const me = qaSessionLogin();
   lounge.innerHTML = [
     me
-      ? `<div class="flex items-center justify-between p-1.5 rounded-lg bg-[#2e2926]/60 border border-primary/20"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span><div class="min-w-0"><b class="text-[11px] text-primary truncate block">${escapeHtml(me)} <span class="text-[8px] px-1 rounded bg-secondary/20 text-secondary">Вы</span></b><span class="text-[9px] text-secondary truncate block">В таверне</span></div></div></div>`
+      ? `<div class="flex items-center justify-between p-1.5 rounded-lg bg-[#2e2926]/60 border border-primary/20"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">pets</span></span><div class="min-w-0"><b class="text-[11px] text-primary truncate block">${escapeHtml(me)} <span class="text-[8px] px-1 rounded bg-secondary/20 text-secondary">Вы</span></b><span class="text-[9px] text-secondary truncate block">${loc("В таверне", "In the tavern")}</span></div></div></div>`
       : "",
     ...friends.map((f) => {
       const id = friendLogin(f);
-      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><span class="text-[9px] text-outline truncate block">друг · онлайн</span></div></div></button>`;
+      return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="flex items-center justify-between p-1.5 rounded-lg hover:bg-[#1a1613] cursor-pointer text-left w-full"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-xl bg-[#393430] flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">cruelty_free</span></span><div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><span class="text-[9px] text-outline truncate block">${f.online ? loc("друг · в сети", "friend · online") : loc("друг · не в сети", "friend · offline")}</span></div></div></button>`;
     }),
   ].join("");
   lounge.querySelectorAll("[data-dm-peer]").forEach((btn) => {
@@ -32938,11 +33999,12 @@ function scrubFriendsChrome() {
     else if (i === 1) el.textContent = String(n);
     else if (i === 2) el.textContent = "0";
   });
-  const filterBtns = root.querySelectorAll("aside .grid.grid-cols-2 button");
-  if (filterBtns[0]) filterBtns[0].textContent = `Все (${n})`;
-  if (filterBtns[1]) filterBtns[1].textContent = `Онлайн (${n})`;
-  if (filterBtns[2]) filterBtns[2].textContent = "В бою (0)";
-  if (filterBtns[3]) filterBtns[3].textContent = "Заявки (0)";
+  const filterBtns =   root.querySelectorAll("aside .grid.grid-cols-2 button");
+  const onlineN = (state.friends || []).filter((f) => f && f.online).length;
+  if (filterBtns[0]) filterBtns[0].textContent = `${loc("Все", "All")} (${n})`;
+  if (filterBtns[1]) filterBtns[1].textContent = `${loc("Онлайн", "Online")} (${onlineN})`;
+  if (filterBtns[2]) filterBtns[2].textContent = `${loc("В бою", "In battle")} (0)`;
+  if (filterBtns[3]) filterBtns[3].textContent = `${loc("Заявки", "Requests")} (0)`;
   root.querySelectorAll("aside .mt-auto").forEach((box) => {
     box.innerHTML = `<div class="flex items-center justify-between"><span class="text-[11px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-tertiary text-[16px]">person_add</span>Входящие</span><span class="text-[9px] px-1.5 py-0.5 rounded-full bg-tertiary/30 text-tertiary font-bold">0</span></div><p class="text-[10px] text-outline">Заявок нет</p>`;
   });
@@ -32951,16 +34013,46 @@ function scrubFriendsChrome() {
   });
   const dossier = root.querySelector(".mode-grid > aside.col-span-12.lg\\:col-span-4");
   if (dossier) {
-    dossier.innerHTML = `<div class="flex items-center justify-between flex-shrink-0 px-0.5 mb-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">badge</span><span class="font-bold text-[12px]">Досье друга</span></div><span class="text-[9px] px-1.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 font-bold">Онлайн</span></div>
+    dossier.innerHTML = `<div class="flex items-center justify-between flex-shrink-0 px-0.5 mb-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">badge</span><span class="font-bold text-[12px]">Досье друга</span></div><span class="text-[9px] px-1.5 py-0.5 rounded-full ${((state.friends || []).find((x) => friendLogin(x) === peer)?.online) ? "bg-secondary/15 text-secondary border border-secondary/30" : "bg-[#2e2926] text-outline border border-outline-variant/40"} font-bold">${((state.friends || []).find((x) => friendLogin(x) === peer)?.online) ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="flex gap-2 bg-[#161310] rounded-xl border border-outline-variant/40 p-2 flex-shrink-0">
 <span class="w-16 h-16 rounded-xl bg-primary/20 border-2 border-primary/50 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[28px]">cruelty_free</span></span>
-<div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">QA аккаунт · 18 котов · полный кит</p></div>
+<div class="min-w-0 flex-1"><b class="text-primary text-[13px] truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-on-surface-variant mt-1">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>
-<button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">Написать ЛС</button>`;
+<button type="button" class="mt-2 w-full py-2 rounded-xl bg-primary text-on-primary text-[11px] font-bold" data-path="chat_global" data-dm-peer="${escapeHtml(peer)}">${loc("Написать ЛС", "Send DM")}</button>
+${peer !== "—" ? `<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-duel="${escapeHtml(peer)}">${loc("Вызвать на дуэль", "Challenge to a duel")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-party="${escapeHtml(peer)}">${loc("Позвать в поход", "Invite to an expedition")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-primary/40 text-primary text-[11px] font-bold" data-friend-guild="${escapeHtml(peer)}">${loc("Позвать в гильдию", "Invite to the guild")}</button>
+<button type="button" class="mt-1.5 w-full py-1.5 rounded-xl border border-error/40 text-error text-[11px] font-bold" data-friend-remove="${escapeHtml(peer)}">${loc("Удалить из друзей", "Remove friend")}</button>` : ""}`;
     dossier.querySelector("[data-dm-peer]")?.addEventListener("click", () => {
       state.chatPeer = peer;
       state.chatChannel = "dm";
       navigate("chat_global");
+    });
+    dossier.querySelector("[data-friend-remove]")?.addEventListener("click", () => {
+      void changeFriend("remove", peer);
+    });
+    dossier.querySelector("[data-friend-duel]")?.addEventListener("click", () => {
+      void inviteFriendToDuel(peer);
+    });
+    dossier.querySelector("[data-friend-party]")?.addEventListener("click", () => {
+      void inviteFriendToParty(peer);
+    });
+    dossier.querySelector("[data-friend-guild]")?.addEventListener("click", () => {
+      void inviteFriendToGuild(peer);
+    });
+  }
+  const addInput = root.querySelector('input[type="search"]');
+  if (addInput && addInput.dataset.friendAdd !== "1") {
+    addInput.dataset.friendAdd = "1";
+    addInput.placeholder = loc("Имя хранителя… (Enter — добавить)", "Keeper name… (Enter to add)");
+    addInput.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      const name = String(addInput.value || "").trim();
+      if (!name) return;
+      void changeFriend("add", name).then((ok) => {
+        if (ok) addInput.value = "";
+      });
     });
   }
   const headerOnline = root.querySelector("nav .hidden.md\\:flex");
@@ -32992,23 +34084,222 @@ function scrubChatChrome() {
   const insp = $("inspectorPanel");
   if (insp) {
     const peer = state.chatPeer || "—";
-    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">Собеседник</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-bold">Онлайн</span></div>
+    const peerOnline = !!(state.friends || []).find((x) => friendLogin(x) === peer)?.online;
+    insp.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="text-[9px] text-outline uppercase font-bold tracking-wide">${loc("Собеседник", "Contact")}</span><span class="text-[9px] px-1.5 py-0.5 rounded ${peerOnline ? "bg-secondary/15 text-secondary" : "bg-[#2e2926] text-outline"} font-bold">${peerOnline ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="flex items-center gap-2 mb-2">
 <span class="w-11 h-11 rounded-xl bg-[#2e2926] flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[24px]">cruelty_free</span></span>
-<div class="min-w-0"><b class="text-[12px] text-on-surface truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-primary font-bold">QA · 18 котов</p></div>
+<div class="min-w-0"><b class="text-[12px] text-on-surface truncate block">${escapeHtml(peer)}</b><p class="text-[10px] text-primary font-bold">${escapeHtml(friendDossierLine(peer))}</p></div>
 </div>`;
   }
   root.querySelectorAll("aside .flex.items-center.justify-between.pb-1\\.5").forEach((el) => {
     if (/очаге/i.test(el.textContent || "")) {
       const n = (state.friends || []).length + 1;
-      el.querySelector("span") && (el.querySelector("span").textContent = `В круге (${n})`);
+      el.querySelector("span") && (el.querySelector("span").textContent = `${loc("В круге", "In circle")} (${n})`);
     }
   });
   const headerOnline = root.querySelector("nav .hidden.md\\:flex");
   if (headerOnline) {
     const n = (state.friends || []).length + 1;
-    headerOnline.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-on-surface font-bold">QA</span><span class="text-outline">·</span><span class="text-secondary font-bold">${n} в круге</span>`;
+    headerOnline.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-on-surface font-bold">QA</span><span class="text-outline">·</span><span class="text-secondary font-bold">${n} ${loc("в круге", "in circle")}</span>`;
   }
+}
+
+const FRIEND_ERROR_RU = {
+  unknown_user: "Такого хранителя нет",
+  self_friend: "Нельзя добавить себя",
+  already_friends: "Уже в друзьях",
+  auth_required: "Войдите в аккаунт",
+};
+
+async function changeFriend(action, friend) {
+  if (!state.session?.token) {
+    toast(loc("Войдите в аккаунт", "Sign in first"));
+    return false;
+  }
+  try {
+    await api(`/api/dev/friends/${action}`, {
+      method: "POST",
+      body: JSON.stringify({ login: state.session.userId, friend }),
+    });
+    if (action === "remove" && state.chatPeer === friend) state.chatPeer = null;
+    toast(
+      action === "add"
+        ? loc(`${friend} — теперь в друзьях`, `${friend} added`)
+        : loc(`${friend} удалён из друзей`, `${friend} removed`),
+    );
+    await renderFriendsSocial();
+    return true;
+  } catch (err) {
+    const code = err?.data?.error || "";
+    toast(state.locale === "ru" ? FRIEND_ERROR_RU[code] || "Не удалось" : code || "failed");
+    return false;
+  }
+}
+
+const INVITE_ERROR_RU = {
+  not_friends: "Приглашать можно только друзей",
+  unknown_user: "Игрок не найден",
+  leader_only: "Звать в гильдию может только лидер",
+  not_in_guild: "Сначала вступите в гильдию",
+  already_in_guild: "Игрок уже в гильдии",
+  guild_full: "В гильдии нет мест",
+  no_invite: "Приглашение устарело",
+  self_invite: "Нельзя пригласить себя",
+  code_required: "Сначала создайте комнату",
+};
+
+function toastInviteError(err) {
+  const code = err?.data?.error || "";
+  toast(state.locale === "ru" ? INVITE_ERROR_RU[code] || "Не удалось пригласить" : code || "Invite failed");
+}
+
+async function sendFriendInvite(kind, target, extra = {}) {
+  try {
+    await api("/api/dev/invite", { method: "POST", body: JSON.stringify({ kind, target, ...extra }) });
+    toast(loc("Приглашение отправлено", "Invite sent"));
+    return true;
+  } catch (err) {
+    toastInviteError(err);
+    return false;
+  }
+}
+
+async function inviteFriendToDuel(peer) {
+  const body = originFriendlyBody();
+  if ((body.team || []).filter(Boolean).length !== 3) {
+    toast(loc("Нужен отряд из трёх", "Need a squad of three"));
+    return;
+  }
+  try {
+    const { data } = await api("/api/dev/pvp/friendly/create", { method: "POST", body: JSON.stringify(body) });
+    if (!data?.inviteCode) return;
+    state.friendlyInviteCode = data.inviteCode;
+    state.friendlyInviteUrl = `${location.origin}${data.webPath || `/?duel=${data.inviteCode}`}`;
+    state.friendlyMatchSnap = null;
+    state.pvpArenaMode = "friendly";
+    watchOriginFriendlyHost();
+    await sendFriendInvite("duel", peer, { code: data.inviteCode });
+    navigate("pvp", { primary: "combat" });
+  } catch (err) {
+    toast(err?.data?.error === "team_need_3" ? loc("Нужен отряд из трёх", "Need a squad of three") : loc("Не удалось создать комнату", "Could not create the room"));
+  }
+}
+
+async function inviteFriendToParty(peer) {
+  if (!pohodyParty()) {
+    const created = await pohodyPartyCall("create", { seats: POHODY_SEATS, tids: originPohodyLocalTids(), ...pohodyPartyConfig() });
+    if (!created?.party?.code) return;
+  }
+  const code = pohodyParty()?.code;
+  if (!code) return;
+  await sendFriendInvite("party", peer, { code });
+}
+
+async function inviteFriendToGuild(peer) {
+  if (!state.clan?.server) {
+    toast(loc("Сначала вступите в гильдию", "Join a guild first"));
+    return;
+  }
+  if (!isOriginGuildLeader()) {
+    toast(loc("Звать в гильдию может только лидер", "Only the leader can invite to the guild"));
+    return;
+  }
+  await sendFriendInvite("guild", peer);
+}
+
+function ensureInviteBanner() {
+  let el = $("mfInviteBanner");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "mfInviteBanner";
+  el.hidden = true;
+  document.body.appendChild(el);
+  el.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-invite-act]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-invite-id");
+    const inv = (state.pendingInvites || []).find((x) => x.id === id);
+    if (!inv) return;
+    if (btn.getAttribute("data-invite-act") === "decline") {
+      void api("/api/dev/invite/dismiss", { method: "POST", body: JSON.stringify({ id }) }).catch(() => {});
+      state.pendingInvites = (state.pendingInvites || []).filter((x) => x.id !== id);
+      paintInviteBanner();
+      return;
+    }
+    void acceptFriendInvite(inv);
+  });
+  return el;
+}
+
+function paintInviteBanner() {
+  const el = ensureInviteBanner();
+  const inv = (state.pendingInvites || [])[0];
+  if (!inv) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const what =
+    inv.kind === "duel"
+      ? loc("на дуэль", "to a duel")
+      : inv.kind === "party"
+        ? loc("в поход", "to an expedition")
+        : loc(`в гильдию «${inv.guildName || ""}»`, `to the guild “${inv.guildName || ""}”`);
+  el.hidden = false;
+  el.innerHTML = `<div class="mf-invite-banner__card">
+    <span>${escapeHtml(inv.fromName || inv.from)} ${loc("зовёт", "invites you")} ${escapeHtml(what)}</span>
+    <button type="button" data-invite-act="accept" data-invite-id="${escAttr(inv.id)}">${loc("Принять", "Accept")}</button>
+    <button type="button" data-invite-act="decline" data-invite-id="${escAttr(inv.id)}">${loc("Отклонить", "Decline")}</button>
+  </div>`;
+}
+
+async function acceptFriendInvite(inv) {
+  try {
+    if (inv.kind === "duel") {
+      state.pvpArenaMode = "friendly";
+      navigate("pvp", { primary: "combat" });
+      const { data } = await api("/api/dev/pvp/friendly/join", {
+        method: "POST",
+        body: JSON.stringify({ ...originFriendlyBody(), inviteCode: inv.code }),
+      });
+      if (data?.status === "matched" && originFriendlyMatchReady(data)) {
+        state.friendlyInviteCode = inv.code;
+        state.friendlyMatchSnap = data;
+        syncMythfelPvpShell();
+      }
+    } else if (inv.kind === "party") {
+      navigate("boss_dungeon", { primary: "combat" });
+      await pohodyPartyCall("join", { code: inv.code, tids: originPohodyLocalTids() });
+    } else if (inv.kind === "guild") {
+      await api("/api/dev/guild/join-invite", { method: "POST", body: JSON.stringify({ guildId: inv.guildId }) });
+      await loadGuildsServer();
+      navigate("guild", { primary: "guilds" });
+      toast(loc("Вы вступили в гильдию", "You joined the guild"));
+    }
+    await api("/api/dev/invite/dismiss", { method: "POST", body: JSON.stringify({ id: inv.id }) }).catch(() => {});
+    state.pendingInvites = (state.pendingInvites || []).filter((x) => x.id !== inv.id);
+    paintInviteBanner();
+  } catch (err) {
+    toastInviteError(err);
+  }
+}
+
+function startInvitePoll() {
+  if (state._inviteTimer || !state.session?.token) return;
+  const tick = async () => {
+    if (!state.session?.token) return;
+    try {
+      const { data } = await api("/api/dev/invites");
+      const next = Array.isArray(data?.invites) ? data.invites : [];
+      const prev = (state.pendingInvites || []).map((x) => x.id).join(",");
+      state.pendingInvites = next;
+      if (next.map((x) => x.id).join(",") !== prev) paintInviteBanner();
+    } catch {
+      /* ignore */
+    }
+  };
+  state._inviteTimer = setInterval(tick, 4000);
+  void tick();
 }
 
 async function renderFriendsSocial() {
@@ -33017,18 +34308,18 @@ async function renderFriendsSocial() {
   if (list) {
     const friends = state.friends || [];
     if (!friends.length) {
-      list.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">Нет друзей — войдите как login1…login4</div>`;
+      list.innerHTML = `<div class="p-3 text-center text-[11px] text-outline-variant">${loc("Нет друзей — войдите как login1…login4", "No friends — sign in as login1…login4")}</div>`;
     } else {
       list.innerHTML = friends
         .map((f) => {
           const id = friendLogin(f);
           return `<button type="button" data-dm-peer="${escapeHtml(id)}" class="friend-card grid grid-cols-12 items-center px-2 py-1.5 rounded-lg bg-[#1a1613] border border-outline-variant/25 hover:border-primary/40 text-left w-full">
 <div class="col-span-6 flex items-center gap-1.5 min-w-0">
-<span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-1 ring-[#161310]"></i></span>
-<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(id)}</b><p class="text-[9px] text-on-surface-variant truncate">QA · ${Number(f.cats) || 18} котов</p></div>
+<span class="relative w-8 h-8 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary text-[16px]">cruelty_free</span><i class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${f.online ? "bg-secondary" : "bg-outline"} ring-1 ring-[#161310]"></i></span>
+<div class="min-w-0"><b class="text-[11px] truncate block">${escapeHtml(f.nickname ? `${f.nickname} (${id})` : id)}</b><p class="text-[9px] text-on-surface-variant truncate">${escapeHtml(friendDossierLine(id))}</p></div>
 </div>
 <div class="col-span-3 text-right"><b class="text-[11px]">—</b></div>
-<div class="col-span-2 text-right"><span class="text-[9px] text-secondary font-bold">Онлайн</span></div>
+<div class="col-span-2 text-right"><span class="text-[9px] ${f.online ? "text-secondary" : "text-outline"} font-bold">${f.online ? loc("В сети", "Online") : loc("Не в сети", "Offline")}</span></div>
 <div class="col-span-1 flex justify-center"><span class="material-symbols-outlined text-[14px] text-outline">mail</span></div>
 </button>`;
         })
@@ -33044,6 +34335,32 @@ async function renderFriendsSocial() {
   }
   scrubFriendsChrome();
   wireChatComposer();
+  applyStaticLocale($("viewChatFriends"));
+  startChatLivePoll();
+}
+
+function stopChatLivePoll() {
+  clearInterval(state._chatLiveTimer);
+  state._chatLiveTimer = null;
+}
+
+function startChatLivePoll() {
+  if (state._chatLiveTimer) return;
+  state._chatLiveTimer = setInterval(() => {
+    const tab = String(state.tab || "");
+    if (tab !== "chat_global" && tab !== "chat_friends") {
+      stopChatLivePoll();
+      return;
+    }
+    const peer = state.chatPeer;
+    const channel = peer ? "dm" : state.chatChannel || "global";
+    const before = (state.chatMessages || []).map((m) => m.id || `${m.ts}:${m.text}`).join("|");
+    void loadChatMessages({ peer, channel }).then(() => {
+      const after = (state.chatMessages || []).map((m) => m.id || `${m.ts}:${m.text}`).join("|");
+      if (after !== before) paintChatStream();
+    });
+    if (tab === "chat_friends") void loadFriendsSocial().then(() => scrubFriendsChrome());
+  }, 3000);
 }
 
 async function renderChatSocial() {
@@ -33058,7 +34375,9 @@ async function renderChatSocial() {
   clearLoungeJunk();
   paintChatStream();
   updateChatHeader();
+  applyStaticLocale($("viewChatGlobal"));
   wireChatComposer();
+  startChatLivePoll();
 }
 
 function wireChatComposer() {
@@ -33082,7 +34401,90 @@ function telegramInitData() {
 }
 
 /** Soft-launch auth — QA accounts validate password; others free smoke. Telegram: signed initData. */
-async function stubLogin({ login = "", password = "", register = false, tgInitData = "" } = {}) {
+const AUTH_SESSION_KEY = "mythfel_session_v1";
+
+function saveAuthSession() {
+  const s = state.session;
+  if (!s?.userId || s.userId === "local_smoke" || s.userId === "guest_smoke") return;
+  try {
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId: s.userId, token: s.token || "" }));
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+function loadAuthSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+    return s?.userId ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearAuthSession() {
+  try {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+/** F5 / direct URL: resume the signed-in account instead of the guest roster. */
+async function restoreAuthSession(saved) {
+  if (!saved?.token) {
+    clearAuthSession();
+    return false;
+  }
+  try {
+    const { data: who } = await api("/api/dev/session", {
+      headers: { Authorization: `Bearer ${saved.token}` },
+    });
+    if (!who?.ok || who.userId !== saved.userId) {
+      clearAuthSession();
+      return false;
+    }
+  } catch (err) {
+    if (err?.status === 401 || err?.status === 404) clearAuthSession();
+    return false;
+  }
+  try {
+    const { data } = await api(`/api/dev/mvp/state?userId=${encodeURIComponent(saved.userId)}`, {
+      headers: { Authorization: `Bearer ${saved.token}` },
+    });
+    if (!data?.ok || !data.profile) return false;
+    state.session = { userId: saved.userId, token: saved.token || "" };
+    reloadAccountLocalState();
+    applyStarterGrant({ ...data.profile, userId: data.profile.userId || saved.userId });
+    if (data.profile.qaFullKit) applyQaFullKit(data.profile);
+    else loadGearStub();
+    applyMvpState(data);
+    ensureMythfelElvenRosterOwned();
+    if (typeof loadCollectionPresetsLocal === "function") loadCollectionPresetsLocal();
+    if (typeof collectionEnsurePresets === "function") collectionEnsurePresets();
+    void loadFriendsSocial().then(() => {
+      state.chatPeer = friendLogin(state.friends[0]) || null;
+    });
+    startInvitePoll();
+    return true;
+  } catch (err) {
+    if (err?.status === 404) clearAuthSession();
+    return false;
+  }
+}
+
+const AUTH_ERROR_RU = {
+  bad_password: "Неверный пароль",
+  already_exists: "Такой хранитель уже есть",
+  unknown_login: "Аккаунт не найден — зарегистрируйтесь",
+  bad_login: "Имя: 3–32 символа, буквы, цифры, _ . -",
+  weak_password: "Пароль — минимум 4 символа",
+  bad_email: "Проверьте e-mail",
+  email_taken: "Этот e-mail уже привязан к другому аккаунту",
+  login_required: "Введите имя",
+};
+
+async function stubLogin({ login = "", password = "", register = false, email = "", tgInitData = "" } = {}) {
   const btn = $("submitBtn");
   const originalHtml = btn?.innerHTML;
   if (btn) {
@@ -33097,9 +34499,12 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
         })
       : await api("/api/dev/login", {
           method: "POST",
-          body: JSON.stringify({ login, password, register: !!register }),
+          body: JSON.stringify({ login, password, register: !!register, ...(email ? { email } : {}) }),
         });
     state.session = data?.session || { userId: data?.profile?.userId || "guest_smoke" };
+    saveAuthSession();
+    startInvitePoll();
+    reloadAccountLocalState();
     state.friends = normalizeFriends(data?.friends);
     state.chatPeer = friendLogin(state.friends[0]) || null;
     state.chatChannel = "dm";
@@ -33141,16 +34546,12 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
       return true;
     }
     navigate(bootTabAfterLogin());
+    if (register && state.mvpState && !state.mvpState.tutorialDone) offerTutorial();
     return true;
   } catch (err) {
-    if (err.status === 401 || err.status === 409) {
-      toast(
-        state.locale === "ru"
-          ? err.status === 409
-            ? "Аккаунт уже есть"
-            : "Неверный пароль"
-          : err.message || "auth failed",
-      );
+    if (err.status >= 400 && err.status < 500) {
+      const code = err?.data?.error || "";
+      toast(state.locale === "ru" ? AUTH_ERROR_RU[code] || "Не удалось войти" : code || "auth failed");
       return false;
     }
     if (tgInitData) {
@@ -33170,17 +34571,82 @@ async function stubLogin({ login = "", password = "", register = false, tgInitDa
   }
 }
 
+const EMAIL_CODE_ERROR_RU = {
+  invalid_email: "Укажите корректный e-mail",
+  too_soon: "Код уже отправлен — подождите полминуты",
+  code_required: "Введите код из письма",
+  bad_code: "Неверный код",
+  code_expired: "Код устарел — запросите новый",
+  too_many_tries: "Слишком много попыток — запросите новый код",
+  weak_password: "Пароль: минимум 4 символа",
+  email_already_linked: "Этот email уже привязан к другому аккаунту",
+  auth_required: "Войдите в аккаунт",
+};
+
+function toastEmailCodeError(err, fallbackRu, fallbackEn) {
+  const code = err?.data?.error || "";
+  toast(state.locale === "ru" ? EMAIL_CODE_ERROR_RU[code] || fallbackRu : code || fallbackEn);
+}
+
+/** Dev outbox: the server echoes the code only with MVP_DEV_TOOLS so QA can finish the flow. */
+function toastCodeSent(email, devCode) {
+  const dev = devCode ? ` · dev: ${devCode}` : "";
+  toast(loc(`Код отправлен на ${email}${dev}`, `Code sent to ${email}${dev}`));
+}
+
+async function submitPasswordRecovery() {
+  const email = String($("recoverEmailInput")?.value || "").trim().toLowerCase();
+  const step2 = $("recoverStep2");
+  const btn = $("recoverSubmit");
+  if (!step2 || !btn) return;
+  if (step2.hidden) {
+    try {
+      btn.disabled = true;
+      const { data } = await api("/api/dev/password/forgot", { method: "POST", body: JSON.stringify({ email }) });
+      step2.hidden = false;
+      btn.textContent = "Сменить пароль";
+      toastCodeSent(email, data?.devCode);
+      $("recoverCodeInput")?.focus();
+    } catch (err) {
+      toastEmailCodeError(err, "Не удалось отправить код", "Could not send the code");
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+  const code = String($("recoverCodeInput")?.value || "").trim();
+  const password = String($("recoverPasswordInput")?.value || "");
+  try {
+    btn.disabled = true;
+    await api("/api/dev/password/reset", { method: "POST", body: JSON.stringify({ email, code, password }) });
+    step2.hidden = true;
+    btn.textContent = "Отправить код";
+    $("recoverCodeInput").value = "";
+    $("recoverPasswordInput").value = "";
+    const loginInp = $("loginUserInput");
+    if (loginInp) loginInp.value = email;
+    window.switchTab("login");
+    toast(loc("Пароль изменён — войдите с новым паролем", "Password changed — sign in with the new one"));
+    $("passwordInput")?.focus();
+  } catch (err) {
+    toastEmailCodeError(err, "Пароль не изменён", "Password not changed");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function wireLoginForm() {
   window.mythfelStubLogin = (e) => {
     e?.preventDefault?.();
     const register = $("viewLogin")?.dataset.auth === "register";
-    const login = register
-      ? $("registerNameInput")?.value || $("registerEmailInput")?.value || ""
-      : $("loginUserInput")?.value || "";
+    const login = String(
+      register ? $("registerNameInput")?.value || "" : $("loginUserInput")?.value || "",
+    ).trim();
+    const email = register ? String($("registerEmailInput")?.value || "").trim() : "";
     const password = register
       ? $("registerPasswordInput")?.value || ""
       : $("passwordInput")?.value || "";
-    stubLogin({ login, password, register });
+    stubLogin({ login, password, register, email });
   };
   window.switchTab = (mode) => {
     const loginTab = $("tabLogin");
@@ -33188,15 +34654,30 @@ function wireLoginForm() {
     const view = $("viewLogin");
     const loginForm = $("loginForm");
     const registerForm = $("registerForm");
+    const recoverForm = $("recoverForm");
     const isReg = mode === "register";
+    const isRecover = mode === "recover";
     loginTab?.classList.toggle("is-on", !isReg);
     registerTab?.classList.toggle("is-on", isReg);
     if (view) {
-      if (isReg) view.dataset.auth = "register";
+      if (isReg || isRecover) view.dataset.auth = mode;
       else delete view.dataset.auth;
     }
-    if (loginForm) loginForm.hidden = isReg;
+    if (loginForm) loginForm.hidden = isReg || isRecover;
     if (registerForm) registerForm.hidden = !isReg;
+    if (recoverForm) {
+      recoverForm.hidden = !isRecover;
+      if (isRecover) {
+        const typed = String($("loginUserInput")?.value || "").trim();
+        const emailInp = $("recoverEmailInput");
+        if (emailInp && !emailInp.value && typed.includes("@")) emailInp.value = typed;
+      }
+    }
+  };
+  window.mythfelRecover = (e) => {
+    e?.preventDefault?.();
+    void submitPasswordRecovery();
+    return false;
   };
   if (new URLSearchParams(location.search).get("auth") === "register") {
     window.switchTab("register");
@@ -33215,13 +34696,16 @@ function wireLoginForm() {
 }
 
 function stubLogout() {
+  if (state.session?.token) void api("/api/dev/session/logout", { method: "POST", body: "{}" }).catch(() => {});
+  clearAuthSession();
+  state.session = null;
   state.loggedIn = false;
   state.battle = null;
   state.tab = "login";
   state.primary = "combat";
   document.body.classList.add("mythfel-login");
   navigate("login");
-  toast(t("auth.logout", "Вы вышли (stub)"));
+  toast(t("auth.logout", "Вы вышли"));
 }
 
 const SETTINGS_STORAGE_KEY = "mythfel_settings_v1";
@@ -33255,8 +34739,16 @@ function loadSettingsState() {
   if (state.settings) return state.settings;
   let saved = {};
   try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    const key = accountStorageKey(SETTINGS_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) saved = JSON.parse(raw) || {};
+    else if (key !== SETTINGS_STORAGE_KEY) {
+      // New account on this device: carry device prefs over, never the previous player's name/avatar/email.
+      const device = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "null") || {};
+      for (const k of ["locale", "soundOn", "battleAnim"]) {
+        if (device[k] != null) saved[k] = device[k];
+      }
+    }
   } catch {
     saved = {};
   }
@@ -33269,7 +34761,7 @@ function loadSettingsState() {
 function saveSettingsState() {
   const s = loadSettingsState();
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(s));
+    localStorage.setItem(accountStorageKey(SETTINGS_STORAGE_KEY), JSON.stringify(s));
   } catch {
     /* ignore storage quota */
   }
@@ -33278,7 +34770,23 @@ function saveSettingsState() {
 /** Push sound / battle-FX prefs into battle-fx runtime. */
 function applySettingsRuntime(s = loadSettingsState()) {
   SoundFX.setEnabled(!!s.soundOn);
+  SoundFX.setVolume(Number(s.sfxVol ?? 90) / 100);
   setCombatFxEnabled(!!s.battleAnim);
+}
+
+/** Soft UI tick on any enabled button / nav link; heavier cues are played by the actions themselves. */
+function wireUiSounds() {
+  if (window.__mfUiSoundsBound) return;
+  window.__mfUiSoundsBound = true;
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const el = ev.target?.closest?.("button, [role='button'], a[data-path], [data-hub-go]");
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      SoundFX.playClick();
+    },
+    true,
+  );
 }
 
 const ORIGIN_SETTINGS_V = "13";
@@ -33310,7 +34818,32 @@ function setSettingsNickTip(msg, kind = "") {
   tip.classList.toggle("is-ok", kind === "ok");
 }
 
-function trySaveSettingsNickname() {
+const PROFILE_ERROR_RU = {
+  bad_nick: "Ник: 3–20 символов — буквы, цифры, пробел, _ . -",
+  nick_taken: "Этот ник уже занят",
+  bad_avatar: "Неизвестный аватар",
+  auth_required: "Войдите в аккаунт",
+};
+
+/** Persist nickname/avatar for signed-in players; guests keep them on this device only. */
+async function saveProfileOnServer(patch) {
+  if (!state.session?.token) return { ok: true, local: true };
+  try {
+    const { data } = await api("/api/dev/account/profile", {
+      method: "POST",
+      body: JSON.stringify({ userId: state.session.userId, ...patch }),
+    });
+    if (state.profile) {
+      state.profile.nickname = data.nickname;
+      state.profile.avatarIdx = data.avatarIdx;
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, code: err?.data?.error || "" };
+  }
+}
+
+async function trySaveSettingsNickname() {
   const nick = ($("mfOxSetNickInput")?.value || "").trim();
   if (!nick) {
     setSettingsNickTip(loc("Введите ник", "Enter a nick"), "err");
@@ -33323,6 +34856,13 @@ function trySaveSettingsNickname() {
       "err",
     );
     toast(state.locale === "ru" ? "Этот ник уже занят" : "Nickname already taken");
+    return false;
+  }
+  const saved = await saveProfileOnServer({ nickname: nick });
+  if (!saved.ok) {
+    const msg = state.locale === "ru" ? PROFILE_ERROR_RU[saved.code] || "Не удалось сохранить ник" : saved.code || "save failed";
+    setSettingsNickTip(msg, "err");
+    toast(msg);
     return false;
   }
   const s = loadSettingsState();
@@ -33370,8 +34910,8 @@ function ensureMythfelSettingsShell() {
           <div class="mf-ox-settings__rows">
             <label class="mf-ox-settings__row">
               <span>${loc("Музыка", "Music")}</span>
-              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" />
-              <em id="mfOxSetMusicVal">65%</em>
+              <input id="mfOxSetMusic" type="range" min="0" max="100" step="1" disabled title="${loc("Музыка появится позже", "Music is coming later")}" />
+              <em id="mfOxSetMusicVal">${loc("скоро", "soon")}</em>
             </label>
             <label class="mf-ox-settings__row">
               <span>${loc("Звуки", "Sounds")}</span>
@@ -33402,6 +34942,7 @@ function ensureMythfelSettingsShell() {
             <div class="mf-ox-settings__email-edit">
               <input id="mfOxSetEmailCurrent" type="email" placeholder="${loc("текущий", "current")}" autocomplete="email" />
               <input id="mfOxSetEmailNew" type="email" placeholder="${loc("новый", "new")}" autocomplete="email" />
+              <input id="mfOxSetEmailCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${loc("код из письма", "code")}" hidden />
               <button type="button" class="mf-ox-settings__field-btn" id="mfOxSetEmailSave">${loc("Сменить", "Change")}</button>
             </div>
             <div class="mf-ox-settings__email mf-ox-settings__pass-head">
@@ -33466,7 +35007,7 @@ function renderSettings() {
   if (sfxEl) sfxEl.value = String(s.sfxVol);
   const musicVal = $("mfOxSetMusicVal");
   const sfxVal = $("mfOxSetSfxVal");
-  if (musicVal) musicVal.textContent = `${s.musicVol}%`;
+  if (musicVal) musicVal.textContent = loc("скоро", "soon");
   if (sfxVal) sfxVal.textContent = `${s.sfxVol}%`;
 
   shell.querySelectorAll("[data-ox-set-toggle]").forEach((btn) => {
@@ -33493,10 +35034,18 @@ function wireSettings() {
 
     if (e.target.closest("#mfOxSetAvatar")) {
       const s = loadSettingsState();
-      s.avatarIdx = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
-      saveSettingsState();
-      renderSettings();
-      toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
+      const next = (s.avatarIdx + 1) % SETTINGS_AVATARS.length;
+      void saveProfileOnServer({ avatarIdx: next }).then((saved) => {
+        if (!saved.ok) {
+          toast(state.locale === "ru" ? PROFILE_ERROR_RU[saved.code] || "Не удалось сменить аватар" : saved.code || "failed");
+          return;
+        }
+        s.avatarIdx = next;
+        saveSettingsState();
+        renderSettings();
+        syncMythfelTopbar();
+        toast(state.locale === "ru" ? "Аватар обновлён" : "Avatar updated");
+      });
       return;
     }
     const lang = e.target.closest("[data-ox-set-lang]")?.getAttribute("data-ox-set-lang");
@@ -33540,23 +35089,55 @@ function wireSettings() {
           return;
         }
       }
-      const uid = state.session?.userId || state.profile?.userId;
-      if (uid) {
-        api("/api/dev/account/email", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, email }),
-        })
-          .then(({ data }) => {
-            if (data?.ok && state.profile) state.profile.linkedEmail = data.linkedEmail;
-          })
-          .catch(() => {});
+      const codeInp = $("mfOxSetEmailCode");
+      const saveBtn = $("mfOxSetEmailSave");
+      const finishEmail = (saved) => {
+        if (state.profile) state.profile.linkedEmail = saved;
+        s.email = saved;
+        saveSettingsState();
+        state._emailCodeFor = null;
+        if (codeInp) {
+          codeInp.hidden = true;
+          codeInp.value = "";
+        }
+        if (saveBtn) saveBtn.textContent = loc("Сменить", "Change");
+        if (curInp) curInp.value = "";
+        if (newInp) newInp.value = "";
+        renderSettings();
+        toast(state.locale === "ru" ? `Email ${saved} привязан` : `Email ${saved} linked`);
+      };
+      const uid = serverUserId();
+      if (!uid || uid === "local_smoke" || uid === "guest_smoke") {
+        finishEmail(email);
+        return;
       }
-      s.email = email;
-      saveSettingsState();
-      if (curInp) curInp.value = "";
-      if (newInp) newInp.value = "";
-      renderSettings();
-      toast(state.locale === "ru" ? `Email ${email} привязан` : `Email ${email} linked`);
+      if (state._emailCodeFor !== email) {
+        api("/api/dev/email/send-code", { method: "POST", body: JSON.stringify({ email }) })
+          .then(({ data }) => {
+            state._emailCodeFor = email;
+            if (codeInp) {
+              codeInp.hidden = false;
+              codeInp.value = "";
+              codeInp.focus();
+            }
+            if (saveBtn) saveBtn.textContent = loc("Подтвердить", "Confirm");
+            toastCodeSent(email, data?.devCode);
+          })
+          .catch((err) => toastEmailCodeError(err, "Код не отправлен", "Code not sent"));
+        return;
+      }
+      api("/api/dev/account/email", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, email, currentEmail: cur, code: String(codeInp?.value || "").trim() }),
+      })
+        .then(({ data }) => finishEmail(data?.linkedEmail || email))
+        .catch((err) => {
+          if (err?.data?.error === "wrong_current_email") {
+            toast(loc("Неверный текущий email", "Wrong current email"));
+            return;
+          }
+          toastEmailCodeError(err, "Email не сохранён", "Email not saved");
+        });
       return;
     }
     if (e.target.closest("#mfOxSetPassSave")) {
@@ -33585,27 +35166,20 @@ function wireSettings() {
         if (hint) hint.textContent = state.locale === "ru" ? "обновлён" : "updated";
         toast(state.locale === "ru" ? "Пароль изменён" : "Password changed");
       };
-      if (uid) {
-        api("/api/dev/account/password", {
-          method: "POST",
-          body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
-        })
-          .then(({ data, status }) => {
-            if (data?.ok) {
-              finishOk();
-              return;
-            }
-            if (status === 401 || data?.error === "bad_password") {
-              toast(state.locale === "ru" ? "Неверный текущий пароль" : "Wrong current password");
-              return;
-            }
-            // Local stub fallback when API missing.
-            finishOk();
-          })
-          .catch(() => finishOk());
-      } else {
-        finishOk();
+      if (!uid || uid === "local_smoke" || uid === "guest_smoke") {
+        toast(state.locale === "ru" ? "Войдите в аккаунт, чтобы сменить пароль" : "Sign in to change the password");
+        return;
       }
+      api("/api/dev/account/password", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, login, currentPassword: cur, newPassword: next }),
+      })
+        .then(() => finishOk())
+        .catch((err) => {
+          const code = err?.data?.error || "";
+          const ru = { bad_password: "Неверный текущий пароль", weak_password: "Новый пароль: минимум 4 символа" };
+          toast(state.locale === "ru" ? ru[code] || "Пароль не изменён" : code || "Password not changed");
+        });
       return;
     }
     if (e.target.closest("#mfOxSetNickSave")) {
@@ -33627,6 +35201,7 @@ function wireSettings() {
       s.musicVol = Number($("mfOxSetMusic")?.value ?? 65);
       s.sfxVol = Number($("mfOxSetSfx")?.value ?? 90);
       saveSettingsState();
+      applySettingsRuntime(s);
       renderSettings();
     }
   });
@@ -33639,7 +35214,7 @@ function wireButtons() {
   wireSettings();
   $("btnLoginEnter")?.addEventListener("click", () => {
     stubLogin({
-      login: $("loginUserInput")?.value || "wire_dock",
+      login: String($("loginUserInput")?.value || "").trim(),
       password: $("passwordInput")?.value || "",
     });
   });
@@ -33847,6 +35422,8 @@ async function loadCampaign() {
     console.warn("raids catalog", err);
     state.raidsCatalog = null;
   }
+  // The Pohody lobby may have painted before the catalogs arrived.
+  if ($("mfShellPohody") && typeof syncMythfelPohodyShell === "function") syncMythfelPohodyShell();
 }
 
 function bootTabAfterLogin() {
@@ -34018,12 +35595,14 @@ async function main() {
   wireButtons();
   try {
     const s = loadSettingsState();
-    const saved = s.locale || localStorage.getItem("mf_locale");
+    const saved = localStorage.getItem("mf_locale") || s.locale;
     if (saved === "en" || saved === "ru") state.locale = saved;
     applySettingsRuntime(s);
   } catch {
     /* settings may be unavailable */
   }
+  wireUiSounds();
+  startInvitePoll();
   showView("viewBoot");
   // Telegram Mini App: fill the Telegram viewport (no-op in a regular browser).
   try {
@@ -34083,6 +35662,8 @@ async function main() {
       dismissBootSplash();
       return;
     }
+    const savedSession = loadAuthSession();
+    if (savedSession) await restoreAuthSession(savedSession);
     state.loggedIn = true;
     if (!state.session) state.session = { userId: "local_smoke" };
     document.body.classList.remove("mythfel-login");

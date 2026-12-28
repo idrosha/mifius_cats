@@ -36,9 +36,9 @@ func TestLiveOps_PityAndLimits_MatchSSOT(t *testing.T) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
-	// D-087 / MVP HUD: free energy bowls+tickets share 6/day (pass still ×2 → 10 via pve/pvp_per_day_pass_mvp).
-	if doc.Limits.PvEPerDayFree != 6 || doc.Limits.PvPPerDayFree != 6 || doc.Limits.PassMultiplier != 2 {
-		t.Fatalf("§13.2/3 limits want 6/6 ×2 (D-087), got %d/%d ×%d",
+	// D-173: free 3 PvE / 5 PvP per day (pass 5 / 10 via pve/pvp_per_day_pass_mvp).
+	if doc.Limits.PvEPerDayFree != 3 || doc.Limits.PvPPerDayFree != 5 || doc.Limits.PassMultiplier != 2 {
+		t.Fatalf("§13.2/3 limits want 3/5 ×2 (D-173), got %d/%d ×%d",
 			doc.Limits.PvEPerDayFree, doc.Limits.PvPPerDayFree, doc.Limits.PassMultiplier)
 	}
 	if doc.Pity.Soft != 50 || doc.Pity.Hard != 80 {

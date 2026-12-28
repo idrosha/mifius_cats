@@ -6,15 +6,15 @@ import (
 	"time"
 )
 
-func TestMVPBetaLimits_3_5_Free_And_4_10_Pass(t *testing.T) {
+func TestMVPBetaLimits_3_5_Free_And_5_10_Pass(t *testing.T) {
 	lim := MVPBetaLimits()
 	pve, pvp := lim.CapsFor(false)
 	if pve != 3 || pvp != 5 {
 		t.Fatalf("mvp free want 3/5, got %d/%d", pve, pvp)
 	}
 	pve, pvp = lim.CapsFor(true)
-	if pve != 4 || pvp != 10 {
-		t.Fatalf("mvp pass want 4/10, got %d/%d", pve, pvp)
+	if pve != 5 || pvp != 10 {
+		t.Fatalf("mvp pass want 5/10, got %d/%d", pve, pvp)
 	}
 
 	p := NewPlayer("mvp_u1")
@@ -25,16 +25,16 @@ func TestMVPBetaLimits_3_5_Free_And_4_10_Pass(t *testing.T) {
 	}
 	_ = ActivatePass(p, day.Add(28*24*time.Hour))
 	RefillDaily(p, day, lim)
-	if p.Bowls != 4 || p.PvPTickets != 10 {
-		t.Fatalf("mvp pass refill want 4/10, got %d/%d", p.Bowls, p.PvPTickets)
+	if p.Bowls != 5 || p.PvPTickets != 10 {
+		t.Fatalf("mvp pass refill want 5/10, got %d/%d", p.Bowls, p.PvPTickets)
 	}
-	for i := 0; i < 4; i++ {
+	for i := 0; i < 5; i++ {
 		if err := SpendBowl(p, day, lim); err != nil {
 			t.Fatalf("bowl %d: %v", i+1, err)
 		}
 	}
 	if err := SpendBowl(p, day, lim); !errors.Is(err, ErrNoBowls) {
-		t.Fatalf("5th PvE in mvp pass want ErrNoBowls, got %v", err)
+		t.Fatalf("6th PvE in mvp pass want ErrNoBowls, got %v", err)
 	}
 }
 
@@ -53,17 +53,19 @@ func TestMVPBeta_PassFinaleRandomCat_And_CatRankXP(t *testing.T) {
 	p.Cats = []CatInstance{{CatID: "c1", TemplateID: "starter_tank_stone", Level: 1}}
 	day := utc(2026, 11, 27, 10, 0)
 
-	// Free = 1x XP
-	got, err := AddCatRankXP(p, "c1", 60, day)
-	if err != nil || got != 60 || p.Cats[0].Level != 1 {
-		t.Fatalf("free xp mismatch: got=%d lvl=%d err=%v", got, p.Cats[0].Level, err)
+	// D-173: 15 free / 16 pass per battle; R1→R2 at 300.
+	if CatXPPerBattle(false) != 15 || CatXPPerBattle(true) != 16 {
+		t.Fatalf("xp per battle want 15/16, got %d/%d", CatXPPerBattle(false), CatXPPerBattle(true))
 	}
-	// Pass ACTIVE = 2x XP → levels up to R2
+	got, err := AddCatRankXP(p, "c1", 299)
+	if err != nil || got != 299 || p.Cats[0].Level != 1 {
+		t.Fatalf("xp below R2 mismatch: got=%d lvl=%d err=%v", got, p.Cats[0].Level, err)
+	}
+	got, err = AddCatRankXP(p, "c1", 1)
+	if err != nil || got != 1 || p.Cats[0].Level != 2 || p.Cats[0].XP != 0 {
+		t.Fatalf("R2 at 300 mismatch: got=%d lvl=%d xp=%d err=%v", got, p.Cats[0].Level, p.Cats[0].XP, err)
+	}
 	_ = ActivatePass(p, day.Add(28*24*time.Hour))
-	got, err = AddCatRankXP(p, "c1", 60, day)
-	if err != nil || got != 120 || p.Cats[0].Level != 2 {
-		t.Fatalf("pass 2x xp mismatch: got=%d lvl=%d err=%v", got, p.Cats[0].Level, err)
-	}
 
 	pool := []CatInstance{
 		{TemplateID: "shop_tank_fire", Role: "tank", Element: "fire"},

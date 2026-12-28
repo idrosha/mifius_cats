@@ -2509,6 +2509,61 @@ html.mf-shell-mobile body.mythfel-login #app {
   opacity: 0.6;
   cursor: wait;
 }
+#mfInviteBanner {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  z-index: 80;
+}
+#mfInviteBanner[hidden] {
+  display: none;
+}
+.mf-invite-banner__card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.8rem;
+  background: #2a211c;
+  color: #fff6ea;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.mf-invite-banner__card button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.28rem 0.55rem;
+  font: inherit;
+  cursor: pointer;
+  background: #c9843a;
+  color: #1a120e;
+}
+.mf-invite-banner__card button[data-invite-act="decline"] {
+  background: transparent;
+  color: #fff6ea;
+  border: 1px solid rgba(255, 246, 234, 0.35);
+}
+.mf-login__link {
+  align-self: center;
+  border: 0;
+  background: none;
+  padding: 0.15rem 0.3rem;
+  color: #8a5a42;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mf-login__recover-step {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.mf-login__recover-step[hidden] {
+  display: none;
+}
 .mf-login__hint {
   display: none !important;
 }
@@ -4684,9 +4739,9 @@ button.mythfel-hub-brand {
   background: #231f1c center / cover no-repeat;
   border: 1px solid rgba(253, 186, 69, 0.28);
 }
-.mythfel-perk-loot li:nth-child(1)::after { background-image: url("/stitch-assets/520c5d948660.jpg"); }
-.mythfel-perk-loot li:nth-child(2)::after { background-image: url("/stitch-assets/a0a1cde41302.jpg"); }
-.mythfel-perk-loot li:nth-child(3)::after { background-image: url("/stitch-assets/a79555b727ea.jpg"); }
+.mythfel-perk-loot li:nth-child(1)::after { background-image: url("/stitch-assets/520c5d948660.webp"); }
+.mythfel-perk-loot li:nth-child(2)::after { background-image: url("/stitch-assets/a0a1cde41302.webp"); }
+.mythfel-perk-loot li:nth-child(3)::after { background-image: url("/stitch-assets/a79555b727ea.webp"); }
 .mythfel-perk-loot strong { font-size: 12px; }
 .mythfel-perk-loot span, .mythfel-portal-body li, .mythfel-portal-body small, .mythfel-squad span, .mythfel-portals-head span {
   color: #d5c4af;
@@ -16058,6 +16113,59 @@ html.mf-shell-mobile.mf-shell-land .mf-shell-guild-empty__copy {
   font-weight: 800;
   margin-bottom: 0.45rem;
 }
+.mf-shell-guild-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 0;
+}
+.mf-shell-guild-chat__stream {
+  flex: 1;
+  min-height: 8rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.mf-shell-guild-chat__msg {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(138, 106, 98, 0.08);
+  font-size: 0.75rem;
+}
+.mf-shell-guild-chat__msg.is-mine {
+  background: rgba(232, 160, 80, 0.16);
+}
+.mf-shell-guild-chat__msg b {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.mf-shell-guild-chat__msg span {
+  overflow-wrap: anywhere;
+}
+.mf-shell-guild-chat__msg time {
+  font-size: 0.65rem;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-shell-guild-chat__form {
+  display: flex;
+  gap: 0.5rem;
+}
+.mf-shell-guild-chat__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(138, 106, 98, 0.45);
+  background: #fffaf4;
+  color: inherit;
+  font-size: 0.8rem;
+}
 .mf-shell-guild-pane__note,
 .mf-shell-guild-pane__hall p {
   margin: 0;
@@ -20686,6 +20794,14 @@ html.mf-shell-mobile #mfShellPractice .mf-ox-cta-row > .mf-ox-btn {
   border-style: dashed;
 }
 
+.mf-ox-chapter.is-locked {
+  filter: saturate(0.45);
+}
+
+.mf-ox-chapter.is-locked:not(.is-on) {
+  opacity: 0.72;
+}
+
 /* shell PvP lobby */
 .mf-ox-world--pvp {
   display: grid !important;
@@ -22187,6 +22303,12 @@ html.mf-shell-mobile .stitch-view .mf-ox-settings__field-btn {
   grid-template-columns: 1fr 1fr auto;
   gap: 0.22rem;
   align-items: center;
+}
+.mf-ox-settings__email-edit:has(#mfOxSetEmailCode:not([hidden])) {
+  grid-template-columns: 1fr 1fr 4.6rem auto;
+}
+#mfOxSetEmailCode[hidden] {
+  display: none;
 }
 .mf-ox-settings__pass-head {
   margin-top: 0.06rem;
@@ -24268,6 +24390,40 @@ html.mf-shell-mobile .stitch-view .mf-ox-gvg-place__cell {
 .mf-ox-gvg-pick .mf-ox-gvg-guild__thumb {
   width: 1rem;
   height: 1rem;
+}
+#mfOxPohodyTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.mf-ox-pohody-party {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.mf-ox-pohody-party input {
+  width: 5.2rem;
+  padding: 0.18rem 0.35rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(138, 106, 98, 0.45);
+  background: #fffaf4;
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+}
+.mf-ox-pohody-party em {
+  font-style: normal;
+  color: var(--mf-shell-muted, #8a6a62);
+}
+.mf-ox-pohody-party .mf-ox-btn--sm {
+  min-height: 0;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.62rem;
 }
 .mf-ox-gvg-players {
   display: flex;

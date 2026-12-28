@@ -17,6 +17,9 @@ import { HERO_CLIPS, resolveRoleClipName } from "./hero-anim-clips.js";
 
 let audioCtx = null;
 let soundEnabled = true;
+/** Settings «Эффекты» slider, 0–1; every synth voice routes through one master gain. */
+let sfxVolume = 0.9;
+let sfxMaster = null;
 /** When false, playCombatEvents is a no-op (settings → Анимация в бою). */
 let combatFxEnabled = true;
 /** 1 = normal, 1.5 = faster, 2 = snappy. */
@@ -94,6 +97,38 @@ function initAudioContext() {
   }
   if (audioCtx?.state === "suspended") audioCtx.resume();
   return audioCtx;
+}
+
+function sfxOut() {
+  if (!sfxMaster) {
+    sfxMaster = audioCtx.createGain();
+    sfxMaster.connect(audioCtx.destination);
+  }
+  sfxMaster.gain.value = sfxVolume;
+  return sfxMaster;
+}
+
+/** One enveloped oscillator note for UI cues. */
+function uiTone(freq, dur, { type = "sine", gain = 0.18, slideTo = 0, delay = 0 } = {}) {
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const env = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.exponentialRampToValueAtTime(gain, t0 + 0.008);
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(env);
+  env.connect(sfxOut());
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+
+function uiReady() {
+  if (!soundEnabled || sfxVolume <= 0) return false;
+  initAudioContext();
+  return !!audioCtx;
 }
 
 function createNoiseBuffer(duration = 1) {
@@ -205,6 +240,37 @@ export const SoundFX = {
   isEnabled() {
     return soundEnabled;
   },
+  setVolume(v) {
+    sfxVolume = Math.max(0, Math.min(1, Number(v) || 0));
+    if (sfxMaster) sfxMaster.gain.value = sfxVolume;
+  },
+  /** Soft tick for buttons and tabs. */
+  playClick() {
+    if (!uiReady()) return;
+    uiTone(1250, 0.045, { type: "triangle", gain: 0.07, slideTo: 900 });
+  },
+  /** Purchase / save / join: two rising notes. */
+  playConfirm() {
+    if (!uiReady()) return;
+    uiTone(660, 0.12, { type: "triangle", gain: 0.14 });
+    uiTone(990, 0.16, { type: "triangle", gain: 0.12, delay: 0.08 });
+  },
+  /** Reward claimed: bright arpeggio. */
+  playReward() {
+    if (!uiReady()) return;
+    [784, 988, 1175, 1568].forEach((f, i) => uiTone(f, 0.22, { gain: 0.13, delay: i * 0.07 }));
+  },
+  /** Rejected action: short low buzz. */
+  playError() {
+    if (!uiReady()) return;
+    uiTone(220, 0.16, { type: "square", gain: 0.05, slideTo: 150 });
+  },
+  /** Fight begins: horn-like swell. */
+  playBattleStart() {
+    if (!uiReady()) return;
+    uiTone(294, 0.35, { type: "sawtooth", gain: 0.06 });
+    uiTone(440, 0.45, { type: "sawtooth", gain: 0.05, delay: 0.18 });
+  },
   playDamage(isCrit = false) {
     if (!soundEnabled) return;
     initAudioContext();
@@ -218,7 +284,7 @@ export const SoundFX = {
     gain.gain.setValueAtTime(0.7, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(sfxOut());
     osc.start(now);
     osc.stop(now + 0.36);
     const noiseBuf = createNoiseBuffer(0.25);
@@ -234,7 +300,7 @@ export const SoundFX = {
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       noiseSrc.connect(filter);
       filter.connect(noiseGain);
-      noiseGain.connect(audioCtx.destination);
+      noiseGain.connect(sfxOut());
       noiseSrc.start(now);
       noiseSrc.stop(now + 0.25);
     }
@@ -253,7 +319,7 @@ export const SoundFX = {
       gain.gain.setValueAtTime(0.25 / (idx + 1), now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut());
       osc.start(now);
       osc.stop(now + 0.5);
     });
@@ -265,7 +331,7 @@ export const SoundFX = {
     thumpGain.gain.setValueAtTime(0.6, now);
     thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     thump.connect(thumpGain);
-    thumpGain.connect(audioCtx.destination);
+    thumpGain.connect(sfxOut());
     thump.start(now);
     thump.stop(now + 0.32);
   },
@@ -289,7 +355,7 @@ export const SoundFX = {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
     saw.connect(filter);
     filter.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(sfxOut());
     saw.start(now);
     saw.stop(now + 0.9);
   },
@@ -314,7 +380,7 @@ export const SoundFX = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         nSrc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(sfxOut());
         nSrc.start(now);
         nSrc.stop(now + 0.25);
       }
@@ -333,7 +399,7 @@ export const SoundFX = {
     gain.gain.setValueAtTime(0.45, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(sfxOut());
     osc.start(now);
     osc.stop(now + 0.32);
   },
@@ -350,7 +416,7 @@ export const SoundFX = {
     twangGain.gain.setValueAtTime(0.65, now);
     twangGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
     twang.connect(twangGain);
-    twangGain.connect(audioCtx.destination);
+    twangGain.connect(sfxOut());
     twang.start(now);
     twang.stop(now + 0.4);
   },
@@ -369,7 +435,7 @@ export const SoundFX = {
     magicGain.gain.linearRampToValueAtTime(0.55, now + 0.25);
     magicGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
     magicOsc.connect(magicGain);
-    magicGain.connect(audioCtx.destination);
+    magicGain.connect(sfxOut());
     magicOsc.start(now);
     magicOsc.stop(now + 0.75);
   },
@@ -389,7 +455,7 @@ export const SoundFX = {
       gain.gain.linearRampToValueAtTime(0.35, t + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut());
       osc.start(t);
       osc.stop(t + 0.52);
     });

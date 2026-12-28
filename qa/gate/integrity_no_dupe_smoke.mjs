@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..");
 const WEB_HUD_DIR = path.join(ROOT, "client", "web-hud");
-const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "qa-accounts.json");
+const ACCOUNTS_PATH = path.join(WEB_HUD_DIR, "data", "qa-accounts.json");
 const PORT = Number(process.env.INTEGRITY_PORT || 18117);
 const BASE = `http://127.0.0.1:${PORT}`;
 
@@ -32,10 +32,29 @@ function stubbed(m) {
   console.log(`STUB  ${m}`);
 }
 
+/** userId → session token from /api/dev/login; attached to requests acting as that user. */
+const TOKENS = new Map();
+
+function actingUserId(urlPath, body) {
+  try {
+    const fromBody = body ? JSON.parse(body).userId : "";
+    if (fromBody) return String(fromBody);
+  } catch {
+    /* non-JSON body */
+  }
+  return new URL(urlPath, "http://x").searchParams.get("userId") || "";
+}
+
 async function req(urlPath, opts = {}) {
+  const { noAuth, ...fetchOpts } = opts;
+  const token = noAuth ? "" : TOKENS.get(actingUserId(urlPath, opts.body));
   const res = await fetch(`${BASE}${urlPath}`, {
-    ...opts,
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    ...fetchOpts,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(opts.headers || {}),
+    },
   });
   const text = await res.text();
   let json = null;
@@ -44,6 +63,7 @@ async function req(urlPath, opts = {}) {
   } catch {
     json = null;
   }
+  if (urlPath === "/api/dev/login" && json?.session?.token) TOKENS.set(json.session.userId, json.session.token);
   return { status: res.status, json, text };
 }
 
@@ -68,7 +88,7 @@ function catsOf(state) {
 async function run() {
   const child = spawn(process.execPath, [path.join(WEB_HUD_DIR, "server.mjs")], {
     cwd: WEB_HUD_DIR,
-    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1" },
+    env: { ...process.env, PORT: String(PORT), MVP_BETA: "1", MVP_DEV_TOOLS: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";
@@ -92,7 +112,7 @@ async function run() {
     const uid = reg.json.session?.userId || reg.json.userId;
     const starterCats = catsOf(reg.json).length;
     const starterFish = reg.json.profile?.fish;
-    if (!uid || starterCats < 3 || starterFish !== 200) {
+    if (!uid || starterCats < 3 || starterFish !== 300) {
       bad(`starter grant shape uid=${uid} cats=${starterCats} fish=${starterFish}`);
       return;
     }
@@ -293,6 +313,21 @@ async function run() {
       bad(`pass rebuy bowls ${bowls1}→${bowls2} tickets ${tickets1}→${tickets2} status ${pass2.status}`);
     }
 
+    const claimBody = JSON.stringify({ userId: uid, claims: [{ track: "elite", day: 10 }, { track: "free", day: 29 }] });
+    const claim1 = await req("/api/dev/pass/claim", { method: "POST", body: claimBody });
+    const claim2 = await req("/api/dev/pass/claim", { method: "POST", body: claimBody });
+    const lockedFree = (claim1.json?.rejected || []).find((r) => r.track === "free")?.reason;
+    if (
+      claim1.json?.fishCredited === 1500 &&
+      lockedFree === "level_locked" &&
+      claim2.json?.fishCredited === 0 &&
+      (claim2.json?.rejected || []).some((r) => r.track === "elite" && r.reason === "already_claimed")
+    ) {
+      ok("pass day reward claims once per season (server ledger) + free days gated by level");
+    } else {
+      bad(`pass claim dupe: first=${claim1.text} second=${claim2.text}`);
+    }
+
     const progEarly = await req("/api/dev/pass/complete", {
       method: "POST",
       body: JSON.stringify({ userId: uid }),
@@ -325,13 +360,43 @@ async function run() {
       bad(`pass finale fin1=${fin1.status} fin2=${fin2.status} cats ${catsBeforeFin}→${catsAfterFin}`);
     }
 
-    const xpCap = await req("/api/dev/account/cat-xp", {
+    const xpHack = await req("/api/dev/account/cat-xp", {
       method: "POST",
       body: JSON.stringify({ userId: uid, catIds: [starterIds[0]], baseXp: 999999 }),
     });
-    const rank = xpCap.json?.updated?.[0]?.rank;
-    if (xpCap.status === 200 && rank === 8) ok("cat rank caps at R8");
-    else bad(`rank cap want 8, got ${rank} ${xpCap.status}`);
+    if (xpHack.status === 403) ok("player cannot grant cat XP directly (QA only, D-173)");
+    else bad(`cat-xp for player want 403, got ${xpHack.status} ${xpHack.text}`);
+
+    const freeRuns = [];
+    for (let i = 0; i < 8; i++) {
+      const r = await req("/api/dev/limits/spend", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, kind: "practice" }),
+      });
+      freeRuns.push(r.json?.rewarded);
+    }
+    const rewardedRuns = freeRuns.filter((x) => x === true).length;
+    if (rewardedRuns <= 5) ok(`free practice spends reward at most 5/day (got ${rewardedRuns}/8)`);
+    else bad(`free practice farm: ${rewardedRuns}/8 spends gave pass XP`);
+
+    const bStart = await req("/api/dev/battle/start", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, mode: "pvp", catIds: starterIds.slice(0, 3) }),
+    });
+    const tok = bStart.json?.token;
+    const finish = () =>
+      req("/api/dev/battle/finish", {
+        method: "POST",
+        body: JSON.stringify({ userId: uid, token: tok, result: "p2_win" }),
+      });
+    const bFin1 = await finish();
+    const bFin2 = await finish();
+    const gained = bFin1.json?.catXp?.gainedPerCat;
+    if (bStart.status === 200 && tok && bFin1.status === 200 && gained > 0 && bFin2.status === 409) {
+      ok(`battle XP token burns once (+${gained} per cat, loss counts)`);
+    } else {
+      bad(`battle token start=${bStart.status} fin1=${bFin1.status} gained=${gained} fin2=${bFin2.status}`);
+    }
 
     const fishBeforeRep = (await req(`/api/dev/mvp/state?userId=${encodeURIComponent(uid)}`)).json;
     const fishR0 = fishBeforeRep?.profile?.fish ?? fishBeforeRep?.fish ?? 0;
@@ -384,9 +449,13 @@ async function run() {
     });
     const uidB = regB.json.session?.userId || regB.json.userId;
     const email = `${loginName}@mythfel.test`;
-    const linkA = await req("/api/dev/account/email", {
+    const sentA = await req("/api/dev/email/send-code", {
       method: "POST",
       body: JSON.stringify({ userId: uid, email }),
+    });
+    const linkA = await req("/api/dev/account/email", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, email, code: sentA.json?.devCode }),
     });
     const linkB = await req("/api/dev/account/email", {
       method: "POST",
@@ -408,6 +477,10 @@ async function run() {
       }),
     });
     const code = fr.json?.inviteCode;
+    await req("/api/dev/friends/add", {
+      method: "POST",
+      body: JSON.stringify({ userId: uid, friend: uidB }),
+    });
     const join1 = await req("/api/dev/pvp/friendly/join", {
       method: "POST",
       body: JSON.stringify({

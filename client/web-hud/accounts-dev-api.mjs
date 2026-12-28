@@ -12,6 +12,9 @@ const DATA_DIR = path.join(__dirname, "data");
 const STORE_PATH = path.join(DATA_DIR, "qa-accounts.json");
 
 const QA_LOGINS = ["login1", "login2", "login3", "login4"];
+const LOGIN_RE = /^[\p{L}\p{N}_.@-]{3,32}$/u;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MIN_PASSWORD = 4;
 
 /** Elven-18 shop commons — user kit = exactly these 18 combat cats. */
 export const SHOP_COMMON_COMBAT = [
@@ -35,30 +38,35 @@ export const SHOP_COMMON_COMBAT = [
   { templateId: "shop_support_wind", role: "support", element: "wind" },
 ];
 
-const STARTER_POTION_IDS = [
-  "potion_life",
-  "potion_stone_skin",
-  "potion_spark_claw",
-  "potion_nine_lives",
-  "potion_cleanse",
-  "potion_mint",
-];
+/** D-174: one of each battle-tray potion (life · energy · cleanse). */
+const STARTER_POTION_IDS = ["potion_heal", "potion_energy", "potion_cleanse"];
+const STARTER_FISH = 300;
+const STARTER_ROLES = ["tank", "fighter", "support"];
+const STARTER_ELEMENTS = ["fire", "water", "wind"];
+
+/** D-174: common tank + fighter + support, each a different element in random order. */
+export function rollStarterTrio(randomInt = crypto.randomInt) {
+  const elements = STARTER_ELEMENTS.slice();
+  for (let i = elements.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [elements[i], elements[j]] = [elements[j], elements[i]];
+  }
+  return STARTER_ROLES.map((role, i) =>
+    SHOP_COMMON_COMBAT.find((c) => c.role === role && c.element === elements[i]),
+  );
+}
 
 function utcDayString(now = Date.now()) {
   return new Date(now).toISOString().slice(0, 10);
 }
 
 /**
- * Pure §5.1 starter grant for MVP Beta registration (D-066):
- * 3 combat starters (equal decks), preset tank→fighter→support, 6 potions ×1,
- * 3 PvE bowls / 5 PvP tickets (free daily caps), 200 MIFOUS (fish), 20 scrap, 0 yarn.
+ * §5.1 starter grant for registration (D-174):
+ * common tank + fighter + support of three different elements, preset tank→fighter→support,
+ * potions heal/energy/cleanse ×1, 3 PvE bowls / 5 PvP tickets, 300 gold (fish), no scrap, 0 yarn.
  */
-export function buildMvpStarterProfile(userId, login = userId) {
-  const starters = [
-    { templateId: "starter_tank_stone", role: "tank", element: "stone" },
-    { templateId: "starter_fighter_fire", role: "fighter", element: "fire" },
-    { templateId: "starter_support_water", role: "support", element: "water" },
-  ];
+export function buildMvpStarterProfile(userId, login = userId, { randomInt } = {}) {
+  const starters = rollStarterTrio(randomInt);
   const cats = starters.map((c, i) => ({
     catId: `${userId}_c${i + 1}`,
     templateId: c.templateId,
@@ -76,9 +84,9 @@ export function buildMvpStarterProfile(userId, login = userId) {
   return {
     userId,
     login,
-    fish: 200,
+    fish: STARTER_FISH,
     yarn: 0,
-    scrap: 20,
+    scrap: 0,
     medals: 0,
     bowls: 3,
     pvpTickets: 5,
@@ -86,7 +94,7 @@ export function buildMvpStarterProfile(userId, login = userId) {
     cats,
     presets: [{ name: "Стартовый 3v3", catIds: presetIds }],
     potions: STARTER_POTION_IDS.map((potionId) => ({ potionId, count: 1 })),
-    equalDecks: true,
+    equalDecks: false,
     gear: null,
     qaFullKit: false,
     mvpBetaStarter: true,
@@ -125,6 +133,7 @@ export function ensureMvpFields(acc) {
   if (!p.dailyQuests || typeof p.dailyQuests !== "object") p.dailyQuests = {};
   if (typeof p.dailyQuestDay !== "string") p.dailyQuestDay = utcDayString();
   if (!Array.isArray(p.replays)) p.replays = [];
+  if (!p.shopItems || typeof p.shopItems !== "object" || Array.isArray(p.shopItems)) p.shopItems = {};
   if (typeof p.lastRefillUtcDate !== "string") p.lastRefillUtcDate = utcDayString();
   for (const c of p.cats || []) {
     if (!Number.isFinite(c.level) || c.level < 1) c.level = 1;
@@ -162,6 +171,58 @@ export function listAllAccounts() {
 
 export function saveAccountsStore() {
   saveStore();
+}
+
+const MAX_SESSION_TOKENS = 8;
+
+function issueSessionToken(acc) {
+  const token = crypto.randomBytes(24).toString("hex");
+  acc.sessionTokens = [token, ...(acc.sessionTokens || [])].slice(0, MAX_SESSION_TOKENS);
+  LAST_SEEN.set(acc.userId, Date.now());
+  saveStore();
+  return token;
+}
+
+export function bearerToken(req) {
+  const h = String(req.headers?.authorization || "");
+  if (/^bearer\s+/i.test(h)) return h.replace(/^bearer\s+/i, "").trim();
+  return String(req.headers?.["x-mythfel-token"] || "").trim();
+}
+
+/** userId → last authenticated request time. In-memory: a restart marks everyone offline until they return. */
+const LAST_SEEN = new Map();
+const ONLINE_WINDOW_MS = 90 * 1000;
+
+export function isAccountOnline(userId) {
+  const t = LAST_SEEN.get(String(userId || ""));
+  return !!t && Date.now() - t < ONLINE_WINDOW_MS;
+}
+
+export function areFriends(a, b) {
+  if (!a || !b) return false;
+  const left = typeof a === "string" ? getAccountById(a) : a;
+  const right = typeof b === "string" ? getAccountById(b) : b;
+  if (!left || !right) return false;
+  return (left.friends || []).includes(right.login) || (right.friends || []).includes(left.login);
+}
+
+/** Account owning the request's session token, or null. */
+export function accountForRequest(req) {
+  const token = bearerToken(req);
+  if (!token) return null;
+  const s = loadStore();
+  for (const acc of Object.values(s.accounts)) {
+    if ((acc?.sessionTokens || []).includes(token)) {
+      LAST_SEEN.set(acc.userId, Date.now());
+      return ensureMvpFields(acc);
+    }
+  }
+  return null;
+}
+
+function isSameAccount(acc, claimed) {
+  const id = String(claimed || "").trim();
+  return !!acc && !!id && (acc.login === id || acc.userId === id);
 }
 
 const BATTLE_POTIONS = [
@@ -211,7 +272,9 @@ const QA_START_TRIO = [
   { templateId: "shop_fighter_fire", role: "fighter", element: "fire" },
   { templateId: "shop_support_water", role: "support", element: "water" },
 ];
-const QA_KIT_V = 3;
+const QA_KIT_V = 4;
+/** QA trio starts at R8 so breeding and dungeon/raid gates can be tested (D-173). */
+const QA_START_RANK = 8;
 
 function buildQaProfile(login) {
   const userId = login;
@@ -220,7 +283,7 @@ function buildQaProfile(login) {
     templateId: c.templateId,
     role: c.role,
     element: c.element,
-    level: 1,
+    level: QA_START_RANK,
     xp: 0,
     rarity: "common",
     origin: "shop",
@@ -236,8 +299,8 @@ function buildQaProfile(login) {
     yarn: 500,
     scrap: 200,
     medals: 0,
-    bowls: 6,
-    pvpTickets: 6,
+    bowls: 3,
+    pvpTickets: 5,
     jarKey: 0,
     cats,
     presets: [{ name: "Стартовый 3v3", catIds: presetIds }],
@@ -274,7 +337,7 @@ export function refreshQaKitIfNeeded(acc) {
   return ensureMvpFields(acc);
 }
 
-function ensureQaAccount(login) {
+function ensureQaAccount(login, { reset = false } = {}) {
   const s = loadStore();
   const id = String(login);
   if (!s.accounts[id]) {
@@ -286,10 +349,11 @@ function ensureQaAccount(login) {
       friends: [],
       createdAt: Date.now(),
     };
-  } else {
-    // Refresh kit fields if seed re-run (keep password/friends).
+  } else if (reset) {
     s.accounts[id].profile = buildQaProfile(id);
     s.accounts[id].password = id;
+  } else {
+    refreshQaKitIfNeeded(s.accounts[id]);
   }
   return s.accounts[id];
 }
@@ -324,25 +388,27 @@ function friendRowsFor(login) {
     return {
       login: fid,
       userId: f?.userId || fid,
-      online: true,
+      nickname: f?.profile?.nickname || "",
+      avatarIdx: f?.profile?.avatarIdx ?? 0,
+      online: isAccountOnline(f?.userId || fid),
       cats: (f?.profile?.cats || []).length,
     };
   });
 }
 
-/** Seed login1–4 equal kits + mutual friends; wipe DM junk. */
-export function seedQaAccounts() {
+/** Create missing login1–4 + mutual friends. `reset` = equal kits again + wipe QA DMs/global chat. */
+export function seedQaAccounts({ reset = false } = {}) {
   const s = loadStore();
-  for (const login of QA_LOGINS) ensureQaAccount(login);
+  for (const login of QA_LOGINS) ensureQaAccount(login, { reset });
   linkQaFriends();
-  // Drop any prior DM threads among QA logins (clean slate).
-  for (let i = 0; i < QA_LOGINS.length; i++) {
-    for (let j = i + 1; j < QA_LOGINS.length; j++) {
-      s.dms[dmKey(QA_LOGINS[i], QA_LOGINS[j])] = [];
+  if (reset) {
+    for (let i = 0; i < QA_LOGINS.length; i++) {
+      for (let j = i + 1; j < QA_LOGINS.length; j++) {
+        s.dms[dmKey(QA_LOGINS[i], QA_LOGINS[j])] = [];
+      }
     }
+    s.global = [];
   }
-  // Strip decorative global spam — keep empty.
-  s.global = [];
   saveStore();
   return {
     ok: true,
@@ -386,7 +452,7 @@ export function loginTelegramAccount({ tgId, firstName = "" }) {
     message: "telegram account",
     login,
     passwordAccepted: true,
-    session: { userId: acc.userId, token: `tg_${acc.userId}` },
+    session: { userId: acc.userId, token: issueSessionToken(acc) },
     profile: acc.profile,
     friends: friendRowsFor(login),
   };
@@ -428,7 +494,7 @@ export async function handleAccountsDevApi(req, res, send) {
 
   // Seed / reset QA quartet
   if (u.pathname === "/api/dev/accounts/seed" && (req.method === "POST" || req.method === "GET")) {
-    return json(200, seedQaAccounts()), true;
+    return json(200, seedQaAccounts({ reset: true })), true;
   }
 
   // Link login1–4 as mutual friends without wiping chats
@@ -468,26 +534,35 @@ export async function handleAccountsDevApi(req, res, send) {
     let acc = s.accounts[login] || (!register && login.includes("@") ? findAccountByEmail(login) : null);
     if (register) {
       if (acc) return json(409, { ok: false, error: "already_exists" }), true;
+      if (!LOGIN_RE.test(login)) return json(400, { ok: false, error: "bad_login" }), true;
+      if (password.length < MIN_PASSWORD) return json(400, { ok: false, error: "weak_password" }), true;
+      const email = String(body?.email || "").trim().toLowerCase();
+      if (email && !EMAIL_RE.test(email)) return json(400, { ok: false, error: "bad_email" }), true;
+      if (email && findAccountByEmail(email)) return json(409, { ok: false, error: "email_taken" }), true;
       const safeId = login.replace(/[^\w.-]+/g, "_").slice(0, 48) || `user_${Date.now().toString(36)}`;
+      if (Object.values(s.accounts).some((a) => a.userId === safeId)) {
+        return json(409, { ok: false, error: "already_exists" }), true;
+      }
       const useMvpStarter = body?.starterMode === "mvp" || (process.env.MVP_BETA !== "0" && !QA_LOGINS.includes(login));
       acc = {
         login,
-        password: password || login,
+        password,
         userId: safeId,
         profile: useMvpStarter ? buildMvpStarterProfile(safeId, login) : buildQaProfile(safeId),
         friends: [],
         createdAt: Date.now(),
       };
-      if (login.includes("@")) {
-        acc.linkedEmail = login.toLowerCase();
-        acc.profile.linkedEmail = login.toLowerCase();
+      const linked = email || (login.includes("@") ? login.toLowerCase() : "");
+      if (linked) {
+        acc.linkedEmail = linked;
+        acc.profile.linkedEmail = linked;
       }
       s.accounts[login] = acc;
       saveStore();
     } else if (acc) {
       ensureMvpFields(acc);
       if (QA_LOGINS.includes(login)) refreshQaKitIfNeeded(acc);
-      if (String(acc.password) !== password && !(login.includes("@") && body?.viaEmailLink)) {
+      if (String(acc.password) !== password) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
     } else if (QA_LOGINS.includes(login)) {
@@ -499,23 +574,10 @@ export async function handleAccountsDevApi(req, res, send) {
         return json(401, { ok: false, error: "bad_password" }), true;
       }
     } else {
-      // In MVP Beta, persist new guest/player accounts so limits/pass/email/replays stay server-authoritative.
       const userId = login.replace(/[^\w.-]+/g, "_").slice(0, 48) || "guest_smoke";
       if (process.env.MVP_BETA !== "0") {
-        acc = {
-          login,
-          password: password || login,
-          userId,
-          profile: buildMvpStarterProfile(userId, login),
-          friends: [],
-          createdAt: Date.now(),
-        };
-        if (login.includes("@")) {
-          acc.linkedEmail = login.toLowerCase();
-          acc.profile.linkedEmail = login.toLowerCase();
-        }
-        s.accounts[login] = acc;
-        saveStore();
+        // Sign-in never creates accounts; new players go through register.
+        return json(404, { ok: false, error: "unknown_login" }), true;
       } else {
         const kit = buildQaProfile(userId);
         return (
@@ -544,7 +606,7 @@ export async function handleAccountsDevApi(req, res, send) {
         message: "qa account",
         login: acc.login,
         passwordAccepted: true,
-        session: { userId: acc.userId, token: `stub_${acc.userId}` },
+        session: { userId: acc.userId, token: issueSessionToken(acc) },
         profile: acc.profile,
         friends: friendRowsFor(acc.login),
       }),
@@ -552,37 +614,71 @@ export async function handleAccountsDevApi(req, res, send) {
     );
   }
 
-  if (u.pathname === "/api/dev/friends" && req.method === "GET") {
-    const login = String(u.searchParams.get("userId") || u.searchParams.get("login") || "").trim();
-    const s = loadStore();
-    const acc = s.accounts[login];
-    if (!acc) return json(404, { ok: false, error: "unknown_user" }), true;
-    return json(200, { ok: true, login, friends: friendRowsFor(login) }), true;
+  if (u.pathname === "/api/dev/session" && req.method === "GET") {
+    const acc = accountForRequest(req);
+    if (!acc) return json(401, { ok: false, error: "auth_required" }), true;
+    return json(200, { ok: true, userId: acc.userId, login: acc.login }), true;
   }
 
-  if (u.pathname === "/api/dev/friends/add" && req.method === "POST") {
+  if (u.pathname === "/api/dev/session/logout" && req.method === "POST") {
+    const acc = accountForRequest(req);
+    if (acc) {
+      const token = bearerToken(req);
+      acc.sessionTokens = (acc.sessionTokens || []).filter((t) => t !== token);
+      saveStore();
+    }
+    return json(200, { ok: true }), true;
+  }
+
+  if (u.pathname === "/api/dev/friends" && req.method === "GET") {
+    const me = accountForRequest(req);
+    const claimed = String(u.searchParams.get("userId") || u.searchParams.get("login") || me?.login || "").trim();
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    return json(200, { ok: true, login: me.login, friends: friendRowsFor(me.login) }), true;
+  }
+
+  if ((u.pathname === "/api/dev/friends/add" || u.pathname === "/api/dev/friends/remove") && req.method === "POST") {
     const body = await readBody(req);
-    const login = String(body?.login || body?.userId || "").trim();
+    const a = accountForRequest(req);
+    if (!a) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(body?.login || body?.userId || a.login).trim();
+    if (!isSameAccount(a, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
     const friend = String(body?.friend || body?.target || "").trim();
     const s = loadStore();
-    const a = s.accounts[login];
-    const b = s.accounts[friend];
-    if (!a || !b) return json(404, { ok: false, error: "unknown_user" }), true;
-    if (!a.friends.includes(friend)) a.friends.push(friend);
-    if (!b.friends.includes(login)) b.friends.push(login);
+    const b = s.accounts[friend] || Object.values(s.accounts).find((x) => x.userId === friend);
+    if (!b) return json(404, { ok: false, error: "unknown_user" }), true;
+    if (b.login === a.login) return json(400, { ok: false, error: "self_friend" }), true;
+    if (!Array.isArray(a.friends)) a.friends = [];
+    if (!Array.isArray(b.friends)) b.friends = [];
+    if (u.pathname.endsWith("/remove")) {
+      a.friends = a.friends.filter((f) => f !== b.login);
+      b.friends = b.friends.filter((f) => f !== a.login);
+      saveStore();
+      return json(200, { ok: true, removed: b.login, friends: friendRowsFor(a.login) }), true;
+    }
+    if (a.friends.includes(b.login)) {
+      return json(409, { ok: false, error: "already_friends", friends: friendRowsFor(a.login) }), true;
+    }
+    a.friends.push(b.login);
+    if (!b.friends.includes(a.login)) b.friends.push(a.login);
     saveStore();
-    return json(200, { ok: true, friends: a.friends }), true;
+    return json(200, { ok: true, added: b.login, friends: friendRowsFor(a.login) }), true;
   }
 
   if (u.pathname === "/api/dev/chat" && req.method === "GET") {
-    const login = String(u.searchParams.get("userId") || u.searchParams.get("login") || "").trim();
     const peer = String(u.searchParams.get("peer") || "").trim();
     const channel = String(u.searchParams.get("channel") || (peer ? "dm" : "global"));
     const s = loadStore();
     if (channel === "global") {
       return json(200, { ok: true, channel: "global", messages: s.global.slice(-200) }), true;
     }
-    if (!login || !peer) return json(400, { ok: false, error: "login_and_peer_required" }), true;
+    const me = accountForRequest(req);
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(u.searchParams.get("userId") || u.searchParams.get("login") || me.login).trim();
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    const login = me.login;
+    if (!peer) return json(400, { ok: false, error: "login_and_peer_required" }), true;
     const key = dmKey(login, peer);
     const messages = s.dms[key] || [];
     return json(200, { ok: true, channel: "dm", peer, key, messages }), true;
@@ -590,19 +686,21 @@ export async function handleAccountsDevApi(req, res, send) {
 
   if (u.pathname === "/api/dev/chat" && req.method === "POST") {
     const body = await readBody(req);
-    const login = String(body?.login || body?.userId || "").trim();
+    const me = accountForRequest(req);
+    if (!me) return json(401, { ok: false, error: "auth_required" }), true;
+    const claimed = String(body?.login || body?.userId || me.login).trim();
+    if (!isSameAccount(me, claimed)) return json(403, { ok: false, error: "forbidden" }), true;
+    const login = me.login;
     const peer = String(body?.peer || "").trim();
     const text = String(body?.text || body?.message || "").trim();
     const channel = String(body?.channel || (peer ? "dm" : "global"));
-    if (!login || !text) return json(400, { ok: false, error: "login_and_text_required" }), true;
+    if (!text) return json(400, { ok: false, error: "login_and_text_required" }), true;
     if (text.length > 500) return json(400, { ok: false, error: "too_long" }), true;
     const s = loadStore();
-    if (!s.accounts[login] && !QA_LOGINS.includes(login)) {
-      // allow ephemeral smoke ids into global only
-    }
     const msg = {
       id: `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       from: login,
+      fromName: me.profile?.nickname || login,
       text,
       ts: Date.now(),
     };

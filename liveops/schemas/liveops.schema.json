@@ -344,7 +344,7 @@
         "pve_per_day_free": {
           "type": "integer",
           "minimum": 0,
-          "description": "§5 Free PvE/day = 3"
+          "description": "§5 / D-173 Free PvE/day = 3"
         },
         "pvp_per_day_free": {
           "type": "integer",
@@ -392,17 +392,43 @@
         "pve_per_day_pass_mvp": {
           "type": "integer",
           "minimum": 0,
-          "description": "D-066 / §5 MVP Beta Pass ACTIVE PvE/day = 4"
+          "description": "D-173 / §5 MVP Beta Pass ACTIVE PvE/day = 5"
         },
         "pvp_per_day_pass_mvp": {
           "type": "integer",
           "minimum": 0,
-          "description": "D-066 / §5 MVP Beta Pass ACTIVE PvP/day = 10"
+          "description": "D-173 / §5 MVP Beta Pass ACTIVE PvP/day = 10"
         },
         "pass_cat_xp_multiplier": {
           "type": "number",
           "minimum": 1,
-          "description": "D-066 / §5 Pass ACTIVE cat rank XP multiplier (2.0)"
+          "description": "Legacy D-066 multiplier; superseded by cat_xp_per_battle_* (D-173)"
+        },
+        "cat_xp_per_battle_free": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "D-173 cat rank XP per finished PvE/PvP battle, each of the 3 squad cats, no pass (15)"
+        },
+        "cat_xp_per_battle_pass": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "D-173 cat rank XP per finished PvE/PvP battle with Pass ACTIVE (16)"
+        },
+        "cat_rank_xp_curve": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 1,
+          "description": "D-173 XP to go from rank N to N+1, starting at rank 1 (R1→R8 = 3600)"
+        },
+        "pass_only_chapters": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "description": "D-173 Mythmir chapter numbers that need Pass ACTIVE (4,5,9,10 + event 14,15)"
+        },
+        "pohody_min_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "D-173 dungeons/raids: Pass ACTIVE and every squad cat at this rank"
         },
         "ads_enabled": {
           "type": "boolean",
