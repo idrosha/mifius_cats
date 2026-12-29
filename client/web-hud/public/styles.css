@@ -14178,8 +14178,13 @@ html.mf-shell-mobile.mf-shell-land #mfShellHomePaneGear .mf-shell-home__cell {
   opacity: 0.45;
   background: rgba(255, 255, 255, 0.35);
 }
+/* Off-class gear keeps a fully opaque icon; only the frame marks it. */
 .mf-shell-home__cell.is-locked {
-  opacity: 0.55;
+  border-style: dashed;
+  border-color: rgba(154, 106, 88, 0.45);
+}
+.mf-shell-home__cell.is-locked b {
+  color: var(--mf-shell-muted, #8a6a62);
 }
 .mf-shell-home__empty {
   grid-column: 1 / -1;

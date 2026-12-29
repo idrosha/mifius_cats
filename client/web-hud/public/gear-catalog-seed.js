@@ -116,7 +116,7 @@ function validColor(setId, color) {
 export function gearIconSrc(setId, artKey, color = "") {
   const c = validColor(setId, color);
   const dir = c ? `colors/${c}` : "thumbs";
-  return `/gear-sets/${dir}/${setId}-${gearArtKey(artKey)}.webp?v=g5`;
+  return `/gear-sets/${dir}/${setId}-${gearArtKey(artKey)}.webp?v=g6`;
 }
 
 function scaledStats([atk, hp, def, spd, crit], scale) {

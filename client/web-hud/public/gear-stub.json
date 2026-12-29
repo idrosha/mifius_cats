@@ -21,7 +21,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-helm.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -43,7 +43,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-armor.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -65,7 +65,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-bracers.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -87,7 +87,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-belt.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -109,7 +109,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-boots.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -131,7 +131,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-ring.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -155,7 +155,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-mace.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -179,7 +179,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-spear.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -203,7 +203,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-shield-large.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -227,7 +227,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-shield-small.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -251,7 +251,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-sword.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -275,7 +275,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -299,7 +299,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -323,7 +323,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -347,7 +347,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -371,7 +371,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-bow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -395,7 +395,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-crossbow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -419,7 +419,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-quiver.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -443,7 +443,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-staff.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -467,7 +467,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-wand.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -491,7 +491,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-book.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -515,7 +515,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-scepter.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -539,7 +539,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-scroll.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -561,7 +561,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-helm.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -583,7 +583,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-armor.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -605,7 +605,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-bracers.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -627,7 +627,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-belt.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -649,7 +649,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-boots.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -671,7 +671,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-ring.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -695,7 +695,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-mace.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -719,7 +719,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-spear.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -743,7 +743,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-shield-large.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -767,7 +767,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-shield-small.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -791,7 +791,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-sword.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -815,7 +815,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -839,7 +839,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -863,7 +863,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -887,7 +887,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -911,7 +911,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-bow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -935,7 +935,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-crossbow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -959,7 +959,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-quiver.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -983,7 +983,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-staff.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1007,7 +1007,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-wand.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1031,7 +1031,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-book.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1055,7 +1055,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-scepter.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1079,7 +1079,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-scroll.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1101,7 +1101,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-helm.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1123,7 +1123,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-armor.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1145,7 +1145,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-bracers.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1167,7 +1167,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-belt.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1189,7 +1189,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-boots.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1211,7 +1211,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-ring.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1235,7 +1235,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-mace.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1259,7 +1259,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-spear.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1283,7 +1283,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-shield-large.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1307,7 +1307,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-shield-small.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1331,7 +1331,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-sword.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1355,7 +1355,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1379,7 +1379,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1403,7 +1403,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1427,7 +1427,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1451,7 +1451,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-bow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1475,7 +1475,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-crossbow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1499,7 +1499,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-quiver.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1523,7 +1523,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-staff.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1547,7 +1547,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-wand.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1571,7 +1571,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-book.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1595,7 +1595,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-scepter.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1619,7 +1619,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-scroll.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1641,7 +1641,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-helm.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1663,7 +1663,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-armor.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1685,7 +1685,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-bracers.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1707,7 +1707,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-belt.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1729,7 +1729,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-boots.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1751,7 +1751,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-ring.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1775,7 +1775,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-mace.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1799,7 +1799,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-spear.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1823,7 +1823,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-shield-large.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1847,7 +1847,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-shield-small.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1871,7 +1871,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-sword.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1895,7 +1895,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1919,7 +1919,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1943,7 +1943,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1967,7 +1967,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -1991,7 +1991,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-bow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2015,7 +2015,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-crossbow.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2039,7 +2039,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-quiver.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2063,7 +2063,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-staff.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2087,7 +2087,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-wand.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2111,7 +2111,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-book.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2135,7 +2135,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-scepter.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2159,7 +2159,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-scroll.webp?v=g6",
       "lane": "pvp",
       "pveOnly": false
     },
@@ -2181,7 +2181,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-helm.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2203,7 +2203,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-armor.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2225,7 +2225,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-bracers.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2247,7 +2247,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-belt.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2269,7 +2269,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-boots.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2291,7 +2291,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-ring.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2315,7 +2315,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-mace.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2339,7 +2339,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-spear.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2363,7 +2363,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-shield-large.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2387,7 +2387,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-shield-small.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2411,7 +2411,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-sword.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2435,7 +2435,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2459,7 +2459,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2483,7 +2483,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2507,7 +2507,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2531,7 +2531,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-bow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2555,7 +2555,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-crossbow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2579,7 +2579,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-quiver.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2603,7 +2603,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-staff.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2627,7 +2627,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-wand.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2651,7 +2651,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-book.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2675,7 +2675,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-scepter.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2699,7 +2699,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/steel-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/steel-scroll.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2721,7 +2721,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-helm.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2743,7 +2743,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-armor.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2765,7 +2765,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-bracers.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2787,7 +2787,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-belt.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2809,7 +2809,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-boots.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2831,7 +2831,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-ring.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2855,7 +2855,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-mace.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2879,7 +2879,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-spear.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2903,7 +2903,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-shield-large.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2927,7 +2927,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-shield-small.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2951,7 +2951,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-sword.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2975,7 +2975,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -2999,7 +2999,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3023,7 +3023,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3047,7 +3047,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3071,7 +3071,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-bow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3095,7 +3095,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-crossbow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3119,7 +3119,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-quiver.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3143,7 +3143,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-staff.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3167,7 +3167,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-wand.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3191,7 +3191,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-book.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3215,7 +3215,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-scepter.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3239,7 +3239,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/moon-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/moon-scroll.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3261,7 +3261,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-helm.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3283,7 +3283,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-armor.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3305,7 +3305,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-bracers.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3327,7 +3327,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-belt.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3349,7 +3349,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-boots.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3371,7 +3371,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-ring.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3395,7 +3395,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-mace.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3419,7 +3419,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-spear.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3443,7 +3443,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-shield-large.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3467,7 +3467,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-shield-small.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3491,7 +3491,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-sword.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3515,7 +3515,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3539,7 +3539,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3563,7 +3563,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3587,7 +3587,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3611,7 +3611,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-bow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3635,7 +3635,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-crossbow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3659,7 +3659,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-quiver.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3683,7 +3683,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-staff.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3707,7 +3707,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-wand.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3731,7 +3731,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-book.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3755,7 +3755,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-scepter.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3779,7 +3779,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/abyss-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/abyss-scroll.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3801,7 +3801,7 @@
       "qty": 18,
       "art": "helm",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-helm.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-helm.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3823,7 +3823,7 @@
       "qty": 18,
       "art": "armor",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-armor.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-armor.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3845,7 +3845,7 @@
       "qty": 18,
       "art": "gloves",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-bracers.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-bracers.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3867,7 +3867,7 @@
       "qty": 18,
       "art": "belt",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-belt.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-belt.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3889,7 +3889,7 @@
       "qty": 18,
       "art": "boots",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-boots.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-boots.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3911,7 +3911,7 @@
       "qty": 18,
       "art": "ring",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-ring.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-ring.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3935,7 +3935,7 @@
       "qty": 18,
       "art": "mace",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-mace.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-mace.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3959,7 +3959,7 @@
       "qty": 18,
       "art": "spear",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-spear.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-spear.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -3983,7 +3983,7 @@
       "qty": 18,
       "art": "shield-large",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-shield-large.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-shield-large.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4007,7 +4007,7 @@
       "qty": 18,
       "art": "shield-small",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-shield-small.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-shield-small.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4031,7 +4031,7 @@
       "qty": 18,
       "art": "sword",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-sword.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-sword.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4055,7 +4055,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4079,7 +4079,7 @@
       "qty": 18,
       "art": "axe",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-axe.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4103,7 +4103,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4127,7 +4127,7 @@
       "qty": 18,
       "art": "dagger",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-dagger.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4151,7 +4151,7 @@
       "qty": 18,
       "art": "bow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-bow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-bow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4175,7 +4175,7 @@
       "qty": 18,
       "art": "crossbow",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-crossbow.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-crossbow.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4199,7 +4199,7 @@
       "qty": 18,
       "art": "quiver",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-quiver.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-quiver.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4223,7 +4223,7 @@
       "qty": 18,
       "art": "staff",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-staff.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-staff.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4247,7 +4247,7 @@
       "qty": 18,
       "art": "wand",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-wand.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-wand.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4271,7 +4271,7 @@
       "qty": 18,
       "art": "book",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-book.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-book.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4295,7 +4295,7 @@
       "qty": 18,
       "art": "scepter",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-scepter.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-scepter.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     },
@@ -4319,7 +4319,7 @@
       "qty": 18,
       "art": "scroll",
       "color": "",
-      "iconSrc": "/gear-sets/thumbs/celestial-scroll.webp?v=g2",
+      "iconSrc": "/gear-sets/thumbs/celestial-scroll.webp?v=g6",
       "lane": "pve",
       "pveOnly": true
     }

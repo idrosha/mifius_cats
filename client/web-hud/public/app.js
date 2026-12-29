@@ -49,7 +49,7 @@ import {
   rankRuneId,
   gearIconSrc,
   buildGearCatalogSeed,
-} from "./gear-catalog-seed.js?v=g7";
+} from "./gear-catalog-seed.js?v=g8";
 
 const STARTERS = [
   "starter_tank_stone",
@@ -1393,8 +1393,8 @@ const state = {
   homeBagFilter: "all",
   homeRarityFilter: "all",
   homeRoleFilter: "all",
-  /** Origin Коты · Броня pane set chip (all | steel | moon | abyss | celestial). */
-  homeGearSetFilter: "all",
+  /** Origin Коты · Броня pane slot chip (all | helm | …). */
+  homeGearSlotFilter: "all",
   /** Origin Коты · Сумка pane kind chip (all | chest | jar | rune | token). */
   homeInvKindFilter: "all",
   /** Origin Коты right pane: cards | inv | gear | tree (default cards on navigate). */
@@ -13842,10 +13842,10 @@ function bindHomeEquipClicks() {
       renderMythfelHomeInv();
       return;
     }
-    const gearSetFilter = event.target.closest("[data-home-gear-set]");
-    if (gearSetFilter && root.contains(gearSetFilter)) {
-      state.homeGearSetFilter = gearSetFilter.getAttribute("data-home-gear-set") || "all";
-      syncMythfelHomeGearSets();
+    const gearSlotFilter = event.target.closest("[data-home-gear-filter]");
+    if (gearSlotFilter && root.contains(gearSlotFilter)) {
+      state.homeGearSlotFilter = gearSlotFilter.getAttribute("data-home-gear-filter") || "all";
+      syncMythfelHomeGearFilters();
       renderMythfelHomeGear(cat);
       return;
     }
@@ -14343,7 +14343,7 @@ function ensureMythfelHomeShell(root) {
             <div id="mfShellHomeInv" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneGear" class="mf-shell-home__pane" data-home-pane-panel="gear" role="tabpanel" hidden>
-            <div id="mfShellHomeGearSets" class="mf-shell-home__gear-sets"></div>
+            <div id="mfShellHomeGearFilters" class="mf-shell-home__gear-filters" role="toolbar" aria-label="${loc("Фильтр брони", "Armor filter")}"></div>
             <div id="mfShellHomeGear" class="mf-shell-home__grid"></div>
           </div>
           <div id="mfShellHomePaneTree" class="mf-shell-home__pane" data-home-pane-panel="tree" role="tabpanel" hidden>
@@ -14431,7 +14431,7 @@ function syncMythfelHomePanes(cat) {
     renderMythfelHomeInv();
   } else if (pane === "tree") renderMythfelHomeTree(cat);
   else {
-    syncMythfelHomeGearSets();
+    syncMythfelHomeGearFilters();
     renderMythfelHomeGear(cat);
   }
 }
@@ -14862,27 +14862,39 @@ function renderMythfelHomeInv() {
   if (capEl) capEl.textContent = `${usedAll}/${formatSheetNum(cap)}`;
 }
 
-function syncMythfelHomeGearSets() {
-  const sets = $("mfShellHomeGearSets");
-  if (!sets) return;
-  const curSet = state.homeGearSetFilter || "all";
-  const setChips = [
-    { id: "all", label: loc("Все сеты", "All sets"), title: "" },
-    ...PVE_SET_IDS.map((id) => ({ id, label: GEAR_SETS[id].rankLabel, title: GEAR_SETS[id].name })),
+function syncMythfelHomeGearFilters() {
+  const bar = $("mfShellHomeGearFilters");
+  if (!bar) return;
+  const cur = state.homeGearSlotFilter || "all";
+  const chips = [
+    { id: "all", label: loc("Все", "All") },
+    ...HOME_SLOT_ORDER.map((slot) => ({
+      id: slot,
+      label: homeSlotLabel(slot),
+    })),
   ];
-  sets.innerHTML = `<div class="mf-shell-home__gear-filters mf-shell-home__gear-filters--sets" role="toolbar" aria-label="${loc("Сет брони", "Armor set")}">${setChips
-    .map((c) => `<button type="button" class="mf-shell-home__gear-filter${c.id === curSet ? " is-on" : ""}" data-home-gear-set="${c.id}" title="${escapeCardHtml(c.title)}">${escapeCardHtml(c.label)}</button>`)
-    .join("")}</div>`;
+  if (!bar.dataset.ready) {
+    bar.innerHTML = chips
+      .map(
+        (c) =>
+          `<button type="button" class="mf-shell-home__gear-filter" data-home-gear-filter="${c.id}">${escapeCardHtml(c.label)}</button>`,
+      )
+      .join("");
+    bar.dataset.ready = "1";
+  }
+  bar.querySelectorAll("[data-home-gear-filter]").forEach((btn) => {
+    btn.classList.toggle("is-on", btn.getAttribute("data-home-gear-filter") === cur);
+  });
 }
 
 function renderMythfelHomeGear(cat) {
   const grid = $("mfShellHomeGear");
   if (!grid || !cat) return;
   const lane = state.equipLane || "pve";
-  const setFilter = state.homeGearSetFilter || "all";
+  const slotFilter = state.homeGearSlotFilter || "all";
   const items = (state.gearCatalog || []).filter((item) => {
     if (gearLaneOf(item) !== lane) return false;
-    if (setFilter !== "all" && item.set !== setFilter) return false;
+    if (slotFilter !== "all" && item.slot !== slotFilter) return false;
     if (gearAvailableQty(item, lane) <= 0) return false;
     return true;
   });

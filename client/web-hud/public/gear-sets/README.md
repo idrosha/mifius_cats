@@ -9,7 +9,7 @@
 | 9 | `abyss` | Пламя Бездны | до +10 | руна цвета |
 | 10 | `celestial` | Небесный Лев | до +10 | руна цвета |
 
-- `thumbs/<set>-<item>.webp` — базовые иконки с прозрачным фоном.
+- `thumbs/<set>-<item>.webp` — базовые иконки с прозрачным фоном и непрозрачным телом (`D-179`).
 - `colors/<color>/<set>-<item>.webp` — варианты цвета для `moon`, `abyss`, `celestial` (арт сохранён; HUD-выбор цвета снят в `D-177`).
 
 Armor: **helm · armor · bracers · belt · boots · ring** (`D-109`: no cloak).
